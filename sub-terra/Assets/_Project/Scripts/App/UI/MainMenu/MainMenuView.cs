@@ -857,7 +857,7 @@ namespace SubTerra.App.UI.MainMenu
             SetButtonLabel(settingsCancelButton, "settings.cancel");
             SetButtonLabel(settingsDefaultsButton, "settings.defaults");
             SetAutomaticOptionLabel(resolutionDropdown, "settings.resolution.auto");
-            SetAutomaticOptionLabel(frameRateDropdown, "settings.frame.auto");
+            FrameRatePresets.ApplyOptionLabels(frameRateDropdown);
 
             if (masterVolumeLabel != null)
             {
@@ -1004,12 +1004,7 @@ namespace SubTerra.App.UI.MainMenu
                 return;
             }
 
-            if (frameRateDropdown.options == null
-                || frameRateDropdown.options.Count != FrameRatePresets.All.Length)
-            {
-                frameRateDropdown.ClearOptions();
-                frameRateDropdown.AddOptions(FrameRatePresets.BuildOptionLabels());
-            }
+            FrameRatePresets.ApplyOptionLabels(frameRateDropdown);
         }
 
         private void OnResolutionDropdownChanged(int index)

@@ -886,6 +886,8 @@ namespace SubTerra.App.UI.SurfaceBase
                 frameRateLabel.text = LocalizationService.Get("settings.frame_rate", "프레임");
             }
 
+            FrameRatePresets.ApplyOptionLabels(frameRateDropdown);
+
             if (bgmHintLabel != null)
             {
                 bgmHintLabel.text = LocalizationService.Get(
@@ -972,12 +974,7 @@ namespace SubTerra.App.UI.SurfaceBase
                 return;
             }
 
-            if (frameRateDropdown.options == null
-                || frameRateDropdown.options.Count != FrameRatePresets.All.Length)
-            {
-                frameRateDropdown.ClearOptions();
-                frameRateDropdown.AddOptions(FrameRatePresets.BuildOptionLabels());
-            }
+            FrameRatePresets.ApplyOptionLabels(frameRateDropdown);
         }
 
         private void OnResolutionDropdownChanged(int index)
