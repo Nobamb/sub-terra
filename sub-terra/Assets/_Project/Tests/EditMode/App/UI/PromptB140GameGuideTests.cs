@@ -8,6 +8,7 @@ using SubTerra.App.Save;
 using SubTerra.App.UI;
 using SubTerra.App.UI.Guide;
 using SubTerra.App.UI.HUD;
+using SubTerra.Shared.Localization;
 using TMPro;
 using UnityEditor;
 using UnityEngine;
@@ -721,6 +722,76 @@ namespace SubTerra.App.Tests.UI
                 Assert.That(popup.FilterButtons[2].Selected, Is.True);
                 Assert.That(popup.FilterButtons[0].Selected, Is.False);
             }
+        }
+
+        [Test]
+        public void Popup_EnglishResourcesFitAndKoreanLayoutReturns()
+        {
+            var previousLanguage = LocalizationService.Current;
+            try
+            {
+                LocalizationService.SetLanguage(GameLanguage.Korean);
+                using (var rig = new PromptB140GuideCaptureRig(960, 540))
+                {
+                    var popup = rig.Popup;
+                    popup.Show();
+                    rig.Advance(1.5f);
+                    popup.GuideState.SelectTab(GuideTabKind.Resources);
+                    var filter = popup.FilterButtons[1];
+                    var koreanFilter = ((RectTransform)filter.transform).sizeDelta;
+                    var koreanName = popup.Cards(GuideTabKind.Resources)[0].Rect.Find("Name").GetComponent<TMP_Text>().rectTransform.sizeDelta;
+
+                    LocalizationService.SetLanguage(GameLanguage.English);
+                    Assert.That(filter.GetComponentInChildren<TMP_Text>().text, Is.EqualTo("Resources"));
+                    foreach (var chip in popup.FilterButtons)
+                    {
+                        AssertGuideTextFits(chip.GetComponentInChildren<TMP_Text>());
+                    }
+
+                    foreach (var card in popup.Cards(GuideTabKind.Resources))
+                    {
+                        foreach (var path in new[] { "Name", "Tag/Text", "Summary" })
+                        {
+                            AssertGuideTextFits(card.Rect.Find(path).GetComponent<TMP_Text>());
+                        }
+                    }
+
+                    popup.GuideState.SelectCard("res.gold");
+                    var content = popup.DetailScroll.content;
+                    var labels = content.GetComponentsInChildren<TMP_Text>()
+                        .Where(label => label.name == "DataLabel").ToArray();
+                    Assert.That(labels, Is.Not.Empty);
+                    foreach (var label in labels)
+                    {
+                        label.ForceMeshUpdate();
+                        Assert.That(label.textInfo.lineCount, Is.EqualTo(1), label.text);
+                    }
+
+                    var related = content.GetComponentsInChildren<GameGuideButton>().Where(button => button.name.StartsWith("Related_")).ToArray();
+                    Assert.That(related, Is.Not.Empty);
+                    foreach (var button in related)
+                    {
+                        var bounds = RectTransformUtility.CalculateRelativeRectTransformBounds(content, button.transform);
+                        Assert.That(bounds.min.y, Is.GreaterThanOrEqualTo(content.rect.yMin - 0.5f));
+                    }
+
+                    LocalizationService.SetLanguage(GameLanguage.Korean);
+                    Assert.That(((RectTransform)filter.transform).sizeDelta, Is.EqualTo(koreanFilter));
+                    Assert.That(popup.Cards(GuideTabKind.Resources)[0].Rect.Find("Name").GetComponent<TMP_Text>().rectTransform.sizeDelta,
+                        Is.EqualTo(koreanName));
+                }
+            }
+            finally
+            {
+                LocalizationService.SetLanguage(previousLanguage);
+            }
+        }
+
+        private static void AssertGuideTextFits(TMP_Text label)
+        {
+            label.ForceMeshUpdate(true);
+            Assert.That(label.isTextOverflowing, Is.False, label.text);
+            Assert.That(label.textBounds.size.x, Is.LessThanOrEqualTo(label.rectTransform.rect.width + 0.5f), label.text);
         }
 
         [Test]

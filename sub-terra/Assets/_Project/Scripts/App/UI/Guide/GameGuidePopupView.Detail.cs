@@ -1,6 +1,7 @@
 using static SubTerra.Shared.Localization.LocalizationService;
 using System.Collections.Generic;
 using SubTerra.App.UI.Sell;
+using SubTerra.Shared.Localization;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -80,6 +81,7 @@ namespace SubTerra.App.UI.Guide
         /// </summary>
         private void RefreshLanguage()
         {
+            RefreshFilterChipLayout();
             if (displayedLanguage != Current)
             {
                 displayedLanguage = Current;
@@ -373,7 +375,9 @@ namespace SubTerra.App.UI.Guide
 
         private float AddData(GuideLine line, float y)
         {
-            const float labelWidth = 112f;
+            var labelWidth = guideState.Tab == GuideTabKind.Resources && Current == GameLanguage.English
+                ? 164f
+                : 112f;
             Wrapped(detailRows, "DataLabel", 0f, y, labelWidth, line.Label, 17f, FontStyles.Bold, LabelColor, out var labelHeight);
             Wrapped(detailRows, "DataText", labelWidth + 10f, y, DetailInner - labelWidth - 10f, line.Text, 18f,
                 FontStyles.Normal, BodyColor, out var textHeight);

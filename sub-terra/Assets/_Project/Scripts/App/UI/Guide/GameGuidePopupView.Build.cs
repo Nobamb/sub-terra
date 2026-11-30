@@ -5,6 +5,7 @@ using SubTerra.App.Core.Data;
 using SubTerra.App.UI.HUD;
 using SubTerra.App.UI.Sell;
 using SubTerra.Shared.Audio;
+using SubTerra.Shared.Localization;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -305,6 +306,19 @@ namespace SubTerra.App.UI.Guide
                 chip.Button.onClick.AddListener(() => guideState.SetFilter((GuideFilter)index));
                 AttachGuideSfx(chip.Button, true);
                 filterButtons[i] = chip;
+            }
+        }
+
+        private void RefreshFilterChipLayout()
+        {
+            var english = Current == GameLanguage.English;
+            var width = english ? 132f : 94f;
+            for (var i = 0; i < filterButtons.Length; i++)
+            {
+                var chip = filterButtons[i];
+                SetPlace((RectTransform)chip.transform, i * (width + 8f), 4f, width, 40f);
+                var label = chip.GetComponentInChildren<TMP_Text>(true);
+                label.rectTransform.sizeDelta = new Vector2(width - 12f, 40f);
             }
         }
 
