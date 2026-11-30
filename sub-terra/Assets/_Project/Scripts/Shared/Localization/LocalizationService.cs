@@ -260,7 +260,7 @@ namespace SubTerra.Shared.Localization
             Add("miner_select.hint", "광부를 선택해 주세요", "Select a miner");
             Add("miner_select.start", "탐사 시작", "Start Expedition");
             Add("miner_select.back", "돌아가기", "Back");
-            Add("economy.sell.title", "광물 판매", "Sell Minerals");
+            Add("economy.sell.title", "자원 판매", "Sell Resources");
             Add("economy.sell.owned", "보유 {0}", "Owned {0}");
             Add("economy.sell.unit_price", "단가 {0}G", "Unit {0}G");
             Add("economy.sell.preview", "예상 골드 +{0}", "Preview +{0}G");

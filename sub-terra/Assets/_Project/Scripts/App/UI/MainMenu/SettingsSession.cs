@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using SubTerra.Shared;
 using SubTerra.Shared.Localization;
+using TMPro;
 
 namespace SubTerra.App.UI.MainMenu
 {
@@ -201,6 +202,33 @@ namespace SubTerra.App.UI.MainMenu
             }
 
             return list;
+        }
+
+        /// <summary>
+        /// 옵션 개수가 같아도 언어가 바뀌면 문구를 다시 쓴다.
+        /// </summary>
+        public static void ApplyOptionLabels(TMP_Dropdown dropdown)
+        {
+            if (dropdown == null)
+            {
+                return;
+            }
+
+            var labels = BuildOptionLabels();
+            if (dropdown.options == null || dropdown.options.Count != labels.Count)
+            {
+                dropdown.ClearOptions();
+                dropdown.AddOptions(labels);
+            }
+            else
+            {
+                for (var i = 0; i < labels.Count; i++)
+                {
+                    dropdown.options[i].text = labels[i];
+                }
+            }
+
+            dropdown.RefreshShownValue();
         }
 
         public static bool UsesVSync(FrameRateMode mode)
