@@ -176,7 +176,7 @@ namespace SubTerra.Shared.Localization
             Add("quit_confirm.question", "게임을 종료할까요?", "Quit the game?");
             Add("quit_confirm.autosave", "진행 상황은 자동으로 저장됩니다.", "Your progress will be saved automatically.");
 
-            English["building.support.basic.description"] = "Reduces fall damage to about 10% of normal. Stand on the pad and press Up or Down to adjust its height.";
+            English["building.support.basic.description"] = "Reduces fall damage to 10% of normal. Stand on the pad and press Up or Down to adjust its height.";
             English["building.ladder.basic.description"] = "Climb up and down vertical shafts. Places a five-tile section.";
             English["building.light.basic.description"] = "Lights an underground area when powered.";
             English["building.charger.basic.description"] = "Recharges your equipment when connected to the power grid.";
