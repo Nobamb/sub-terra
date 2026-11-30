@@ -4022,3 +4022,6 @@ work_process/MVP2/power/B-185-1-power-on-range-result.md: "조명·보관함은 
 
 
 214. prompt-B-214.md 문서 내용 참고해서 기존 시설에 30초마다 특수연출이 적용되게 해줘
+
+
+215. prompt-B-215.md 문서 내용 참고해서 완충판 관련 미리보기 정렬 및 숫자 표기 수정해줘
