@@ -1,4 +1,6 @@
 using System;
+using SubTerra.App.State;
+using SubTerra.Shared;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -11,6 +13,9 @@ namespace SubTerra.App.UI.Tutorial
     /// </summary>
     public sealed class QuestThumbnailView : MonoBehaviour
     {
+        private const string DemoObjectivePrefix = "demo.quest.";
+        private const string FemaleThumbnailFolder = "UI/FemaleQuestThumbnails/";
+
         [SerializeField] private Image primaryImage;
         [SerializeField] private Image secondaryImage;
         [SerializeField] private Image tertiaryImage;
@@ -34,7 +39,7 @@ namespace SubTerra.App.UI.Tutorial
                 }
             }
 
-            var primary = match != null ? match.primary : null;
+            var primary = SelectSprite(match);
             if (secondaryImage != null) secondaryImage.gameObject.SetActive(false);
             if (tertiaryImage != null) tertiaryImage.gameObject.SetActive(false);
             Place(primaryImage, primary);
@@ -47,6 +52,27 @@ namespace SubTerra.App.UI.Tutorial
             {
                 placeholderText.gameObject.SetActive(primary == null);
             }
+        }
+
+        private static Sprite SelectSprite(QuestThumbnailEntry entry)
+        {
+            if (entry == null)
+            {
+                return null;
+            }
+
+            if (PlayerGenderPresentation.Current == PlayerGender.Female
+                && entry.objectiveId.StartsWith(DemoObjectivePrefix, StringComparison.Ordinal))
+            {
+                var fileName = entry.objectiveId.Substring(DemoObjectivePrefix.Length);
+                var female = Resources.Load<Sprite>(FemaleThumbnailFolder + fileName);
+                if (female != null)
+                {
+                    return female;
+                }
+            }
+
+            return entry.primary;
         }
 
         private static void Place(Image image, Sprite sprite)
