@@ -128,7 +128,7 @@ namespace SubTerra.App.Tests.Tutorial
         }
 
         [Test]
-        public void Issue408_QuestThumbnailSelectsFemaleArtAndFallsBackPerObjective()
+        public void Issue408_QuestThumbnailsSelectArtForAllObjectivesAndFallBackWhenMissing()
         {
             var previousGender = PlayerGenderPresentation.Current;
             var root = new GameObject("GenderedQuestThumbnail", typeof(RectTransform));
@@ -141,20 +141,18 @@ namespace SubTerra.App.Tests.Tutorial
                 serialized.ApplyModifiedPropertiesWithoutUndo();
                 PromptB1072QuestThumbnailBuilder.Configure(view);
 
-                foreach (var item in new[]
+                foreach (var objectiveId in DemoObjectiveIds.Ordered)
                 {
-                    (DemoObjectiveIds.MineBlock, "mine_block"),
-                    (DemoObjectiveIds.EmergencyEscapeReturn, "emergency_escape_return")
-                })
-                {
+                    var malePath = PromptB1072QuestThumbnailBuilder.PathFor(objectiveId);
+                    var femalePath = "Assets/_Project/Resources/UI/FemaleQuestThumbnails/" + Path.GetFileName(malePath);
+
                     PlayerGenderPresentation.Set(PlayerGender.Female);
-                    view.Show(item.Item1, true);
-                    Assert.That(AssetDatabase.GetAssetPath(image.sprite),
-                        Is.EqualTo($"Assets/_Project/Resources/UI/FemaleQuestThumbnails/{item.Item2}.png"));
+                    view.Show(objectiveId, true);
+                    Assert.That(AssetDatabase.GetAssetPath(image.sprite), Is.EqualTo(femalePath), objectiveId);
 
                     PlayerGenderPresentation.Set(PlayerGender.Male);
-                    view.Show(item.Item1, true);
-                    Assert.That(AssetDatabase.GetAssetPath(image.sprite), Is.EqualTo(PromptB1072QuestThumbnailBuilder.PathFor(item.Item1)));
+                    view.Show(objectiveId, true);
+                    Assert.That(AssetDatabase.GetAssetPath(image.sprite), Is.EqualTo(malePath), objectiveId);
                 }
 
                 const string missingId = "demo.quest.__missing_female_thumbnail_test";
