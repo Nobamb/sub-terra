@@ -31,6 +31,17 @@
 3. 같은 화면 검수에서 레이아웃 이슈 [#412](https://github.com/Nobamb/sub-terra/issues/412)의 [PR #413][pr413]도 확인합니다. 빈 슬롯의 `Start Expedition`·저장 슬롯의 `Continue` 아이콘 간격, 퀘스트 완료 창의 `Reward` 한 줄 표시가 대상입니다. 실제 화면은 미검증입니다.
 4. 새 누락이나 잘림은 **화면·PR/커밋·선택 언어·직전 동작·기대/실제 표시·캡처**를 이슈에 모읍니다. 동일 화면에서 발견된 문제를 함께 수정합니다.
 
+## 같은 화면을 수정한 PR의 병합 점검
+
+2026-11-30 기준 `main` `78070cbb`에 각 묶음을 양쪽 순서로 가상 병합했습니다. 각 묶음은 순서와 관계없이 파일 결과가 동일했고, 네 PR을 함께 적용한 결과도 충돌과 `git diff --check` 오류가 없었습니다.
+
+| 화면 | 확인한 PR과 커밋 | 데스크탑에서 함께 확인할 항목 |
+| --- | --- | --- |
+| 게임 가이드 | [#419][pr419] `7ccc66c9` · [#425][pr425] `cfd36963` | 영어 자원·시설 필터, 카드 제목·배지·설명, 상세 스크롤 맨 아래 링크와 Outpost 그림의 시설명. 한국어 복원 후 기존 배치 확인. |
+| 오른쪽 메뉴 | [#418][pr418] `45a6f6c3` · [#426][pr426] `39780f74` | 한·영 메뉴 라벨과 단축키, 밝고 어두운 지형 위의 투명 모서리, 버튼을 눌렀을 때 창 열림. |
+
+실제 Unity 화면은 미검증입니다. 각 묶음은 검수가 끝난 PR부터 병합할 수 있습니다. 병합 직전에 최신 `main`의 충돌 상태를 한 번 더 확인합니다.
+
 [pr410]: https://github.com/Nobamb/sub-terra/pull/410
 [pr413]: https://github.com/Nobamb/sub-terra/pull/413
 [pr414]: https://github.com/Nobamb/sub-terra/pull/414
@@ -40,3 +51,5 @@
 [pr419]: https://github.com/Nobamb/sub-terra/pull/419
 [pr420]: https://github.com/Nobamb/sub-terra/pull/420
 [pr421]: https://github.com/Nobamb/sub-terra/pull/421
+[pr425]: https://github.com/Nobamb/sub-terra/pull/425
+[pr426]: https://github.com/Nobamb/sub-terra/pull/426
