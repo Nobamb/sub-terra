@@ -4,6 +4,7 @@ using SubTerra.App.Inventory;
 using SubTerra.App.Core.Data;
 using SubTerra.App.State;
 using SubTerra.Shared;
+using SubTerra.Shared.Localization;
 using UnityEngine;
 
 namespace SubTerra.App.Economy
@@ -163,7 +164,7 @@ namespace SubTerra.App.Economy
             gameState.AddGold(goldGain);
 
             var result = EconomyTransactionResult.OkSell(mineralId, quantity, goldGain,
-                goldBonus > 0 ? "판매 완료  " + EconomyPricing.FormatGoldGain(goldGain, goldBonus) : null);
+                goldBonus > 0 ? LocalizationService.Text("판매 완료  ", "Sale completed  ") + EconomyPricing.FormatGoldGain(goldGain, goldBonus) : null);
             LastResult = result;
             TransactionCompleted?.Invoke(result);
             // 성공 시 자동 저장 요청 1회.
@@ -320,7 +321,7 @@ namespace SubTerra.App.Economy
 
             var primaryId = merged.Count == 1 ? merged[0].Key : string.Empty;
             var result = EconomyTransactionResult.OkSell(primaryId, totalQuantity, goldGain,
-                merged.Count + "종 판매 완료  +" + EconomyPricing.FormatGoldGain(goldGain, (int)bonusTotal));
+                merged.Count + LocalizationService.Text("종 판매 완료  +", " kinds sold  +") + EconomyPricing.FormatGoldGain(goldGain, (int)bonusTotal));
             LastResult = result;
             TransactionCompleted?.Invoke(result);
             AutoSaveRequested?.Invoke(

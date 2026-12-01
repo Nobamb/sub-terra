@@ -128,7 +128,7 @@ namespace SubTerra.App.Inventory
                 ? string.Format(Text("골드 +{0}G", "Gold +{0}G"), acceptedGold)
                 : string.Empty;
             if (acceptedGoldBonus > 0)
-                goldText += string.Format(Text(" (+{0}G 보너스)", " (+{0}G bonus)"), acceptedGoldBonus);
+                goldText += string.Format(Text(" (+{0}G 보너스)", " (+{0}G Bonus)"), acceptedGoldBonus);
             if (string.IsNullOrEmpty(mineralId) || acceptedBase + acceptedBonus <= 0)
             {
                 return goldText;

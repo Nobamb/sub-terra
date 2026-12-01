@@ -25,7 +25,7 @@ namespace SubTerra.App.Editor.DataValidation
         public const string BuildingMenuPrefabPath = "Assets/_Project/Prefabs/UI/BuildingMenu.prefab";
         public const string DisplayName = "완충판";
         public const string Description =
-            "착지 피해를 약 10%로 줄여 주는 발판입니다. 위에 서서 위/아래 방향키로 높이를 조절합니다.";
+            "착지 피해를 10%로 줄여 주는 발판입니다. 위에 서서 위/아래 방향키로 높이를 조절합니다.";
 
         // 원본 256x563 PNG(위쪽이 y=0 기준). 윗면: 위쪽 150행, 기둥 한 조각: x 78~177, 150~291행.
         private const int SourceWidth = 256;

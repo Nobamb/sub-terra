@@ -25,7 +25,7 @@ namespace SubTerra.App.Tests.Integration
             {
                 LocalizationService.SetLanguage(GameLanguage.English);
                 Assert.That(MiningYieldCommit.FormatHudFeedback("mineral.copper", 1, 2, 25, 5),
-                    Is.EqualTo("Copper +1 (+2 extra)  Gold +25G (+5G bonus)"));
+                    Is.EqualTo("Copper +1 (+2 extra)  Gold +25G (+5G Bonus)"));
                 Assert.That(GoldPickupPresentation.FormatMainText(25, 5), Is.EqualTo("+20 G"));
                 Assert.That(GoldPickupPresentation.FormatBonusText(25, 5), Is.EqualTo("Bonus Gold +5 G"));
                 Assert.That(GoldPickupPresentation.FormatBonusText(20, 0), Is.Empty);

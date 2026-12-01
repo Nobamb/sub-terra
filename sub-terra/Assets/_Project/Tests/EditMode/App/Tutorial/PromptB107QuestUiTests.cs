@@ -2,8 +2,10 @@ using System.IO;
 using System.Linq;
 using NUnit.Framework;
 using SubTerra.App.Editor.DataValidation;
+using SubTerra.App.State;
 using SubTerra.App.Tutorial;
 using SubTerra.App.UI.Tutorial;
+using SubTerra.Shared;
 using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -123,6 +125,53 @@ namespace SubTerra.App.Tests.Tutorial
                 Assert.That(image.raycastTarget, Is.False);
             }
             finally { Object.DestroyImmediate(root); }
+        }
+
+        [Test]
+        public void Issue408_QuestThumbnailsSelectArtForAllObjectivesAndFallBackWhenMissing()
+        {
+            var previousGender = PlayerGenderPresentation.Current;
+            var root = new GameObject("GenderedQuestThumbnail", typeof(RectTransform));
+            try
+            {
+                var image = ChildImage(root.transform, "Primary");
+                var view = root.AddComponent<QuestThumbnailView>();
+                var serialized = new SerializedObject(view);
+                serialized.FindProperty("primaryImage").objectReferenceValue = image;
+                serialized.ApplyModifiedPropertiesWithoutUndo();
+                PromptB1072QuestThumbnailBuilder.Configure(view);
+
+                foreach (var objectiveId in DemoObjectiveIds.Ordered)
+                {
+                    var malePath = PromptB1072QuestThumbnailBuilder.PathFor(objectiveId);
+                    var femalePath = "Assets/_Project/Resources/UI/FemaleQuestThumbnails/" + Path.GetFileName(malePath);
+
+                    PlayerGenderPresentation.Set(PlayerGender.Female);
+                    view.Show(objectiveId, true);
+                    Assert.That(AssetDatabase.GetAssetPath(image.sprite), Is.EqualTo(femalePath), objectiveId);
+
+                    PlayerGenderPresentation.Set(PlayerGender.Male);
+                    view.Show(objectiveId, true);
+                    Assert.That(AssetDatabase.GetAssetPath(image.sprite), Is.EqualTo(malePath), objectiveId);
+                }
+
+                const string missingId = "demo.quest.__missing_female_thumbnail_test";
+                serialized.Update();
+                var entries = serialized.FindProperty("entries");
+                var missingEntry = entries.GetArrayElementAtIndex(System.Array.IndexOf(DemoObjectiveIds.Ordered, DemoObjectiveIds.MineCopper));
+                missingEntry.FindPropertyRelative("objectiveId").stringValue = missingId;
+                serialized.ApplyModifiedPropertiesWithoutUndo();
+
+                PlayerGenderPresentation.Set(PlayerGender.Female);
+                view.Show(missingId, true);
+                Assert.That(AssetDatabase.GetAssetPath(image.sprite),
+                    Is.EqualTo(PromptB1072QuestThumbnailBuilder.PathFor(DemoObjectiveIds.MineCopper)));
+            }
+            finally
+            {
+                PlayerGenderPresentation.Set(previousGender);
+                Object.DestroyImmediate(root);
+            }
         }
 
         [Test]

@@ -293,8 +293,8 @@ namespace SubTerra.App.Editor.DataValidation
             return new List<BuildingData>
             {
                 EnsureBuilding("Building_Support_Basic.asset", DataIds.Buildings.SupportBasic, "완충판",
-                    "착지 피해를 약 10%로 줄여 주는 발판입니다. 위에 서서 위/아래 방향키로 높이를 조절합니다.", supportPrefab, 0,
-                    LoadFacilityIcon("support_pillar_mine.png", icon),
+                    PromptB199CushionPadBuilder.Description, supportPrefab, 0,
+                    LoadFacilityIcon(PromptB215CushionPadMenuIconBuilder.IconFileName, icon),
                     new List<ItemCostEntry> { new ItemCostEntry(DataIds.Minerals.Copper, 1) }),
                 EnsureBuilding("Building_Light_Basic.asset", DataIds.Buildings.LightBasic, "조명",
                     "전력이 연결된 지하 구역을 밝힙니다.", prefab, 1,

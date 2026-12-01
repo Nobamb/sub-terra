@@ -8,6 +8,7 @@ using SubTerra.App.Save;
 using SubTerra.App.UI;
 using SubTerra.App.UI.Guide;
 using SubTerra.App.UI.HUD;
+using SubTerra.Shared.Localization;
 using TMPro;
 using UnityEditor;
 using UnityEngine;
@@ -950,6 +951,28 @@ namespace SubTerra.App.Tests.UI
             finally
             {
                 Object.DestroyImmediate(host);
+            }
+        }
+
+        [Test]
+        public void LanguageChange_AfterPopupDestroyedWithoutOnDestroy_DoesNotThrow()
+        {
+            var originalLanguage = LocalizationService.Current;
+            var host = new GameObject("GuideLeakHost", typeof(RectTransform));
+            try
+            {
+                var popup = GameGuidePopupView.Create(host.transform, null);
+                popup.ManualTick = true;
+                popup.Show();
+                Object.DestroyImmediate(host);
+
+                Assert.DoesNotThrow(() => LocalizationService.SetLanguage(
+                    originalLanguage == GameLanguage.English ? GameLanguage.Korean : GameLanguage.English));
+            }
+            finally
+            {
+                LocalizationService.SetLanguage(originalLanguage);
+                if (host != null) Object.DestroyImmediate(host);
             }
         }
 
