@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 using SubTerra.App.Drone;
+using SubTerra.Shared.Localization;
 
 namespace SubTerra.App.UI.Drone
 {
@@ -12,8 +13,8 @@ namespace SubTerra.App.UI.Drone
     /// </summary>
     public static class DroneReasonDisplayFormatter
     {
-        public const string ActionPrefix = "AI 추천 // ";
-        public const string EmptyReasons = "추가 위험 근거 없음";
+        public static string ActionPrefix => LocalizationService.Get("drone.action.prefix", "AI 추천 // ");
+        public static string EmptyReasons => LocalizationService.Get("drone.reason.empty", "추가 위험 근거 없음");
         public const string ValueSeparator = " · ";
 
         public static string FormatAction(DroneAction action)
@@ -96,7 +97,10 @@ namespace SubTerra.App.UI.Drone
                 case "risk":
                     return Percent(value);
                 case "ratio":
-                    return "무결성 " + Percent(value);
+                    return string.Format(
+                        CultureInfo.InvariantCulture,
+                        LocalizationService.Get("drone.reason.integrity", "무결성 {0}"),
+                        Percent(value));
                 case "gold":
                     return Math.Round(value, MidpointRounding.AwayFromZero)
                         .ToString("0", CultureInfo.InvariantCulture) + "G";

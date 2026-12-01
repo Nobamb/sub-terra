@@ -177,6 +177,35 @@ namespace SubTerra.Shared.Localization
                 "Press Esc or use the X button in the upper right.");
             Add("dialogue.drone.oxygen.warning", "산소가 부족합니다. 위로 올라가거나 긴급 탈출(구출 요청)을 쓰세요.",
                 "Low oxygen. Climb higher or select Request Rescue.");
+            // 드론 분석 창(추천 행동·근거 줄).
+            Add("drone.action.prefix", "AI 추천 // ", "AI Recommends // ");
+            Add("drone.action.return_to_base", "기지로 귀환", "Return to base");
+            Add("drone.action.install_support", "완충판 설치", "Install cushion plate");
+            Add("drone.action.leave_gas_zone", "가스 구역 이탈", "Leave gas zone");
+            Add("drone.action.mine_nearby_mineral", "인근 광물 채굴", "Mine nearby mineral");
+            Add("drone.action.build_outpost", "전진기지 설치", "Build outpost");
+            Add("drone.action.recharge", "충전", "Recharge");
+            Add("drone.action.continue_descending", "하강 계속", "Keep descending");
+            Add("drone.reason.empty", "추가 위험 근거 없음", "No additional risk factors");
+            Add("drone.reason.integrity", "무결성 {0}", "Integrity {0}");
+            Add("drone.reason.gas_risk", "가스 위험 {0}", "Gas risk {0}");
+            Add("drone.reason.structural", "주변을 살피고 안전한 쪽으로 이동하세요.", "Check your surroundings and move to safety.");
+            Add("drone.reason.energy", "현재 전력 {0}, 귀환 예상 {1}", "Power {0}, estimated return cost {1}");
+            Add("drone.reason.energy_no_path", "현재 전력 {0}, 귀환 예상 {1}, 귀환 경로 없음",
+                "Power {0}, estimated return cost {1}, no return path");
+            Add("drone.reason.base_nearby", "가장 가까운 기지 {0}m", "Nearest base {0}m");
+            Add("drone.reason.valuable_cargo", "미정산 가치 {0}", "Unsettled value {0}");
+            Add("drone.reason.inventory_full", "화물 {0}/{1}", "Cargo {0}/{1}");
+            Add("drone.reason.rare_signal", "희귀 신호 / 엔진 연료 후보", "Rare signal / engine fuel candidate");
+            Add("drone.reason.nearby_mineral", "인근 광물 {0}", "Nearby mineral {0}");
+            Add("drone.reason.outpost_gap", "심도 {0}, 기지 거리 {1}m", "Depth {0}, base distance {1}m");
+            Add("drone.reason.no_return_path", "현재 귀환 경로를 사용할 수 없습니다.", "The return path is currently unavailable.");
+            Add("drone.reason.context_incomplete", "핵심 안전 상태가 불완전해 추가 탐사를 보류합니다.",
+                "Key safety data is incomplete, so further exploration is on hold.");
+            Add("drone.reason.depth", "현재 심도 {0}", "Current depth {0}");
+            Add("drone.reason.no_immediate_risk", "확인된 즉시 위험 없음", "No immediate risk detected");
+            Add("drone.reason.context_unavailable", "드론 상태를 확인할 수 없어 추가 탐사를 보류합니다.",
+                "Drone status is unavailable, so further exploration is on hold.");
             Add("mine_reset.timed.title", "탐사 시간 종료", "Exploration Time Over");
             Add(
                 "mine_reset.timed.highlight",

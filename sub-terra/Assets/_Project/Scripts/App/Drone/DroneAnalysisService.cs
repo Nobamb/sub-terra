@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using SubTerra.App.Core.Data;
 using SubTerra.Shared;
+using SubTerra.Shared.Localization;
 
 namespace SubTerra.App.Drone
 {
@@ -77,7 +78,7 @@ namespace SubTerra.App.Drone
                     + (gasCritical ? settings.CriticalRiskBonus : 0);
                 builders[DroneAction.LeaveGasZone].Add(
                     "gas_risk",
-                    "가스 위험 " + Format(context.gasRisk),
+                    L("drone.reason.gas_risk", "가스 위험 {0}", Format(context.gasRisk)),
                     context.gasRisk,
                     "risk",
                     score,
@@ -99,13 +100,12 @@ namespace SubTerra.App.Drone
 
             if (lowEnergy)
             {
-                var message = "현재 전력 " + context.currentEnergy
-                    + ", 귀환 예상 " + context.returnEnergyEstimate;
                 if (context.returnPathAvailable)
                 {
                     builders[DroneAction.ReturnToBase].Add(
                         "low_energy",
-                        message,
+                        L("drone.reason.energy", "현재 전력 {0}, 귀환 예상 {1}",
+                            context.currentEnergy, context.returnEnergyEstimate),
                         context.currentEnergy,
                         "energy",
                         settings.LowEnergyReturnScore,
@@ -115,7 +115,8 @@ namespace SubTerra.App.Drone
                 {
                     builders[DroneAction.BuildOutpost].Add(
                         "return_path_unavailable",
-                        message + ", 귀환 경로 없음",
+                        L("drone.reason.energy_no_path", "현재 전력 {0}, 귀환 예상 {1}, 귀환 경로 없음",
+                            context.currentEnergy, context.returnEnergyEstimate),
                         context.currentEnergy,
                         "energy",
                         settings.LowEnergyReturnScore,
@@ -127,7 +128,7 @@ namespace SubTerra.App.Drone
                 {
                     builders[DroneAction.Recharge].Add(
                         "base_nearby",
-                        "가장 가까운 기지 " + Format(context.nearestBaseDistance) + "m",
+                        L("drone.reason.base_nearby", "가장 가까운 기지 {0}m", Format(context.nearestBaseDistance)),
                         context.nearestBaseDistance,
                         "m",
                         settings.RechargeScore,
@@ -141,7 +142,7 @@ namespace SubTerra.App.Drone
             {
                 builders[DroneAction.ReturnToBase].Add(
                     "valuable_cargo",
-                    "미정산 가치 " + context.unsettledCargoValue,
+                    L("drone.reason.valuable_cargo", "미정산 가치 {0}", context.unsettledCargoValue),
                     context.unsettledCargoValue,
                     "gold",
                     settings.CargoReturnScore,
@@ -152,8 +153,8 @@ namespace SubTerra.App.Drone
             {
                 builders[DroneAction.ReturnToBase].Add(
                     "inventory_full",
-                    "화물 " + Format(context.cargoWeight)
-                        + "/" + Format(context.maxCargoWeight),
+                    L("drone.reason.inventory_full", "화물 {0}/{1}",
+                        Format(context.cargoWeight), Format(context.maxCargoWeight)),
                     context.cargoWeight,
                     "weight",
                     settings.CargoReturnScore,
@@ -164,7 +165,7 @@ namespace SubTerra.App.Drone
             {
                 builders[DroneAction.MineNearbyMineral].Add(
                     "rare_signal",
-                    "희귀 신호 / 엔진 연료 후보",
+                    L("drone.reason.rare_signal", "희귀 신호 / 엔진 연료 후보"),
                     1,
                     "detected",
                     settings.LithiumScore + 5,
@@ -174,7 +175,7 @@ namespace SubTerra.App.Drone
             {
                 builders[DroneAction.MineNearbyMineral].Add(
                     "nearby_lithium",
-                    "인근 광물 " + DataIds.Minerals.Lithium,
+                    L("drone.reason.nearby_mineral", "인근 광물 {0}", DataIds.Minerals.Lithium),
                     1,
                     "detected",
                     settings.LithiumScore,
@@ -188,8 +189,8 @@ namespace SubTerra.App.Drone
             {
                 builders[DroneAction.BuildOutpost].Add(
                     "outpost_gap",
-                    "심도 " + context.depth + ", 기지 거리 "
-                        + Format(context.nearestBaseDistance) + "m",
+                    L("drone.reason.outpost_gap", "심도 {0}, 기지 거리 {1}m",
+                        context.depth, Format(context.nearestBaseDistance)),
                     context.nearestBaseDistance,
                     "m",
                     settings.OutpostScore,
@@ -200,7 +201,7 @@ namespace SubTerra.App.Drone
             {
                 builders[DroneAction.BuildOutpost].Add(
                     "return_path_unavailable",
-                    "현재 귀환 경로를 사용할 수 없습니다.",
+                    L("drone.reason.no_return_path", "현재 귀환 경로를 사용할 수 없습니다."),
                     double.NaN,
                     string.Empty,
                     settings.OutpostScore,
@@ -213,7 +214,7 @@ namespace SubTerra.App.Drone
                 var hasKnownImmediateRisk = gasWarning || structuralWarning || lowEnergy;
                 builders[DroneAction.ReturnToBase].Add(
                     "context_incomplete",
-                    "핵심 안전 상태가 불완전해 추가 탐사를 보류합니다.",
+                    L("drone.reason.context_incomplete", "핵심 안전 상태가 불완전해 추가 탐사를 보류합니다."),
                     double.NaN,
                     string.Empty,
                     0,
@@ -227,7 +228,9 @@ namespace SubTerra.App.Drone
             {
                 builders[DroneAction.ContinueDescending].Add(
                     "exploration_safe",
-                    hasDepth ? "현재 심도 " + context.depth : "확인된 즉시 위험 없음",
+                    hasDepth
+                        ? L("drone.reason.depth", "현재 심도 {0}", context.depth)
+                        : L("drone.reason.no_immediate_risk", "확인된 즉시 위험 없음"),
                     hasDepth ? context.depth : double.NaN,
                     hasDepth ? "depth" : string.Empty,
                     settings.DescendScore,
@@ -253,7 +256,7 @@ namespace SubTerra.App.Drone
         {
             var reason = new DroneReason(
                 "context_unavailable",
-                "드론 상태를 확인할 수 없어 추가 탐사를 보류합니다.",
+                L("drone.reason.context_unavailable", "드론 상태를 확인할 수 없어 추가 탐사를 보류합니다."),
                 double.NaN,
                 string.Empty,
                 0);
@@ -498,7 +501,16 @@ namespace SubTerra.App.Drone
             return guidance;
         }
 
-        private const string StructuralGuidance = "주변을 살피고 안전한 쪽으로 이동하세요.";
+        private static string StructuralGuidance =>
+            L("drone.reason.structural", "주변을 살피고 안전한 쪽으로 이동하세요.");
+
+        private static string L(string key, string korean, params object[] args)
+        {
+            var text = LocalizationService.Get(key, korean);
+            return args == null || args.Length == 0
+                ? text
+                : string.Format(CultureInfo.InvariantCulture, text, args);
+        }
 
         private static bool HasReason(DroneActionScore candidate, string reasonId)
         {
@@ -554,19 +566,19 @@ namespace SubTerra.App.Drone
             switch (action)
             {
                 case DroneAction.ReturnToBase:
-                    return "기지로 귀환";
+                    return L("drone.action.return_to_base", "기지로 귀환");
                 case DroneAction.InstallSupport:
-                    return "완충판 설치";
+                    return L("drone.action.install_support", "완충판 설치");
                 case DroneAction.LeaveGasZone:
-                    return "가스 구역 이탈";
+                    return L("drone.action.leave_gas_zone", "가스 구역 이탈");
                 case DroneAction.MineNearbyMineral:
-                    return "인근 광물 채굴";
+                    return L("drone.action.mine_nearby_mineral", "인근 광물 채굴");
                 case DroneAction.BuildOutpost:
-                    return "전진기지 설치";
+                    return L("drone.action.build_outpost", "전진기지 설치");
                 case DroneAction.Recharge:
-                    return "충전";
+                    return L("drone.action.recharge", "충전");
                 default:
-                    return "하강 계속";
+                    return L("drone.action.continue_descending", "하강 계속");
             }
         }
 
