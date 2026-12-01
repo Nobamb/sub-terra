@@ -13,13 +13,13 @@ namespace SubTerra.App.UI.Drone
     /// </summary>
     public static class DroneReasonDisplayFormatter
     {
-        public static string ActionPrefix => LocalizationService.Get("drone.action.prefix", "AI 추천 // ");
-        public static string EmptyReasons => LocalizationService.Get("drone.reason.empty", "추가 위험 근거 없음");
+        public const string ActionPrefix = "AI 추천 // ";
+        public const string EmptyReasons = "추가 위험 근거 없음";
         public const string ValueSeparator = " · ";
 
         public static string FormatAction(DroneAction action)
         {
-            return ActionPrefix + DroneAnalysisService.FormatAction(action);
+            return LocalizationService.Text(ActionPrefix, "AI Advice // ") + DroneAnalysisService.FormatAction(action);
         }
 
         /// <summary>근거 줄 목록. 근거가 없으면 안내 한 줄.</summary>
@@ -36,7 +36,7 @@ namespace SubTerra.App.UI.Drone
 
             if (lines.Count == 0)
             {
-                lines.Add(EmptyReasons);
+                lines.Add(LocalizationService.Text(EmptyReasons, "No additional risks detected."));
             }
 
             return lines;
@@ -97,10 +97,7 @@ namespace SubTerra.App.UI.Drone
                 case "risk":
                     return Percent(value);
                 case "ratio":
-                    return string.Format(
-                        CultureInfo.InvariantCulture,
-                        LocalizationService.Get("drone.reason.integrity", "무결성 {0}"),
-                        Percent(value));
+                    return LocalizationService.Text("무결성 ", "Integrity ") + Percent(value);
                 case "gold":
                     return Math.Round(value, MidpointRounding.AwayFromZero)
                         .ToString("0", CultureInfo.InvariantCulture) + "G";

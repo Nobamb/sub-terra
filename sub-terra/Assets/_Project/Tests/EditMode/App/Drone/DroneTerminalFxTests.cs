@@ -462,9 +462,9 @@ namespace SubTerra.App.Tests.Drone
                 var analysis = new DroneAnalysisService(settings).Analyze(SafeContext());
                 Assert.That(analysis.RecommendedAction, Is.EqualTo(DroneAction.ContinueDescending));
                 Assert.That(DroneReasonDisplayFormatter.FormatAction(analysis.RecommendedAction),
-                    Is.EqualTo("AI Recommends // Keep descending"));
+                    Is.EqualTo("AI Advice // Continue Descending"));
                 var lines = DroneReasonDisplayFormatter.FormatReasonLines(analysis.Recommendation.Reasons);
-                Assert.That(DroneReasonDisplayFormatter.JoinLines(lines), Does.Contain("Current depth 10"));
+                Assert.That(DroneReasonDisplayFormatter.JoinLines(lines), Does.Contain("Current depth: 10"));
 
                 LocalizationService.SetLanguage(GameLanguage.Korean);
                 Assert.That(DroneReasonDisplayFormatter.FormatAction(DroneAction.ContinueDescending),

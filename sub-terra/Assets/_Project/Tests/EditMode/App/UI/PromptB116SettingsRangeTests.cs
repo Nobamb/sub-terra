@@ -1,6 +1,11 @@
+using System.Reflection;
 using NUnit.Framework;
 using SubTerra.App.UI.MainMenu;
+using SubTerra.App.UI.SurfaceBase;
 using SubTerra.Shared.Localization;
+using TMPro;
+using UnityEditor;
+using UnityEngine;
 
 namespace SubTerra.App.Tests.UI
 {
@@ -103,6 +108,98 @@ namespace SubTerra.App.Tests.UI
             {
                 LocalizationService.SetLanguage(previous);
             }
+        }
+
+        [Test]
+        public void FrameRateLabels_EnglishUnlimited()
+        {
+            var previous = LocalizationService.Current;
+            LocalizationService.SetLanguage(GameLanguage.English);
+            try
+            {
+                var labels = FrameRatePresets.BuildOptionLabels();
+                Assert.That(labels[8], Is.EqualTo("Unlimited"));
+            }
+            finally
+            {
+                LocalizationService.SetLanguage(previous);
+            }
+        }
+
+        [Test]
+        public void ApplyOptionLabels_RewritesStaleKoreanUnlimited()
+        {
+            var previous = LocalizationService.Current;
+            var dropdownObject = new GameObject("frame-dropdown");
+            try
+            {
+                LocalizationService.SetLanguage(GameLanguage.Korean);
+                var dropdown = dropdownObject.AddComponent<TMP_Dropdown>();
+                dropdown.AddOptions(FrameRatePresets.BuildOptionLabels());
+                Assert.That(dropdown.options[8].text, Is.EqualTo("제한없음"));
+
+                LocalizationService.SetLanguage(GameLanguage.English);
+                FrameRatePresets.ApplyOptionLabels(dropdown);
+                Assert.That(dropdown.options[8].text, Is.EqualTo("Unlimited"));
+            }
+            finally
+            {
+                Object.DestroyImmediate(dropdownObject);
+                LocalizationService.SetLanguage(previous);
+            }
+        }
+
+        [TestCase("Assets/_Project/Prefabs/UI/MainMenuPanel.prefab")]
+        [TestCase("Assets/_Project/Prefabs/UI/SurfaceBasePanel.prefab")]
+        public void EnglishLanguageDropdown_RewritesUnlimited(string path)
+        {
+            var previous = LocalizationService.Current;
+            LocalizationService.SetLanguage(GameLanguage.Korean);
+            var instance = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(path));
+            try
+            {
+                var main = instance.GetComponent<MainMenuView>();
+                var surface = instance.GetComponent<SurfaceBaseView>();
+                var view = main != null ? (Component)main : surface;
+                view.GetType().GetMethod("OnEnable", BindingFlags.Instance | BindingFlags.NonPublic)
+                    .Invoke(view, null);
+
+                var draft = SettingsValues.CreateDefaults();
+                if (main != null)
+                {
+                    main.SetSettingsDraft(draft);
+                }
+                else
+                {
+                    surface.SetSettingsDraft(draft);
+                }
+
+                var frame = FindDropdown(instance.transform, "FrameRateDropdown");
+                Assert.That(frame.options[frame.options.Count - 1].text, Is.EqualTo("제한없음"));
+
+                var language = FindDropdown(instance.transform, "LanguageDropdown");
+                language.value = 1;
+                Assert.That(frame.options[frame.options.Count - 1].text, Is.EqualTo("Unlimited"));
+            }
+            finally
+            {
+                Object.DestroyImmediate(instance);
+                LocalizationService.SetLanguage(previous);
+            }
+        }
+
+        private static TMP_Dropdown FindDropdown(Transform root, string name)
+        {
+            var dropdowns = root.GetComponentsInChildren<TMP_Dropdown>(true);
+            for (var i = 0; i < dropdowns.Length; i++)
+            {
+                if (dropdowns[i].name == name)
+                {
+                    return dropdowns[i];
+                }
+            }
+
+            return null;
         }
 
         [Test]

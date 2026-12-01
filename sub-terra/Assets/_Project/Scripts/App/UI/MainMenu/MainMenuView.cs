@@ -112,11 +112,11 @@ namespace SubTerra.App.UI.MainMenu
 
         private void OnEnable()
         {
+            actionButtonHighlightPending = true;
             slotNoise = GetComponent<EmptySlotNoiseAudio>();
             if (slotNoise == null) slotNoise = gameObject.AddComponent<EmptySlotNoiseAudio>();
             RefreshLayout();
-            var settingsLabel = settingsButton != null ? settingsButton.GetComponentInChildren<TMP_Text>(true) : null;
-            if (settingsLabel != null) settingsLabel.text = "설정(esc)";
+            RefreshMenuLabels();
             WireSlot(0, SelectSlot1);
             WireSlot(1, SelectSlot2);
             WireSlot(2, SelectSlot3);
@@ -285,8 +285,7 @@ namespace SubTerra.App.UI.MainMenu
 
             if (visible && deleteMessageText != null)
             {
-                deleteMessageText.text = SaveSlotCardFormatter.Title(slotId)
-                    + "을 삭제할까요?\n<size=85%><color=#E6A23C>되돌릴 수 없습니다.</color></size>";
+                RefreshDeleteMessage(slotId);
             }
         }
 
@@ -312,7 +311,8 @@ namespace SubTerra.App.UI.MainMenu
         public int CurrentSelectedSlotId => currentSelectedSlotId;
 
         // 104-4번: 세이브 슬롯 외 이어하기/새게임/설정/종료 좌우 키 포커스. -1이면 아직 없음.
-        private int actionButtonIndex = -1;
+        private int actionButtonIndex = 0;
+        private bool actionButtonHighlightPending;
         public int CurrentActionButtonIndex => actionButtonIndex;
 
         public void SetSelectedSlot(int slotId, bool canContinue, string message)
@@ -347,6 +347,80 @@ namespace SubTerra.App.UI.MainMenu
             {
                 text.text = label;
                 text.alpha = enabled ? 1f : 0.4f;
+                var icon = continueButton.transform.Find("Icon") as RectTransform;
+                if (icon != null) ApplyPrimaryActionLayout((RectTransform)continueButton.transform, text, icon);
+            }
+        }
+
+        public const float PrimaryActionIconSize = 70f;
+        public const float PrimaryActionIconGap = 20f;
+
+        public static void ApplyPrimaryActionLayout(RectTransform button, TMP_Text label, RectTransform icon)
+        {
+            const float labelPadding = 16f;
+            var maxTextWidth = Mathf.Max(1f, button.rect.width - PrimaryActionIconSize
+                - PrimaryActionIconGap - labelPadding * 2f);
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+            label.overflowMode = TextOverflowModes.Ellipsis;
+            var textWidth = Mathf.Min(label.GetPreferredValues(label.text).x, maxTextWidth);
+            var left = -(PrimaryActionIconSize + PrimaryActionIconGap + textWidth) * 0.5f;
+            var center = new Vector2(0.5f, 0.5f);
+
+            icon.anchorMin = icon.anchorMax = icon.pivot = center;
+            icon.sizeDelta = new Vector2(PrimaryActionIconSize, PrimaryActionIconSize);
+            icon.anchoredPosition = new Vector2(left + PrimaryActionIconSize * 0.5f, -2f);
+
+            var textRect = label.rectTransform;
+            textRect.anchorMin = textRect.anchorMax = textRect.pivot = center;
+            textRect.sizeDelta = new Vector2(textWidth + labelPadding, button.rect.height - 8f);
+            textRect.anchoredPosition = new Vector2(left + PrimaryActionIconSize
+                + PrimaryActionIconGap + textWidth * 0.5f, -4f);
+        }
+
+        public void RefreshMenuLabels()
+        {
+            SetButtonLabel(newGameButton, "main_menu.new_game");
+            SetButtonLabel(settingsButton, "main_menu.settings");
+            SetButtonLabel(quitButton, "main_menu.quit");
+            SetButtonLabel(overwriteConfirmButton, "main_menu.confirm");
+            SetButtonLabel(overwriteCancelButton, "settings.cancel");
+            SetButtonLabel(deleteConfirmButton, "main_menu.delete");
+            SetButtonLabel(deleteCancelButton, "settings.cancel");
+            SetNamedLabel(overwriteConfirmRoot, "OverwriteTitle", "main_menu.overwrite_title");
+            SetNamedLabel(deleteConfirmRoot, "DeleteTitle", "main_menu.delete_title");
+            if (IsOverwriteConfirmVisible && overwriteMessageText != null)
+                RefreshOverwriteMessage(currentSelectedSlotId);
+            if (IsDeleteConfirmVisible && deleteMessageText != null)
+                RefreshDeleteMessage(currentSelectedSlotId);
+        }
+
+        private void RefreshDeleteMessage(int slotId)
+        {
+            deleteMessageText.text = string.Format(LocalizationService.Get("main_menu.delete_question"),
+                SaveSlotCardFormatter.Title(slotId))
+                + "\n<size=85%><color=#E6A23C>" + LocalizationService.Get("main_menu.delete_warning") + "</color></size>";
+        }
+
+        private void RefreshOverwriteMessage(int slotId)
+        {
+            overwriteMessageText.text = string.Format(LocalizationService.Get("main_menu.overwrite_question"), slotId);
+        }
+
+        private static void SetButtonLabel(Button button, string key)
+        {
+            if (button == null) return;
+            var label = button.GetComponentInChildren<TMP_Text>(true);
+            if (label != null) label.text = LocalizationService.Get(key);
+        }
+
+        private static void SetNamedLabel(GameObject root, string name, string key)
+        {
+            if (root == null) return;
+            foreach (var label in root.GetComponentsInChildren<TMP_Text>(true))
+            {
+                if (label.name != name) continue;
+                label.text = LocalizationService.Get(key);
+                return;
             }
         }
 
@@ -371,22 +445,16 @@ namespace SubTerra.App.UI.MainMenu
         public void NavigateActionButton(int direction)
         {
             if (direction == 0) return;
-            int count = 4;
-            if (actionButtonIndex < 0)
-            {
-                actionButtonIndex = direction > 0 ? 0 : count - 1;
-            }
-            else
-            {
-                actionButtonIndex = (actionButtonIndex + (direction > 0 ? 1 : -1) + count) % count;
-            }
+            const int count = 4;
+            actionButtonIndex = (actionButtonIndex + (direction > 0 ? 1 : -1) + count) % count;
 
             RefreshActionButtonHighlight();
         }
 
-        /// <summary>좌우 키로 활성화된 액션 버튼을 스페이스/엔터와 동일하게 실행한다.</summary>
+        /// <summary>현재 선택된 액션 버튼을 스페이스/엔터와 동일하게 실행한다.</summary>
         public void ActivateFocusedActionButton()
         {
+            if (BlocksMenuKeyboard) return;
             var button = GetActionButton(actionButtonIndex);
             if (button == null || !button.interactable) return;
             button.onClick.Invoke();
@@ -435,6 +503,9 @@ namespace SubTerra.App.UI.MainMenu
             || IsOverwriteConfirmVisible
             || IsDeleteConfirmVisible
             || IsMinerSelectOpen;
+
+        private bool BlocksMenuKeyboard =>
+            UiPauseGate.IsDebugTerminalOpen || IsAnyModalOpen || (intro != null && intro.BlocksInput);
 
         public MinerSelectPanel MinerSelect => minerSelect;
         public bool IsMinerSelectOpen => minerSelect != null && minerSelect.IsOpen;
@@ -548,11 +619,16 @@ namespace SubTerra.App.UI.MainMenu
 
         private void HandleKeyboardNavigation()
         {
-            if (UiPauseGate.IsDebugTerminalOpen) return;
             // 설정 창·덮어쓰기/삭제 확인창이 열려 있거나 부팅·전환 연출 중이면 슬롯/액션 키보드 탐색을 차단한다.
-            if (IsAnyModalOpen || (intro != null && intro.BlocksInput))
+            if (BlocksMenuKeyboard)
             {
                 return;
+            }
+
+            if (actionButtonHighlightPending)
+            {
+                RefreshActionButtonHighlight();
+                actionButtonHighlightPending = false;
             }
 
             var keyboard = Keyboard.current;
@@ -620,8 +696,7 @@ namespace SubTerra.App.UI.MainMenu
 
             if (visible && overwriteMessageText != null)
             {
-                overwriteMessageText.text =
-                    "슬롯 " + slotId + " 세이브를 덮어쓰시겠습니까?";
+                RefreshOverwriteMessage(slotId);
             }
         }
 
@@ -706,7 +781,7 @@ namespace SubTerra.App.UI.MainMenu
             SyncResolutionDropdown();
             SyncLanguageDropdown();
             SyncFrameRateDropdown();
-            RefreshSettingsLabels(values.MasterVolume);
+            RefreshSettingsLanguagePreview(values.MasterVolume);
         }
 
         public void SetVersionLabel(string version)
@@ -808,6 +883,13 @@ namespace SubTerra.App.UI.MainMenu
 
         private void RefreshSettingsLabels(float volume)
         {
+            SetNamedLabel(settingsRoot, "SettingsTitle", "settings.title");
+            SetButtonLabel(settingsApplyButton, "settings.apply");
+            SetButtonLabel(settingsCancelButton, "settings.cancel");
+            SetButtonLabel(settingsDefaultsButton, "settings.defaults");
+            SetAutomaticOptionLabel(resolutionDropdown, "settings.resolution.auto");
+            FrameRatePresets.ApplyOptionLabels(frameRateDropdown);
+
             if (masterVolumeLabel != null)
             {
                 masterVolumeLabel.text = SettingsMenuSkin.FormatVolume(settingsRoot, volume);
@@ -861,6 +943,18 @@ namespace SubTerra.App.UI.MainMenu
                     "settings.bgm_hint",
                     "배경음은 배경음 슬라이더로 조절됩니다.");
             }
+        }
+
+        private static void SetAutomaticOptionLabel(TMP_Dropdown dropdown, string key)
+        {
+            if (dropdown == null || dropdown.options.Count == 0) return;
+            dropdown.options[0].text = LocalizationService.Get(key);
+            dropdown.RefreshShownValue();
+        }
+
+        private void RefreshSettingsLanguagePreview(float volume)
+        {
+            LocalizationService.PreviewLanguage(draftLanguageCode, () => RefreshSettingsLabels(volume));
         }
 
         private void SyncResolutionDropdown()
@@ -941,12 +1035,7 @@ namespace SubTerra.App.UI.MainMenu
                 return;
             }
 
-            if (frameRateDropdown.options == null
-                || frameRateDropdown.options.Count != FrameRatePresets.All.Length)
-            {
-                frameRateDropdown.ClearOptions();
-                frameRateDropdown.AddOptions(FrameRatePresets.BuildOptionLabels());
-            }
+            FrameRatePresets.ApplyOptionLabels(frameRateDropdown);
         }
 
         private void OnResolutionDropdownChanged(int index)
@@ -973,11 +1062,7 @@ namespace SubTerra.App.UI.MainMenu
             draftLanguageCode = index == 1
                 ? GameLanguageCodes.English
                 : GameLanguageCodes.Korean;
-            var previous = LocalizationService.Current;
-            LocalizationService.SetLanguageCode(draftLanguageCode);
-            float volume = masterVolumeSlider != null ? masterVolumeSlider.value : 0.5f;
-            RefreshSettingsLabels(volume);
-            LocalizationService.SetLanguage(previous);
+            RefreshSettingsLanguagePreview(masterVolumeSlider != null ? masterVolumeSlider.value : 0.5f);
         }
 
         private void OnFrameRateDropdownChanged(int index)
@@ -987,7 +1072,11 @@ namespace SubTerra.App.UI.MainMenu
 
         private void OnMasterVolumeChanged(float value)
         {
-            if (masterVolumeLabel != null)
+            if (LocalizationService.Current != GameLanguageCodes.FromCode(draftLanguageCode))
+            {
+                RefreshSettingsLanguagePreview(value);
+            }
+            else if (masterVolumeLabel != null)
             {
                 masterVolumeLabel.text = SettingsMenuSkin.FormatVolume(settingsRoot, value);
             }
@@ -1082,11 +1171,7 @@ namespace SubTerra.App.UI.MainMenu
                 ? GameLanguageCodes.Korean
                 : GameLanguageCodes.English;
             // 라벨 미리보기는 선택 언어 기준으로 갱신(적용 전 미리보기).
-            var previous = LocalizationService.Current;
-            LocalizationService.SetLanguageCode(draftLanguageCode);
-            float volume = masterVolumeSlider != null ? masterVolumeSlider.value : 0.5f;
-            RefreshSettingsLabels(volume);
-            LocalizationService.SetLanguage(previous);
+            RefreshSettingsLanguagePreview(masterVolumeSlider != null ? masterVolumeSlider.value : 0.5f);
         }
 
         private void WireSlot(int index, UnityEngine.Events.UnityAction action)
