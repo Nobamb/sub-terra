@@ -2,7 +2,7 @@ using SubTerra.App.Core.Data;
 using SubTerra.App.Economy;
 using SubTerra.App.State;
 using SubTerra.Shared;
-using SubTerra.Shared.Localization;
+using static SubTerra.Shared.Localization.LocalizationService;
 
 namespace SubTerra.App.Inventory
 {
@@ -124,8 +124,11 @@ namespace SubTerra.App.Inventory
             int acceptedBonus,
             int acceptedGold = 0, int acceptedGoldBonus = 0)
         {
-            string goldText = acceptedGold > 0 ? LocalizationService.Text("골드 +", "Gold +") + acceptedGold + "G" : string.Empty;
-            if (acceptedGoldBonus > 0) goldText += " (+" + acceptedGoldBonus + LocalizationService.Text("G 보너스)", "G Bonus)");
+            string goldText = acceptedGold > 0
+                ? string.Format(Text("골드 +{0}G", "Gold +{0}G"), acceptedGold)
+                : string.Empty;
+            if (acceptedGoldBonus > 0)
+                goldText += string.Format(Text(" (+{0}G 보너스)", " (+{0}G Bonus)"), acceptedGoldBonus);
             if (string.IsNullOrEmpty(mineralId) || acceptedBase + acceptedBonus <= 0)
             {
                 return goldText;
@@ -135,7 +138,8 @@ namespace SubTerra.App.Inventory
             var name = ItemDisplayNames.LocalizedMineral(mineralId);
             if (acceptedBonus > 0)
             {
-                return name + " +" + acceptedBase + " (+" + acceptedBonus + LocalizationService.Text(" 수확)", " harvest)") + suffix;
+                return string.Format(Text("{0} +{1} (+{2} 수확)", "{0} +{1} (+{2} extra)"),
+                    name, acceptedBase, acceptedBonus) + suffix;
             }
 
             return name + " +" + acceptedBase + suffix;
