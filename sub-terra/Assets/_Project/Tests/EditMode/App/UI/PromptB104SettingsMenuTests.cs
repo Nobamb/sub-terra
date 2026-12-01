@@ -236,17 +236,46 @@ namespace SubTerra.App.Tests.UI
                 view.QuitClicked += () => quits++;
                 Invoke(view, "OnEnable");
 
-                Assert.That(view.CurrentActionButtonIndex, Is.EqualTo(-1));
-                view.NavigateActionButton(1);
                 Assert.That(view.CurrentActionButtonIndex, Is.EqualTo(0));
+                var intro = instance.GetComponent<MainMenuIntroDirector>();
+                var booting = typeof(MainMenuIntroDirector).GetField("booting", BindingFlags.Instance | BindingFlags.NonPublic);
+                booting.SetValue(intro, true);
+                Invoke(view, "HandleKeyboardNavigation");
+                view.ActivateFocusedActionButton();
+                Assert.That(continues, Is.Zero, "부팅 중 시작 차단");
+                booting.SetValue(intro, false);
+
+                Invoke(view, "HandleKeyboardNavigation");
                 Assert.That(content.Find("ContinueButton").GetComponent<SurfaceBaseButtonFeedback>().IsHighlighted, Is.True);
                 Assert.That(content.Find("NewGameButton").GetComponent<SurfaceBaseButtonFeedback>().IsHighlighted, Is.False);
+                view.ActivateFocusedActionButton();
+                Assert.That(continues, Is.EqualTo(1), "방향키 없이 이어하기 실행");
 
+                view.NavigateActionButton(-1);
+                Assert.That(view.CurrentActionButtonIndex, Is.EqualTo(3), "첫 왼쪽 입력은 종료");
                 view.NavigateActionButton(1);
-                Assert.That(view.CurrentActionButtonIndex, Is.EqualTo(1));
+                view.NavigateActionButton(1);
+                Assert.That(view.CurrentActionButtonIndex, Is.EqualTo(1), "이어하기에서 오른쪽은 새 게임");
+                view.SetSelectedSlot(2, true, string.Empty);
+                Assert.That(view.CurrentActionButtonIndex, Is.EqualTo(1), "슬롯을 바꿔도 현재 버튼 유지");
                 view.ActivateFocusedActionButton();
                 Assert.That(news, Is.EqualTo(1));
-                Assert.That(continues, Is.EqualTo(0));
+                Assert.That(continues, Is.EqualTo(1));
+
+                var settingsPanel = instance.transform.Find("SettingsPanel").gameObject;
+                settingsPanel.SetActive(true);
+                view.ActivateFocusedActionButton();
+                Assert.That(news, Is.EqualTo(1), "설정이 열린 동안 시작 차단");
+                settingsPanel.SetActive(false);
+                Assert.That(view.CurrentActionButtonIndex, Is.EqualTo(1), "설정을 닫아도 현재 버튼 유지");
+
+                view.SetOverwriteConfirmVisible(true, 2);
+                view.ActivateFocusedActionButton();
+                view.SetOverwriteConfirmVisible(false, 2);
+                view.SetDeleteConfirmVisible(true, 2);
+                view.ActivateFocusedActionButton();
+                view.SetDeleteConfirmVisible(false, 2);
+                Assert.That(news, Is.EqualTo(1), "덮어쓰기·삭제 확인창에서 시작 차단");
 
                 view.NavigateActionButton(1);
                 view.NavigateActionButton(1);
