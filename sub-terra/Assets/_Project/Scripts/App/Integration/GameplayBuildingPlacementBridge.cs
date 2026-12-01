@@ -13,6 +13,7 @@ using SubTerra.Gameplay.Building;
 using SubTerra.Gameplay.Player;
 using SubTerra.Shared;
 using SubTerra.Shared.Audio;
+using static SubTerra.Shared.Localization.LocalizationService;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -89,7 +90,9 @@ namespace SubTerra.App.Integration
             CancelPreview(false);
             pickingMoveTarget = true;
             BuildingPlacementActivity.Begin();
-            MoveStatusChanged?.Invoke($"옮길 조명·{ItemDisplayNames.SettlementName}·충전기·보관함·보건소를 클릭하세요. 우클릭 취소");
+            MoveStatusChanged?.Invoke(Text(
+                $"옮길 조명·{ItemDisplayNames.SettlementName}·충전기·보관함·보건소를 클릭하세요. 우클릭 취소",
+                $"Click a Light, {ItemDisplayNames.LocalizedBuilding(DataIds.Buildings.SettlementBasic)}, Charger, Storage Chest, or Clinic to move. Right-click to cancel"));
         }
 
         public event Action<BuildingPlacementResultDto> PlacementChanged;
@@ -121,7 +124,9 @@ namespace SubTerra.App.Integration
             HideMoveHoverHint();
             ResetPublishedState();
             var size = placementSystem.Selection.Footprint;
-            MoveStatusChanged?.Invoke($"{size.x}×{size.y} 빈 공간에 좌클릭해 배치하세요. 무료 이동 · 우클릭 취소");
+            MoveStatusChanged?.Invoke(Text(
+                $"{size.x}×{size.y} 빈 공간에 좌클릭해 배치하세요. 무료 이동 · 우클릭 취소",
+                $"Left-click an empty {size.x}×{size.y} space to place. Free move · Right-click to cancel"));
             return true;
         }
 
@@ -194,8 +199,9 @@ namespace SubTerra.App.Integration
                 moveHoverHint = FacilityNameTagVisual.CreateWorld(transform, hud.HealthText.font,
                     FacilityNameTagLayers.MainScreen, "FacilityMoveHoverHint");
                 moveHoverHint.Rect.localScale = Vector3.one * 0.008f;
-                moveHoverHint.SetLabel("우클릭 · 이동");
             }
+            // 언어가 바뀐 뒤에도 갱신되도록 매번 지정한다(같은 문자열이면 SetLabel이 바로 반환).
+            moveHoverHint.SetLabel(Text("우클릭 · 이동", "Right-click · Move"));
             anchor.y -= 0.08f + FacilityNameTagVisual.Height * 0.008f;
             anchor.z = 0f;
             moveHoverHint.Rect.position = anchor;
@@ -297,7 +303,7 @@ namespace SubTerra.App.Integration
             {
                 if (lastReason != reason || lastState != state)
                     MoveStatusChanged?.Invoke(locationValid
-                        ? "이동 가능 · 클릭 확정 · 우클릭 취소"
+                        ? Text("이동 가능 · 클릭 확정 · 우클릭 취소", "Can move · Click to confirm · Right-click to cancel")
                         : MoveFailureMessage(failure));
                 lastReason = reason;
                 lastState = state;
@@ -551,12 +557,22 @@ namespace SubTerra.App.Integration
                 ? placementSystem.Selection.Footprint : Vector2Int.one;
             switch (failure)
             {
-                case BuildingPlacementFailure.Occupied: return $"지형 또는 다른 시설과 겹쳐 이동할 수 없습니다. {size.x}×{size.y} 빈 공간이 필요합니다.";
-                case BuildingPlacementFailure.ElevatorSpace: return "엘리베이터 이동 공간입니다. 승강로 밖으로 옮기세요.";
-                case BuildingPlacementFailure.MissingGround: return "시설 아래에 지면이 필요합니다. 바닥 위를 선택하세요.";
-                case BuildingPlacementFailure.OutOfRange: return "너무 멉니다. 가까이 이동한 뒤 배치하세요.";
-                case BuildingPlacementFailure.OutsideAllowedArea: return "이동이 허용되지 않은 구역입니다. 구역 안을 선택하세요.";
-                default: return "이 위치에는 시설을 옮길 수 없습니다.";
+                case BuildingPlacementFailure.Occupied: return Text(
+                    $"지형 또는 다른 시설과 겹쳐 이동할 수 없습니다. {size.x}×{size.y} 빈 공간이 필요합니다.",
+                    $"Overlaps terrain or another facility. An empty {size.x}×{size.y} space is required.");
+                case BuildingPlacementFailure.ElevatorSpace: return Text(
+                    "엘리베이터 이동 공간입니다. 승강로 밖으로 옮기세요.",
+                    "This is the elevator's travel space. Move it outside the shaft.");
+                case BuildingPlacementFailure.MissingGround: return Text(
+                    "시설 아래에 지면이 필요합니다. 바닥 위를 선택하세요.",
+                    "The facility needs ground beneath it. Choose a spot on the floor.");
+                case BuildingPlacementFailure.OutOfRange: return Text(
+                    "너무 멉니다. 가까이 이동한 뒤 배치하세요.",
+                    "Too far away. Move closer, then place it.");
+                case BuildingPlacementFailure.OutsideAllowedArea: return Text(
+                    "맵 바깥입니다. 맵 안쪽을 선택하세요.",
+                    "Outside the map. Choose a spot inside the map.");
+                default: return Text("이 위치에는 시설을 옮길 수 없습니다.", "This facility can't be moved here.");
             }
         }
 
