@@ -1,3 +1,4 @@
+using SubTerra.Shared.Localization;
 using static SubTerra.Shared.Localization.LocalizationService;
 using System.Collections.Generic;
 using SubTerra.App.UI.Sell;
@@ -18,6 +19,9 @@ namespace SubTerra.App.UI.Guide
         private RectTransform detailBody;
         private CanvasGroup detailBodyGroup;
         private RectTransform detailRows;
+        private RectTransform relatedFooter;
+        private CanvasGroup relatedFooterGroup;
+        private bool UseEnglishResourceLayout => guideState.Tab == GuideTabKind.Resources && Current == GameLanguage.English;
         private GameGuideStageView detailStage;
         private string shownCardId = string.Empty;
         private GuideFilter shownFilter = GuideFilter.All;
@@ -47,6 +51,12 @@ namespace SubTerra.App.UI.Guide
             detailStage = GameGuideStageView.Create(detailBody, "Stage", 0f, 54f, DetailInner, DetailInner * 0.375f, font, sprites);
             detailRows = ResourceSellUi.Image(detailBody, "Rows", null, Color.clear).rectTransform;
             detailRows.GetComponent<Image>().raycastTarget = false;
+
+            relatedFooter = ResourceSellUi.Centered(detailPanel, "RelatedFooter", new Vector2(14f, 14f), Vector2.zero);
+            relatedFooter.anchorMin = relatedFooter.anchorMax = Vector2.zero;
+            relatedFooter.pivot = Vector2.zero;
+            relatedFooterGroup = relatedFooter.gameObject.AddComponent<CanvasGroup>();
+            relatedFooter.gameObject.SetActive(false);
         }
 
         private void OnCardClicked(string cardId)
@@ -72,6 +82,7 @@ namespace SubTerra.App.UI.Guide
         private void ApplyDetailFade()
         {
             detailBodyGroup.alpha = GameGuideTimeline.Smooth(detailFade);
+            relatedFooterGroup.alpha = detailBodyGroup.alpha;
         }
 
         /// <summary>
@@ -91,6 +102,7 @@ namespace SubTerra.App.UI.Guide
             if (displayedLanguage != Current)
             {
                 displayedLanguage = Current;
+                LayoutFilterChips();
                 foreach (var list in lists)
                 {
                     foreach (var entry in list.Cards)
@@ -212,12 +224,10 @@ namespace SubTerra.App.UI.Guide
         {
             shownCardId = cardId;
             StopDemo();
-            for (var i = detailRows.childCount - 1; i >= 0; i--)
-            {
-                var child = detailRows.GetChild(i).gameObject;
-                child.SetActive(false);
-                GuideUtil.Dispose(child);
-            }
+            ClearDetailChildren(detailRows);
+            ClearDetailChildren(relatedFooter);
+            relatedFooter.gameObject.SetActive(false);
+            detailScroll.Root.offsetMin = new Vector2(14f, 14f);
 
             if (!GameGuideCatalog.TryGet(cardId, out var def))
             {
@@ -237,6 +247,14 @@ namespace SubTerra.App.UI.Guide
             title.overflowMode = TextOverflowModes.Overflow;
             var capsWidth = string.IsNullOrEmpty(model.Keys) ? 0f : GuideKeyCapView.MeasureRow(model.Keys, 30f);
             var titleWidth = Mathf.Min(DetailInner - capsWidth - 14f, title.GetPreferredValues(model.Title).x + 4f);
+            if (UseEnglishResourceLayout)
+            {
+                title.enableAutoSizing = true;
+                title.fontSizeMin = 22f;
+                title.fontSizeMax = 34f;
+                title.overflowMode = TextOverflowModes.Ellipsis;
+            }
+
             title.rectTransform.sizeDelta = new Vector2(titleWidth, 46f);
             title.rectTransform.anchoredPosition = new Vector2(titleWidth * 0.5f, -(y + 23f));
             if (capsWidth > 0f)
@@ -294,7 +312,18 @@ namespace SubTerra.App.UI.Guide
                 }
             }
 
-            y = AddRelated(model, y);
+            if (UseEnglishResourceLayout && model.Related.Count > 0)
+            {
+                var footerHeight = AddRelated(relatedFooter, model, 0f);
+                relatedFooter.sizeDelta = new Vector2(DetailInner, footerHeight);
+                relatedFooter.gameObject.SetActive(true);
+                detailScroll.Root.offsetMin = new Vector2(14f, 14f + footerHeight);
+            }
+            else
+            {
+                y = AddRelated(detailRows, model, y);
+            }
+
             shownHeight = y + 6f;
             detailScroll.Content.sizeDelta = new Vector2(0f, shownHeight);
             detailBody.anchorMin = new Vector2(0f, 1f);
@@ -307,7 +336,7 @@ namespace SubTerra.App.UI.Guide
             detailRows.anchoredPosition = Vector2.zero;
             detailRows.sizeDelta = new Vector2(DetailInner, shownHeight);
             ResetScroll(detailScroll);
-            UiKeyboardSubmitGuard.ConfigureButtonsUnder(detailRows);
+            UiKeyboardSubmitGuard.ConfigureButtonsUnder(detailPanel);
 
             if (fade)
             {
@@ -323,6 +352,16 @@ namespace SubTerra.App.UI.Guide
             if (settled)
             {
                 PlayDemo();
+            }
+        }
+
+        private static void ClearDetailChildren(RectTransform parent)
+        {
+            for (var i = parent.childCount - 1; i >= 0; i--)
+            {
+                var child = parent.GetChild(i).gameObject;
+                child.SetActive(false);
+                GuideUtil.Dispose(child);
             }
         }
 
@@ -392,7 +431,7 @@ namespace SubTerra.App.UI.Guide
 
         private float AddData(GuideLine line, float y)
         {
-            const float labelWidth = 112f;
+            var labelWidth = UseEnglishResourceLayout ? 174f : 112f;
             Wrapped(detailRows, "DataLabel", 0f, y, labelWidth, line.Label, 17f, FontStyles.Bold, LabelColor, out var labelHeight);
             Wrapped(detailRows, "DataText", labelWidth + 10f, y, DetailInner - labelWidth - 10f, line.Text, 18f,
                 FontStyles.Normal, BodyColor, out var textHeight);
@@ -430,14 +469,14 @@ namespace SubTerra.App.UI.Guide
             return y + boxHeight + 12f;
         }
 
-        private float AddRelated(GuideDetailModel model, float y)
+        private float AddRelated(RectTransform parent, GuideDetailModel model, float y)
         {
             if (model.Related.Count == 0)
             {
                 return y;
             }
 
-            var header = ResourceSellUi.Label(detailRows, "RelatedHeader", 0f, y + 4f, DetailInner, 24f, font, 17f, FontStyles.Bold,
+            var header = ResourceSellUi.Label(parent, "RelatedHeader", 0f, y + 4f, DetailInner, 24f, font, 17f, FontStyles.Bold,
                 ResourceSellUi.TextMuted, TextAlignmentOptions.MidlineLeft);
             header.text = Text("관련 안내", "Related Guides");
             y += 34f;
@@ -446,26 +485,43 @@ namespace SubTerra.App.UI.Guide
             for (var i = 0; i < model.Related.Count; i++)
             {
                 var target = model.Related[i];
-                var measure = ResourceSellUi.Label(detailRows, "Measure", 0f, 0f, 400f, 30f, font, 18f, FontStyles.Bold, Color.white,
-                    TextAlignmentOptions.Center);
-                var width = measure.GetPreferredValues(target.Title).x;
-                GuideUtil.Dispose(measure.gameObject);
-                var buttonWidth = Mathf.Min(DetailInner, width + 82f);
+                const float gap = 10f;
+                var buttonWidth = UseEnglishResourceLayout
+                    ? (DetailInner - gap) * 0.5f
+                    : MeasureRelatedButton(target.Title);
                 if (x > 0f && x + buttonWidth > DetailInner)
                 {
                     x = 0f;
                     rowY += 48f;
                 }
 
-                var button = GameGuideButton.Create(detailRows, "Related_" + target.Id, x, rowY, buttonWidth, 40f, font, target.Title,
+                var button = GameGuideButton.Create(parent, "Related_" + target.Id, x, rowY, buttonWidth, 40f, font, target.Title,
                     18f, GameGuideButton.Kind.Normal, GameGuideArt.BookGlyph(), 22f);
+                if (UseEnglishResourceLayout)
+                {
+                    var label = button.GetComponentInChildren<TMP_Text>(true);
+                    label.enableAutoSizing = true;
+                    label.fontSizeMin = 14f;
+                    label.fontSizeMax = 18f;
+                    label.overflowMode = TextOverflowModes.Ellipsis;
+                }
+
                 var targetId = target.Id;
                 button.Button.onClick.AddListener(() => OnCardClicked(targetId));
                 AttachGuideSfx(button.Button, true);
-                x += buttonWidth + 10f;
+                x += buttonWidth + gap;
             }
 
             return rowY + 48f;
+        }
+
+        private float MeasureRelatedButton(string title)
+        {
+            var measure = ResourceSellUi.Label(detailRows, "Measure", 0f, 0f, 400f, 30f, font, 18f, FontStyles.Bold,
+                Color.white, TextAlignmentOptions.Center);
+            var width = measure.GetPreferredValues(title).x;
+            GuideUtil.Dispose(measure.gameObject);
+            return Mathf.Min(DetailInner, width + 82f);
         }
     }
 

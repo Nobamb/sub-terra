@@ -1,3 +1,4 @@
+using SubTerra.Shared.Localization;
 using static SubTerra.Shared.Localization.LocalizationService;
 using System.Collections.Generic;
 using SubTerra.App.Audio;
@@ -306,6 +307,19 @@ namespace SubTerra.App.UI.Guide
                 AttachGuideSfx(chip.Button, true);
                 filterButtons[i] = chip;
             }
+
+            LayoutFilterChips();
+        }
+
+        private void LayoutFilterChips()
+        {
+            var width = Current == GameLanguage.English ? 128f : 94f;
+            for (var i = 0; i < filterButtons.Length; i++)
+            {
+                var chip = filterButtons[i];
+                SetPlace(chip.AsRect(), i * (width + 8f), 4f, width, 40f);
+                chip.GetComponentInChildren<TMP_Text>(true).rectTransform.sizeDelta = new Vector2(width - 12f, 40f);
+            }
         }
 
         /// <summary>스크롤 영역을 맨 위로 되돌린다(스크롤바 기본값이 맨 아래라 처음 한 번 필요하다).</summary>
@@ -350,8 +364,8 @@ namespace SubTerra.App.UI.Guide
         {
             var list = lists[(int)tab];
             var isIcon = tab == GuideTabKind.Resources;
-            var cols = isIcon ? 3 : 2;
-            var cellW = isIcon ? GameGuideCardView.IconWidth : GameGuideCardView.WideWidth;
+            var cols = isIcon && Current != GameLanguage.English ? 3 : 2;
+            var cellW = isIcon ? GameGuideCardView.LocalizedIconWidth : GameGuideCardView.WideWidth;
             var cellH = isIcon ? GameGuideCardView.IconHeight : GameGuideCardView.WideHeight;
             const float gap = 10f;
             var index = 0;

@@ -976,6 +976,52 @@ namespace SubTerra.App.Tests.UI
             }
         }
 
+        [Test]
+        public void LocalizedResources_EnglishKeepsRelatedButtonsOutsideScrollAndRestoresKoreanLayout()
+        {
+            var originalLanguage = LocalizationService.Current;
+            var host = new GameObject("LocalizedGuideHost", typeof(RectTransform));
+            try
+            {
+                LocalizationService.SetLanguage(GameLanguage.Korean);
+                var popup = GameGuidePopupView.Create(host.transform, null);
+                popup.ManualTick = true;
+                popup.Show();
+                popup.GuideState.SelectTab(GuideTabKind.Resources);
+                var filter = Snapshot(popup, "Filter_1");
+                var card = Snapshot(popup, "Card_res.copper");
+                var scrollBottom = popup.DetailScroll.GetComponent<RectTransform>().offsetMin.y;
+                var footer = popup.GetComponentsInChildren<RectTransform>(true).Single(rect => rect.name == "RelatedFooter");
+                Assert.That(footer.gameObject.activeSelf, Is.False);
+
+                LocalizationService.SetLanguage(GameLanguage.English);
+                Assert.That(Snapshot(popup, "Filter_1").size.x, Is.GreaterThan(filter.size.x));
+                Assert.That(Snapshot(popup, "Card_res.copper").size.x, Is.GreaterThan(card.size.x));
+                Assert.That(footer.gameObject.activeSelf, Is.True);
+                var relatedButtons = footer.GetComponentsInChildren<GameGuideButton>();
+                Assert.That(relatedButtons.Length, Is.EqualTo(2));
+                foreach (var button in relatedButtons)
+                {
+                    var rect = (RectTransform)button.transform;
+                    Assert.That(rect.sizeDelta.x, Is.GreaterThan(200f));
+                    Assert.That(rect.anchoredPosition.x + rect.sizeDelta.x * 0.5f, Is.LessThanOrEqualTo(footer.sizeDelta.x));
+                }
+                Assert.That(popup.DetailScroll.GetComponent<RectTransform>().offsetMin.y,
+                    Is.EqualTo(scrollBottom + footer.sizeDelta.y));
+
+                LocalizationService.SetLanguage(GameLanguage.Korean);
+                Assert.That(Snapshot(popup, "Filter_1"), Is.EqualTo(filter));
+                Assert.That(Snapshot(popup, "Card_res.copper"), Is.EqualTo(card));
+                Assert.That(popup.DetailScroll.GetComponent<RectTransform>().offsetMin.y, Is.EqualTo(scrollBottom));
+                Assert.That(footer.gameObject.activeSelf, Is.False);
+            }
+            finally
+            {
+                Object.DestroyImmediate(host);
+                LocalizationService.SetLanguage(originalLanguage);
+            }
+        }
+
         // ---------------------------------------------------------------- 도우미
 
         private static IEnumerable<string> AllText(GuideCardDef card)

@@ -1,3 +1,4 @@
+using SubTerra.Shared.Localization;
 using static SubTerra.Shared.Localization.LocalizationService;
 using System;
 using System.Collections.Generic;
@@ -26,6 +27,7 @@ namespace SubTerra.App.UI.Guide
         public const float WideHeight = 218f;
         public const float IconWidth = 256f;
         public const float IconHeight = 112f;
+        internal static float LocalizedIconWidth => Current == GameLanguage.English ? 390f : IconWidth;
 
         private static readonly Color FaceIdle = new Color(0.035f, 0.07f, 0.10f, 0.96f);
         private static readonly Color FaceHover = new Color(0.06f, 0.13f, 0.18f, 0.98f);
@@ -122,7 +124,7 @@ namespace SubTerra.App.UI.Guide
             TMP_FontAsset font,
             IGuideSprites sprites)
         {
-            var width = layout == Layout.Wide ? WideWidth : IconWidth;
+            var width = layout == Layout.Wide ? WideWidth : LocalizedIconWidth;
             var height = layout == Layout.Wide ? WideHeight : IconHeight;
             var rect = ResourceSellUi.Place(parent, "Card_" + def.Id, x, y, width, height);
             var glowImage = ResourceSellUi.Image(rect, "Glow", ResourceSellArt.SoftRect(), Color.clear);
@@ -260,7 +262,9 @@ namespace SubTerra.App.UI.Guide
             icon.preserveAspect = true;
             icon.enabled = icon.sprite != null;
 
-            var name = ResourceSellUi.Label(rect, "Name", 104f, 10f, IconWidth - 112f, 32f, font, 22f, FontStyles.Bold,
+            var english = Current == GameLanguage.English;
+            var textWidth = LocalizedIconWidth - 112f;
+            var name = ResourceSellUi.Label(rect, "Name", 104f, 10f, textWidth, 32f, font, 22f, FontStyles.Bold,
                 Color.white, TextAlignmentOptions.MidlineLeft);
             name.text = def.Title;
             name.enableAutoSizing = true;
@@ -268,24 +272,33 @@ namespace SubTerra.App.UI.Guide
             name.fontSizeMin = 15f;
 
             var tagText = def.Kind == GuideCardKind.Resource ? Text("자원", "Resource") : Text("시설", "Facility");
-            var tagRect = ResourceSellUi.Place(rect, "Tag", 104f, 46f, 52f, 24f);
+            var tagWidth = english ? 86f : 52f;
+            var tagRect = ResourceSellUi.Place(rect, "Tag", 104f, 46f, tagWidth, 24f);
             ResourceSellUi.AddImage(tagRect, ResourceSellArt.ChamferFill(), new Color(0.10f, 0.20f, 0.27f, 1f));
             var tagBorder = ResourceSellUi.Image(tagRect, "Line", ResourceSellArt.ChamferOutline(),
                 ResourceSellUi.WithAlpha(ResourceSellUi.Teal, 0.35f));
             tagBorder.raycastTarget = false;
-            var tag = ResourceSellUi.Label(tagRect, "Text", 0f, 0f, 52f, 24f, font, 15f, FontStyles.Bold,
+            var tag = ResourceSellUi.Label(tagRect, "Text", 0f, 0f, tagWidth, 24f, font, 15f, FontStyles.Bold,
                 new Color(0.78f, 0.92f, 0.97f, 1f), TextAlignmentOptions.Center);
             tag.text = tagText;
 
             if (!string.IsNullOrEmpty(def.Keys))
             {
-                GuideKeyCapView.BuildRow(rect, def.Keys, 164f, 45f, 26f, font, null);
+                GuideKeyCapView.BuildRow(rect, def.Keys, 104f + tagWidth + 8f, 45f, 26f, font, null);
             }
 
-            var summary = ResourceSellUi.Label(rect, "Summary", 104f, 72f, IconWidth - 112f, 36f, font, 14f,
+            var summary = ResourceSellUi.Label(rect, "Summary", 104f, 72f, textWidth, 36f, font, 14f,
                 FontStyles.Normal, ResourceSellUi.TextMuted, TextAlignmentOptions.TopLeft);
             summary.textWrappingMode = TextWrappingModes.Normal;
             summary.text = def.Summary;
+            if (english)
+            {
+                name.overflowMode = TextOverflowModes.Ellipsis;
+                summary.enableAutoSizing = true;
+                summary.fontSizeMin = 12f;
+                summary.fontSizeMax = 14f;
+                summary.overflowMode = TextOverflowModes.Ellipsis;
+            }
         }
     }
 }
