@@ -80,6 +80,13 @@ namespace SubTerra.App.UI.Guide
         /// </summary>
         private void RefreshLanguage()
         {
+            // 에디터 테스트에서 DestroyImmediate로 지워진 뷰는 OnDestroy가 불리지 않아 정적 이벤트에 남는다.
+            if (this == null)
+            {
+                LanguageChanged -= RefreshLanguage;
+                return;
+            }
+
             if (displayedLanguage != Current)
             {
                 displayedLanguage = Current;
