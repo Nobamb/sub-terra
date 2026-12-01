@@ -112,6 +112,7 @@ namespace SubTerra.App.UI.MainMenu
 
         private void OnEnable()
         {
+            actionButtonHighlightPending = true;
             slotNoise = GetComponent<EmptySlotNoiseAudio>();
             if (slotNoise == null) slotNoise = gameObject.AddComponent<EmptySlotNoiseAudio>();
             RefreshLayout();
@@ -310,7 +311,8 @@ namespace SubTerra.App.UI.MainMenu
         public int CurrentSelectedSlotId => currentSelectedSlotId;
 
         // 104-4번: 세이브 슬롯 외 이어하기/새게임/설정/종료 좌우 키 포커스. -1이면 아직 없음.
-        private int actionButtonIndex = -1;
+        private int actionButtonIndex = 0;
+        private bool actionButtonHighlightPending;
         public int CurrentActionButtonIndex => actionButtonIndex;
 
         public void SetSelectedSlot(int slotId, bool canContinue, string message)
@@ -416,22 +418,16 @@ namespace SubTerra.App.UI.MainMenu
         public void NavigateActionButton(int direction)
         {
             if (direction == 0) return;
-            int count = 4;
-            if (actionButtonIndex < 0)
-            {
-                actionButtonIndex = direction > 0 ? 0 : count - 1;
-            }
-            else
-            {
-                actionButtonIndex = (actionButtonIndex + (direction > 0 ? 1 : -1) + count) % count;
-            }
+            const int count = 4;
+            actionButtonIndex = (actionButtonIndex + (direction > 0 ? 1 : -1) + count) % count;
 
             RefreshActionButtonHighlight();
         }
 
-        /// <summary>좌우 키로 활성화된 액션 버튼을 스페이스/엔터와 동일하게 실행한다.</summary>
+        /// <summary>현재 선택된 액션 버튼을 스페이스/엔터와 동일하게 실행한다.</summary>
         public void ActivateFocusedActionButton()
         {
+            if (BlocksMenuKeyboard) return;
             var button = GetActionButton(actionButtonIndex);
             if (button == null || !button.interactable) return;
             button.onClick.Invoke();
@@ -480,6 +476,9 @@ namespace SubTerra.App.UI.MainMenu
             || IsOverwriteConfirmVisible
             || IsDeleteConfirmVisible
             || IsMinerSelectOpen;
+
+        private bool BlocksMenuKeyboard =>
+            UiPauseGate.IsDebugTerminalOpen || IsAnyModalOpen || (intro != null && intro.BlocksInput);
 
         public MinerSelectPanel MinerSelect => minerSelect;
         public bool IsMinerSelectOpen => minerSelect != null && minerSelect.IsOpen;
@@ -593,11 +592,16 @@ namespace SubTerra.App.UI.MainMenu
 
         private void HandleKeyboardNavigation()
         {
-            if (UiPauseGate.IsDebugTerminalOpen) return;
             // 설정 창·덮어쓰기/삭제 확인창이 열려 있거나 부팅·전환 연출 중이면 슬롯/액션 키보드 탐색을 차단한다.
-            if (IsAnyModalOpen || (intro != null && intro.BlocksInput))
+            if (BlocksMenuKeyboard)
             {
                 return;
+            }
+
+            if (actionButtonHighlightPending)
+            {
+                RefreshActionButtonHighlight();
+                actionButtonHighlightPending = false;
             }
 
             var keyboard = Keyboard.current;
