@@ -112,6 +112,7 @@ namespace SubTerra.App.UI.MainMenu
 
         private void OnEnable()
         {
+            actionButtonHighlightPending = true;
             slotNoise = GetComponent<EmptySlotNoiseAudio>();
             if (slotNoise == null) slotNoise = gameObject.AddComponent<EmptySlotNoiseAudio>();
             RefreshLayout();
@@ -310,7 +311,8 @@ namespace SubTerra.App.UI.MainMenu
         public int CurrentSelectedSlotId => currentSelectedSlotId;
 
         // 104-4번: 세이브 슬롯 외 이어하기/새게임/설정/종료 좌우 키 포커스. -1이면 아직 없음.
-        private int actionButtonIndex = -1;
+        private int actionButtonIndex = 0;
+        private bool actionButtonHighlightPending;
         public int CurrentActionButtonIndex => actionButtonIndex;
 
         public void SetSelectedSlot(int slotId, bool canContinue, string message)
@@ -345,7 +347,34 @@ namespace SubTerra.App.UI.MainMenu
             {
                 text.text = label;
                 text.alpha = enabled ? 1f : 0.4f;
+                var icon = continueButton.transform.Find("Icon") as RectTransform;
+                if (icon != null) ApplyPrimaryActionLayout((RectTransform)continueButton.transform, text, icon);
             }
+        }
+
+        public const float PrimaryActionIconSize = 70f;
+        public const float PrimaryActionIconGap = 20f;
+
+        public static void ApplyPrimaryActionLayout(RectTransform button, TMP_Text label, RectTransform icon)
+        {
+            const float labelPadding = 16f;
+            var maxTextWidth = Mathf.Max(1f, button.rect.width - PrimaryActionIconSize
+                - PrimaryActionIconGap - labelPadding * 2f);
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+            label.overflowMode = TextOverflowModes.Ellipsis;
+            var textWidth = Mathf.Min(label.GetPreferredValues(label.text).x, maxTextWidth);
+            var left = -(PrimaryActionIconSize + PrimaryActionIconGap + textWidth) * 0.5f;
+            var center = new Vector2(0.5f, 0.5f);
+
+            icon.anchorMin = icon.anchorMax = icon.pivot = center;
+            icon.sizeDelta = new Vector2(PrimaryActionIconSize, PrimaryActionIconSize);
+            icon.anchoredPosition = new Vector2(left + PrimaryActionIconSize * 0.5f, -2f);
+
+            var textRect = label.rectTransform;
+            textRect.anchorMin = textRect.anchorMax = textRect.pivot = center;
+            textRect.sizeDelta = new Vector2(textWidth + labelPadding, button.rect.height - 8f);
+            textRect.anchoredPosition = new Vector2(left + PrimaryActionIconSize
+                + PrimaryActionIconGap + textWidth * 0.5f, -4f);
         }
 
         public void RefreshMenuLabels()
@@ -416,22 +445,16 @@ namespace SubTerra.App.UI.MainMenu
         public void NavigateActionButton(int direction)
         {
             if (direction == 0) return;
-            int count = 4;
-            if (actionButtonIndex < 0)
-            {
-                actionButtonIndex = direction > 0 ? 0 : count - 1;
-            }
-            else
-            {
-                actionButtonIndex = (actionButtonIndex + (direction > 0 ? 1 : -1) + count) % count;
-            }
+            const int count = 4;
+            actionButtonIndex = (actionButtonIndex + (direction > 0 ? 1 : -1) + count) % count;
 
             RefreshActionButtonHighlight();
         }
 
-        /// <summary>좌우 키로 활성화된 액션 버튼을 스페이스/엔터와 동일하게 실행한다.</summary>
+        /// <summary>현재 선택된 액션 버튼을 스페이스/엔터와 동일하게 실행한다.</summary>
         public void ActivateFocusedActionButton()
         {
+            if (BlocksMenuKeyboard) return;
             var button = GetActionButton(actionButtonIndex);
             if (button == null || !button.interactable) return;
             button.onClick.Invoke();
@@ -480,6 +503,9 @@ namespace SubTerra.App.UI.MainMenu
             || IsOverwriteConfirmVisible
             || IsDeleteConfirmVisible
             || IsMinerSelectOpen;
+
+        private bool BlocksMenuKeyboard =>
+            UiPauseGate.IsDebugTerminalOpen || IsAnyModalOpen || (intro != null && intro.BlocksInput);
 
         public MinerSelectPanel MinerSelect => minerSelect;
         public bool IsMinerSelectOpen => minerSelect != null && minerSelect.IsOpen;
@@ -593,11 +619,16 @@ namespace SubTerra.App.UI.MainMenu
 
         private void HandleKeyboardNavigation()
         {
-            if (UiPauseGate.IsDebugTerminalOpen) return;
             // 설정 창·덮어쓰기/삭제 확인창이 열려 있거나 부팅·전환 연출 중이면 슬롯/액션 키보드 탐색을 차단한다.
-            if (IsAnyModalOpen || (intro != null && intro.BlocksInput))
+            if (BlocksMenuKeyboard)
             {
                 return;
+            }
+
+            if (actionButtonHighlightPending)
+            {
+                RefreshActionButtonHighlight();
+                actionButtonHighlightPending = false;
             }
 
             var keyboard = Keyboard.current;
@@ -857,7 +888,7 @@ namespace SubTerra.App.UI.MainMenu
             SetButtonLabel(settingsCancelButton, "settings.cancel");
             SetButtonLabel(settingsDefaultsButton, "settings.defaults");
             SetAutomaticOptionLabel(resolutionDropdown, "settings.resolution.auto");
-            SetAutomaticOptionLabel(frameRateDropdown, "settings.frame.auto");
+            FrameRatePresets.ApplyOptionLabels(frameRateDropdown);
 
             if (masterVolumeLabel != null)
             {
@@ -1004,12 +1035,7 @@ namespace SubTerra.App.UI.MainMenu
                 return;
             }
 
-            if (frameRateDropdown.options == null
-                || frameRateDropdown.options.Count != FrameRatePresets.All.Length)
-            {
-                frameRateDropdown.ClearOptions();
-                frameRateDropdown.AddOptions(FrameRatePresets.BuildOptionLabels());
-            }
+            FrameRatePresets.ApplyOptionLabels(frameRateDropdown);
         }
 
         private void OnResolutionDropdownChanged(int index)

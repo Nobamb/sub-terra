@@ -210,7 +210,7 @@ namespace SubTerra.Shared.Localization
             Add("quit_confirm.question", "게임을 종료할까요?", "Quit the game?");
             Add("quit_confirm.autosave", "진행 상황은 자동으로 저장됩니다.", "Your progress will be saved automatically.");
 
-            English["building.support.basic.description"] = "Reduces fall damage to about 10% of normal. Stand on the pad and press Up or Down to adjust its height.";
+            English["building.support.basic.description"] = "Reduces fall damage to 10% of normal. Stand on the pad and press Up or Down to adjust its height.";
             English["building.ladder.basic.description"] = "Climb up and down vertical shafts. Places a five-tile section.";
             English["building.light.basic.description"] = "Lights an underground area when powered.";
             English["building.charger.basic.description"] = "Recharges your equipment when connected to the power grid.";
@@ -294,7 +294,7 @@ namespace SubTerra.Shared.Localization
             Add("miner_select.hint", "광부를 선택해 주세요", "Select a miner");
             Add("miner_select.start", "탐사 시작", "Start Expedition");
             Add("miner_select.back", "돌아가기", "Back");
-            Add("economy.sell.title", "광물 판매", "Sell Minerals");
+            Add("economy.sell.title", "자원 판매", "Sell Resources");
             Add("economy.sell.owned", "보유 {0}", "Owned {0}");
             Add("economy.sell.unit_price", "단가 {0}G", "Unit {0}G");
             Add("economy.sell.preview", "예상 골드 +{0}", "Preview +{0}G");
@@ -338,6 +338,8 @@ namespace SubTerra.Shared.Localization
                 "Press B or Esc to close Build and clear the selection.");
             Add("guide.upgrade.close", "ESC 또는 오른쪽 위 X 버튼으로 닫습니다.",
                 "Press Esc or use the X button in the upper right.");
+            Add("dialogue.drone.oxygen.warning", "산소가 부족합니다. 위로 올라가거나 긴급 탈출(구출 요청)을 쓰세요.",
+                "Low oxygen. Climb higher or select Request Rescue.");
             Add("mine_reset.timed.title", "탐사 시간 종료", "Exploration Time Over");
             Add(
                 "mine_reset.timed.highlight",
@@ -358,6 +360,34 @@ namespace SubTerra.Shared.Localization
                 "다음 유료 초기화 비용: {0:N0} G",
                 "Next paid reset cost: {0:N0} G");
             Add("mine_reset.timed.ok", "확인", "OK");
+
+            Add("rescue.title", "긴급 구출 요청", "Emergency Rescue");
+            Add("rescue.request", "구출 요청", "Request Rescue");
+            Add("rescue.close", "닫기", "Close");
+            Add("rescue.confirm", "구출을 요청하면 엘리베이터로 이동하며 아래 자원이 차감됩니다.",
+                "Requesting rescue returns you to the elevator and deducts the resources listed below.");
+            Add("rescue.reminder", "구출이 필요하면 머리 위 버튼을 누르거나 R 키를 누르세요.",
+                "Need rescue? Click the marker above your character or press R.");
+            Add("rescue.fail.destination", "엘리베이터 위치를 찾지 못했습니다. 잠시 후 다시 시도해 주세요.",
+                "Couldn’t locate the elevator. Please try again shortly.");
+            Add("rescue.fail.cost_changed", "화물 상태가 변경되었습니다. 최신 비용을 다시 확인해 주세요.",
+                "Your cargo has changed. Review the updated rescue cost.");
+            Add("rescue.fail.unavailable", "현재는 긴급 구출을 요청할 수 없습니다.",
+                "Emergency rescue is currently unavailable.");
+            Add("rescue.cost.resource", "자원", "Resource");
+            Add("rescue.cost.deduct", "차감량", "Cost");
+            Add("rescue.cost.before", "현재 보유", "Before");
+            Add("rescue.cost.after", "구출 후 잔량", "After");
+            Add("rescue.cost.gold", "골드", "Gold");
+            Add("rescue.resource.mineral.copper", "구리", "Copper");
+            Add("rescue.resource.mineral.iron", "철", "Iron");
+            Add("rescue.resource.mineral.lithium", "리튬", "Lithium");
+            Add("rescue.resource.item.rare.engine_fuel", "엔진 연료", "Engine Fuel");
+            Add("rescue.cost.free", "보유 골드와 미정산 화물이 없어 무료로 구출됩니다.",
+                "Rescue is free because you have no gold or unsold cargo.");
+            Add("rescue.cost.missing", "비용 정보를 불러올 수 없습니다.", "Couldn’t load the rescue cost.");
+            Add("rescue.cost.mineral_loss", "※ 미정산 광물은 종류별 {0}%가 차감됩니다.",
+                "Rescue deducts {0}% of each unsold mineral type.");
         }
 
         public static string FormatFrameRateOption(int optionIndex)

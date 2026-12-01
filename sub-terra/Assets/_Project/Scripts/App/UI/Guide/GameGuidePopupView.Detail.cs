@@ -80,7 +80,8 @@ namespace SubTerra.App.UI.Guide
         /// </summary>
         private void RefreshLanguage()
         {
-            // 한 번도 켜지지 않은 채 파괴되면 OnDestroy가 불리지 않아 구독이 남는다. 그 경우 여기서 끊는다.
+            // 한 번도 켜지지 않았거나 에디터 테스트에서 DestroyImmediate로 지워진 뷰는 OnDestroy가 불리지 않아
+            // 정적 이벤트에 남는다. 그 경우 여기서 구독을 끊는다.
             if (this == null)
             {
                 LanguageChanged -= RefreshLanguage;
