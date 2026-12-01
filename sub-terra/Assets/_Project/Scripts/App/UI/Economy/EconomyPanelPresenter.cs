@@ -4,6 +4,7 @@ using SubTerra.App.Economy;
 using SubTerra.App.Inventory;
 using SubTerra.App.State;
 using SubTerra.Shared;
+using SubTerra.Shared.Localization;
 using UnityEngine;
 
 namespace SubTerra.App.UI.Economy
@@ -412,12 +413,12 @@ namespace SubTerra.App.UI.Economy
             }
             else if (successKinds < attempted)
             {
-                view?.SetStatusMessage($"부분 판매: {successKinds}/{attempted} 성공 · +{EconomyPricing.FormatGoldGain(goldTotal, bonusTotal)}");
+                view?.SetStatusMessage(LocalizationService.Text($"부분 판매: {successKinds}/{attempted} 성공 · +", $"Partial sale: {successKinds}/{attempted} succeeded · +") + EconomyPricing.FormatGoldGain(goldTotal, bonusTotal));
                 view?.SetStatusDetail(string.Empty);
             }
             else
             {
-                view?.SetStatusMessage($"{successKinds}종 판매 · +{EconomyPricing.FormatGoldGain(goldTotal, bonusTotal)}");
+                view?.SetStatusMessage(LocalizationService.Text($"{successKinds}종 판매 · +", $"Sold {successKinds} kinds · +") + EconomyPricing.FormatGoldGain(goldTotal, bonusTotal));
                 view?.SetStatusDetail(string.Empty);
             }
         }
@@ -650,8 +651,8 @@ namespace SubTerra.App.UI.Economy
                 return;
             }
             view.SetPreviewCredits(total, bonus > 0
-                ? "예상 골드 " + EconomyPricing.FormatGoldGain(total, bonus)
-                : "예상 골드 +" + total);
+                ? LocalizationService.Text("예상 골드 ", "Estimated gold ") + EconomyPricing.FormatGoldGain(total, bonus)
+                : LocalizationService.Text("예상 골드 +", "Estimated gold +") + total);
         }
 
         private int ResolveUnitPrice(string mineralId, InventorySnapshot snapshot)

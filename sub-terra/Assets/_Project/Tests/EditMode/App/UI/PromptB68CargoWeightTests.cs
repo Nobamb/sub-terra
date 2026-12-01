@@ -1,6 +1,9 @@
 using NUnit.Framework;
 using SubTerra.App.Editor.DataValidation;
+using SubTerra.App.Economy;
+using SubTerra.App.Inventory;
 using SubTerra.App.UI.Inventory;
+using SubTerra.Shared.Localization;
 using TMPro;
 using UnityEditor;
 using UnityEngine;
@@ -88,6 +91,45 @@ namespace SubTerra.App.Tests.UI
 
                 hover.OnPointerExit((PointerEventData)null);
                 Assert.That(tooltip.activeSelf, Is.False);
+            }
+            finally
+            {
+                Object.DestroyImmediate(icon);
+                Object.DestroyImmediate(tooltip);
+            }
+        }
+
+        [Test]
+        public void WeightHelp_And_GoldBonusText_FollowLanguage()
+        {
+            var icon = new GameObject("WeightHelpIcon", typeof(RectTransform));
+            var tooltip = new GameObject("WeightTooltip");
+            var label = new GameObject("Description", typeof(RectTransform)).AddComponent<TextMeshProUGUI>();
+            label.transform.SetParent(tooltip.transform, false);
+            tooltip.SetActive(false);
+            try
+            {
+                var hover = icon.AddComponent<InventoryWeightTooltip>();
+                var serialized = new SerializedObject(hover);
+                serialized.FindProperty("tooltipRoot").objectReferenceValue = tooltip;
+                serialized.ApplyModifiedPropertiesWithoutUndo();
+
+                // PreviewLanguage는 언어 변경 이벤트를 보내지 않아 다른 구독자의 영향을 받지 않는다.
+                LocalizationService.PreviewLanguage("en", () =>
+                {
+                    hover.OnPointerEnter((PointerEventData)null);
+                    Assert.That(label.text, Is.EqualTo(InventoryWeightTooltip.HelpTextEnglish));
+                    Assert.That(EconomyPricing.FormatGoldGain(110, 10), Is.EqualTo("100G + 10G Bonus"));
+                    Assert.That(MiningYieldCommit.FormatHudFeedback("", 0, 0, 25, 5), Is.EqualTo("Gold +25G (+5G Bonus)"));
+                });
+
+                hover.OnPointerExit((PointerEventData)null);
+                LocalizationService.PreviewLanguage("ko", () =>
+                {
+                    hover.OnPointerEnter((PointerEventData)null);
+                    Assert.That(label.text, Is.EqualTo(InventoryWeightTooltip.HelpTextKorean));
+                    Assert.That(EconomyPricing.FormatGoldGain(110, 10), Is.EqualTo("100G + 10G 보너스"));
+                });
             }
             finally
             {

@@ -26,6 +26,9 @@ namespace SubTerra.Shared.Localization
 
         public static event Action LanguageChanged;
 
+        /// <summary>언어 변경 구독자가 던진 예외를 알린다. Shared는 UnityEngine을 못 쓰므로 App이 로그로 연결한다.</summary>
+        public static Action<Exception> SubscriberFailed;
+
         public static void SetLanguage(GameLanguage language)
         {
             EnsureTables();
@@ -35,7 +38,38 @@ namespace SubTerra.Shared.Localization
             }
 
             current = language;
-            LanguageChanged?.Invoke();
+            RaiseLanguageChanged();
+        }
+
+        /// <summary>
+        /// 구독자를 모두 끊는다. 도메인 리로드를 끈 에디터에서는 이전 플레이·테스트의 파괴된 화면이
+        /// 정적 이벤트에 남아 언어 적용을 깨므로 플레이 시작 때 부른다.
+        /// </summary>
+        public static void ClearSubscribers()
+        {
+            LanguageChanged = null;
+        }
+
+        /// <summary>구독자 하나가 실패해도 나머지 화면과 설정 적용이 끊기지 않도록 하나씩 호출한다.</summary>
+        private static void RaiseLanguageChanged()
+        {
+            var handlers = LanguageChanged;
+            if (handlers == null)
+            {
+                return;
+            }
+
+            foreach (var handler in handlers.GetInvocationList())
+            {
+                try
+                {
+                    ((Action)handler)();
+                }
+                catch (Exception error)
+                {
+                    SubscriberFailed?.Invoke(error);
+                }
+            }
         }
 
         public static void SetLanguageCode(string code)

@@ -1,3 +1,4 @@
+using System;
 using NUnit.Framework;
 using SubTerra.Shared.Localization;
 
@@ -26,6 +27,34 @@ namespace SubTerra.Shared.Tests
 
             // 테스트 후 기본 한국어로 복구.
             LocalizationService.SetLanguage(GameLanguage.Korean);
+        }
+
+        [Test]
+        public void SetLanguage_FailingSubscriberDoesNotBlockOthersOrTheSwitch()
+        {
+            LocalizationService.SetLanguage(GameLanguage.Korean);
+            var reported = 0;
+            var reachedLater = false;
+            var previousReporter = LocalizationService.SubscriberFailed;
+            Action failing = () => throw new InvalidOperationException("stale subscriber");
+            Action later = () => reachedLater = true;
+            LocalizationService.SubscriberFailed = _ => reported++;
+            LocalizationService.LanguageChanged += failing;
+            LocalizationService.LanguageChanged += later;
+            try
+            {
+                Assert.DoesNotThrow(() => LocalizationService.SetLanguage(GameLanguage.English));
+                Assert.That(LocalizationService.Current, Is.EqualTo(GameLanguage.English));
+                Assert.That(reachedLater, Is.True);
+                Assert.That(reported, Is.EqualTo(1));
+            }
+            finally
+            {
+                LocalizationService.LanguageChanged -= failing;
+                LocalizationService.LanguageChanged -= later;
+                LocalizationService.SubscriberFailed = previousReporter;
+                LocalizationService.SetLanguage(GameLanguage.Korean);
+            }
         }
     }
 }

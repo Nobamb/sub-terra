@@ -122,12 +122,7 @@ namespace SubTerra.App.Editor.DataValidation
             image.color = new Color(0.035f, 0.05f, 0.075f, 0.98f);
             image.raycastTarget = false;
 
-            const string tooltipText =
-                "화물 무게 안내\n"
-                + "• 무게가 무거울수록 이동 속도가 감소합니다.\n"
-                + "• 최대 적재량에 도달하면 더 이상 자원을 채굴할 수 없습니다.\n"
-                + "• 적재율에 비례해 점프력이 기본의 75%까지 감소합니다.\n"
-                + "• 적재율에 비례해 낙하 충격이 최대 1.5배까지 증가합니다.";
+            const string tooltipText = InventoryWeightTooltip.HelpTextKorean;
             // B-190 이후 설명 글자는 홀로그램 Body 아래로 옮겨져 있다.
             var descriptionRoot = root.transform.Find("Description");
             if (descriptionRoot == null)
