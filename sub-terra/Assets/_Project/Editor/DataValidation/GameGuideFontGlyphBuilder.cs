@@ -78,8 +78,7 @@ namespace SubTerra.App.Editor.DataValidation
             foreach (GuideTabKind tab in System.Enum.GetValues(typeof(GuideTabKind)))
                 builder.Append(GameGuideCatalog.TabTitle(tab)).Append('\n');
             builder.Append(GameGuideCatalog.FirstExploreTitle).Append('\n')
-                .Append(GameGuideCatalog.FirstExploreHint).Append('\n')
-                .Append(GameGuideCatalog.FirstExploreCollapsedLabel).Append('\n');
+                .Append(GameGuideCatalog.FirstExploreHint).Append('\n');
 
             foreach (var step in GameGuideCatalog.FirstSteps)
                 builder.Append(step.Title).Append('\n').Append(step.Caption).Append('\n');
