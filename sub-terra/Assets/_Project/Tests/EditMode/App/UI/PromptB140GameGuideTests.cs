@@ -8,6 +8,7 @@ using SubTerra.App.Save;
 using SubTerra.App.UI;
 using SubTerra.App.UI.Guide;
 using SubTerra.App.UI.HUD;
+using SubTerra.Shared;
 using SubTerra.Shared.Localization;
 using TMPro;
 using UnityEditor;
@@ -351,6 +352,28 @@ namespace SubTerra.App.Tests.UI
             Assert.That(tokens.Count, Is.EqualTo(5));
             Assert.That(tokens[3].Kind, Is.EqualTo(GuideKeyTokenKind.Plus));
             Assert.That(GuideKeyTokens.Parse(string.Empty), Is.Empty);
+            Assert.That(GuideKeyTokens.Parse("W S | ↑ ↓").Select(token => token.Kind), Is.EqualTo(new[]
+            {
+                GuideKeyTokenKind.Key, GuideKeyTokenKind.Key, GuideKeyTokenKind.Bar, GuideKeyTokenKind.Key, GuideKeyTokenKind.Key
+            }));
+        }
+
+        [TestCase(ControlScheme.Classic, "W S | ↑ ↓")]
+        [TestCase(ControlScheme.WasdMove, "W S")]
+        [TestCase(ControlScheme.ArrowsMove, "↑ ↓")]
+        public void LadderDetailKeys_FollowControlScheme(ControlScheme scheme, string expected)
+        {
+            var previous = ControlPreferences.Scheme;
+            try
+            {
+                ControlPreferences.Scheme = scheme;
+                Assert.That(GuideDetailBuilder.Build(GameGuideCatalog.Get("fac.ladder"), new FakeData()).Keys, Is.EqualTo(expected));
+                Assert.That(GuideDetailBuilder.Build(GameGuideCatalog.Get("fac.charger"), new FakeData()).Keys, Is.EqualTo("E"));
+            }
+            finally
+            {
+                ControlPreferences.Scheme = previous;
+            }
         }
 
         [Test]

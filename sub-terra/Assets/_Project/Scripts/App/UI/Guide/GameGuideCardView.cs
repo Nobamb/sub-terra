@@ -282,11 +282,6 @@ namespace SubTerra.App.UI.Guide
                 new Color(0.78f, 0.92f, 0.97f, 1f), TextAlignmentOptions.Center);
             tag.text = tagText;
 
-            if (!string.IsNullOrEmpty(def.Keys))
-            {
-                GuideKeyCapView.BuildRow(rect, def.Keys, 104f + tagWidth + 8f, 45f, 26f, font, null);
-            }
-
             var summary = ResourceSellUi.Label(rect, "Summary", 104f, 72f, textWidth, 36f, font, 14f,
                 FontStyles.Normal, ResourceSellUi.TextMuted, TextAlignmentOptions.TopLeft);
             summary.textWrappingMode = TextWrappingModes.Normal;
