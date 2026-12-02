@@ -20,7 +20,6 @@ namespace SubTerra.App.UI.Guide
     {
         public static string FirstExploreTitle => L("처음이라면, 이 순서로 탐사하세요", "Your First Expedition");
         public static string FirstExploreHint => L("각 단계를 선택하면 관련 안내를 볼 수 있습니다.", "Select a step to open its guide.");
-        public static string FirstExploreCollapsedLabel => L("첫 탐사 안내", "First Expedition");
 
         /// <summary>미니맵 단축키. ExplorationMinimap은 M 하나로 닫힘 → 가로형 → 정사각형을 순환한다.</summary>
         public const string MinimapKeys = "M";

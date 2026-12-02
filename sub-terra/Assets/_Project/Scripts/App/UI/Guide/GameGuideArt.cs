@@ -33,6 +33,22 @@ namespace SubTerra.App.UI.Guide
             });
         }
 
+        /// <summary>
+        /// 창 바탕용 네 모서리를 비스듬히 자른 면. 프레임 모서리 밖으로 사각 바탕이 삐져나오지 않게 한다.
+        /// 96x96, 모서리 48 고정 9-slice.
+        /// </summary>
+        public static Sprite PanelBase()
+        {
+            const float size = 96f;
+            const float cut = 40f;
+            return Shape("panel-base", 96, 96, (x, y) =>
+            {
+                var dx = Mathf.Min(x, size - x);
+                var dy = Mathf.Min(y, size - y);
+                return dx + dy >= cut;
+            }, new Vector4(48f, 48f, 48f, 48f));
+        }
+
         public static Sprite ArrowRight()
         {
             return Shape("arrow-right", 24, 24, (x, y) =>
@@ -180,7 +196,7 @@ namespace SubTerra.App.UI.Guide
             return dx * dx + dy * dy <= radius * radius;
         }
 
-        private static Sprite Shape(string key, int width, int height, Func<float, float, bool> inside)
+        private static Sprite Shape(string key, int width, int height, Func<float, float, bool> inside, Vector4 border = default)
         {
             if (Cache.TryGetValue(key, out var cached) && cached != null)
             {
@@ -218,7 +234,7 @@ namespace SubTerra.App.UI.Guide
             texture.SetPixels32(pixels);
             texture.Apply(false, true);
             var sprite = Sprite.Create(texture, new Rect(0f, 0f, width, height), new Vector2(0.5f, 0.5f), 100f, 0,
-                SpriteMeshType.FullRect);
+                SpriteMeshType.FullRect, border);
             sprite.name = "GameGuideArt-" + key;
             sprite.hideFlags = HideFlags.HideAndDontSave;
             Cache[key] = sprite;

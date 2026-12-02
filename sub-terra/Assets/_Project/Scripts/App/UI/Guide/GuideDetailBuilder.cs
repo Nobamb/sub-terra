@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 using SubTerra.App.Core.Data;
+using SubTerra.Shared;
 using UnityEngine;
 
 namespace SubTerra.App.UI.Guide
@@ -31,7 +32,7 @@ namespace SubTerra.App.UI.Guide
             {
                 CardId = card.Id,
                 Title = card.Title,
-                Keys = card.Keys,
+                Keys = GuideKeyLayout.Resolve(card, ControlPreferences.Scheme),
                 DemoId = card.DemoId
             };
 

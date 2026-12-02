@@ -5,6 +5,7 @@ using SubTerra.App.Core.Data;
 using SubTerra.App.UI.HUD;
 using SubTerra.App.UI.Sell;
 using SubTerra.Shared.Audio;
+using SubTerra.Shared.Localization;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -49,16 +50,10 @@ namespace SubTerra.App.UI.Guide
         private readonly GameGuideButton[] tabButtons = new GameGuideButton[3];
         private readonly GameGuideButton[] filterButtons = new GameGuideButton[3];
         private readonly List<GameGuideCardView> stepTiles = new List<GameGuideCardView>();
-        private readonly List<GameGuideButton> miniItems = new List<GameGuideButton>();
 
         private GameGuideButton closeButton;
         private TMP_Text titleText;
         private RectTransform firstRoot;
-        private CanvasGroup firstExpandedGroup;
-        private CanvasGroup firstCollapsedGroup;
-        private GameGuideButton firstToggle;
-        private TMP_Text firstToggleLabel;
-        private RectTransform firstToggleChevron;
         private RectTransform detailPanel;
         private ScrollParts detailScroll;
 
@@ -66,7 +61,6 @@ namespace SubTerra.App.UI.Guide
         public IReadOnlyList<GameGuideButton> TabButtons => tabButtons;
         public IReadOnlyList<GameGuideButton> FilterButtons => filterButtons;
         public IReadOnlyList<GameGuideCardView> StepTiles => stepTiles;
-        public GameGuideButton FirstToggle => firstToggle;
         public ScrollRect DetailScroll => detailScroll != null ? detailScroll.Scroll : null;
         public string TitleString => titleText != null ? titleText.text : string.Empty;
         public bool FirstExploreVisible => firstRoot != null && firstRoot.gameObject.activeSelf;
@@ -176,10 +170,9 @@ namespace SubTerra.App.UI.Guide
             ResourceSellUi.Image(firstRoot, "Face", ResourceSellArt.ChamferFill(), new Color(0.03f, 0.06f, 0.09f, 0.97f));
             ResourceSellUi.Image(firstRoot, "Border", ResourceSellArt.ChamferOutline(), ResourceSellUi.WithAlpha(ResourceSellUi.Teal, 0.6f));
 
-            // 펼친 모양: 제목·단계 타일 다섯 개·안내 문구.
+            // 제목·단계 타일 다섯 개·안내 문구(접기 없이 항상 펼침).
             var expandedImage = ResourceSellUi.Image(firstRoot, "Expanded", null, Color.clear);
             expandedImage.raycastTarget = false;
-            firstExpandedGroup = expandedImage.gameObject.AddComponent<CanvasGroup>();
             var expanded = expandedImage.rectTransform;
             ResourceSellUi.AddImage(ResourceSellUi.Place(expanded, "Accent", 18f, 14f, 4f, 30f), null, ResourceSellUi.Teal);
             var title = ResourceSellUi.Label(expanded, "Title", 32f, 10f, 620f, 40f, font, 28f, FontStyles.Bold, Color.white,
@@ -211,73 +204,6 @@ namespace SubTerra.App.UI.Guide
             var hint = ResourceSellUi.Label(expanded, "Hint", 48f, 54f + GameGuideCardView.StepHeight + 4f, 700f, 28f, font, 17f,
                 FontStyles.Normal, ResourceSellUi.Teal, TextAlignmentOptions.MidlineLeft);
             LocalizedUiText.Bind(hint, () => GameGuideCatalog.FirstExploreHint);
-
-            // 접은 모양: 이름표와 단계 아이콘·제목만.
-            var collapsedImage = ResourceSellUi.Image(firstRoot, "Collapsed", null, Color.clear);
-            collapsedImage.raycastTarget = false;
-            firstCollapsedGroup = collapsedImage.gameObject.AddComponent<CanvasGroup>();
-            var collapsed = collapsedImage.rectTransform;
-            ResourceSellUi.AddImage(ResourceSellUi.Place(collapsed, "Accent", 18f, 22f, 4f, 32f), null, ResourceSellUi.Teal);
-            var label = ResourceSellUi.Label(collapsed, "Label", 32f, 18f, 150f, 40f, font, 24f, FontStyles.Bold, Color.white,
-                TextAlignmentOptions.MidlineLeft);
-            LocalizedUiText.Bind(label, () => GameGuideCatalog.FirstExploreCollapsedLabel);
-            const float miniWidth = 184f;
-            var miniGap = 24f;
-            var startX = 184f;
-            for (var i = 0; i < steps.Count; i++)
-            {
-                var step = steps[i];
-                var x = startX + i * (miniWidth + miniGap);
-                var mini = GameGuideButton.Create(collapsed, "Mini_" + step.Number, x, 16f, miniWidth, 44f, font, step.Title, 16f,
-                    GameGuideButton.Kind.Normal, StepIcon(step.IconKey), 24f);
-                var targetId = step.TargetCardId;
-                var stepIndex = i;
-                LocalizedUiText.Bind(mini.GetComponentInChildren<TMP_Text>(true), () => GameGuideCatalog.FirstSteps[stepIndex].Title);
-                mini.Button.onClick.AddListener(() => OnCardClicked(targetId));
-                AttachGuideSfx(mini.Button, true);
-                miniItems.Add(mini);
-                if (i < steps.Count - 1)
-                {
-                    var arrow = ResourceSellUi.AddImage(ResourceSellUi.Place(collapsed, "MiniArrow" + i, x + miniWidth + 4f, 26f, 22f, 24f),
-                        GameGuideArt.ArrowRight(), ResourceSellUi.WithAlpha(ResourceSellUi.Teal, 0.8f));
-                    arrow.preserveAspect = true;
-                }
-            }
-
-            // 접기·펼치기 버튼(오른쪽 위).
-            firstToggle = GameGuideButton.Create(firstRoot, "ToggleButton", BodyWidth - 120f, 20f, 106f, 36f, font, "접기", 17f,
-                GameGuideButton.Kind.Normal);
-            firstToggle.Button.onClick.AddListener(() => guideState.ToggleFirstExplore());
-            AttachGuideSfx(firstToggle.Button, true);
-            firstToggleLabel = firstToggle.GetComponentInChildren<TMP_Text>(true);
-            firstToggleLabel.rectTransform.anchoredPosition = new Vector2(12f, 0f);
-            var chevronRect = ResourceSellUi.Centered(firstToggle.transform, "Chevron", new Vector2(-34f, 0f), new Vector2(18f, 18f));
-            ResourceSellUi.AddImage(chevronRect, GameGuideArt.ChevronDown(), Color.white).preserveAspect = true;
-            firstToggleChevron = chevronRect;
-            var graphics = new List<Graphic>(firstToggle.GetComponentsInChildren<Graphic>(true));
-            // 접기 글자·화살표 색을 버튼 상태에 맞춘다.
-            var contents = new List<Graphic>();
-            foreach (var graphic in graphics)
-            {
-                if (graphic is TMP_Text || graphic.gameObject.name == "Chevron")
-                {
-                    contents.Add(graphic);
-                }
-            }
-
-            firstToggle.Setup(firstToggle.Button, firstToggle.transform.Find("Face").GetComponent<Image>(),
-                firstToggle.transform.Find("Border").GetComponent<Image>(), firstToggle.transform.Find("Glow").GetComponent<Image>(),
-                null, contents.ToArray(), GameGuideButton.Kind.Normal);
-        }
-
-        private Sprite StepIcon(string key)
-        {
-            switch (key)
-            {
-                case "icon.copper": return sprites.Get("item:" + DataIds.Minerals.Copper);
-                case "icon.elevator": return sprites.Get("fac.elevator");
-                default: return sprites.Get(key);
-            }
         }
 
         // ------------------------------------------------------------------ 목록
@@ -305,6 +231,19 @@ namespace SubTerra.App.UI.Guide
                 chip.Button.onClick.AddListener(() => guideState.SetFilter((GuideFilter)index));
                 AttachGuideSfx(chip.Button, true);
                 filterButtons[i] = chip;
+            }
+        }
+
+        private void RefreshFilterChipLayout()
+        {
+            var english = Current == GameLanguage.English;
+            var width = english ? 132f : 94f;
+            for (var i = 0; i < filterButtons.Length; i++)
+            {
+                var chip = filterButtons[i];
+                SetPlace((RectTransform)chip.transform, i * (width + 8f), 4f, width, 40f);
+                var label = chip.GetComponentInChildren<TMP_Text>(true);
+                label.rectTransform.sizeDelta = new Vector2(width - 12f, 40f);
             }
         }
 
@@ -461,24 +400,13 @@ namespace SubTerra.App.UI.Guide
         private void LayoutBody()
         {
             var controls = guideState.Tab == GuideTabKind.Controls;
-            var firstHeight = Mathf.Lerp(FirstCollapsed, FirstExpanded, firstT);
-            var lowerTop = controls ? firstHeight + 12f : 0f;
+            var lowerTop = controls ? FirstExpanded + 12f : 0f;
             var lowerHeight = BodyHeight - lowerTop;
 
             firstRoot.gameObject.SetActive(controls);
             if (controls)
             {
-                SetPlace(firstRoot, Pad, BodyY, BodyWidth, firstHeight);
-                var expandedAlpha = GameGuideTimeline.Smooth((firstT - 0.45f) / 0.55f);
-                var collapsedAlpha = GameGuideTimeline.Smooth((0.55f - firstT) / 0.55f);
-                firstExpandedGroup.alpha = expandedAlpha;
-                firstExpandedGroup.blocksRaycasts = expandedAlpha > 0.5f;
-                firstExpandedGroup.interactable = expandedAlpha > 0.5f;
-                firstCollapsedGroup.alpha = collapsedAlpha;
-                firstCollapsedGroup.blocksRaycasts = collapsedAlpha > 0.5f;
-                firstCollapsedGroup.interactable = collapsedAlpha > 0.5f;
-                firstToggleLabel.text = guideState.FirstExploreExpanded ? Text("접기", "Collapse") : Text("펼치기", "Expand");
-                firstToggleChevron.localRotation = Quaternion.Euler(0f, 0f, guideState.FirstExploreExpanded ? 180f : 0f);
+                SetPlace(firstRoot, Pad, BodyY, BodyWidth, FirstExpanded);
             }
 
             for (var i = 0; i < lists.Length; i++)
