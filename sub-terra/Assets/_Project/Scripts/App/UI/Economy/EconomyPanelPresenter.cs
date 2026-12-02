@@ -526,7 +526,7 @@ namespace SubTerra.App.UI.Economy
                 var busyResult = EconomyTransactionResult.Fail(
                     EconomyTransactionStatus.Busy,
                     EconomyTransactionKind.Craft,
-                    "처리 중입니다.",
+                    LocalizationService.Text("처리 중입니다.", "A transaction is in progress."),
                     "Presenter re-entry blocked.");
                 ApplyResultToView(busyResult);
                 return busyResult;
@@ -537,7 +537,7 @@ namespace SubTerra.App.UI.Economy
                 var missing = EconomyTransactionResult.Fail(
                     EconomyTransactionStatus.DependencyMissing,
                     EconomyTransactionKind.Craft,
-                    "제작 서비스가 없습니다.",
+                    LocalizationService.Text("제작 서비스가 없습니다.", "Crafting is unavailable."),
                     "CraftingService not bound.");
                 ApplyResultToView(missing);
                 return missing;

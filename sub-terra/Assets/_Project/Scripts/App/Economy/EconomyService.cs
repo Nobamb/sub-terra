@@ -372,7 +372,8 @@ namespace SubTerra.App.Economy
             if (normalized.Count == 0)
             {
                 // 무료: 차감은 없지만 성공 거래로 취급해 자동 저장 훅은 1회 연다.
-                var free = EconomyTransactionResult.OkSpend(string.Empty, 0, "비용 없음");
+                var free = EconomyTransactionResult.OkSpend(string.Empty, 0,
+                    LocalizationService.Text("비용 없음", "No cost"));
                 LastResult = free;
                 TransactionCompleted?.Invoke(free);
                 AutoSaveRequested?.Invoke(
@@ -399,7 +400,7 @@ namespace SubTerra.App.Economy
                 var spendFail = EconomyTransactionResult.Fail(
                     EconomyTransactionStatus.SpendFailed,
                     EconomyTransactionKind.Spend,
-                    "자원 차감에 실패했습니다.",
+                    LocalizationService.Text("자원 차감에 실패했습니다.", "Could not deduct resources."),
                     "TryReduceMany failed: " + reduce.Status + " " + diagnostic);
                 LastResult = spendFail;
                 TransactionCompleted?.Invoke(spendFail);
@@ -434,7 +435,7 @@ namespace SubTerra.App.Economy
                 return EconomyTransactionResult.Fail(
                     EconomyTransactionStatus.DependencyMissing,
                     EconomyTransactionKind.Spend,
-                    "필수 서비스가 없습니다.",
+                    LocalizationService.Text("필수 서비스가 없습니다.", "Required services are unavailable."),
                     "Inventory or catalog missing.");
             }
 
@@ -443,7 +444,7 @@ namespace SubTerra.App.Economy
                 return EconomyTransactionResult.Fail(
                     EconomyTransactionStatus.InvalidRequest,
                     EconomyTransactionKind.Spend,
-                    "비용 데이터가 올바르지 않습니다.",
+                    LocalizationService.Text("비용 데이터가 올바르지 않습니다.", "Invalid cost data."),
                     diagnostic);
             }
 
@@ -454,7 +455,8 @@ namespace SubTerra.App.Economy
                 if (entry.ItemId == DataIds.Currency.Gold && gameState == null)
                 {
                     return EconomyTransactionResult.Fail(EconomyTransactionStatus.DependencyMissing,
-                        EconomyTransactionKind.Spend, "골드 지갑이 없습니다.");
+                        EconomyTransactionKind.Spend,
+                        LocalizationService.Text("골드 지갑이 없습니다.", "The gold wallet is unavailable."));
                 }
                 if (entry.ItemId != DataIds.Currency.Gold && !catalog.TryGetMineral(entry.ItemId, out _))
                 {
@@ -462,7 +464,7 @@ namespace SubTerra.App.Economy
                     return EconomyTransactionResult.Fail(
                         EconomyTransactionStatus.InvalidRequest,
                         EconomyTransactionKind.Spend,
-                        "알 수 없는 비용 항목입니다.",
+                        LocalizationService.Text("알 수 없는 비용 항목입니다.", "Unknown cost item."),
                         diagnostic);
                 }
 
@@ -475,7 +477,7 @@ namespace SubTerra.App.Economy
                     return EconomyTransactionResult.Fail(
                         EconomyTransactionStatus.InsufficientResources,
                         EconomyTransactionKind.Spend,
-                        "자원이 부족합니다.",
+                        LocalizationService.Text("자원이 부족합니다.", "Not enough resources."),
                         diagnostic);
                 }
             }

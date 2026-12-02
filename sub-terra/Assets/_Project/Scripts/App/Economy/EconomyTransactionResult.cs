@@ -116,7 +116,7 @@ namespace SubTerra.App.Economy
                 summaryItemId,
                 totalQuantity,
                 0,
-                userMessage ?? "비용 차감 완료",
+                userMessage ?? LocalizationService.Text("비용 차감 완료", "Cost deducted"),
                 null);
         }
 
@@ -130,7 +130,7 @@ namespace SubTerra.App.Economy
                 buildingId,
                 1,
                 0,
-                userMessage ?? "제작·설치 완료",
+                userMessage ?? LocalizationService.Text("제작·설치 완료", "Facility built and placed"),
                 null);
         }
     }
