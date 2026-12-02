@@ -5,7 +5,7 @@ using UnityEngine;
 namespace SubTerra.App.UI.Guide
 {
     /// <summary>
-    /// 가이드 선택 상태: 탭, 탭별 선택 카드, 자원·시설 필터, 첫 탐사 안내 펼침.
+    /// 가이드 선택 상태: 탭, 탭별 선택 카드, 자원·시설 필터.
     /// 같은 플레이 세션 안에서만 유지되며 저장 항목은 만들지 않는다.
     /// </summary>
     public sealed class GameGuideState
@@ -17,7 +17,6 @@ namespace SubTerra.App.UI.Guide
 
         public GuideTabKind Tab { get; private set; } = GuideTabKind.Controls;
         public GuideFilter Filter { get; private set; } = GuideFilter.All;
-        public bool FirstExploreExpanded { get; private set; } = true;
         /// <summary>목록에서 이 카드를 보이게 스크롤해야 할 때 설정된다(한 번 읽으면 지워진다).</summary>
         public string RevealRequest { get; private set; } = string.Empty;
 
@@ -110,22 +109,6 @@ namespace SubTerra.App.UI.Guide
             RevealRequest = card.Id;
             Changed?.Invoke();
             return true;
-        }
-
-        public void ToggleFirstExplore()
-        {
-            SetFirstExplore(!FirstExploreExpanded);
-        }
-
-        public void SetFirstExplore(bool expanded)
-        {
-            if (FirstExploreExpanded == expanded)
-            {
-                return;
-            }
-
-            FirstExploreExpanded = expanded;
-            Changed?.Invoke();
         }
 
         public string ConsumeReveal()

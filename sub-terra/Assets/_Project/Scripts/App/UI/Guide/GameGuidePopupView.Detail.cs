@@ -1,6 +1,7 @@
 using static SubTerra.Shared.Localization.LocalizationService;
 using System.Collections.Generic;
 using SubTerra.App.UI.Sell;
+using SubTerra.Shared.Localization;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -75,19 +76,20 @@ namespace SubTerra.App.UI.Guide
         }
 
         /// <summary>
-        /// 선택 상태에 맞춰 탭·필터·목록·상세를 갱신한다. force면 상세를 다시 만들고 첫 탐사 안내 높이를 즉시 맞춘다.
+        /// 선택 상태에 맞춰 탭·필터·목록·상세를 갱신한다. force면 상세를 다시 만든다.
         /// 등장 연출은 다시 재생하지 않고, 상세 내용만 짧게 페이드한다.
         /// </summary>
         private void RefreshLanguage()
         {
             // 한 번도 켜지지 않았거나 에디터 테스트에서 DestroyImmediate로 지워진 뷰는 OnDestroy가 불리지 않아
             // 정적 이벤트에 남는다. 그 경우 여기서 구독을 끊는다.
-            if (this == null)
+            if (this == null || filterButtons[0] == null)
             {
                 LanguageChanged -= RefreshLanguage;
                 return;
             }
 
+            RefreshFilterChipLayout();
             if (displayedLanguage != Current)
             {
                 displayedLanguage = Current;
@@ -129,12 +131,6 @@ namespace SubTerra.App.UI.Guide
         private void RefreshAll(bool force)
         {
             var tab = guideState.Tab;
-            firstTarget = guideState.FirstExploreExpanded ? 1f : 0f;
-            if (force)
-            {
-                firstT = firstTarget;
-            }
-
             var built = EnsureList(tab);
             var filterChanged = guideState.Filter != shownFilter;
             shownFilter = guideState.Filter;
@@ -392,7 +388,9 @@ namespace SubTerra.App.UI.Guide
 
         private float AddData(GuideLine line, float y)
         {
-            const float labelWidth = 112f;
+            var labelWidth = guideState.Tab == GuideTabKind.Resources && Current == GameLanguage.English
+                ? 164f
+                : 112f;
             Wrapped(detailRows, "DataLabel", 0f, y, labelWidth, line.Label, 17f, FontStyles.Bold, LabelColor, out var labelHeight);
             Wrapped(detailRows, "DataText", labelWidth + 10f, y, DetailInner - labelWidth - 10f, line.Text, 18f,
                 FontStyles.Normal, BodyColor, out var textHeight);

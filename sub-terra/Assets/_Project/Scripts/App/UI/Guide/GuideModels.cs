@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using SubTerra.Shared;
 
 namespace SubTerra.App.UI.Guide
 {
@@ -155,7 +156,8 @@ namespace SubTerra.App.UI.Guide
         Mouse = 1,
         Slash = 2,
         Arrow = 3,
-        Plus = 4
+        Plus = 4,
+        Bar = 5
     }
 
     public readonly struct GuideKeyToken
@@ -167,6 +169,34 @@ namespace SubTerra.App.UI.Guide
         {
             Kind = kind;
             Label = label ?? string.Empty;
+        }
+    }
+
+    /// <summary>
+    /// 현재 조작 방식에 맞춘 키 표기. 사다리처럼 이동 키로 쓰는 시설은 WASD·방향키 중 실제로 이동에 쓰는 쪽만 보인다.
+    /// </summary>
+    public static class GuideKeyLayout
+    {
+        public static string Ladder(ControlScheme scheme)
+        {
+            const string wasd = "W S";
+            const string arrows = "↑ ↓";
+            switch (scheme)
+            {
+                case ControlScheme.WasdMove: return wasd;
+                case ControlScheme.ArrowsMove: return arrows;
+                default: return wasd + " | " + arrows;
+            }
+        }
+
+        public static string Resolve(GuideCardDef card, ControlScheme scheme)
+        {
+            if (card != null && card.Id == "fac.ladder")
+            {
+                return Ladder(scheme);
+            }
+
+            return card != null ? card.Keys : string.Empty;
         }
     }
 
@@ -197,6 +227,9 @@ namespace SubTerra.App.UI.Guide
                         break;
                     case "+":
                         result.Add(new GuideKeyToken(GuideKeyTokenKind.Plus, "+"));
+                        break;
+                    case "|":
+                        result.Add(new GuideKeyToken(GuideKeyTokenKind.Bar, "|"));
                         break;
                     default:
                         result.Add(new GuideKeyToken(GuideKeyTokenKind.Key, parts[i]));

@@ -203,10 +203,9 @@ namespace SubTerra.App.Tests.Audio
             tab.onClick.Invoke();
             Assert.That(Count(SfxId.UiClick), Is.EqualTo(2), "이미 고른 탭도 누르면 한 번");
             popup.FilterButtons[2].Button.onClick.Invoke();
-            popup.FirstToggle.Button.onClick.Invoke();
-            Assert.That(Count(SfxId.UiClick), Is.EqualTo(4), "필터·접기");
+            Assert.That(Count(SfxId.UiClick), Is.EqualTo(3), "필터");
             cards[0].Button.onClick.Invoke();
-            Assert.That(Count(SfxId.UiClick), Is.EqualTo(5), "카드");
+            Assert.That(Count(SfxId.UiClick), Is.EqualTo(4), "카드");
 
             played.Clear();
             popup.CloseButton.Button.onClick.Invoke();
