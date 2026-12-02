@@ -218,6 +218,7 @@ namespace SubTerra.App.UI.Outpost
             foreach (var label in GetComponentsInChildren<TMP_Text>(true))
             {
                 if (label.text == TitleLabel) LocalizedUiText.Bind(label, () => Text(TitleLabel, "Outpost"));
+                else if (label.text == "연결된 시설") LocalizedUiText.Bind(label, () => Text("연결된 시설", "Connected Facilities"));
                 else if (label.text == EmptyListLabel) LocalizedUiText.Bind(label, () => Text(EmptyListLabel, "No Connected Facilities"));
                 else if (label.text == ConnectedLabel) LocalizedUiText.Bind(label, () => Text(ConnectedLabel, "Connected"));
             }
