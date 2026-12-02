@@ -143,7 +143,7 @@ namespace SubTerra.App.Integration
                     var candidate = candidates[i];
                     var bubble = GetOrCreateBubble(candidate.Id);
                     bubble.SetLabel(ItemDisplayNames.LocalizedBuilding(candidate.Instance.BuildingId));
-                    var anchor = FacilityNameTagAnchor.Compute(candidate.Instance);
+                    var anchor = FacilityNameTagAnchor.Compute(candidate.Instance, reserveClinicHeartSpace: true);
                     var rect = TagRect(anchor, bubble.Width);
                     if (Overlaps(rect))
                     {
