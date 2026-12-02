@@ -5,6 +5,7 @@ using System.Text;
 using SubTerra.App.Audio;
 using SubTerra.App.Core.Data;
 using SubTerra.App.Progression;
+using SubTerra.App.State;
 using SubTerra.App.UI.SurfaceBase;
 using SubTerra.Shared;
 using SubTerra.Shared.Audio;
@@ -59,6 +60,7 @@ namespace SubTerra.App.UI.Progression
 
         private readonly List<UpgradeSnapshot> snapshots = new List<UpgradeSnapshot>();
         private string selectedId = string.Empty;
+        private int genderVersionSeen = -1;
         private bool busy;
         private Vector2 lastViewportSize;
         private Coroutine flashRoutine;
@@ -149,6 +151,7 @@ namespace SubTerra.App.UI.Progression
                 }
             }
 
+            SyncGenderIcons();
             FitContent();
             if (!Mathf.Approximately(zoom, zoomTarget) || pan != panTarget)
             {
@@ -464,6 +467,35 @@ namespace SubTerra.App.UI.Progression
             labelRect.anchorMax = Vector2.one;
             labelRect.offsetMin = new Vector2(12f, 4f);
             labelRect.offsetMax = new Vector2(-12f, -4f);
+        }
+
+        // B-216: 창이 열린 채 성별이 바뀌면(디버그 gender 포함) 노드와 상세 아이콘을 바로 다시 붙인다.
+        public void SyncGenderIcons()
+        {
+            var version = PlayerGenderPresentation.Version;
+            if (version == genderVersionSeen)
+            {
+                return;
+            }
+
+            genderVersionSeen = version;
+            for (var i = 0; i < nodes.Length; i++)
+            {
+                if (nodes[i] != null)
+                {
+                    nodes[i].ApplyGenderIcon();
+                }
+            }
+
+            if (detailIcon != null && detailIcon.gameObject.activeSelf && !string.IsNullOrEmpty(selectedId))
+            {
+                var node = FindNode(selectedId);
+                var sprite = node != null ? node.IconSprite : null;
+                if (sprite != null)
+                {
+                    detailIcon.sprite = sprite;
+                }
+            }
         }
 
         // ---------- 상세 패널 ----------

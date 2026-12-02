@@ -537,6 +537,8 @@ namespace SubTerra.App.Editor.DataValidation
             so.FindProperty("plate").objectReferenceValue = plateImage;
             so.FindProperty("selection").objectReferenceValue = selection;
             so.FindProperty("icon").objectReferenceValue = icon;
+            // B-216: 여자 광부 그림. 파일이 없으면 null로 두어 런타임이 남자 그림으로 넘어가게 한다.
+            so.FindProperty("femaleIcon").objectReferenceValue = LoadFemaleIcon(def.IconKey);
             so.FindProperty("nameLabel").objectReferenceValue = nameLabel;
             so.FindProperty("levelLabel").objectReferenceValue = levelLabel;
             so.FindProperty("readyMark").objectReferenceValue = ready;
@@ -913,6 +915,20 @@ namespace SubTerra.App.Editor.DataValidation
         internal static Sprite LoadSprite(string path)
         {
             return AssetDatabase.LoadAssetAtPath<Sprite>(path);
+        }
+
+        /// <summary>B-216: 광부가 보이는 아이콘(가스 저항, 산소 소모 감소)의 여자 버전. 그 밖의 키와 빠진 파일은 null.</summary>
+        internal static Sprite LoadFemaleIcon(string key)
+        {
+            switch (key)
+            {
+                case "gas":
+                    return LoadSprite(PromptB1181UpgradeWindowBuilder.FemaleGasIconPath);
+                case "miner":
+                    return LoadSprite(PromptB1181UpgradeWindowBuilder.FemaleMinerBreathPaths[0]);
+                default:
+                    return null;
+            }
         }
 
         private static Sprite LoadIcon(string key)

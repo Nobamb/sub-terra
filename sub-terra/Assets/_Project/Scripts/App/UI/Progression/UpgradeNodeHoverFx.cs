@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using SubTerra.App.State;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -56,6 +57,8 @@ namespace SubTerra.App.UI.Progression
         [SerializeField] private Image overlayB;
         [Tooltip("광부 호흡 그림: 다 내쉼 → 들이쉬는 중 → 가득 들이쉼 → 입으로 내쉼")]
         [SerializeField] private Sprite[] frameSprites = Array.Empty<Sprite>();
+        // B-216: 여자 광부 호흡 프레임. 네 장이 다 차 있지 않으면 frameSprites(남자)를 쓴다.
+        [SerializeField] private Sprite[] femaleFrameSprites = Array.Empty<Sprite>();
         [Tooltip("파편·동전·불꽃·체력(+)·숨결 입자")]
         [SerializeField] private Sprite particleSprite;
         [SerializeField] private Sprite ringSprite;
@@ -106,6 +109,10 @@ namespace SubTerra.App.UI.Progression
             DeactivateAll(front);
             DeactivateAll(back);
         }
+
+        /// <summary>B-216: 지금 성별의 호흡 프레임. 매 프레임 고르므로 호버 중 성별이 바뀌어도 바로 따라간다.</summary>
+        public Sprite[] ActiveFrameSprites =>
+            UpgradeGenderIcons.PickFrames(frameSprites, femaleFrameSprites, PlayerGenderPresentation.Current);
 
         public void OnPointerEnter(PointerEventData eventData)
         {
@@ -363,8 +370,9 @@ namespace SubTerra.App.UI.Progression
                 }
                 case UpgradeIconFxKind.OxygenEfficiency:
                 {
-                    if (overlayA == null || overlayB == null || frameSprites == null
-                        || frameSprites.Length < UpgradeIconFx.MinerBreathFrames)
+                    var frames = ActiveFrameSprites;
+                    if (overlayA == null || overlayB == null || frames == null
+                        || frames.Length < UpgradeIconFx.MinerBreathFrames)
                     {
                         break;
                     }
@@ -376,8 +384,8 @@ namespace SubTerra.App.UI.Progression
                     var breath = UpgradeIconFx.Breath(t, cycle) * blend;
                     UpgradeIconFx.MinerBreathFrame(t, cycle, out var from, out var to, out var mix);
                     icon.canvasRenderer.SetAlpha(show >= 1f ? 0f : 1f);
-                    overlayA.sprite = frameSprites[from];
-                    overlayB.sprite = frameSprites[to];
+                    overlayA.sprite = frames[from];
+                    overlayB.sprite = frames[to];
                     SetOverlay(overlayA, IconAlpha * show, Vector2.zero, 0f, Color.white);
                     SetOverlay(overlayB, IconAlpha * show * mix, Vector2.zero, 0f, Color.white);
                     // 두 그림의 머리 높이가 달라 그대로 섞으면 겹쳐 보인다. 섞는 동안 둘 다 같은 높이로 늘여 맞춘다.
