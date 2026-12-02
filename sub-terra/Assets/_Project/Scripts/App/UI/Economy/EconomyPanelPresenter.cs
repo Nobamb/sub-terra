@@ -34,6 +34,7 @@ namespace SubTerra.App.UI.Economy
         private int sellQuantity = 1;
         private int selectedOwned;
         private int selectedUnitPrice;
+        private static string ZeroGoldPreview => LocalizationService.Text("예상 골드 +0", "Estimated gold +0");
 
         public EconomyPanelPresenter(IEconomyPanelView view)
         {
@@ -142,7 +143,7 @@ namespace SubTerra.App.UI.Economy
                 view.SetSellActionsEnabled(false, false);
                 view.SetSelectedMineral(string.Empty, 0, 0, 0);
                 view.SetSellQuantityControls(0, 0, 0);
-                view.SetPreviewCredits(0, "예상 골드 +0");
+                view.SetPreviewCredits(0, ZeroGoldPreview);
                 return;
             }
 
@@ -634,20 +635,20 @@ namespace SubTerra.App.UI.Economy
 
             if (string.IsNullOrEmpty(selectedMineralId) || sellQuantity < 1)
             {
-                view.SetPreviewCredits(0, "예상 골드 +0");
+                view.SetPreviewCredits(0, ZeroGoldPreview);
                 return;
             }
 
             if (!EconomyPricing.TryComputeGoldGain(selectedUnitPrice, sellQuantity, out var gain, out _))
             {
-                view.SetPreviewCredits(0, "예상 골드 +0");
+                view.SetPreviewCredits(0, ZeroGoldPreview);
                 return;
             }
 
             if (!EconomyPricing.TryAddBonus(gain, economy?.GoldGainBonusPercent ?? 0,
                 gameState.Player.Gold, out var bonus, out var total, out _))
             {
-                view.SetPreviewCredits(0, "골드 한도를 초과합니다.");
+                view.SetPreviewCredits(0, LocalizationService.Text("골드 한도를 초과합니다.", "Gold limit exceeded."));
                 return;
             }
             view.SetPreviewCredits(total, bonus > 0

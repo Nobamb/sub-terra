@@ -1,4 +1,5 @@
 using System;
+using SubTerra.Shared.Localization;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -58,7 +59,7 @@ namespace SubTerra.App.UI.Economy
 
             if (ownedText != null)
             {
-                ownedText.text = "보유 " + row.OwnedQuantity;
+                ownedText.text = LocalizationService.Text("보유 ", "Owned ") + row.OwnedQuantity;
             }
 
             if (unitPriceText != null)
