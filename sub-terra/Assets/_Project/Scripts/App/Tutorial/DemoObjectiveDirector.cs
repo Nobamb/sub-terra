@@ -24,7 +24,6 @@ namespace SubTerra.App.Tutorial
         private bool storagePlaced;
         private bool chargerPlacedNearCore;
         private bool clinicPlacedNearCore;
-        private bool settlementPlacedNearCore;
         private bool hasTrackedOutpostCore;
         private int outpostCoreX;
         private int outpostCoreY;
@@ -159,7 +158,9 @@ namespace SubTerra.App.Tutorial
             // 가스 정화 완료는 노출 여부와 전진기지 보호가 함께 확정된 GasPurified 이벤트만 사용한다.
         }
 
-        public void OnOutpostOperationCompleted(OutpostOperationResult result)
+        public void OnOutpostOperationCompleted(
+            OutpostOperationResult result,
+            bool isSettlementNearOutpostCore = false)
         {
             if (!result.IsSuccess)
             {
@@ -186,7 +187,7 @@ namespace SubTerra.App.Tutorial
                 HandleSignal(DemoProgressSignal.HealedNearOutpost);
             }
             else if (CurrentObjectiveId == DemoObjectiveIds.SellAtSettlement
-                && settlementPlacedNearCore
+                && isSettlementNearOutpostCore
                 && (result.Kind == OutpostOperationKind.SettlePlayerCargo
                     || result.Kind == OutpostOperationKind.SettleStorage)
                 && result.Quantity > 0
@@ -253,8 +254,7 @@ namespace SubTerra.App.Tutorial
         public void NotifyOutpostAlreadyInstalled()
         {
             if (CurrentObjectiveId == DemoObjectiveIds.ChargeNearOutpost
-                || CurrentObjectiveId == DemoObjectiveIds.HealNearOutpost
-                || CurrentObjectiveId == DemoObjectiveIds.SellAtSettlement)
+                || CurrentObjectiveId == DemoObjectiveIds.HealNearOutpost)
             {
                 hasTrackedOutpostCore = false;
             }
@@ -379,18 +379,6 @@ namespace SubTerra.App.Tutorial
             {
                 TrackOutpostCore(gameplayEvent.x, gameplayEvent.y);
             }
-            else if (CurrentObjectiveId == DemoObjectiveIds.SellAtSettlement
-                && buildingId == DataIds.Buildings.SettlementBasic
-                && (!hasTrackedOutpostCore
-                    || IsWithinRange(
-                        outpostCoreX,
-                        outpostCoreY,
-                        gameplayEvent.x,
-                        gameplayEvent.y,
-                        FacilityCoreRange)))
-            {
-                settlementPlacedNearCore = true;
-            }
         }
 
         private void OnGasTriggered(GameplayEventDto gameplayEvent)
@@ -458,10 +446,6 @@ namespace SubTerra.App.Tutorial
                 gasActivatedNearCore = false;
                 activatedGasZoneId = string.Empty;
             }
-            else if (objectiveId == DemoObjectiveIds.SellAtSettlement)
-            {
-                settlementPlacedNearCore = false;
-            }
         }
 
         private void ResetStepState()
@@ -469,7 +453,6 @@ namespace SubTerra.App.Tutorial
             storagePlaced = false;
             chargerPlacedNearCore = false;
             clinicPlacedNearCore = false;
-            settlementPlacedNearCore = false;
             hasTrackedOutpostCore = false;
             outpostCoreX = 0;
             outpostCoreY = 0;

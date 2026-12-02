@@ -271,15 +271,36 @@ namespace SubTerra.App.Tests.Tutorial
             CompleteGasQuest(director, 1, -20, "gas.1");
             Assert.That(director.CurrentObjectiveId, Is.EqualTo(DemoObjectiveIds.SellAtSettlement));
 
-            director.OnGameplayEvent(Placed(DataIds.Buildings.SettlementBasic, 11, -20));
             director.OnOutpostOperationCompleted(Operation(OutpostOperationKind.SettlePlayerCargo, 1, 5));
+            director.OnOutpostOperationCompleted(Operation(OutpostOperationKind.SettlePlayerCargo, 0, 5),
+                isSettlementNearOutpostCore: true);
+            director.OnOutpostOperationCompleted(Operation(OutpostOperationKind.SettlePlayerCargo, 1, 0),
+                isSettlementNearOutpostCore: true);
             Assert.That(director.CurrentObjectiveId, Is.EqualTo(DemoObjectiveIds.SellAtSettlement));
 
-            director.OnGameplayEvent(Placed(DataIds.Buildings.SettlementBasic, 10, -20));
-            director.OnOutpostOperationCompleted(Operation(OutpostOperationKind.SettlePlayerCargo, 1, 5));
+            director.OnOutpostOperationCompleted(Operation(OutpostOperationKind.SettlePlayerCargo, 1, 5),
+                isSettlementNearOutpostCore: true);
             Assert.That(director.CurrentObjectiveId, Is.EqualTo(DemoObjectiveIds.EmergencyEscapeReturn));
         }
 
+        [Test]
+        public void SettlementSaleNearEarlierCoreAdvancesAfterPurificationAtSecondCore()
+        {
+            var director = At(DemoObjectiveIds.InstallOutpostCore);
+            director.OnGameplayEvent(Placed(DataIds.Buildings.OutpostCoreBasic, 0, -20));
+            director.HandleSignal(DemoProgressSignal.ChargedNearOutpost);
+            director.HandleSignal(DemoProgressSignal.HealedNearOutpost);
+            director.HandleSignal(DemoProgressSignal.DeepZoneUnlocked);
+            director.HandleSignal(DemoProgressSignal.LithiumMined);
+
+            director.OnGameplayEvent(Placed(DataIds.Buildings.OutpostCoreBasic, 24, -20));
+            CompleteGasQuest(director, 25, -20, "gas.second");
+            Assert.That(director.CurrentObjectiveId, Is.EqualTo(DemoObjectiveIds.SellAtSettlement));
+
+            director.OnOutpostOperationCompleted(Operation(OutpostOperationKind.SettlePlayerCargo, 1, 15),
+                isSettlementNearOutpostCore: true);
+            Assert.That(director.CurrentObjectiveId, Is.EqualTo(DemoObjectiveIds.EmergencyEscapeReturn));
+        }
         [Test]
         public void PromptB60_EmergencyEscapeIsTheOnlyTerminalCompletionSignal()
         {
