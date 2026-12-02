@@ -16,6 +16,7 @@ namespace SubTerra.App.Editor.DataValidation
         public const string ArtFolder = PromptB118UpgradeTreeBuilder.ArtFolder;
         public const string FramePath = ArtFolder + "upgrade-window-frame.png";
         public const string GasIconPath = ArtFolder + "Icons/upgrade-icon-gas.png";
+        public const string FemaleGasIconPath = ArtFolder + "Icons/Female/upgrade-icon-gas.png";
         public const string GasHandPath = ArtFolder + "Icons/upgrade-icon-gas-hand.png";
         public const string BoxBodyPath = ArtFolder + "Icons/upgrade-icon-box-body.png";
         public const string BoxLidPath = ArtFolder + "Icons/upgrade-icon-box-lid.png";
@@ -36,6 +37,14 @@ namespace SubTerra.App.Editor.DataValidation
             ArtFolder + "Icons/upgrade-icon-miner-breath-02.png",
             ArtFolder + "Icons/upgrade-icon-miner-breath-03.png",
             ArtFolder + "Icons/upgrade-icon-miner-breath-04.png"
+        };
+        /// <summary>B-216: 여자 광부 호흡 그림. 남자와 같은 파일 이름·크기이고 Female 폴더 아래에 있다.</summary>
+        public static readonly string[] FemaleMinerBreathPaths =
+        {
+            ArtFolder + "Icons/Female/upgrade-icon-miner-breath-01.png",
+            ArtFolder + "Icons/Female/upgrade-icon-miner-breath-02.png",
+            ArtFolder + "Icons/Female/upgrade-icon-miner-breath-03.png",
+            ArtFolder + "Icons/Female/upgrade-icon-miner-breath-04.png"
         };
         public const string CloseNormalPath = PromptB104SettingsMenuBuilder.CloseNormalPath;
         public const string CloseHoverPath = PromptB104SettingsMenuBuilder.CloseHoverPath;
@@ -244,6 +253,7 @@ namespace SubTerra.App.Editor.DataValidation
             Sprite ring = null;
             Sprite[] items = System.Array.Empty<Sprite>();
             Sprite[] frames = System.Array.Empty<Sprite>();
+            Sprite[] femaleFrames = System.Array.Empty<Sprite>();
             switch (kind)
             {
                 case UpgradeIconFxKind.DrillEfficiency:
@@ -291,6 +301,20 @@ namespace SubTerra.App.Editor.DataValidation
                         frames[i] = Load(MinerBreathPaths[i]);
                     }
 
+                    // B-216: 여자 프레임. 파일이 하나라도 없으면 비워 두어 런타임이 남자 프레임을 쓰게 한다.
+                    femaleFrames = new Sprite[FemaleMinerBreathPaths.Length];
+                    var femaleComplete = true;
+                    for (var i = 0; i < femaleFrames.Length; i++)
+                    {
+                        femaleFrames[i] = Load(FemaleMinerBreathPaths[i]);
+                        femaleComplete &= femaleFrames[i] != null;
+                    }
+
+                    if (!femaleComplete)
+                    {
+                        femaleFrames = System.Array.Empty<Sprite>();
+                    }
+
                     particle = glowSprite;
                     break;
             }
@@ -318,6 +342,13 @@ namespace SubTerra.App.Editor.DataValidation
             for (var i = 0; i < frames.Length; i++)
             {
                 framesProperty.GetArrayElementAtIndex(i).objectReferenceValue = frames[i];
+            }
+
+            var femaleProperty = so.FindProperty("femaleFrameSprites");
+            femaleProperty.arraySize = femaleFrames.Length;
+            for (var i = 0; i < femaleFrames.Length; i++)
+            {
+                femaleProperty.GetArrayElementAtIndex(i).objectReferenceValue = femaleFrames[i];
             }
 
             so.ApplyModifiedPropertiesWithoutUndo();

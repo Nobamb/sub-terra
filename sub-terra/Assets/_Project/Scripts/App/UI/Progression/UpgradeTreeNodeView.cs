@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using SubTerra.App.Audio;
 using SubTerra.App.Core.Data;
 using SubTerra.App.Progression;
+using SubTerra.App.State;
 using SubTerra.Shared;
 using SubTerra.Shared.Audio;
 using TMPro;
@@ -55,6 +56,8 @@ namespace SubTerra.App.UI.Progression
         [SerializeField] private Image plate;
         [SerializeField] private Image selection;
         [SerializeField] private Image icon;
+        // B-216: 여자 광부 그림. 비어 있으면 남자 그림(빌더가 icon에 넣은 것)을 그대로 쓴다.
+        [SerializeField] private Sprite femaleIcon;
         [SerializeField] private TMP_Text nameLabel;
         [SerializeField] private TMP_Text levelLabel;
         [SerializeField] private Image readyMark;
@@ -84,11 +87,31 @@ namespace SubTerra.App.UI.Progression
         private Vector2 lockBase;
         private Vector2 shackleTopBase;
         private Vector2 shackleRightBase;
+        private Sprite maleIcon;
+        private bool maleIconCaptured;
         private RectTransform iconRevealRoot;
         private Image iconRevealLight;
 
         public string UpgradeId => upgradeId;
         public Sprite IconSprite => icon != null ? icon.sprite : null;
+        public bool HasFemaleIcon => femaleIcon != null;
+
+        /// <summary>B-216: 지금 성별에 맞는 아이콘을 붙인다. 여자 칸이 비면 남자 그림.</summary>
+        public void ApplyGenderIcon()
+        {
+            if (icon == null)
+            {
+                return;
+            }
+
+            if (!maleIconCaptured)
+            {
+                maleIcon = icon.sprite;
+                maleIconCaptured = true;
+            }
+
+            icon.sprite = UpgradeGenderIcons.Pick(maleIcon, femaleIcon, PlayerGenderPresentation.Current);
+        }
         public UpgradeNodeVisualState VisualState => visualState;
         public bool IsRevealPending => revealPending;
         public bool IsBlindVisible => blind != null && blind.alpha > 0.01f;
@@ -133,6 +156,7 @@ namespace SubTerra.App.UI.Progression
             AttachButtonSfx();
             StopRoutines();
             ResetVisuals();
+            ApplyGenderIcon();
             if (hasSnapshot)
             {
                 Apply(snapshot);
