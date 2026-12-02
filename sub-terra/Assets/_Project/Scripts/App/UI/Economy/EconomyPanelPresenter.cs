@@ -4,6 +4,7 @@ using SubTerra.App.Economy;
 using SubTerra.App.Inventory;
 using SubTerra.App.State;
 using SubTerra.Shared;
+using SubTerra.Shared.Localization;
 using UnityEngine;
 
 namespace SubTerra.App.UI.Economy
@@ -412,12 +413,12 @@ namespace SubTerra.App.UI.Economy
             }
             else if (successKinds < attempted)
             {
-                view?.SetStatusMessage($"부분 판매: {successKinds}/{attempted} 성공 · +{EconomyPricing.FormatGoldGain(goldTotal, bonusTotal)}");
+                view?.SetStatusMessage(LocalizationService.Text($"부분 판매: {successKinds}/{attempted} 성공 · +", $"Partial sale: {successKinds}/{attempted} succeeded · +") + EconomyPricing.FormatGoldGain(goldTotal, bonusTotal));
                 view?.SetStatusDetail(string.Empty);
             }
             else
             {
-                view?.SetStatusMessage($"{successKinds}종 판매 · +{EconomyPricing.FormatGoldGain(goldTotal, bonusTotal)}");
+                view?.SetStatusMessage(LocalizationService.Text($"{successKinds}종 판매 · +", $"Sold {successKinds} kinds · +") + EconomyPricing.FormatGoldGain(goldTotal, bonusTotal));
                 view?.SetStatusDetail(string.Empty);
             }
         }
@@ -506,18 +507,7 @@ namespace SubTerra.App.UI.Economy
         /// <summary>판매 목록 표시 이름. 희귀 품목은 이름에 '(희귀)'를 붙인다.</summary>
         public static string ResolveSellDisplayName(InventoryStackEntry stack)
         {
-            var isRare = DataIds.RareItems.IsRare(stack.MineralId);
-            var displayName = ItemDisplayNames.Inventory(stack.MineralId);
-            if (string.IsNullOrEmpty(displayName) || displayName == stack.MineralId)
-            {
-                displayName = string.IsNullOrEmpty(stack.DisplayName) ? stack.MineralId : stack.DisplayName;
-                if (isRare && displayName.IndexOf("희귀", System.StringComparison.Ordinal) < 0)
-                {
-                    displayName += " (희귀)";
-                }
-            }
-
-            return displayName;
+            return ItemDisplayNames.LocalizedInventory(stack.MineralId, stack.DisplayName);
         }
 
         /// <summary>
@@ -661,8 +651,8 @@ namespace SubTerra.App.UI.Economy
                 return;
             }
             view.SetPreviewCredits(total, bonus > 0
-                ? "예상 골드 " + EconomyPricing.FormatGoldGain(total, bonus)
-                : "예상 골드 +" + total);
+                ? LocalizationService.Text("예상 골드 ", "Estimated gold ") + EconomyPricing.FormatGoldGain(total, bonus)
+                : LocalizationService.Text("예상 골드 +", "Estimated gold +") + total);
         }
 
         private int ResolveUnitPrice(string mineralId, InventorySnapshot snapshot)

@@ -81,10 +81,11 @@ namespace SubTerra.App.UI.Guide
         /// </summary>
         private void RefreshLanguage()
         {
-            // 이미 파괴된 창(씬 전환·재생성·에디터 테스트 잔재)이 정적 이벤트로 호출되면 조용히 구독을 끊는다.
+            // 한 번도 켜지지 않았거나 에디터 테스트에서 DestroyImmediate로 지워진 뷰는 OnDestroy가 불리지 않아
+            // 정적 이벤트에 남는다. 그 경우 여기서 구독을 끊는다.
             if (this == null || filterButtons[0] == null)
             {
-                LocalizationService.LanguageChanged -= RefreshLanguage;
+                LanguageChanged -= RefreshLanguage;
                 return;
             }
 
@@ -96,6 +97,12 @@ namespace SubTerra.App.UI.Guide
                 {
                     foreach (var entry in list.Cards)
                     {
+                        // 부모 계층과 함께 이미 파괴된 카드는 건너뛴다.
+                        if (entry == null)
+                        {
+                            continue;
+                        }
+
                         entry.gameObject.SetActive(false);
                         GuideUtil.Dispose(entry.gameObject);
                     }
@@ -106,6 +113,11 @@ namespace SubTerra.App.UI.Guide
                 var steps = GameGuideCatalog.FirstSteps;
                 for (var i = 0; i < stepTiles.Count; i++)
                 {
+                    if (stepTiles[i] == null)
+                    {
+                        continue;
+                    }
+
                     if (GuideDemoLibrary.TryGet(steps[i].DemoId, out var clip))
                     {
                         stepTiles[i].Stage.Bind(clip, false);

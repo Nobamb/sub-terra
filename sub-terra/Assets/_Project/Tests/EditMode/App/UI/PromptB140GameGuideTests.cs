@@ -1025,6 +1025,28 @@ namespace SubTerra.App.Tests.UI
             }
         }
 
+        [Test]
+        public void LanguageChange_AfterPopupDestroyedWithoutOnDestroy_DoesNotThrow()
+        {
+            var originalLanguage = LocalizationService.Current;
+            var host = new GameObject("GuideLeakHost", typeof(RectTransform));
+            try
+            {
+                var popup = GameGuidePopupView.Create(host.transform, null);
+                popup.ManualTick = true;
+                popup.Show();
+                Object.DestroyImmediate(host);
+
+                Assert.DoesNotThrow(() => LocalizationService.SetLanguage(
+                    originalLanguage == GameLanguage.English ? GameLanguage.Korean : GameLanguage.English));
+            }
+            finally
+            {
+                LocalizationService.SetLanguage(originalLanguage);
+                if (host != null) Object.DestroyImmediate(host);
+            }
+        }
+
         // ---------------------------------------------------------------- 도우미
 
         private static IEnumerable<string> AllText(GuideCardDef card)

@@ -4,6 +4,7 @@ using NUnit.Framework;
 using SubTerra.App.Drone;
 using SubTerra.App.UI.Drone;
 using SubTerra.Shared;
+using SubTerra.Shared.Localization;
 using TMPro;
 using UnityEngine;
 
@@ -447,6 +448,33 @@ namespace SubTerra.App.Tests.Drone
                 System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
             Assert.That(field, Is.Not.Null, name);
             field.SetValue(target, value);
+        }
+
+        [Test]
+        public void English_ActionAndReasonLines_FollowAppliedLanguage()
+        {
+            var settings = ScriptableObject.CreateInstance<DroneAnalysisSettings>();
+            var originalLanguage = LocalizationService.Current;
+            try
+            {
+                settings.EditorSetDefaults();
+                LocalizationService.SetLanguage(GameLanguage.English);
+                var analysis = new DroneAnalysisService(settings).Analyze(SafeContext());
+                Assert.That(analysis.RecommendedAction, Is.EqualTo(DroneAction.ContinueDescending));
+                Assert.That(DroneReasonDisplayFormatter.FormatAction(analysis.RecommendedAction),
+                    Is.EqualTo("AI Advice // Continue Descending"));
+                var lines = DroneReasonDisplayFormatter.FormatReasonLines(analysis.Recommendation.Reasons);
+                Assert.That(DroneReasonDisplayFormatter.JoinLines(lines), Does.Contain("Current depth: 10"));
+
+                LocalizationService.SetLanguage(GameLanguage.Korean);
+                Assert.That(DroneReasonDisplayFormatter.FormatAction(DroneAction.ContinueDescending),
+                    Is.EqualTo("AI 추천 // 하강 계속"));
+            }
+            finally
+            {
+                LocalizationService.SetLanguage(originalLanguage);
+                Object.DestroyImmediate(settings);
+            }
         }
 
         private static DroneContextDto SafeContext()
