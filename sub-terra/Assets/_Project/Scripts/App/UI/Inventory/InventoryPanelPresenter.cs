@@ -79,8 +79,7 @@ namespace SubTerra.App.UI.Inventory
 
         private void RenderSummary(float currentWeight, float maxCapacity, float unsettledValue)
         {
-            view.SetCargoSummary(Text("인벤토리 ", "Inventory ") + HudFormatter.FormatCargoAmount(currentWeight)
-                + " / " + HudFormatter.FormatCargoAmount(maxCapacity));
+            view.SetCargoSummary(HudFormatter.FormatCargoSummary(currentWeight, maxCapacity));
             view.SetUnsettledValue(Text("미정산 ", "Unsettled ") + System.Math.Max(0f, unsettledValue).ToString("0"));
             // prompt-B 112: 스냅샷 수치를 그대로 넘겨 게이지·가치 카드를 갱신한다.
             if (view is IInventoryPanelDetailView detail)
