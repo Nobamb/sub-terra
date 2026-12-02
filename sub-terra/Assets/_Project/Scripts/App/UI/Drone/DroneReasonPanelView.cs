@@ -1,5 +1,6 @@
 using System.Text;
 using SubTerra.App.Drone;
+using SubTerra.Shared.Localization;
 using TMPro;
 using UnityEngine;
 
@@ -11,6 +12,34 @@ namespace SubTerra.App.UI.Drone
         [SerializeField] private GameObject panelRoot;
         [SerializeField] private TMP_Text actionText;
         [SerializeField] private TMP_Text reasonText;
+
+        private void OnEnable()
+        {
+            LocalizationService.LanguageChanged += RefreshPlaceholders;
+            RefreshPlaceholders();
+        }
+
+        private void OnDisable()
+        {
+            LocalizationService.LanguageChanged -= RefreshPlaceholders;
+        }
+
+        private void RefreshPlaceholders()
+        {
+            if (actionText != null)
+            {
+                actionText.text = DroneReasonDisplayFormatter.LocalizePlaceholder(actionText.text,
+                    DroneReasonDisplayFormatter.WaitingForAnalysis, DroneReasonDisplayFormatter.WaitingForAnalysisEnglish);
+            }
+
+            if (reasonText != null)
+            {
+                var reason = DroneReasonDisplayFormatter.LocalizePlaceholder(reasonText.text,
+                    DroneReasonDisplayFormatter.NoStatus, DroneReasonDisplayFormatter.NoStatusEnglish);
+                reasonText.text = DroneReasonDisplayFormatter.LocalizePlaceholder(reason,
+                    DroneReasonDisplayFormatter.EmptyReasons, DroneReasonDisplayFormatter.EmptyReasonsEnglish);
+            }
+        }
 
         public void SetAnalysis(DroneAnalysisResult analysis)
         {
@@ -48,7 +77,7 @@ namespace SubTerra.App.UI.Drone
 
             reasonText.text = builder.Length > 0
                 ? builder.ToString()
-                : "추가 위험 근거 없음";
+                : LocalizationService.Text(DroneReasonDisplayFormatter.EmptyReasons, DroneReasonDisplayFormatter.EmptyReasonsEnglish);
         }
 
         public void SetVisible(bool visible)

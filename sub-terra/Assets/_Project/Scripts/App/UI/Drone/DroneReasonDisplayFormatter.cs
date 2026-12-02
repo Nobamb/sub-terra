@@ -16,6 +16,18 @@ namespace SubTerra.App.UI.Drone
         public const string ActionPrefix = "AI 추천 // ";
         public const string EmptyReasons = "추가 위험 근거 없음";
         public const string ValueSeparator = " · ";
+        internal const string WaitingForAnalysis = "분석 대기 중";
+        internal const string WaitingForAnalysisEnglish = "Waiting for analysis";
+        internal const string NoStatus = "상태 정보 없음";
+        internal const string NoStatusEnglish = "No status information";
+        internal const string EmptyReasonsEnglish = "No additional risks detected.";
+
+        internal static string LocalizePlaceholder(string current, string korean, string english)
+        {
+            return current == korean || current == english
+                ? LocalizationService.Text(korean, english)
+                : current;
+        }
 
         public static string FormatAction(DroneAction action)
         {
@@ -36,7 +48,7 @@ namespace SubTerra.App.UI.Drone
 
             if (lines.Count == 0)
             {
-                lines.Add(LocalizationService.Text(EmptyReasons, "No additional risks detected."));
+                lines.Add(LocalizationService.Text(EmptyReasons, EmptyReasonsEnglish));
             }
 
             return lines;
