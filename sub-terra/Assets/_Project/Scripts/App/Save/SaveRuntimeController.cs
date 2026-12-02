@@ -938,8 +938,9 @@ namespace SubTerra.App.Save
             }
         }
 
-#if UNITY_EDITOR || SUBTERRA_BUILD_DEVELOPMENT
         public const string DebugTerminalPauseOwner = "debug-terminal";
+
+#if UNITY_EDITOR || SUBTERRA_BUILD_DEVELOPMENT
 
         /// <summary>
         /// AddMineResetElapsed와 달리 일시정지 중에도 경과 시간을 직접 쓴다.

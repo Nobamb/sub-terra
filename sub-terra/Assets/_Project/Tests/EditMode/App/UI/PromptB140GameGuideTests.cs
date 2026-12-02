@@ -352,28 +352,18 @@ namespace SubTerra.App.Tests.UI
             Assert.That(tokens.Count, Is.EqualTo(5));
             Assert.That(tokens[3].Kind, Is.EqualTo(GuideKeyTokenKind.Plus));
             Assert.That(GuideKeyTokens.Parse(string.Empty), Is.Empty);
-            Assert.That(GuideKeyTokens.Parse("W S | ↑ ↓").Select(token => token.Kind), Is.EqualTo(new[]
-            {
-                GuideKeyTokenKind.Key, GuideKeyTokenKind.Key, GuideKeyTokenKind.Bar, GuideKeyTokenKind.Key, GuideKeyTokenKind.Key
-            }));
         }
 
-        [TestCase(ControlScheme.Classic, "W S | ↑ ↓")]
-        [TestCase(ControlScheme.WasdMove, "W S")]
-        [TestCase(ControlScheme.ArrowsMove, "↑ ↓")]
-        public void LadderDetailKeys_FollowControlScheme(ControlScheme scheme, string expected)
+        [Test]
+        public void LadderKeys_FollowControlSchemeAndOnlyListMovementKeys()
         {
-            var previous = ControlPreferences.Scheme;
-            try
-            {
-                ControlPreferences.Scheme = scheme;
-                Assert.That(GuideDetailBuilder.Build(GameGuideCatalog.Get("fac.ladder"), new FakeData()).Keys, Is.EqualTo(expected));
-                Assert.That(GuideDetailBuilder.Build(GameGuideCatalog.Get("fac.charger"), new FakeData()).Keys, Is.EqualTo("E"));
-            }
-            finally
-            {
-                ControlPreferences.Scheme = previous;
-            }
+            var ladder = GameGuideCatalog.Get("fac.ladder");
+            Assert.That(GuideKeyLayout.Resolve(ladder, ControlScheme.Classic), Is.EqualTo("W S | ↑ ↓"));
+            Assert.That(GuideKeyLayout.Resolve(ladder, ControlScheme.WasdMove), Is.EqualTo("W S"));
+            Assert.That(GuideKeyLayout.Resolve(ladder, ControlScheme.ArrowsMove), Is.EqualTo("↑ ↓"));
+            Assert.That(GuideKeyLayout.Resolve(GameGuideCatalog.Get("fac.charger"), ControlScheme.WasdMove), Is.EqualTo("E"));
+            Assert.That(GuideKeyTokens.Parse("W S | ↑ ↓").Select(t => t.Kind).ToArray(),
+                Is.EqualTo(new[] { GuideKeyTokenKind.Key, GuideKeyTokenKind.Key, GuideKeyTokenKind.Bar, GuideKeyTokenKind.Key, GuideKeyTokenKind.Key }));
         }
 
         [Test]
@@ -412,7 +402,6 @@ namespace SubTerra.App.Tests.UI
         {
             var state = new GameGuideState();
             Assert.That(state.Tab, Is.EqualTo(GuideTabKind.Controls));
-            Assert.That(state.FirstExploreExpanded, Is.True, "처음에는 펼친 상태");
             Assert.That(state.SelectCard("mech.cargo"), Is.True);
             Assert.That(state.Tab, Is.EqualTo(GuideTabKind.Mechanics));
             Assert.That(state.CurrentCardId, Is.EqualTo("mech.cargo"));
@@ -449,13 +438,10 @@ namespace SubTerra.App.Tests.UI
         public void State_SessionIsSharedUntilReset_AndIntroFlagResets()
         {
             GameGuideState.Session.SelectCard("ctrl.mine");
-            GameGuideState.Session.SetFirstExplore(false);
             GameGuideState.IntroPlayed = true;
             Assert.That(GameGuideState.Session.CurrentCardId, Is.EqualTo("ctrl.mine"));
-            Assert.That(GameGuideState.Session.FirstExploreExpanded, Is.False);
             GameGuideState.ResetSessionForTests();
             Assert.That(GameGuideState.Session.CurrentCardId, Is.EqualTo("ctrl.move"));
-            Assert.That(GameGuideState.Session.FirstExploreExpanded, Is.True);
             Assert.That(GameGuideState.IntroPlayed, Is.False);
         }
 
@@ -646,7 +632,8 @@ namespace SubTerra.App.Tests.UI
                 Assert.That(popup.CloseButton, Is.Not.Null);
                 Assert.That(popup.StepTiles.Count, Is.EqualTo(5));
                 Assert.That(popup.FirstExploreVisible, Is.True);
-                Assert.That(popup.FirstExploreHeight, Is.GreaterThan(200f), "처음에는 펼친 상태");
+                Assert.That(popup.FirstExploreHeight, Is.GreaterThan(200f), "접기 없이 항상 펼친 상태");
+                Assert.That(popup.GetComponentsInChildren<Transform>(true).Any(t => t.name == "ToggleButton"), Is.False, "접기 버튼 없음");
                 Assert.That(popup.Cards(GuideTabKind.Controls).Count, Is.EqualTo(11));
                 Assert.That(popup.ListScroll(GuideTabKind.Controls), Is.Not.SameAs(popup.DetailScroll),
                     "목록과 상세는 서로 다른 스크롤");
@@ -660,7 +647,7 @@ namespace SubTerra.App.Tests.UI
         }
 
         [Test]
-        public void Popup_TopAreaNeverMovesWhenTabsOrFirstExploreChange()
+        public void Popup_TopAreaNeverMovesWhenTabsChange()
         {
             using (var rig = new PromptB140GuideCaptureRig(960, 540))
             {
@@ -670,9 +657,6 @@ namespace SubTerra.App.Tests.UI
                 var names = new[] { "Title", "CloseButton", "Tab_0", "Tab_1", "Tab_2" };
                 var before = names.ToDictionary(n => n, n => Snapshot(popup, n));
                 var state = popup.GuideState;
-                state.SetFirstExplore(false);
-                rig.Advance(0.5f);
-                AssertSame(popup, names, before, "첫 탐사 안내 접기");
                 state.SelectTab(GuideTabKind.Mechanics);
                 rig.Advance(0.3f);
                 AssertSame(popup, names, before, "핵심 메커니즘 탭");
@@ -680,9 +664,8 @@ namespace SubTerra.App.Tests.UI
                 rig.Advance(0.3f);
                 AssertSame(popup, names, before, "자원·시설 탭");
                 state.SelectTab(GuideTabKind.Controls);
-                state.SetFirstExplore(true);
                 rig.Advance(0.5f);
-                AssertSame(popup, names, before, "다시 기본 조작·펼침");
+                AssertSame(popup, names, before, "다시 기본 조작");
 
                 var tabs = names.Skip(2).Select(n => Snapshot(popup, n)).ToArray();
                 Assert.That(tabs[0].size, Is.EqualTo(tabs[1].size));
@@ -695,17 +678,13 @@ namespace SubTerra.App.Tests.UI
         }
 
         [Test]
-        public void Popup_FirstExploreCollapseKeepsContentAndSessionState()
+        public void Popup_ReopenKeepsTabAndCardSessionState()
         {
             using (var rig = new PromptB140GuideCaptureRig(960, 540))
             {
                 var popup = rig.Popup;
                 popup.Show();
                 rig.Advance(1.5f);
-                var expanded = popup.FirstExploreHeight;
-                popup.GuideState.SetFirstExplore(false);
-                rig.Advance(0.5f);
-                Assert.That(popup.FirstExploreHeight, Is.LessThan(expanded * 0.5f), "접으면 아이콘·제목 한 줄만 남는다");
                 popup.GuideState.SelectCard("ctrl.build");
                 popup.GuideState.SelectTab(GuideTabKind.Mechanics);
                 popup.BeginClose();
@@ -717,7 +696,6 @@ namespace SubTerra.App.Tests.UI
                 Assert.That(popup.IsFullIntro, Is.False, "같은 세션의 재열기는 짧은 연출");
                 Assert.That(popup.GuideState.Tab, Is.EqualTo(GuideTabKind.Mechanics), "선택한 탭 유지");
                 Assert.That(popup.GuideState.SelectedId(GuideTabKind.Controls), Is.EqualTo("ctrl.build"), "선택한 카드 유지");
-                Assert.That(popup.GuideState.FirstExploreExpanded, Is.False, "안내 카드 펼침 상태 유지");
             }
         }
 
@@ -745,6 +723,76 @@ namespace SubTerra.App.Tests.UI
                 Assert.That(popup.FilterButtons[2].Selected, Is.True);
                 Assert.That(popup.FilterButtons[0].Selected, Is.False);
             }
+        }
+
+        [Test]
+        public void Popup_EnglishResourcesFitAndKoreanLayoutReturns()
+        {
+            var previousLanguage = LocalizationService.Current;
+            try
+            {
+                LocalizationService.SetLanguage(GameLanguage.Korean);
+                using (var rig = new PromptB140GuideCaptureRig(960, 540))
+                {
+                    var popup = rig.Popup;
+                    popup.Show();
+                    rig.Advance(1.5f);
+                    popup.GuideState.SelectTab(GuideTabKind.Resources);
+                    var filter = popup.FilterButtons[1];
+                    var koreanFilter = ((RectTransform)filter.transform).sizeDelta;
+                    var koreanName = popup.Cards(GuideTabKind.Resources)[0].Rect.Find("Name").GetComponent<TMP_Text>().rectTransform.sizeDelta;
+
+                    LocalizationService.SetLanguage(GameLanguage.English);
+                    Assert.That(filter.GetComponentInChildren<TMP_Text>().text, Is.EqualTo("Resources"));
+                    foreach (var chip in popup.FilterButtons)
+                    {
+                        AssertGuideTextFits(chip.GetComponentInChildren<TMP_Text>());
+                    }
+
+                    foreach (var card in popup.Cards(GuideTabKind.Resources))
+                    {
+                        foreach (var path in new[] { "Name", "Tag/Text", "Summary" })
+                        {
+                            AssertGuideTextFits(card.Rect.Find(path).GetComponent<TMP_Text>());
+                        }
+                    }
+
+                    popup.GuideState.SelectCard("res.gold");
+                    var content = popup.DetailScroll.content;
+                    var labels = content.GetComponentsInChildren<TMP_Text>()
+                        .Where(label => label.name == "DataLabel").ToArray();
+                    Assert.That(labels, Is.Not.Empty);
+                    foreach (var label in labels)
+                    {
+                        label.ForceMeshUpdate();
+                        Assert.That(label.textInfo.lineCount, Is.EqualTo(1), label.text);
+                    }
+
+                    var related = content.GetComponentsInChildren<GameGuideButton>().Where(button => button.name.StartsWith("Related_")).ToArray();
+                    Assert.That(related, Is.Not.Empty);
+                    foreach (var button in related)
+                    {
+                        var bounds = RectTransformUtility.CalculateRelativeRectTransformBounds(content, button.transform);
+                        Assert.That(bounds.min.y, Is.GreaterThanOrEqualTo(content.rect.yMin - 0.5f));
+                    }
+
+                    LocalizationService.SetLanguage(GameLanguage.Korean);
+                    Assert.That(((RectTransform)filter.transform).sizeDelta, Is.EqualTo(koreanFilter));
+                    Assert.That(popup.Cards(GuideTabKind.Resources)[0].Rect.Find("Name").GetComponent<TMP_Text>().rectTransform.sizeDelta,
+                        Is.EqualTo(koreanName));
+                }
+            }
+            finally
+            {
+                LocalizationService.SetLanguage(previousLanguage);
+            }
+        }
+
+        private static void AssertGuideTextFits(TMP_Text label)
+        {
+            label.ForceMeshUpdate(true);
+            Assert.That(label.isTextOverflowing, Is.False, label.text);
+            Assert.That(label.textBounds.size.x, Is.LessThanOrEqualTo(label.rectTransform.rect.width + 0.5f), label.text);
         }
 
         [Test]
@@ -996,52 +1044,6 @@ namespace SubTerra.App.Tests.UI
             {
                 LocalizationService.SetLanguage(originalLanguage);
                 if (host != null) Object.DestroyImmediate(host);
-            }
-        }
-
-        [Test]
-        public void LocalizedResources_EnglishKeepsRelatedButtonsOutsideScrollAndRestoresKoreanLayout()
-        {
-            var originalLanguage = LocalizationService.Current;
-            var host = new GameObject("LocalizedGuideHost", typeof(RectTransform));
-            try
-            {
-                LocalizationService.SetLanguage(GameLanguage.Korean);
-                var popup = GameGuidePopupView.Create(host.transform, null);
-                popup.ManualTick = true;
-                popup.Show();
-                popup.GuideState.SelectTab(GuideTabKind.Resources);
-                var filter = Snapshot(popup, "Filter_1");
-                var card = Snapshot(popup, "Card_res.copper");
-                var scrollBottom = popup.DetailScroll.GetComponent<RectTransform>().offsetMin.y;
-                var footer = popup.GetComponentsInChildren<RectTransform>(true).Single(rect => rect.name == "RelatedFooter");
-                Assert.That(footer.gameObject.activeSelf, Is.False);
-
-                LocalizationService.SetLanguage(GameLanguage.English);
-                Assert.That(Snapshot(popup, "Filter_1").size.x, Is.GreaterThan(filter.size.x));
-                Assert.That(Snapshot(popup, "Card_res.copper").size.x, Is.GreaterThan(card.size.x));
-                Assert.That(footer.gameObject.activeSelf, Is.True);
-                var relatedButtons = footer.GetComponentsInChildren<GameGuideButton>();
-                Assert.That(relatedButtons.Length, Is.EqualTo(2));
-                foreach (var button in relatedButtons)
-                {
-                    var rect = (RectTransform)button.transform;
-                    Assert.That(rect.sizeDelta.x, Is.GreaterThan(200f));
-                    Assert.That(rect.anchoredPosition.x + rect.sizeDelta.x * 0.5f, Is.LessThanOrEqualTo(footer.sizeDelta.x));
-                }
-                Assert.That(popup.DetailScroll.GetComponent<RectTransform>().offsetMin.y,
-                    Is.EqualTo(scrollBottom + footer.sizeDelta.y));
-
-                LocalizationService.SetLanguage(GameLanguage.Korean);
-                Assert.That(Snapshot(popup, "Filter_1"), Is.EqualTo(filter));
-                Assert.That(Snapshot(popup, "Card_res.copper"), Is.EqualTo(card));
-                Assert.That(popup.DetailScroll.GetComponent<RectTransform>().offsetMin.y, Is.EqualTo(scrollBottom));
-                Assert.That(footer.gameObject.activeSelf, Is.False);
-            }
-            finally
-            {
-                Object.DestroyImmediate(host);
-                LocalizationService.SetLanguage(originalLanguage);
             }
         }
 

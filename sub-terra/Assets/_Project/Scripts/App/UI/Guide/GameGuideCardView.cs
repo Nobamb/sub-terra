@@ -1,8 +1,8 @@
-using SubTerra.Shared.Localization;
 using static SubTerra.Shared.Localization.LocalizationService;
 using System;
 using System.Collections.Generic;
 using SubTerra.App.Core.Data;
+using SubTerra.Shared.Localization;
 using SubTerra.App.UI.Sell;
 using TMPro;
 using UnityEngine;
@@ -27,7 +27,6 @@ namespace SubTerra.App.UI.Guide
         public const float WideHeight = 218f;
         public const float IconWidth = 256f;
         public const float IconHeight = 112f;
-        internal static float LocalizedIconWidth => Current == GameLanguage.English ? 390f : IconWidth;
 
         private static readonly Color FaceIdle = new Color(0.035f, 0.07f, 0.10f, 0.96f);
         private static readonly Color FaceHover = new Color(0.06f, 0.13f, 0.18f, 0.98f);
@@ -124,7 +123,7 @@ namespace SubTerra.App.UI.Guide
             TMP_FontAsset font,
             IGuideSprites sprites)
         {
-            var width = layout == Layout.Wide ? WideWidth : LocalizedIconWidth;
+            var width = layout == Layout.Wide ? WideWidth : IconWidth;
             var height = layout == Layout.Wide ? WideHeight : IconHeight;
             var rect = ResourceSellUi.Place(parent, "Card_" + def.Id, x, y, width, height);
             var glowImage = ResourceSellUi.Image(rect, "Glow", ResourceSellArt.SoftRect(), Color.clear);
@@ -257,40 +256,47 @@ namespace SubTerra.App.UI.Guide
         private static void BuildIcon(GameGuideCardView view, RectTransform rect, GuideCardDef def, TMP_FontAsset font,
             IGuideSprites sprites)
         {
+            var english = Current == GameLanguage.English;
             var iconRect = ResourceSellUi.Place(rect, "Icon", 12f, 16f, 80f, 80f);
             var icon = ResourceSellUi.AddImage(iconRect, sprites != null ? sprites.Get(IconKeyFor(def)) : null, Color.white);
             icon.preserveAspect = true;
             icon.enabled = icon.sprite != null;
 
-            var english = Current == GameLanguage.English;
-            var textWidth = LocalizedIconWidth - 112f;
-            var name = ResourceSellUi.Label(rect, "Name", 104f, 10f, textWidth, 32f, font, 22f, FontStyles.Bold,
-                Color.white, TextAlignmentOptions.MidlineLeft);
+            var name = ResourceSellUi.Label(rect, "Name", 104f, english ? 4f : 10f, IconWidth - 112f, english ? 40f : 32f,
+                font, 22f, FontStyles.Bold, Color.white, TextAlignmentOptions.MidlineLeft);
             name.text = def.Title;
             name.enableAutoSizing = true;
             name.fontSizeMax = 22f;
             name.fontSizeMin = 15f;
+            if (english)
+            {
+                name.textWrappingMode = TextWrappingModes.Normal;
+                name.overflowMode = TextOverflowModes.Ellipsis;
+            }
 
             var tagText = def.Kind == GuideCardKind.Resource ? Text("자원", "Resource") : Text("시설", "Facility");
-            var tagWidth = english ? 86f : 52f;
-            var tagRect = ResourceSellUi.Place(rect, "Tag", 104f, 46f, tagWidth, 24f);
+            // 기준 크기(영어 74x22, 한국어 52x24)에서 가로/세로 10% 확대, 세로 중심은 유지
+            var baseTagHeight = english ? 22f : 24f;
+            var tagWidth = (english ? 74f : 52f) * 1.1f;
+            var tagHeight = baseTagHeight * 1.1f;
+            var tagY = 46f - (tagHeight - baseTagHeight) * 0.5f;
+            var tagRect = ResourceSellUi.Place(rect, "Tag", 104f, tagY, tagWidth, tagHeight);
             ResourceSellUi.AddImage(tagRect, ResourceSellArt.ChamferFill(), new Color(0.10f, 0.20f, 0.27f, 1f));
             var tagBorder = ResourceSellUi.Image(tagRect, "Line", ResourceSellArt.ChamferOutline(),
                 ResourceSellUi.WithAlpha(ResourceSellUi.Teal, 0.35f));
             tagBorder.raycastTarget = false;
-            var tag = ResourceSellUi.Label(tagRect, "Text", 0f, 0f, tagWidth, 24f, font, 15f, FontStyles.Bold,
+            var tag = ResourceSellUi.Label(tagRect, "Text", 0f, 0f, tagWidth, tagHeight, font, 15f, FontStyles.Bold,
                 new Color(0.78f, 0.92f, 0.97f, 1f), TextAlignmentOptions.Center);
             tag.text = tagText;
 
-            var summary = ResourceSellUi.Label(rect, "Summary", 104f, 72f, textWidth, 36f, font, 14f,
-                FontStyles.Normal, ResourceSellUi.TextMuted, TextAlignmentOptions.TopLeft);
+            var summary = ResourceSellUi.Label(rect, "Summary", 104f, english ? 70f : 72f, IconWidth - 112f, english ? 40f : 36f,
+                font, 14f, FontStyles.Normal, ResourceSellUi.TextMuted, TextAlignmentOptions.TopLeft);
             summary.textWrappingMode = TextWrappingModes.Normal;
             summary.text = def.Summary;
             if (english)
             {
-                name.overflowMode = TextOverflowModes.Ellipsis;
                 summary.enableAutoSizing = true;
-                summary.fontSizeMin = 12f;
+                summary.fontSizeMin = 11f;
                 summary.fontSizeMax = 14f;
                 summary.overflowMode = TextOverflowModes.Ellipsis;
             }
