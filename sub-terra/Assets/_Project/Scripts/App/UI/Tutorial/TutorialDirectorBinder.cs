@@ -305,7 +305,7 @@ namespace SubTerra.App.UI.Tutorial
 
         private void OnOutpostOperation(OutpostOperationResult result)
         {
-            director?.OnOutpostOperationCompleted(result);
+            director?.OnOutpostOperationCompleted(result, outpost?.IsSettlementNearOutpostCore == true);
         }
 
         private void OnStructuralRiskChanged(StructuralRiskLevel level)

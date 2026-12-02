@@ -18,6 +18,8 @@ namespace SubTerra.Gameplay.Integration
         [SerializeField] private MiningSystem miningSystem;
         [SerializeField] private StructuralIntegritySystem structuralSystem;
         [SerializeField] private GasHazardSystem gasHazardSystem;
+        private const int SettlementQuestCoreRange = 10;
+
         [SerializeField] private BuildingPlacementSystem buildingPlacementSystem;
         [SerializeField] private PowerNetworkSystem powerNetworkSystem;
         [SerializeField] private Transform interactionOrigin;
@@ -299,6 +301,10 @@ namespace SubTerra.Gameplay.Integration
                 isInPurificationRange = lastPurificationRange,
                 interactionFacilityInstanceId = lastInteractionFacilityInstanceId,
                 interactionFacilityBuildingId = lastInteractionFacilityBuildingId,
+                isSettlementNearOutpostCore = lastInteractionFacilityBuildingId == "building.settlement.basic"
+                    && buildingPlacementSystem != null
+                    && buildingPlacementSystem.IsWithinRangeOfBuilding(
+                        interactionFacility, "building.outpost_core.basic", SettlementQuestCoreRange),
                 totalPowerSupply = latestPowerSnapshot.Supply,
                 totalPowerConsumption = latestPowerSnapshot.Demand,
                 connectedFacilities = BuildFacilityStatuses()

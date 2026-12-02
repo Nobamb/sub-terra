@@ -1136,6 +1136,42 @@ namespace SubTerra.Gameplay.Building.Tests
             finally { setup.Dispose(); }
         }
 
+        [Test]
+        public void SettlementRangeUsesEitherCoreAndCurrentPlacementCell()
+        {
+            const string coreId = "building.outpost_core.basic";
+            var setup = CreateSetup(50f, new Vector2(100f, 100f), needsGround: false,
+                buildingId: "building.settlement.basic");
+            var core = ScriptableObject.CreateInstance<BuildingPlacementDefinition>();
+            try
+            {
+                core.EditorSet(coreId, setup.RuntimePrefab, new Vector2Int(2, 2), false);
+                SetField(setup.Placement, "restoreDefinitions", new[] { setup.Definition, core });
+                setup.Placement.Select(core);
+                Assert.That(setup.Placement.TryPlaceAt(Vector3Int.zero).IsSuccess, Is.True);
+                setup.Placement.Select(core);
+                Assert.That(setup.Placement.TryPlaceAt(new Vector3Int(24, 0, 0)).IsSuccess, Is.True);
+
+                setup.Placement.Select(setup.Definition);
+                Assert.That(setup.Placement.TryPlaceAt(new Vector3Int(-10, 0, 0)).IsSuccess, Is.True);
+                var settlement = setup.BuildingRoot.GetChild(2).GetComponent<BuildingInstance>();
+                Assert.That(setup.Placement.IsWithinRangeOfBuilding(settlement, coreId, 10), Is.True);
+
+                Assert.That(setup.Placement.TryBeginMove(settlement), Is.True);
+                Assert.That(setup.Placement.TryMoveAt(new Vector3Int(-11, 0, 0)).IsSuccess, Is.True);
+                Assert.That(setup.Placement.IsWithinRangeOfBuilding(settlement, coreId, 10), Is.False);
+
+                Assert.That(setup.Placement.TryBeginMove(settlement), Is.True);
+                Assert.That(setup.Placement.TryMoveAt(new Vector3Int(26, 0, 0)).IsSuccess, Is.True);
+                Assert.That(setup.Placement.IsWithinRangeOfBuilding(settlement, coreId, 10), Is.True);
+            }
+            finally
+            {
+                setup.Dispose();
+                Object.DestroyImmediate(core);
+            }
+        }
+
         private static PlacementSetup CreateSetup(
             float maximumDistance,
             Vector2 areaSize,

@@ -667,6 +667,31 @@ namespace SubTerra.Gameplay.Building
             nextInstanceSequence = 1;
         }
 
+        /// <summary>시설의 현재 배치 원점으로 같은 타일맵 평면의 설치 시설까지 거리를 비교한다.</summary>
+        public bool IsWithinRangeOfBuilding(BuildingInstance instance, string buildingId, int range)
+        {
+            if (instance == null || !runtimeBuildings.TryGetValue(instance, out var placement))
+            {
+                return false;
+            }
+
+            foreach (var entry in runtimeBuildings)
+            {
+                if (entry.Key == null || !entry.Key.isActiveAndEnabled || entry.Value.BuildingId != buildingId)
+                {
+                    continue;
+                }
+
+                var delta = entry.Value.Cell - placement.Cell;
+                if (delta.z == 0 && delta.sqrMagnitude <= range * range)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         /// <summary>설치된 완충판의 현재 윗면 높이. 완충판이 아니거나 없으면 false(저장 캡처용).</summary>
         public bool TryGetCushionHeight(string instanceId, out float height)
         {

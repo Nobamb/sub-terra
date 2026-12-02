@@ -27,6 +27,7 @@ namespace SubTerra.Shared
         public bool isInPurificationRange;
         public string interactionFacilityInstanceId;
         public string interactionFacilityBuildingId;
+        public bool isSettlementNearOutpostCore;
         public string inactiveReasonId;
         public float totalPowerSupply;
         public float totalPowerConsumption;

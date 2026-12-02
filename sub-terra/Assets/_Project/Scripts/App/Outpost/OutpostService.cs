@@ -49,6 +49,9 @@ namespace SubTerra.App.Outpost
             && runtimeStatus.isInInteractionRange
             && runtimeStatus.interactionFacilityBuildingId == DataIds.Buildings.OutpostCoreBasic;
 
+        public bool IsSettlementNearOutpostCore =>
+            IsFacilityInteraction && runtimeStatus.isSettlementNearOutpostCore;
+
         public event Action<OutpostSnapshot> SnapshotChanged;
         public event Action<OutpostOperationResult> OperationCompleted;
         public event Action<OutpostAutoSaveRequest> AutoSaveRequested;
