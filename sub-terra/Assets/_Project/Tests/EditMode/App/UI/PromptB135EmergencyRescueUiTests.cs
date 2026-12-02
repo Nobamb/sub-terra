@@ -1,6 +1,7 @@
 using NUnit.Framework;
 using SubTerra.App.Run;
 using SubTerra.App.UI.EmergencyRescue;
+using SubTerra.Shared.Localization;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -421,16 +422,28 @@ namespace SubTerra.App.Tests.UI
             Assert.That(view.Popup.RescueButton.interactable, Is.True);
         }
 
-        [Test]
-        public void Popup_Layout_UsesWarningTitleAndTwoButtons()
+        [TestCase(GameLanguage.Korean, "긴급 구출 요청", "구출 요청", "닫기")]
+        [TestCase(GameLanguage.English, "Emergency Rescue", "Request Rescue", "Close")]
+        public void Popup_Layout_UsesWarningTitleAndTwoButtons(GameLanguage language, string title, string request, string closeLabel)
         {
-            Transform content = view.transform.Find("Card/Content");
-            Assert.That(content.Find("Title").GetComponent<TMP_Text>().text, Is.EqualTo("긴급 구출 요청"));
-            Assert.That(content.Find("RescueButton/Label").GetComponent<TMP_Text>().text, Is.EqualTo("구출 요청"));
-            Assert.That(content.Find("CloseButton/Label").GetComponent<TMP_Text>().text, Is.EqualTo("닫기"));
-            var rescue = (RectTransform)content.Find("RescueButton");
-            var close = (RectTransform)content.Find("CloseButton");
-            Assert.That(rescue.sizeDelta.x, Is.GreaterThan(close.sizeDelta.x), "구출 요청이 더 강조된다");
+            var previousLanguage = LocalizationService.Current;
+            try
+            {
+                LocalizationService.SetLanguage(language);
+                view.Show(sampleCost, null);
+
+                Transform content = view.transform.Find("Card/Content");
+                Assert.That(content.Find("Title").GetComponent<TMP_Text>().text, Is.EqualTo(title));
+                Assert.That(content.Find("RescueButton/Label").GetComponent<TMP_Text>().text, Is.EqualTo(request));
+                Assert.That(content.Find("CloseButton/Label").GetComponent<TMP_Text>().text, Is.EqualTo(closeLabel));
+                var rescue = (RectTransform)content.Find("RescueButton");
+                var close = (RectTransform)content.Find("CloseButton");
+                Assert.That(rescue.sizeDelta.x, Is.GreaterThan(close.sizeDelta.x), "구출 요청이 더 강조된다");
+            }
+            finally
+            {
+                LocalizationService.SetLanguage(previousLanguage);
+            }
         }
 
         // ---------- 머리 위 홀로그램 ----------
