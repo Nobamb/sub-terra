@@ -63,7 +63,7 @@ namespace SubTerra.App.Economy
                 return CompleteFail(
                     EconomyTransactionStatus.DependencyMissing,
                     EconomyTransactionKind.Sell,
-                    "필수 서비스가 없습니다.",
+                    LocalizationService.Text("필수 서비스가 없습니다.", "Required services are unavailable."),
                     "Inventory, catalog, or GameState missing.");
             }
 
@@ -71,7 +71,7 @@ namespace SubTerra.App.Economy
             if (sellGate != null && !sellGate.IsSellAllowed)
             {
                 var deny = string.IsNullOrEmpty(sellGate.DenyReason)
-                    ? "Surface Base에서만 판매할 수 있습니다."
+                    ? LocalizationService.Text("Surface Base에서만 판매할 수 있습니다.", "You can only sell at the Surface Base.")
                     : sellGate.DenyReason;
                 return CompleteFail(
                     EconomyTransactionStatus.InvalidRequest,
@@ -85,7 +85,7 @@ namespace SubTerra.App.Economy
                 return CompleteFail(
                     EconomyTransactionStatus.InvalidRequest,
                     EconomyTransactionKind.Sell,
-                    "잘못된 광물입니다.",
+                    LocalizationService.Text("잘못된 광물입니다.", "Invalid mineral."),
                     "Empty mineral id.");
             }
 
@@ -94,7 +94,7 @@ namespace SubTerra.App.Economy
                 return CompleteFail(
                     EconomyTransactionStatus.InvalidRequest,
                     EconomyTransactionKind.Sell,
-                    "판매 수량은 1 이상이어야 합니다.",
+                    LocalizationService.Text("판매 수량은 1 이상이어야 합니다.", "Choose at least one item to sell."),
                     "Quantity must be positive.");
             }
 
@@ -104,7 +104,7 @@ namespace SubTerra.App.Economy
                 return CompleteFail(
                     EconomyTransactionStatus.InvalidRequest,
                     EconomyTransactionKind.Sell,
-                    "알 수 없는 광물입니다.",
+                    LocalizationService.Text("알 수 없는 광물입니다.", "Unknown mineral."),
                     "Unknown mineral id.");
             }
 
@@ -113,7 +113,7 @@ namespace SubTerra.App.Economy
                 return CompleteFail(
                     EconomyTransactionStatus.InvalidRequest,
                     EconomyTransactionKind.Sell,
-                    "판매할 수 없는 광물입니다.",
+                    LocalizationService.Text("판매할 수 없는 광물입니다.", "This mineral cannot be sold."),
                     "Negative unit price.");
             }
 
@@ -123,7 +123,7 @@ namespace SubTerra.App.Economy
                 return CompleteFail(
                     EconomyTransactionStatus.InsufficientResources,
                     EconomyTransactionKind.Sell,
-                    "보유 수량이 부족합니다.",
+                    LocalizationService.Text("보유 수량이 부족합니다.", "You do not have enough to sell."),
                     "Owned=" + owned + " need=" + quantity);
             }
 
@@ -134,7 +134,7 @@ namespace SubTerra.App.Economy
                 return CompleteFail(
                     EconomyTransactionStatus.GoldOverflow,
                     EconomyTransactionKind.Sell,
-                    "골드 한도를 초과합니다.",
+                    LocalizationService.Text("골드 한도를 초과합니다.", "Gold limit exceeded."),
                     goldDiag);
             }
 
@@ -157,7 +157,7 @@ namespace SubTerra.App.Economy
                 return CompleteFail(
                     EconomyTransactionStatus.SpendFailed,
                     EconomyTransactionKind.Sell,
-                    "판매에 실패했습니다.",
+                    LocalizationService.Text("판매에 실패했습니다.", "Sale failed."),
                     "Reduce failed after pre-check: " + reduce.Status);
             }
 
@@ -185,14 +185,14 @@ namespace SubTerra.App.Economy
                 return CompleteFail(
                     EconomyTransactionStatus.DependencyMissing,
                     EconomyTransactionKind.Sell,
-                    "필수 서비스가 없습니다.",
+                    LocalizationService.Text("필수 서비스가 없습니다.", "Required services are unavailable."),
                     "Inventory, catalog, or GameState missing.");
             }
 
             if (sellGate != null && !sellGate.IsSellAllowed)
             {
                 var deny = string.IsNullOrEmpty(sellGate.DenyReason)
-                    ? "Surface Base에서만 판매할 수 있습니다."
+                    ? LocalizationService.Text("Surface Base에서만 판매할 수 있습니다.", "You can only sell at the Surface Base.")
                     : sellGate.DenyReason;
                 return CompleteFail(
                     EconomyTransactionStatus.InvalidRequest,
@@ -206,7 +206,7 @@ namespace SubTerra.App.Economy
                 return CompleteFail(
                     EconomyTransactionStatus.InvalidRequest,
                     EconomyTransactionKind.Sell,
-                    "판매할 자원을 선택하세요.",
+                    LocalizationService.Text("판매할 자원을 선택하세요.", "Select resources to sell."),
                     "Empty sell list.");
             }
 
@@ -221,7 +221,7 @@ namespace SubTerra.App.Economy
                     return CompleteFail(
                         EconomyTransactionStatus.InvalidRequest,
                         EconomyTransactionKind.Sell,
-                        "판매 수량은 1 이상이어야 합니다.",
+                    LocalizationService.Text("판매 수량은 1 이상이어야 합니다.", "Choose at least one item to sell."),
                         "Invalid id or quantity in batch.");
                 }
 
@@ -238,7 +238,7 @@ namespace SubTerra.App.Economy
                         return CompleteFail(
                             EconomyTransactionStatus.InvalidRequest,
                             EconomyTransactionKind.Sell,
-                            "판매 수량이 너무 큽니다.",
+                        LocalizationService.Text("판매 수량이 너무 큽니다.", "The sale quantity is too large."),
                             "Batch quantity overflow.");
                     }
 
@@ -267,7 +267,7 @@ namespace SubTerra.App.Economy
                     return CompleteFail(
                         EconomyTransactionStatus.InvalidRequest,
                         EconomyTransactionKind.Sell,
-                        "판매할 수 없는 광물이 있습니다.",
+                            LocalizationService.Text("판매할 수 없는 광물이 있습니다.", "Some minerals cannot be sold."),
                         "Unknown or unsellable id=" + id);
                 }
 
@@ -277,7 +277,7 @@ namespace SubTerra.App.Economy
                     return CompleteFail(
                         EconomyTransactionStatus.InsufficientResources,
                         EconomyTransactionKind.Sell,
-                        "보유 수량이 부족합니다.",
+                        LocalizationService.Text("보유 수량이 부족합니다.", "You do not have enough to sell."),
                         "id=" + id + " owned=" + owned + " need=" + quantity);
                 }
 
@@ -286,7 +286,7 @@ namespace SubTerra.App.Economy
                     return CompleteFail(
                         EconomyTransactionStatus.GoldOverflow,
                         EconomyTransactionKind.Sell,
-                        "골드 한도를 초과합니다.",
+                        LocalizationService.Text("골드 한도를 초과합니다.", "Gold limit exceeded."),
                         lineDiag);
                 }
 
@@ -301,7 +301,7 @@ namespace SubTerra.App.Economy
                 return CompleteFail(
                     EconomyTransactionStatus.GoldOverflow,
                     EconomyTransactionKind.Sell,
-                    "골드 한도를 초과합니다.",
+                        LocalizationService.Text("골드 한도를 초과합니다.", "Gold limit exceeded."),
                     "Gold balance overflow.");
             }
 
@@ -312,7 +312,7 @@ namespace SubTerra.App.Economy
                 return CompleteFail(
                     EconomyTransactionStatus.SpendFailed,
                     EconomyTransactionKind.Sell,
-                    "판매에 실패했습니다.",
+                    LocalizationService.Text("판매에 실패했습니다.", "Sale failed."),
                     "TryReduceMany failed after pre-check: " + reduce.Status);
             }
 

@@ -152,9 +152,11 @@ namespace SubTerra.App.UI.Economy
         {
             if (statusDetailText != null)
             {
+                var notice = LocalizationService.Text(RareSellNotice,
+                    "Sell All excludes rare items. Select Engine Fuel individually to sell it.");
                 statusDetailText.text = string.IsNullOrEmpty(detail)
-                    ? RareSellNotice
-                    : RareSellNotice + "\n" + detail;
+                    ? notice
+                    : notice + "\n" + detail;
             }
         }
 

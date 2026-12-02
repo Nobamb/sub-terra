@@ -1,3 +1,5 @@
+using SubTerra.Shared.Localization;
+
 namespace SubTerra.App.Economy
 {
     /// <summary>판매·제작·차감 거래 결과 분류.</summary>
@@ -99,7 +101,7 @@ namespace SubTerra.App.Economy
                 mineralId,
                 quantity,
                 goldGained,
-                userMessage ?? "판매 완료",
+                userMessage ?? LocalizationService.Text("판매 완료", "Sale completed"),
                 null);
         }
 
