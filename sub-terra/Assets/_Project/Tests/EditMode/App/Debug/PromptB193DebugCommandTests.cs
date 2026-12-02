@@ -78,6 +78,7 @@ namespace SubTerra.App.Tests.Debug
         [TestCase("O2")]
         [TestCase("O2 1.5")]
         [TestCase("O2 100 %")]
+        [TestCase("O2 status extra")]
         public void OxygenCommand_RejectsInvalidPercent(string line)
         {
             var rig = CreateRig(SceneNames.Integration);
@@ -85,6 +86,35 @@ namespace SubTerra.App.Tests.Debug
             survival.BindOxygenDepth(() => 25);
             Assert.That(Session().Execute(line, Context(rig, survival)), Does.Contain("인자 오류"));
             Assert.That(survival.OxygenRemaining, Is.EqualTo(survival.OxygenMaximum));
+        }
+
+        [Test]
+        public void OxygenStatus_ReportsFractionalRemainingWithoutChangingState()
+        {
+            var rig = CreateRig(SceneNames.Integration);
+            var survival = CreateSurvival();
+            survival.BindOxygenDepth(() => 25);
+            survival.RestoreOxygen(42.125f);
+            var originalRisk = survival.OxygenRisk;
+            int changes = 0;
+            survival.OxygenChanged += (_, _) => changes++;
+            string maximum = survival.OxygenMaximum.ToString("F3", System.Globalization.CultureInfo.InvariantCulture);
+
+            Assert.That(Session().Execute("o2 STATUS", Context(rig, survival)), Is.EqualTo("O2 42.125 / " + maximum));
+            Assert.That(survival.OxygenRemaining, Is.EqualTo(42.125f));
+            Assert.That(survival.OxygenRisk, Is.EqualTo(originalRisk));
+            Assert.That(changes, Is.Zero);
+        }
+
+        [Test]
+        public void OxygenStatus_RequiresAnActiveExpeditionEvenAfterOxygenWasInitialized()
+        {
+            var rig = CreateRig(SceneNames.SurfaceBase);
+            var survival = CreateSurvival();
+            survival.BindOxygenDepth(() => 25);
+            survival.BindOxygenDepth(null);
+            Assert.That(Session().Execute("O2 status", Context(rig, survival)),
+                Is.EqualTo("광산 탐사 중에만 산소를 조회할 수 있습니다"));
         }
 
         [Test]

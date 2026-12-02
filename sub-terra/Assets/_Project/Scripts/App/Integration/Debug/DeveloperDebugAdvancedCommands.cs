@@ -49,8 +49,8 @@ namespace SubTerra.App.Integration
             registry.Register(new DeveloperDebugCommandSpec(
                 "O2",
                 new[] { "O2" },
-                "<남은 산소 %>",
-                "O2 100",
+                "<남은 산소 %> | status",
+                "O2 100 / O2 status",
                 HandleOxygen));
             registry.Register(new DeveloperDebugCommandSpec(
                 "minecost",
@@ -282,9 +282,25 @@ namespace SubTerra.App.Integration
 
         private static string HandleOxygen(string[] tokens, DeveloperDebugCommandContext context)
         {
+            if (tokens.Length == 2 && IsWord(tokens[1], "status"))
+            {
+                var survival = context?.FindPlayer();
+                if (survival == null)
+                {
+                    return "플레이어 없음";
+                }
+
+                if (!survival.TryGetDebugOxygen(out var remaining, out var maximum))
+                {
+                    return "광산 탐사 중에만 산소를 조회할 수 있습니다";
+                }
+
+                return string.Format(CultureInfo.InvariantCulture, "O2 {0:F3} / {1:F3}", remaining, maximum);
+            }
+
             if (tokens.Length != 2 || !TryParseInt(tokens[1], out var percent))
             {
-                return "O2 인자 오류. 예: O2 100";
+                return "O2 인자 오류. 예: O2 100 / O2 status";
             }
 
             var player = context?.FindPlayer();
