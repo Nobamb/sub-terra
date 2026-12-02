@@ -43,12 +43,10 @@ namespace SubTerra.App.UI.Guide
         private const float ListWidth = 804f;
         private const float ColumnGap = 12f;
         private const float DetailWidth = BodyWidth - ListWidth - ColumnGap;
-        private const float FirstCollapsed = 76f;
         private const float FirstExpanded = 258f;
         private const float FilterRowHeight = 48f;
         private const float MaxStep = 0.05f;
         private const float BackdropAlpha = 0.34f;
-        private const float FirstAnimSeconds = 0.2f;
         private const float DetailFadeSeconds = 0.14f;
 
         private static readonly Color BackdropColor = new Color(0.01f, 0.015f, 0.025f, 1f);
@@ -82,8 +80,6 @@ namespace SubTerra.App.UI.Guide
         private bool settled;
         private bool flipSfxPending;
 
-        private float firstT = 1f;
-        private float firstTarget = 1f;
         private float detailFade = 1f;
         private float fitScale = 1f;
         private Vector2 lastCanvasSize;
@@ -101,7 +97,6 @@ namespace SubTerra.App.UI.Guide
         public bool IsInteractive => contentRoot != null && tabsGroup != null && tabsGroup.interactable;
         public bool BlocksInput => blocker != null && blocker.raycastTarget && gameObject.activeSelf;
         public float CardScale => card != null ? card.localScale.x : 0f;
-        public float FirstExploreProgress => firstT;
 
         /// <summary>X 버튼. 실제 닫기 경로(chrome 상태 갱신 포함)는 가이드 호스트가 정한다.</summary>
         public event Action CloseRequested;
@@ -383,12 +378,6 @@ namespace SubTerra.App.UI.Guide
 
         private void TickUi(float dt)
         {
-            if (!Mathf.Approximately(firstT, firstTarget))
-            {
-                firstT = Mathf.MoveTowards(firstT, firstTarget, dt / FirstAnimSeconds);
-                LayoutBody();
-            }
-
             if (detailFade < 1f)
             {
                 detailFade = Mathf.Min(1f, detailFade + dt / DetailFadeSeconds);

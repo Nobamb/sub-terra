@@ -417,11 +417,8 @@ namespace SubTerra.App.Tests.PlayMode
             yield return WaitOpen(popup);
             var state = popup.GuideState;
 
-            // 첫 탐사 안내 접기·펼치기(실제 클릭).
+            // 첫 탐사 안내는 접기 없이 항상 펼쳐 있다.
             Assert.That(popup.FirstExploreHeight, Is.GreaterThan(200f));
-            yield return UiTestWait.Click(environment.Mouse, popup.FirstToggle.Button);
-            yield return UiTestWait.Until(() => popup.FirstExploreHeight < 100f, "first explore collapsed", 2f, "animation");
-            Assert.That(state.FirstExploreExpanded, Is.False);
 
             // 카드 선택.
             var card = popup.Cards(GuideTabKind.Controls).First(c => c.Def.Id == "ctrl.ladder");
@@ -624,9 +621,8 @@ namespace SubTerra.App.Tests.PlayMode
             yield return UiTestWait.Delay(0.4f, "demo plays");
             yield return UiTestWait.Capture(Path.Combine(folder, "guide-1-controls-expanded.png"));
 
-            popup.GuideState.SetFirstExplore(false);
             popup.GuideState.SelectCard("ctrl.interact");
-            yield return UiTestWait.Delay(0.6f, "collapsed");
+            yield return UiTestWait.Delay(0.6f, "card selected");
             yield return UiTestWait.Capture(Path.Combine(folder, "guide-2-controls-collapsed.png"));
 
             popup.GuideState.SelectTab(GuideTabKind.Mechanics);

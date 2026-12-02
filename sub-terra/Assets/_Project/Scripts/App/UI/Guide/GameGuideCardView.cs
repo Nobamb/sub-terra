@@ -275,9 +275,12 @@ namespace SubTerra.App.UI.Guide
             }
 
             var tagText = def.Kind == GuideCardKind.Resource ? Text("자원", "Resource") : Text("시설", "Facility");
-            var tagWidth = english ? 74f : 52f;
-            var tagHeight = english ? 22f : 24f;
-            var tagRect = ResourceSellUi.Place(rect, "Tag", 104f, 46f, tagWidth, tagHeight);
+            // 기준 크기(영어 74x22, 한국어 52x24)에서 가로/세로 10% 확대, 세로 중심은 유지
+            var baseTagHeight = english ? 22f : 24f;
+            var tagWidth = (english ? 74f : 52f) * 1.1f;
+            var tagHeight = baseTagHeight * 1.1f;
+            var tagY = 46f - (tagHeight - baseTagHeight) * 0.5f;
+            var tagRect = ResourceSellUi.Place(rect, "Tag", 104f, tagY, tagWidth, tagHeight);
             ResourceSellUi.AddImage(tagRect, ResourceSellArt.ChamferFill(), new Color(0.10f, 0.20f, 0.27f, 1f));
             var tagBorder = ResourceSellUi.Image(tagRect, "Line", ResourceSellArt.ChamferOutline(),
                 ResourceSellUi.WithAlpha(ResourceSellUi.Teal, 0.35f));
@@ -285,11 +288,6 @@ namespace SubTerra.App.UI.Guide
             var tag = ResourceSellUi.Label(tagRect, "Text", 0f, 0f, tagWidth, tagHeight, font, 15f, FontStyles.Bold,
                 new Color(0.78f, 0.92f, 0.97f, 1f), TextAlignmentOptions.Center);
             tag.text = tagText;
-
-            if (!string.IsNullOrEmpty(def.Keys))
-            {
-                GuideKeyCapView.BuildRow(rect, def.Keys, english ? 186f : 164f, 45f, 26f, font, null);
-            }
 
             var summary = ResourceSellUi.Label(rect, "Summary", 104f, english ? 70f : 72f, IconWidth - 112f, english ? 40f : 36f,
                 font, 14f, FontStyles.Normal, ResourceSellUi.TextMuted, TextAlignmentOptions.TopLeft);

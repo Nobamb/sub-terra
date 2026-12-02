@@ -76,11 +76,18 @@ namespace SubTerra.App.UI.Guide
         }
 
         /// <summary>
-        /// 선택 상태에 맞춰 탭·필터·목록·상세를 갱신한다. force면 상세를 다시 만들고 첫 탐사 안내 높이를 즉시 맞춘다.
+        /// 선택 상태에 맞춰 탭·필터·목록·상세를 갱신한다. force면 상세를 다시 만든다.
         /// 등장 연출은 다시 재생하지 않고, 상세 내용만 짧게 페이드한다.
         /// </summary>
         private void RefreshLanguage()
         {
+            // 이미 파괴된 창(씬 전환·재생성·에디터 테스트 잔재)이 정적 이벤트로 호출되면 조용히 구독을 끊는다.
+            if (this == null || filterButtons[0] == null)
+            {
+                LocalizationService.LanguageChanged -= RefreshLanguage;
+                return;
+            }
+
             RefreshFilterChipLayout();
             if (displayedLanguage != Current)
             {
@@ -112,12 +119,6 @@ namespace SubTerra.App.UI.Guide
         private void RefreshAll(bool force)
         {
             var tab = guideState.Tab;
-            firstTarget = guideState.FirstExploreExpanded ? 1f : 0f;
-            if (force)
-            {
-                firstT = firstTarget;
-            }
-
             var built = EnsureList(tab);
             var filterChanged = guideState.Filter != shownFilter;
             shownFilter = guideState.Filter;

@@ -73,6 +73,14 @@ namespace SubTerra.App.UI.Guide
             var inner = ResourceSellUi.Image(fx.shell, "Inner", null, Color.clear).rectTransform;
             ResourceSellUi.Stretch(inner);
             ResourceSellPopupView.BuildPanelLayers(inner, skin, cardSize);
+            // 사각 바탕이 비스듬한 프레임 모서리 밖으로 삐져나와 검은 네모로 보이던 문제: 모서리를 깎은 바탕으로 바꾼다.
+            var panelBase = inner.Find("PanelBase");
+            var baseImage = panelBase != null ? panelBase.GetComponent<Image>() : null;
+            if (baseImage != null)
+            {
+                baseImage.sprite = GameGuideArt.PanelBase();
+                baseImage.type = Image.Type.Sliced;
+            }
 
             fx.right = BuildPage(fx.expand, "PageRight", false, 1);
             fx.stackA = BuildStack(fx.expand, "StackA", 5f);
