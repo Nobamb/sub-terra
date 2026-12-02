@@ -1,12 +1,10 @@
 using SubTerra.App.Audio;
 using SubTerra.App.Core;
 using SubTerra.App.Core.Data;
-using SubTerra.App.Drone.Dialogue;
 using SubTerra.App.Run;
 using SubTerra.App.Save;
 using SubTerra.App.State;
 using SubTerra.App.UI;
-using SubTerra.App.UI.Drone;
 using SubTerra.App.UI.EmergencyEscape;
 using SubTerra.App.UI.EmergencyRescue;
 using SubTerra.App.UI.HUD;
@@ -26,8 +24,6 @@ namespace SubTerra.App.Integration
     /// </summary>
     public sealed class EmergencyRescueRuntimeController : MonoBehaviour
     {
-        private const float DroneReminderDelaySeconds = 18f;
-
         // B-181 ★ 구조 순간이동 소리. PM이 숫자만 바꿔 끼운다.
         // 엘리베이터를 탄 것이 아니므로 구조 도착 "딩"은 넣지 않는다(PR #283 피드백).
         public const SfxId RescueWarpSfx = SfxId.PortalWarp;
@@ -47,10 +43,8 @@ namespace SubTerra.App.Integration
         private EmergencyRescuePanelView view;
         private PlayerSurvivalController survivalController;
         private bool rescueCompleted;
-        private bool reminderShown;
         // 닫는 연출 도중 재열기 입력이 들어오면 닫기가 끝난 직후 같은 팝업을 다시 연다.
         private bool pendingReopen;
-        private float closedAt = -1f;
         private EscapeWarpRunner warpRunner;
         private Coroutine warpRoutine;
         private bool warpPending;
@@ -76,16 +70,6 @@ namespace SubTerra.App.Integration
             {
                 // R은 팝업을 다시 여는 입력일 뿐이다. 구출 확정은 팝업의 버튼만 한다.
                 OpenPanel();
-            }
-
-            if (!IsPanelOpen
-                && !pendingReopen
-                && !reminderShown
-                && closedAt >= 0f
-                && Time.unscaledTime - closedAt >= DroneReminderDelaySeconds)
-            {
-                reminderShown = true;
-                ShowDroneReminder();
             }
         }
 
@@ -174,7 +158,6 @@ namespace SubTerra.App.Integration
                 return;
             }
 
-            closedAt = -1f;
             pendingReopen = false;
             // 안내 버튼은 키캡 눌림 피드백과 함께 짧게 사라지지만, 팝업 열기는 그것을 기다리지 않는다.
             view.DismissChip(true);
@@ -217,7 +200,6 @@ namespace SubTerra.App.Integration
             }
 
             view.SetChipVisible(true);
-            closedAt = Time.unscaledTime;
         }
 
         private void OnEnergyChanged(EnergyReadModel _) => RefreshRescueAvailability();
@@ -419,34 +401,10 @@ namespace SubTerra.App.Integration
                 energy != null ? energy.font : null);
         }
 
-        private void ShowDroneReminder()
-        {
-            var dialogue = new DroneDialogueResult(
-                "dialogue.emergency_rescue.reminder",
-                LocalizationService.Get("rescue.reminder"),
-                false,
-                true,
-                false);
-
-            var socket = FindAnyObjectByType<DroneDialogueSocket>(FindObjectsInactive.Exclude);
-            if (socket != null)
-            {
-                socket.SetDialogue(dialogue);
-            }
-
-            var panel = FindAnyObjectByType<DroneDialoguePanelView>(FindObjectsInactive.Include);
-            if (panel != null)
-            {
-                panel.SetDialogue(dialogue);
-            }
-        }
-
         private void ResetEpisode()
         {
             rescueCompleted = false;
-            reminderShown = false;
             pendingReopen = false;
-            closedAt = -1f;
             HideAll();
         }
 

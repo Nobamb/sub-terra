@@ -366,8 +366,6 @@ namespace SubTerra.Shared.Localization
             Add("rescue.close", "닫기", "Close");
             Add("rescue.confirm", "구출을 요청하면 엘리베이터로 이동하며 아래 자원이 차감됩니다.",
                 "Requesting rescue returns you to the elevator and deducts the resources listed below.");
-            Add("rescue.reminder", "구출이 필요하면 머리 위 버튼을 누르거나 R 키를 누르세요.",
-                "Need rescue? Click the marker above your character or press R.");
             Add("rescue.fail.destination", "엘리베이터 위치를 찾지 못했습니다. 잠시 후 다시 시도해 주세요.",
                 "Couldn’t locate the elevator. Please try again shortly.");
             Add("rescue.fail.cost_changed", "화물 상태가 변경되었습니다. 최신 비용을 다시 확인해 주세요.",
