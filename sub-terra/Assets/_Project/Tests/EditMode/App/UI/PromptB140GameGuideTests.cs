@@ -749,12 +749,26 @@ namespace SubTerra.App.Tests.UI
                         AssertGuideTextFits(chip.GetComponentInChildren<TMP_Text>());
                     }
 
-                    foreach (var card in popup.Cards(GuideTabKind.Resources))
+                    var cards = popup.Cards(GuideTabKind.Resources);
+                    var firstRowY = cards[0].Rect.anchoredPosition.y;
+                    Assert.That(cards.Count(card => Mathf.Abs(card.Rect.anchoredPosition.y - firstRowY) < 0.5f),
+                        Is.EqualTo(3), "영어 자원·시설의 첫 행은 세 카드");
+                    foreach (var card in cards)
                     {
                         foreach (var path in new[] { "Name", "Tag/Text", "Summary" })
                         {
                             AssertGuideTextFits(card.Rect.Find(path).GetComponent<TMP_Text>());
                         }
+                    }
+
+                    foreach (var id in new[] { "fac.settlement", "fac.portal" })
+                    {
+                        var card = cards.Single(entry => entry.Def.Id == id);
+                        var title = card.Rect.Find("Name").GetComponent<TMP_Text>();
+                        Assert.That(title.isTextTruncated, Is.False, card.Def.Title);
+                        Assert.That(title.textInfo.lineCount, Is.InRange(1, 2), card.Def.Title);
+                        Assert.That(title.textBounds.size.y, Is.LessThanOrEqualTo(title.rectTransform.rect.height + 0.5f),
+                            card.Def.Title);
                     }
 
                     popup.GuideState.SelectCard("res.gold");
@@ -776,6 +790,9 @@ namespace SubTerra.App.Tests.UI
                         Assert.That(bounds.min.y, Is.GreaterThanOrEqualTo(content.rect.yMin - 0.5f));
                     }
 
+                    AssertRelatedLinkVisibleAtBottom(popup, "res.copper", "fac.storage");
+                    AssertRelatedLinkVisibleAtBottom(popup, "fac.storage", "ctrl.interact");
+
                     LocalizationService.SetLanguage(GameLanguage.Korean);
                     Assert.That(((RectTransform)filter.transform).sizeDelta, Is.EqualTo(koreanFilter));
                     Assert.That(popup.Cards(GuideTabKind.Resources)[0].Rect.Find("Name").GetComponent<TMP_Text>().rectTransform.sizeDelta,
@@ -793,6 +810,27 @@ namespace SubTerra.App.Tests.UI
             label.ForceMeshUpdate(true);
             Assert.That(label.isTextOverflowing, Is.False, label.text);
             Assert.That(label.textBounds.size.x, Is.LessThanOrEqualTo(label.rectTransform.rect.width + 0.5f), label.text);
+        }
+
+        private static void AssertRelatedLinkVisibleAtBottom(GameGuidePopupView popup, string cardId, string linkId)
+        {
+            popup.GuideState.SelectCard(cardId);
+            var scroll = popup.DetailScroll;
+            Canvas.ForceUpdateCanvases();
+            scroll.verticalNormalizedPosition = 0f;
+            Canvas.ForceUpdateCanvases();
+
+            var link = scroll.content.GetComponentsInChildren<GameGuideButton>()
+                .Single(button => button.name == "Related_" + linkId);
+            var corners = new Vector3[4];
+            ((RectTransform)link.transform).GetWorldCorners(corners);
+            var viewport = scroll.viewport;
+            for (var i = 0; i < corners.Length; i++)
+            {
+                var point = viewport.InverseTransformPoint(corners[i]);
+                Assert.That(point.x, Is.InRange(viewport.rect.xMin - 0.5f, viewport.rect.xMax + 0.5f), cardId + " " + linkId);
+                Assert.That(point.y, Is.InRange(viewport.rect.yMin - 0.5f, viewport.rect.yMax + 0.5f), cardId + " " + linkId);
+            }
         }
 
         [Test]
