@@ -8,6 +8,7 @@ using SubTerra.Gameplay.Player;
 using SubTerra.Gameplay.Structural;
 using SubTerra.Shared;
 using SubTerra.Shared.Audio;
+using SubTerra.Shared.Localization;
 using UnityEngine;
 using AppGasRiskLevel = SubTerra.App.State.GasRiskLevel;
 using AppStructuralRiskLevel = SubTerra.App.State.StructuralRiskLevel;
@@ -31,7 +32,14 @@ namespace SubTerra.App.Integration
         [SerializeField] private PowerNetworkSystem powerSystem;
         [SerializeField] private Transform playerTarget;
 
+        private const string NoPowerNetworkInfo = "power_network_unknown";
+        private const string CheckPowerConnection = "check_power_connection";
+        private const string NoPowerNetworkInfoKorean = "전력망 정보 없음";
+        private const string SettlementPromptKorean = "상호작용: 광물 정산";
+        private const string SettlementPromptEnglish = "Interact: Settle minerals";
+
         private GameState gameState;
+        private string powerReasonId = NoPowerNetworkInfo;
         private Vector3Int lastStructuralCell;
         private bool hasStructuralCell;
         private bool hasStructuralStatus;
@@ -44,7 +52,7 @@ namespace SubTerra.App.Integration
         public HazardStatusReadModel GasStatus { get; private set; } =
             new(HazardSeverity.Safe, "안전", string.Empty);
         public PowerStatusReadModel PowerStatus { get; private set; } =
-            new(false, 0, 0, 0, "전력망 정보 없음");
+            new(false, 0, 0, 0, NoPowerNetworkInfoKorean);
 
         public event Action<HazardStatusReadModel> StructuralStatusChanged;
         public event Action<HazardStatusReadModel> GasStatusChanged;
@@ -52,6 +60,9 @@ namespace SubTerra.App.Integration
 
         private void OnEnable()
         {
+            LocalizationService.LanguageChanged += RefreshFacilityLanguage;
+            RefreshFacilityLanguage();
+
             if (structuralSystem != null && structuralSystem.IsEnabledForWorld)
             {
                 structuralSystem.StructuralStatusChanged += OnStructuralStatusChanged;
@@ -79,6 +90,8 @@ namespace SubTerra.App.Integration
 
         private void OnDisable()
         {
+            LocalizationService.LanguageChanged -= RefreshFacilityLanguage;
+
             if (structuralSystem != null)
             {
                 structuralSystem.StructuralStatusChanged -= OnStructuralStatusChanged;
@@ -133,13 +146,12 @@ namespace SubTerra.App.Integration
                 return;
             }
 
-            PowerStatus = new PowerStatusReadModel(
+            SetPowerStatus(
                 status.isActive,
                 status.totalPowerSupply,
                 status.totalPowerConsumption,
                 CountActiveFacilities(status),
-                status.isActive ? string.Empty : FormatReason(status.inactiveReasonId));
-            PowerStatusChanged?.Invoke(PowerStatus);
+                status.inactiveReasonId);
 
             if (gameState != null)
             {
@@ -289,16 +301,33 @@ namespace SubTerra.App.Integration
         {
             // NetworkSnapshot의 활성 시설 수는 A가 연결 그래프를 계산한 확정 결과다.
             var connected = snapshot.ActiveFacilityCount > 0 || snapshot.Supply > 0;
-            var reason = connected
-                ? string.Empty
-                : (ItemDisplayNames.OutpostName + " 또는 케이블 연결을 확인하세요.");
-            PowerStatus = new PowerStatusReadModel(
+            SetPowerStatus(
                 connected,
                 snapshot.Supply,
                 snapshot.Demand,
                 snapshot.ActiveFacilityCount,
-                reason);
+                CheckPowerConnection);
+        }
+
+        private void SetPowerStatus(bool connected, float supply, float demand, int activeFacilityCount, string reasonId)
+        {
+            powerReasonId = reasonId;
+            PowerStatus = new PowerStatusReadModel(
+                connected, supply, demand, activeFacilityCount,
+                connected ? string.Empty : FormatReason(reasonId));
             PowerStatusChanged?.Invoke(PowerStatus);
+        }
+
+        private void RefreshFacilityLanguage()
+        {
+            var status = PowerStatus;
+            SetPowerStatus(status.IsConnected, status.Supply, status.Demand, status.ActiveFacilityCount, powerReasonId);
+
+            var prompt = gameState?.InteractionPrompt;
+            if (prompt == SettlementPromptKorean || prompt == SettlementPromptEnglish)
+            {
+                gameState.SetInteractionPrompt(LocalizationService.Text(SettlementPromptKorean, SettlementPromptEnglish));
+            }
         }
 
         private void ApplyGameState()
@@ -380,7 +409,7 @@ namespace SubTerra.App.Integration
                 if (facility.buildingId == DataIds.Buildings.SettlementBasic)
                 {
                     return facility.isActive
-                        ? "상호작용: 광물 정산"
+                        ? LocalizationService.Text(SettlementPromptKorean, SettlementPromptEnglish)
                         : string.Empty;
                 }
             }
@@ -404,16 +433,24 @@ namespace SubTerra.App.Integration
         {
             switch (reasonId)
             {
+                case NoPowerNetworkInfo:
+                    return LocalizationService.Text(NoPowerNetworkInfoKorean, "No power network information");
+                case CheckPowerConnection:
+                    return LocalizationService.Text(
+                        ItemDisplayNames.OutpostName + " 또는 케이블 연결을 확인하세요.",
+                        "Check the Outpost or cable connections.");
                 case "power_disconnected":
-                    return "전력망 미연결";
+                    return LocalizationService.Text("전력망 미연결", "Disconnected from the power grid");
                 case "insufficient_power":
-                    return "전력 부족";
+                    return LocalizationService.Text("전력 부족", "Insufficient power");
                 case "out_of_range":
-                    return "상호작용 거리 밖";
+                    return LocalizationService.Text("상호작용 거리 밖", "Out of interaction range");
                 case "core_inactive":
-                    return (ItemDisplayNames.OutpostName + " 비활성");
+                    return LocalizationService.Text(ItemDisplayNames.OutpostName + " 비활성", "Outpost inactive");
                 default:
-                    return string.IsNullOrEmpty(reasonId) ? "원인 정보 없음" : reasonId;
+                    return string.IsNullOrEmpty(reasonId)
+                        ? LocalizationService.Text("원인 정보 없음", "Reason unknown")
+                        : reasonId;
             }
         }
     }
