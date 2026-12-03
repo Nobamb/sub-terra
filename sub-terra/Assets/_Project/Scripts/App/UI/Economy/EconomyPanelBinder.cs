@@ -3,6 +3,7 @@ using SubTerra.App.Economy;
 using SubTerra.App.Inventory;
 using SubTerra.App.State;
 using SubTerra.App.UI.Sell;
+using SubTerra.Shared.Localization;
 using UnityEngine;
 
 namespace SubTerra.App.UI.Economy
@@ -41,6 +42,24 @@ namespace SubTerra.App.UI.Economy
                 presenter = new EconomyPanelPresenter(view);
             }
             WireViewEvents(true);
+        }
+
+        private void OnEnable()
+        {
+            LocalizationService.LanguageChanged += RefreshLocalizedAmounts;
+            RefreshLocalizedAmounts();
+        }
+
+        private void OnDisable()
+        {
+            LocalizationService.LanguageChanged -= RefreshLocalizedAmounts;
+        }
+
+        private void RefreshLocalizedAmounts()
+        {
+            if (!IsBound) return;
+            presenter.RefreshSellList();
+            presenter.RefreshCreditsLabel();
         }
 
         private void OnDestroy()

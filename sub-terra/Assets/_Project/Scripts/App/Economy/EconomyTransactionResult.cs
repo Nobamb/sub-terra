@@ -1,3 +1,5 @@
+using SubTerra.Shared.Localization;
+
 namespace SubTerra.App.Economy
 {
     /// <summary>판매·제작·차감 거래 결과 분류.</summary>
@@ -99,7 +101,7 @@ namespace SubTerra.App.Economy
                 mineralId,
                 quantity,
                 goldGained,
-                userMessage ?? "판매 완료",
+                userMessage ?? LocalizationService.Text("판매 완료", "Sale completed"),
                 null);
         }
 
@@ -114,7 +116,7 @@ namespace SubTerra.App.Economy
                 summaryItemId,
                 totalQuantity,
                 0,
-                userMessage ?? "비용 차감 완료",
+                userMessage ?? LocalizationService.Text("비용 차감 완료", "Cost deducted"),
                 null);
         }
 
@@ -128,7 +130,7 @@ namespace SubTerra.App.Economy
                 buildingId,
                 1,
                 0,
-                userMessage ?? "제작·설치 완료",
+                userMessage ?? LocalizationService.Text("제작·설치 완료", "Facility built and placed"),
                 null);
         }
     }

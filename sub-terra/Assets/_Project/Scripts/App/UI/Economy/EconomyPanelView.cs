@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using SubTerra.App.Audio;
 using SubTerra.Shared.Audio;
+using SubTerra.Shared.Localization;
 using SubTerra.App.UI.Sell;
 using TMPro;
 using UnityEngine;
@@ -151,9 +152,11 @@ namespace SubTerra.App.UI.Economy
         {
             if (statusDetailText != null)
             {
+                var notice = LocalizationService.Text(RareSellNotice,
+                    "Sell All excludes rare items. Select Engine Fuel individually to sell it.");
                 statusDetailText.text = string.IsNullOrEmpty(detail)
-                    ? RareSellNotice
-                    : RareSellNotice + "\n" + detail;
+                    ? notice
+                    : notice + "\n" + detail;
             }
         }
 
@@ -280,7 +283,7 @@ namespace SubTerra.App.UI.Economy
             if (previewText != null)
             {
                 previewText.text = string.IsNullOrEmpty(previewLabel)
-                    ? "예상 골드 +" + previewCredits
+                    ? LocalizationService.Text("예상 골드 +", "Estimated gold +") + previewCredits
                     : previewLabel;
             }
         }
@@ -289,7 +292,7 @@ namespace SubTerra.App.UI.Economy
         {
             if (creditsLabelText != null)
             {
-                creditsLabelText.text = "골드 " + credits;
+                creditsLabelText.text = LocalizationService.Text("골드 ", "Gold ") + credits;
             }
         }
 
