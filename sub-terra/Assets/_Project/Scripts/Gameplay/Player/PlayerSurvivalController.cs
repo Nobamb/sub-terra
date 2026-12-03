@@ -371,6 +371,20 @@ namespace SubTerra.Gameplay.Player
         }
 
 #if UNITY_EDITOR || SUBTERRA_BUILD_DEVELOPMENT
+        public bool TryGetDebugOxygen(out float remaining, out float maximum)
+        {
+            if (oxygenDepth == null || oxygen == null)
+            {
+                remaining = 0f;
+                maximum = 0f;
+                return false;
+            }
+
+            remaining = OxygenRemaining;
+            maximum = OxygenMaximum;
+            return true;
+        }
+
         public bool TrySetDebugOxygenPercent(int percent)
         {
             if (oxygenDepth == null || oxygen == null)
