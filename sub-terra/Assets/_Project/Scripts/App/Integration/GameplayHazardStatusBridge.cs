@@ -10,6 +10,7 @@ using SubTerra.Shared;
 using SubTerra.Shared.Audio;
 using SubTerra.Shared.Localization;
 using UnityEngine;
+using static SubTerra.Shared.Localization.LocalizationService;
 using AppGasRiskLevel = SubTerra.App.State.GasRiskLevel;
 using AppStructuralRiskLevel = SubTerra.App.State.StructuralRiskLevel;
 using GameplayGasRiskLevel = SubTerra.Gameplay.Hazards.GasRiskLevel;
@@ -70,6 +71,7 @@ namespace SubTerra.App.Integration
                 RefreshLocalStructuralStatus(true);
             }
 
+            LanguageChanged += RefreshLocalizedGas;
             if (gasEffectController != null)
             {
                 gasEffectController.EffectStateChanged += OnGasEffectStateChanged;
@@ -97,6 +99,7 @@ namespace SubTerra.App.Integration
                 structuralSystem.StructuralStatusChanged -= OnStructuralStatusChanged;
             }
 
+            LanguageChanged -= RefreshLocalizedGas;
             if (gasEffectController != null)
             {
                 gasEffectController.EffectStateChanged -= OnGasEffectStateChanged;
@@ -256,6 +259,14 @@ namespace SubTerra.App.Integration
             StructuralStatusChanged?.Invoke(StructuralStatus);
         }
 
+        private void RefreshLocalizedGas()
+        {
+            if (gasEffectController != null)
+                OnGasEffectStateChanged(gasEffectController.CurrentState);
+            else if (gasSystem != null)
+                OnGasExposureChanged(gasSystem.CurrentExposure);
+        }
+
         private void OnGasExposureChanged(GasExposureState exposure)
         {
             var severity = exposure.Risk == GameplayGasRiskLevel.Critical
@@ -264,12 +275,12 @@ namespace SubTerra.App.Integration
                     ? HazardSeverity.Caution
                     : HazardSeverity.Safe;
             var duration = exposure.IsExposed
-                ? "잔여 " + Mathf.Max(0f, exposure.RemainingDuration).ToString("0.0") + "초"
+                ? string.Format(Text("잔여 {0:0.0}초", "Remaining {0:0.0}s"),
+                    Mathf.Max(0f, exposure.RemainingDuration))
                 : string.Empty;
             GasStatus = new HazardStatusReadModel(
                 severity,
-                severity == HazardSeverity.Safe ? "안전"
-                    : severity == HazardSeverity.Caution ? "주의" : "위험",
+                GasSeverityLabel(severity),
                 duration);
             gameState?.SetGasExposure(ToAppGasRisk(exposure.Risk));
             GasStatusChanged?.Invoke(GasStatus);
@@ -283,18 +294,27 @@ namespace SubTerra.App.Integration
                     ? HazardSeverity.Caution
                     : HazardSeverity.Safe;
             var value = effect.IsSheltered
-                ? "전진기지 정화 보호"
+                ? Text("전진기지 정화 보호", "Protected by Outpost purification")
                 : effect.IsExposed
-                    ? "노출 " + effect.CumulativeExposure.ToString("0.0")
-                        + "초 · 한계 " + effect.FailureThreshold.ToString("0.0") + "초"
+                    ? string.Format(Text("노출 {0:0.0}초 · 한계 {1:0.0}초",
+                        "Exposure {0:0.0}s · Limit {1:0.0}s"), effect.CumulativeExposure, effect.FailureThreshold)
                     : string.Empty;
             GasStatus = new HazardStatusReadModel(
                 severity,
-                severity == HazardSeverity.Safe ? "안전"
-                    : severity == HazardSeverity.Caution ? "주의" : "위험",
+                GasSeverityLabel(severity),
                 value);
             gameState?.SetGasExposure(ToAppGasRisk(effect.Risk));
             GasStatusChanged?.Invoke(GasStatus);
+        }
+
+        private static string GasSeverityLabel(HazardSeverity severity)
+        {
+            return severity switch
+            {
+                HazardSeverity.Safe => Text("안전", "Safe"),
+                HazardSeverity.Caution => Text("주의", "Caution"),
+                _ => Text("위험", "Danger")
+            };
         }
 
         private void OnPowerNetworkRebuilt(PowerNetworkSnapshot snapshot)

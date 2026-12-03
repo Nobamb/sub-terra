@@ -1,4 +1,5 @@
 using SubTerra.App.Tutorial;
+using SubTerra.Shared.Localization;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -33,7 +34,7 @@ namespace SubTerra.App.UI.Hazards
 
         public void SetGasStatus(HazardStatusReadModel status)
         {
-            ApplyHazard(gasText, gasIcon, "가스", status);
+            ApplyHazard(gasText, gasIcon, LocalizationService.Text("가스", "Gas"), status);
             if (gasWarningRoot != null)
             {
                 gasWarningRoot.SetActive(status.Severity != HazardSeverity.Safe);

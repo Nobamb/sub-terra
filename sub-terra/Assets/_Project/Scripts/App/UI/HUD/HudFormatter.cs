@@ -102,7 +102,7 @@ namespace SubTerra.App.UI.HUD
         /// </summary>
         public static string FormatCargoSummary(float currentWeight, float maxCapacity)
         {
-            return "인벤토리 " + FormatCargoAmount(currentWeight)
+            return LocalizationService.Text("인벤토리 ", "Inventory ") + FormatCargoAmount(currentWeight)
                 + " / " + FormatCargoAmount(maxCapacity);
         }
 
@@ -135,11 +135,11 @@ namespace SubTerra.App.UI.HUD
             switch (level)
             {
                 case GasRiskLevel.Elevated:
-                    return "가스 " + LabelGasElevated;
+                    return LocalizationService.Text("가스 " + LabelGasElevated, "Gas exposure");
                 case GasRiskLevel.Hazard:
-                    return "가스 " + LabelGasHazard;
+                    return LocalizationService.Text("가스 " + LabelGasHazard, "Gas danger");
                 default:
-                    return "가스 " + LabelSafe;
+                    return LocalizationService.Text("가스 " + LabelSafe, "Gas safe");
             }
         }
 
