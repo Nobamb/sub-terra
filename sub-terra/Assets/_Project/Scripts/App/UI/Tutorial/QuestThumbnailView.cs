@@ -1,6 +1,7 @@
 using System;
 using SubTerra.App.State;
 using SubTerra.Shared;
+using SubTerra.Shared.Localization;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -23,6 +24,12 @@ namespace SubTerra.App.UI.Tutorial
         [SerializeField] private QuestThumbnailEntry[] entries;
 
         public int EntryCount => entries == null ? 0 : entries.Length;
+
+        private void Awake()
+        {
+            LocalizedUiText.Bind(placeholderText,
+                () => LocalizationService.Text("장면 준비 중", "Preparing scene"));
+        }
 
         public void Show(string objectiveId, bool isCurrent)
         {

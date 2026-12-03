@@ -6,6 +6,7 @@ using SubTerra.App.Drone;
 using SubTerra.App.Drone.Dialogue;
 using SubTerra.App.UI.RunFailure;
 using SubTerra.Shared.Audio;
+using SubTerra.Shared.Localization;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -118,8 +119,23 @@ namespace SubTerra.App.UI.Drone
             ApplyTerminalSkin();
         }
 
+        private void OnEnable()
+        {
+            LocalizationService.LanguageChanged += RefreshPlaceholders;
+            RefreshPlaceholders();
+        }
+
+        private void RefreshPlaceholders()
+        {
+            DroneReasonDisplayFormatter.LocalizePlaceholder(dialogueText, "분석 대기 중", "Awaiting analysis");
+            DroneReasonDisplayFormatter.LocalizePlaceholder(actionText, "추천: 분석 대기 중", "Advice: Awaiting analysis");
+            DroneReasonDisplayFormatter.LocalizePlaceholder(reasonText, "상태 정보 없음", "No status information");
+        }
+
         private void OnDisable()
         {
+            LocalizationService.LanguageChanged -= RefreshPlaceholders;
+
             // 외부에서 창이 꺼지면 연출을 멈추고 정상 표시 값으로 되돌린다.
             if (window == null || window.Phase == DroneTerminalPhase.Hidden)
             {

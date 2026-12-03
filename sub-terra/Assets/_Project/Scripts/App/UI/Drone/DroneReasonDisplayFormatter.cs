@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Text;
 using SubTerra.App.Drone;
 using SubTerra.Shared.Localization;
+using TMPro;
 
 namespace SubTerra.App.UI.Drone
 {
@@ -15,11 +16,20 @@ namespace SubTerra.App.UI.Drone
     {
         public const string ActionPrefix = "AI 추천 // ";
         public const string EmptyReasons = "추가 위험 근거 없음";
+        internal const string EmptyReasonsEnglish = "No additional risks detected.";
         public const string ValueSeparator = " · ";
 
         public static string FormatAction(DroneAction action)
         {
             return LocalizationService.Text(ActionPrefix, "AI Advice // ") + DroneAnalysisService.FormatAction(action);
+        }
+
+        internal static string FormatEmptyReasons() => LocalizationService.Text(EmptyReasons, EmptyReasonsEnglish);
+
+        internal static void LocalizePlaceholder(TMP_Text label, string korean, string english)
+        {
+            if (label != null && (label.text == korean || label.text == english))
+                label.text = LocalizationService.Text(korean, english);
         }
 
         /// <summary>근거 줄 목록. 근거가 없으면 안내 한 줄.</summary>
@@ -36,7 +46,7 @@ namespace SubTerra.App.UI.Drone
 
             if (lines.Count == 0)
             {
-                lines.Add(LocalizationService.Text(EmptyReasons, "No additional risks detected."));
+                lines.Add(FormatEmptyReasons());
             }
 
             return lines;

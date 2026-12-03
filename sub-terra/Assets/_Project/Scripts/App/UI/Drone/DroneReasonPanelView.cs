@@ -1,5 +1,6 @@
 using System.Text;
 using SubTerra.App.Drone;
+using SubTerra.Shared.Localization;
 using TMPro;
 using UnityEngine;
 
@@ -11,6 +12,32 @@ namespace SubTerra.App.UI.Drone
         [SerializeField] private GameObject panelRoot;
         [SerializeField] private TMP_Text actionText;
         [SerializeField] private TMP_Text reasonText;
+
+        private void Awake()
+        {
+            var root = panelRoot != null ? panelRoot.transform : transform;
+            var title = root.Find("TitleText")?.GetComponent<TMP_Text>();
+            LocalizedUiText.Bind(title, () => LocalizationService.Text("드론 추천", "Drone Advice"));
+        }
+
+        private void OnEnable()
+        {
+            LocalizationService.LanguageChanged += RefreshPlaceholders;
+            RefreshPlaceholders();
+        }
+
+        private void OnDisable()
+        {
+            LocalizationService.LanguageChanged -= RefreshPlaceholders;
+        }
+
+        private void RefreshPlaceholders()
+        {
+            DroneReasonDisplayFormatter.LocalizePlaceholder(actionText, "분석 대기 중", "Awaiting analysis");
+            DroneReasonDisplayFormatter.LocalizePlaceholder(reasonText, "상태 정보 없음", "No status information");
+            DroneReasonDisplayFormatter.LocalizePlaceholder(
+                reasonText, DroneReasonDisplayFormatter.EmptyReasons, DroneReasonDisplayFormatter.EmptyReasonsEnglish);
+        }
 
         public void SetAnalysis(DroneAnalysisResult analysis)
         {
@@ -48,7 +75,7 @@ namespace SubTerra.App.UI.Drone
 
             reasonText.text = builder.Length > 0
                 ? builder.ToString()
-                : "추가 위험 근거 없음";
+                : DroneReasonDisplayFormatter.FormatEmptyReasons();
         }
 
         public void SetVisible(bool visible)
