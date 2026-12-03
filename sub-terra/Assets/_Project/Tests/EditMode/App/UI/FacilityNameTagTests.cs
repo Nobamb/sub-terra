@@ -249,6 +249,41 @@ namespace SubTerra.App.Tests.UI
         }
 
         [Test]
+        public void ProximityAnchor_ClearsClinicHeartAndKeepsOtherAnchors()
+        {
+            var clinic = CreateBuilding("Clinic", DataIds.Buildings.ClinicBasic, Vector3.zero);
+            var charger = CreateBuilding("Charger", DataIds.Buildings.ChargerBasic, Vector3.zero);
+            var texture = new Texture2D(64, 32);
+            var sprite = Sprite.Create(texture, new Rect(0f, 0f, 64f, 32f), new Vector2(0.5f, 0.5f), 32f);
+            try
+            {
+                var clinicRenderer = clinic.AddComponent<SpriteRenderer>();
+                clinicRenderer.sprite = sprite;
+                charger.AddComponent<SpriteRenderer>().sprite = sprite;
+                var clinicInstance = clinic.GetComponent<BuildingInstance>();
+                var chargerInstance = charger.GetComponent<BuildingInstance>();
+                var roof = clinicRenderer.bounds.max.y;
+                var heartPeak = roof + FacilityIdleAnchors.IconLift + FacilityIdleAnchors.IconRise
+                    + clinicRenderer.bounds.size.x * FacilityIdleAnchors.IconWidth * 0.625f;
+
+                var proximity = FacilityNameTagAnchor.Compute(clinicInstance, reserveClinicHeartSpace: true);
+                Assert.That(proximity.x, Is.EqualTo(clinicRenderer.bounds.center.x));
+                Assert.That(proximity.y, Is.GreaterThan(heartPeak));
+                Assert.That(FacilityNameTagAnchor.Compute(clinicInstance).y,
+                    Is.EqualTo(roof + FacilityNameTagAnchor.Gap), "CCTV 기준점 유지");
+                Assert.That(FacilityNameTagAnchor.Compute(chargerInstance, reserveClinicHeartSpace: true),
+                    Is.EqualTo(FacilityNameTagAnchor.Compute(chargerInstance)));
+            }
+            finally
+            {
+                Object.DestroyImmediate(clinic);
+                Object.DestroyImmediate(charger);
+                Object.DestroyImmediate(sprite);
+                Object.DestroyImmediate(texture);
+            }
+        }
+
+        [Test]
         public void ProximityLabels_RapidApproachAndLeave_ReusesOneTagWithoutDuplicates()
         {
             var host = new GameObject("TagHost");
