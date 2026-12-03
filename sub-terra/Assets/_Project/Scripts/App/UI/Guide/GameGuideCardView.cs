@@ -267,7 +267,9 @@ namespace SubTerra.App.UI.Guide
             icon.preserveAspect = true;
             icon.enabled = icon.sprite != null;
 
-            var name = ResourceSellUi.Label(rect, "Name", 104f, english ? 4f : 10f, IconWidth - 112f, english ? 40f : 32f,
+            // 영어 제목 두 줄에 필요한 높이를 확보하되 한글 카드 위치와 3열 그리드는 유지한다.
+            var name = ResourceSellUi.Label(rect, "Name", english ? 100f : 104f, english ? 1f : 10f,
+                IconWidth - (english ? 104f : 112f), english ? 47f : 32f,
                 font, 22f, FontStyles.Bold, Color.white, TextAlignmentOptions.MidlineLeft);
             name.text = def.Title;
             name.enableAutoSizing = true;
@@ -276,6 +278,8 @@ namespace SubTerra.App.UI.Guide
             if (english)
             {
                 name.textWrappingMode = TextWrappingModes.Normal;
+                // 자동 크기 맞춤이 글자 외곽선을 카드 경계까지 밀지 않도록 여유를 둔다.
+                name.margin = new Vector4(0f, 0f, 3f, 0f);
                 name.overflowMode = TextOverflowModes.Ellipsis;
             }
 
@@ -284,7 +288,7 @@ namespace SubTerra.App.UI.Guide
             var baseTagHeight = english ? 22f : 24f;
             var tagWidth = (english ? 74f : 52f) * 1.1f;
             var tagHeight = baseTagHeight * 1.1f;
-            var tagY = 46f - (tagHeight - baseTagHeight) * 0.5f;
+            var tagY = (english ? 51f : 46f) - (tagHeight - baseTagHeight) * 0.5f;
             var tagRect = ResourceSellUi.Place(rect, "Tag", 104f, tagY, tagWidth, tagHeight);
             ResourceSellUi.AddImage(tagRect, ResourceSellArt.ChamferFill(), new Color(0.10f, 0.20f, 0.27f, 1f));
             var tagBorder = ResourceSellUi.Image(tagRect, "Line", ResourceSellArt.ChamferOutline(),
@@ -294,7 +298,7 @@ namespace SubTerra.App.UI.Guide
                 new Color(0.78f, 0.92f, 0.97f, 1f), TextAlignmentOptions.Center);
             tag.text = tagText;
 
-            var summary = ResourceSellUi.Label(rect, "Summary", 104f, english ? 70f : 72f, IconWidth - 112f, english ? 40f : 36f,
+            var summary = ResourceSellUi.Label(rect, "Summary", 104f, english ? 75f : 72f, IconWidth - 112f, 36f,
                 font, 14f, FontStyles.Normal, ResourceSellUi.TextMuted, TextAlignmentOptions.TopLeft);
             summary.textWrappingMode = TextWrappingModes.Normal;
             summary.text = def.Summary;
