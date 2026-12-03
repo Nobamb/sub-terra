@@ -220,19 +220,23 @@ namespace SubTerra.App.UI.Guide
         {
             var list = lists[(int)GuideTabKind.Resources];
             list.FilterRow = ResourceSellUi.Place(list.Root, "FilterRow", 0f, 0f, ListWidth, FilterRowHeight);
-            var koreanNames = new[] { "전체", "자원", "시설" };
-            var englishNames = new[] { "All", "Resources", "Facilities" };
             for (var i = 0; i < 3; i++)
             {
                 var index = i;
-                var chip = GameGuideButton.Create(list.FilterRow, "Filter_" + i, i * 102f, 4f, 94f, 40f, font, Text(koreanNames[i], englishNames[i]), 19f,
+                var chip = GameGuideButton.Create(list.FilterRow, "Filter_" + i, i * 102f, 4f, 94f, 40f, font, FilterChipLabel((GuideFilter)i), 19f,
                     GameGuideButton.Kind.Chip);
-                LocalizedUiText.Bind(chip.GetComponentInChildren<TMP_Text>(true), () => Text(koreanNames[index], englishNames[index]));
                 chip.Button.onClick.AddListener(() => guideState.SetFilter((GuideFilter)index));
                 AttachGuideSfx(chip.Button, true);
                 filterButtons[i] = chip;
             }
         }
+
+        private static string FilterChipLabel(GuideFilter filter) => filter switch
+        {
+            GuideFilter.Resources => Text("자원", "Resources"),
+            GuideFilter.Facilities => Text("시설", "Facilities"),
+            _ => Text("전체", "All"),
+        };
 
         private void RefreshFilterChipLayout()
         {
@@ -244,6 +248,7 @@ namespace SubTerra.App.UI.Guide
                 SetPlace((RectTransform)chip.transform, i * (width + 8f), 4f, width, 40f);
                 var label = chip.GetComponentInChildren<TMP_Text>(true);
                 label.rectTransform.sizeDelta = new Vector2(width - 12f, 40f);
+                label.text = FilterChipLabel((GuideFilter)i);
             }
         }
 
