@@ -46,6 +46,7 @@ namespace SubTerra.App.UI.Guide
             detailBody.GetComponent<Image>().raycastTarget = false;
             detailBodyGroup = detailBody.gameObject.AddComponent<CanvasGroup>();
             detailStage = GameGuideStageView.Create(detailBody, "Stage", 0f, 54f, DetailInner, DetailInner * 0.375f, font, sprites);
+            detailStage.EnableVideo(GuideVideoMode.Loop);
             detailRows = ResourceSellUi.Image(detailBody, "Rows", null, Color.clear).rectTransform;
             detailRows.GetComponent<Image>().raycastTarget = false;
         }

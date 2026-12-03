@@ -231,7 +231,7 @@ namespace SubTerra.App.UI.Guide
 
             Control("ctrl.build", L("시설 건설", "Build Facilities"), L("B로 건설 창을 열고 C로 설치합니다.", "Press B to open Build and C to place."), "B -> C", "build")
                 .Step(L("건설 창 열기", "Open Build"), L("B 키로 시설 건설 창을 열고 설치할 시설을 고릅니다.", "Press B and select a facility."))
-                .Step(L("설치", "Place"), L("C 키를 누르면 플레이어 가까운 설치 가능한 칸에 설치합니다. 미리보기 칸을 마우스로 가리켜 왼쪽 클릭해도 설치됩니다.", "Press C to build on a valid tile near you. You can also click the placement preview."))
+                .Step(L("설치", "Place"), L("C 키나 마우스 왼쪽 클릭을 누르면 초록색 미리보기가 보이는 칸에 설치합니다. 초록색 미리보기가 없을 때 C 키를 누르면 플레이어와 가까운 설치 가능한 칸에 설치합니다.", "Press C or left-click to build at the green preview. If there is no green preview, C builds on a valid tile near you."))
                 .Step(L("취소", "Cancel"), LocalizationService.Get("guide.build.close"))
                 .Data(L("사용 조건", "Requirements"), L("시설마다 정해진 재료(광물)를 가지고 있어야 합니다. 재료가 부족하거나 설치할 수 없는 칸이면 설치되지 않습니다.", "Each facility needs specific minerals. You need enough materials and a valid tile."))
                 .Link("fac.support", "fac.ladder", "fac.light");

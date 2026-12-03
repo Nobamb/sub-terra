@@ -266,11 +266,23 @@ namespace SubTerra.App.Integration
                 return;
             }
 
-            // C: 커서 위치가 아니라 플레이어 근접 최적 칸에 1회 설치(prompt-B 71).
+            // C: 초록 미리보기가 보이면 그 칸에, 아니면 플레이어 근접 최적 칸에 1회 설치(prompt-B 71, B-217).
             if (!placementSystem.IsMoving && Keyboard.current != null && Keyboard.current.cKey.wasPressedThisFrame)
             {
+                // 이 프레임에 막 선택한 시설은 아직 미리보기가 안 그려졌을 수 있어 커서 칸을 여기서 다시 구한다.
+                var pointerOverUi = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
                 UiKeyboardSubmitGuard.ClearSelection();
-                TryPlaceNearestByShortcut();
+                if (!pointerOverUi
+                    && TryGetPointerOrigin(out var previewOrigin)
+                    && placementSystem.CanPlaceAt(previewOrigin, out _))
+                {
+                    placementSystem.TryPlaceAt(previewOrigin);
+                }
+                else
+                {
+                    TryPlaceNearestByShortcut();
+                }
+
                 return;
             }
 
@@ -280,18 +292,11 @@ namespace SubTerra.App.Integration
                 return;
             }
 
-            var cameraToUse = targetCamera != null ? targetCamera : Camera.main;
-            if (cameraToUse == null)
+            if (!TryGetPointerOrigin(out var origin))
             {
                 return;
             }
 
-            var screen = Mouse.current.position.ReadValue();
-            var world = cameraToUse.ScreenToWorldPoint(
-                new Vector3(screen.x, screen.y, -cameraToUse.transform.position.z));
-            var cursorCell = placementSystem.WorldToCell(world);
-            // 2x2 긴급 탈출 포탈 등: 플레이어 좌/우에 따라 footprint를 펼친 좌하단 origin을 사용한다.
-            var origin = ResolveDirectionalOrigin(cursorCell, world.x);
             var locationValid = placementSystem.CanPlaceLocationAt(origin, out var failure);
             var canAfford = CanAfford(selectedBuildingId);
             if (locationValid && !canAfford) failure = BuildingPlacementFailure.CannotAfford;
@@ -342,6 +347,23 @@ namespace SubTerra.App.Integration
                 lastPointerPlacementFrame = Time.frameCount;
                 placementSystem.TryPlaceAt(origin);
             }
+        }
+
+        /// <summary>마우스가 가리키는 설치 칸(미리보기·좌클릭·C가 같이 쓴다).</summary>
+        private bool TryGetPointerOrigin(out Vector3Int origin)
+        {
+            origin = default;
+            var camera = targetCamera != null ? targetCamera : Camera.main;
+            if (Mouse.current == null || camera == null || placementSystem == null)
+            {
+                return false;
+            }
+
+            var screen = Mouse.current.position.ReadValue();
+            var world = camera.ScreenToWorldPoint(new Vector3(screen.x, screen.y, -camera.transform.position.z));
+            // 2x2 긴급 탈출 포탈 등: 플레이어 좌/우에 따라 footprint를 펼친 좌하단 origin을 사용한다.
+            origin = ResolveDirectionalOrigin(placementSystem.WorldToCell(world), world.x);
+            return true;
         }
 
         /// <summary>이번 좌클릭이 지형 블록 위에서 시작됐는지. 누른 프레임에 한 번 정하고 뗄 때까지 유지한다.</summary>

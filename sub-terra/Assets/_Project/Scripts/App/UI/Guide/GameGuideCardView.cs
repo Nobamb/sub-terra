@@ -25,6 +25,8 @@ namespace SubTerra.App.UI.Guide
 
         public const float WideWidth = 390f;
         public const float WideHeight = 218f;
+        public const float WideTitleY = 8f;
+        public const float WideTitleHeight = 36f;
         public const float IconWidth = 256f;
         public const float IconHeight = 112f;
 
@@ -210,6 +212,7 @@ namespace SubTerra.App.UI.Guide
 
             var stageWidth = StepWidth - 20f;
             view.Stage = GameGuideStageView.Create(rect, "Thumb", 10f, 42f, stageWidth, stageWidth * 0.375f, font, sprites);
+            view.Stage.EnableVideo(GuideVideoMode.Thumbnail, step.DemoId);
             if (GuideDemoLibrary.TryGet(step.DemoId, out var clip))
             {
                 view.Stage.Bind(clip, false);
@@ -227,12 +230,14 @@ namespace SubTerra.App.UI.Guide
         private static void BuildWide(GameGuideCardView view, RectTransform rect, GuideCardDef def, TMP_FontAsset font,
             IGuideSprites sprites)
         {
-            var title = ResourceSellUi.Label(rect, "Title", 16f, 10f, WideWidth - 32f, 32f, font, 24f, FontStyles.Bold,
-                Color.white, TextAlignmentOptions.MidlineLeft);
+            // 24pt 글자의 줄 높이(약 34.8)보다 칸이 낮으면 Ellipsis가 글자를 통째로 지운다.
+            var title = ResourceSellUi.Label(rect, "Title", 16f, WideTitleY, WideWidth - 32f, WideTitleHeight, font, 24f,
+                FontStyles.Bold, Color.white, TextAlignmentOptions.MidlineLeft);
             title.text = def.Title;
             title.overflowMode = TextOverflowModes.Ellipsis;
 
             view.Stage = GameGuideStageView.Create(rect, "Thumb", 12f, 46f, WideWidth - 24f, (WideWidth - 24f) * 0.375f, font, sprites);
+            view.Stage.EnableVideo(GuideVideoMode.Thumbnail);
             if (GuideDemoLibrary.TryGet(def.DemoId, out var clip))
             {
                 view.Stage.Bind(clip, false);
