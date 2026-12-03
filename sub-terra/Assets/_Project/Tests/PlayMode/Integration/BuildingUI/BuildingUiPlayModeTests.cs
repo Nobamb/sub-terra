@@ -64,6 +64,88 @@ namespace SubTerra.App.Tests.PlayMode.BuildingUI
         }
 
         [UnityTest]
+        public IEnumerator PromptB217_CPlacesAtVisiblePreviewCellInsteadOfPlayerCell()
+        {
+            var keyboard = InputSystem.AddDevice<Keyboard>();
+            var mouse = InputSystem.AddDevice<Mouse>();
+            var host = new GameObject("PromptB217PlacementBridge");
+            host.SetActive(false);
+            var placement = host.AddComponent<BuildingPlacementSystem>();
+            var bridge = host.AddComponent<GameplayBuildingPlacementBridge>();
+            var buildingRoot = new GameObject("RuntimeBuildings");
+            buildingRoot.transform.SetParent(host.transform);
+            var cameraObject = new GameObject("PromptB217Camera");
+            var camera = cameraObject.AddComponent<Camera>();
+            camera.orthographic = true;
+            camera.orthographicSize = 8f;
+            cameraObject.transform.position = new Vector3(0f, 0f, -10f);
+            var runtimePrefab = new GameObject("RuntimeBuildingPrefab");
+            var definition = ScriptableObject.CreateInstance<BuildingPlacementDefinition>();
+            var wallet = new RecordingWallet();
+
+            try
+            {
+                SetField(definition, "buildingId", "building.support.basic");
+                SetField(definition, "runtimePrefab", runtimePrefab);
+                SetField(definition, "requiresGround", false);
+                SetField(placement, "buildingRoot", buildingRoot.transform);
+                placement.SetResourceWallet(wallet);
+                var binding = new BuildingPlacementBinding();
+                SetField(binding, "buildingId", "building.support.basic");
+                SetField(binding, "definition", definition);
+                SetField(bridge, "placementSystem", placement);
+                SetField(placement, "placementOrigin", host.transform);
+                SetField(bridge, "targetCamera", camera);
+                SetField(bridge, "bindings", new[] { binding });
+                host.SetActive(true);
+                yield return null;
+
+                var target = new Vector3(2f, 1f, 0f);
+                yield return PressC(bridge, keyboard, mouse, camera.WorldToScreenPoint(target));
+                Assert.That(buildingRoot.transform.childCount, Is.EqualTo(1));
+                var placed = buildingRoot.transform.GetChild(0).position;
+                Assert.That(placement.WorldToCell(placed), Is.EqualTo(new Vector3Int(2, 1, 0)), "미리보기 칸에 설치한다.");
+
+                // 커서가 설치 거리 밖이면 기존처럼 플레이어와 가까운 칸에 설치한다.
+                var far = new Vector3(200f, 0f, 0f);
+                yield return PressC(bridge, keyboard, mouse, camera.WorldToScreenPoint(far));
+                Assert.That(buildingRoot.transform.childCount, Is.EqualTo(2));
+                placed = buildingRoot.transform.GetChild(1).position;
+                Assert.That(placement.WorldToCell(placed), Is.EqualTo(Vector3Int.zero), "가까운 칸 폴백을 유지한다.");
+                Assert.That(wallet.SpendCount, Is.EqualTo(2));
+            }
+            finally
+            {
+                InputSystem.RemoveDevice(keyboard);
+                InputSystem.RemoveDevice(mouse);
+                UnityEngine.Object.Destroy(host);
+                UnityEngine.Object.Destroy(cameraObject);
+                UnityEngine.Object.Destroy(runtimePrefab);
+                UnityEngine.Object.Destroy(definition);
+            }
+
+            yield return null;
+        }
+
+        private static IEnumerator PressC(GameplayBuildingPlacementBridge bridge, Keyboard keyboard, Mouse mouse, Vector2 screen)
+        {
+            Assert.That(bridge.BeginPreview("building.support.basic"), Is.True);
+            mouse.MakeCurrent();
+            keyboard.MakeCurrent();
+            InputSystem.QueueStateEvent(mouse, new MouseState { position = screen });
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+            InputSystem.Update();
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.C));
+            InputSystem.Update();
+            mouse.MakeCurrent();
+            keyboard.MakeCurrent();
+            InvokePrivate(bridge, "Update");
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+            InputSystem.Update();
+            yield return null;
+        }
+
+        [UnityTest]
         public IEnumerator PromptB71_CPlacesBuildingWhileEnterDoesNot()
         {
             var keyboard = InputSystem.AddDevice<Keyboard>();
