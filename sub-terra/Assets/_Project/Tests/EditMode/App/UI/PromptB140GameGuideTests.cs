@@ -984,6 +984,58 @@ namespace SubTerra.App.Tests.UI
         [Test]
         public void Popup_DemoStopsWhenCardChangesAndRestartsForNewClip()
         {
+            // B-217: 조작 카드는 StreamingAssets 영상이 있으면 영상으로 바뀐다. 이 테스트는 코드 시연 시계를 보므로 영상을 끈다.
+            var videoEnabled = GuideVideoPolicy.Enabled;
+            GuideVideoPolicy.Enabled = false;
+            try
+            {
+                AssertDemoStopsWhenCardChanges();
+            }
+            finally
+            {
+                GuideVideoPolicy.Enabled = videoEnabled;
+            }
+        }
+
+        [TestCase(GameLanguage.Korean)]
+        [TestCase(GameLanguage.English)]
+        public void ControlCards_ShowLocalizedNameAboveThumbnailWithoutTruncation(GameLanguage language)
+        {
+            // B-217: 제목 칸이 줄 높이보다 낮으면 Ellipsis가 이름을 통째로 지워 카드에 영상만 남았다.
+            var original = LocalizationService.Current;
+            var videoEnabled = GuideVideoPolicy.Enabled;
+            GuideVideoPolicy.Enabled = false;
+            try
+            {
+                LocalizationService.SetLanguage(language);
+                using (var rig = new PromptB140GuideCaptureRig(960, 540))
+                {
+                    rig.Popup.Show();
+                    rig.Advance(1.5f);
+                    foreach (var demo in GuideVideoPolicy.DemoIds)
+                    {
+                        var card = rig.Popup.GetComponentsInChildren<GameGuideCardView>(true)
+                            .First(c => c.name == "Card_ctrl." + demo);
+                        var title = card.transform.Find("Title").GetComponent<TMPro.TMP_Text>();
+                        title.ForceMeshUpdate(true, true);
+                        Assert.That(title.text, Is.EqualTo(GameGuideCatalog.Get("ctrl." + demo).Title).And.Not.Empty, demo);
+                        Assert.That(title.isTextTruncated, Is.False, demo + " 이름이 잘렸습니다.");
+                        Assert.That(title.textInfo.characterCount, Is.EqualTo(title.text.Length), demo);
+                        Assert.That(card.Rect.sizeDelta.y, Is.EqualTo(GameGuideCardView.WideHeight));
+                        Assert.That(GameGuideCardView.WideTitleY + GameGuideCardView.WideTitleHeight,
+                            Is.LessThanOrEqualTo(46f), "이름 칸은 썸네일(y=46) 위에 있어야 한다.");
+                    }
+                }
+            }
+            finally
+            {
+                GuideVideoPolicy.Enabled = videoEnabled;
+                LocalizationService.SetLanguage(original);
+            }
+        }
+
+        private static void AssertDemoStopsWhenCardChanges()
+        {
             using (var rig = new PromptB140GuideCaptureRig(960, 540))
             {
                 var popup = rig.Popup;

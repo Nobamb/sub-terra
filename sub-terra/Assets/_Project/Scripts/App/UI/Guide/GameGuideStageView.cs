@@ -28,6 +28,9 @@ namespace SubTerra.App.UI.Guide
             public bool Visible = true;
         }
 
+        // 같은 폴백 경고를 창을 열 때마다 되풀이하지 않는다.
+        private static readonly HashSet<string> WarnedFallbacks = new HashSet<string>();
+
         private readonly List<LayerView> layers = new List<LayerView>();
         private readonly List<GuideKeyCapView> keyViews = new List<GuideKeyCapView>();
         private readonly List<DemoKeyCap> keyDefs = new List<DemoKeyCap>();
@@ -46,8 +49,15 @@ namespace SubTerra.App.UI.Guide
         private bool showKeys = true;
         private float clock;
         private float lastScaleWidth = -1f;
+        // B-217: 조작 카드는 실제 플레이 영상이 있으면 코드 시연 대신 영상을 보여 준다.
+        private GuideVideoSurface video;
+        private GuideVideoMode videoMode;
+        private bool videoActive;
 
         public DemoClip Clip => clip;
+        /// <summary>B-217: 지금 이 칸이 영상(코드 시연 대신)을 보여 주는지.</summary>
+        public bool VideoActive => videoActive;
+        public GuideVideoSurface Video => video;
         /// <summary>B-208: 지금 그리는 플레이어 그림 성별.</summary>
         public PlayerGender BoundGender => boundGender;
         private PlayerGender CurrentGender => lockedGender ?? PlayerGenderPresentation.Current;
@@ -78,6 +88,23 @@ namespace SubTerra.App.UI.Guide
             return view;
         }
 
+        /// <summary>
+        /// B-217: 이 칸이 가이드 영상(guide-ctrl-*.mp4)을 쓸 수 있게 한다. 파일이 없거나 실패하면 코드 시연이 그대로 나온다.
+        /// 다음 Bind부터 적용된다.
+        /// </summary>
+        internal void EnableVideo(GuideVideoMode mode)
+        {
+            videoMode = mode;
+            if (mode == GuideVideoMode.None || video != null)
+            {
+                return;
+            }
+
+            video = GuideVideoSurface.Create(transform);
+            video.transform.SetSiblingIndex(world.GetSiblingIndex() + 1);
+            video.Failed += OnVideoFailed;
+        }
+
         public void SetSprites(IGuideSprites value)
         {
             sprites = value;
@@ -101,6 +128,17 @@ namespace SubTerra.App.UI.Guide
             var time = clock;
             var wasPlaying = playing;
             Bind(sourceClip, showKeys);
+            if (videoActive)
+            {
+                // B-217: 성별이 바뀌면 영상 파일을 다시 고른다. 재생 중이었다면 새 영상을 처음부터 재생한다.
+                if (wasPlaying)
+                {
+                    Play();
+                }
+
+                return;
+            }
+
             playing = wasPlaying;
             Show(time);
         }
@@ -135,13 +173,72 @@ namespace SubTerra.App.UI.Guide
                 return;
             }
 
+            if (TryBindVideo(next))
+            {
+                return;
+            }
+
+            BuildCode();
+        }
+
+        // 영상 파일이 있으면 코드 시연 층은 만들지 않는다(두 겹으로 보이지 않게). 키캡도 영상 위에 올리지 않는다.
+        private bool TryBindVideo(DemoClip source)
+        {
+            if (video == null || videoMode == GuideVideoMode.None || source == null)
+            {
+                return false;
+            }
+
+            var relative = GuideVideoPolicy.Resolve(source.Id, boundGender, out var fellBack);
+            if (relative == null)
+            {
+                return false;
+            }
+
+            if (fellBack && WarnedFallbacks.Add(boundGender + ":" + relative))
+            {
+                Debug.LogWarning("[SubTerra] Guide video for " + boundGender + " not found; falling back to " + relative + ".");
+            }
+
+            videoActive = true;
+            video.Begin(GuideVideoPolicy.PathFor(relative), videoMode, false);
+            return true;
+        }
+
+        private void OnVideoFailed()
+        {
+            if (!videoActive)
+            {
+                return;
+            }
+
+            // 이 카드만 지금 코드 시연으로 넘어간다. 다른 카드·탭은 그대로다.
+            videoActive = false;
+            if (clip == null)
+            {
+                return;
+            }
+
+            BuildCode();
+            if (playing)
+            {
+                Apply(clock);
+            }
+            else
+            {
+                Show(clip.ThumbTime);
+            }
+        }
+
+        private void BuildCode()
+        {
             for (var i = 0; i < clip.Layers.Count; i++)
             {
                 layers.Add(BuildLayer(clip.Layers[i], i));
             }
 
-            keyLayer.gameObject.SetActive(withKeys && clip.Keys.Count > 0);
-            if (withKeys)
+            keyLayer.gameObject.SetActive(showKeys && clip.Keys.Count > 0);
+            if (showKeys)
             {
                 var scale = world.localScale.x;
                 for (var i = 0; i < clip.Keys.Count; i++)
@@ -179,18 +276,28 @@ namespace SubTerra.App.UI.Guide
 
             playing = true;
             clock = 0f;
+            if (videoActive)
+            {
+                video.Play();
+                return;
+            }
+
             Apply(0f);
         }
 
         public void Stop()
         {
             playing = false;
+            if (video != null)
+            {
+                video.Stop();
+            }
         }
 
         /// <summary>재생 중일 때만 시간을 진행한다. 반복 장면은 끝나면 처음으로 돌아간다.</summary>
         public void Tick(float dt)
         {
-            if (!playing || clip == null)
+            if (!playing || clip == null || videoActive)
             {
                 return;
             }
@@ -209,6 +316,12 @@ namespace SubTerra.App.UI.Guide
             playing = false;
             clip = null;
             sourceClip = null;
+            videoActive = false;
+            if (video != null)
+            {
+                video.Clear();
+            }
+
             for (var i = 0; i < layers.Count; i++)
             {
                 if (layers[i].Rect != null)
@@ -233,6 +346,10 @@ namespace SubTerra.App.UI.Guide
         private void OnDisable()
         {
             playing = false;
+            if (video != null)
+            {
+                video.Stop();
+            }
         }
 
         private void FitWorld()
