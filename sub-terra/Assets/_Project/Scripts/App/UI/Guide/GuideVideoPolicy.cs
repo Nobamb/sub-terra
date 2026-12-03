@@ -15,13 +15,16 @@ namespace SubTerra.App.UI.Guide
     }
 
     /// <summary>
-    /// B-217: 기본 조작 탭 11장의 실제 플레이 영상 파일 규칙. 인트로와 같은 StreamingAssets/Video 폴더를 쓴다.
-    /// 남자 <c>Video/guide-ctrl-&lt;데모 id&gt;.mp4</c>, 여자 <c>Video/guide-ctrl-&lt;데모 id&gt;-female.mp4</c>.
+    /// B-217: 기본 조작 11장·핵심 메커니즘 10장·첫 탐사 5단계의 실제 플레이 영상 파일 규칙.
+    /// 인트로와 같은 StreamingAssets/Video 폴더를 쓴다. 파일 이름은 <c>guide-ctrl-</c>, <c>guide-mech-</c>,
+    /// <c>guide-first-</c> 뒤에 id를 붙이고, 여자 파일은 끝에 <c>-female</c>을 더한다.
     /// 여자 파일이 없으면 남자 파일로, 남자 파일도 없으면 null(그 카드만 코드 시연)로 넘어간다.
     /// </summary>
     public static class GuideVideoPolicy
     {
         public const string Prefix = "Video/guide-ctrl-";
+        public const string MechanicPrefix = "Video/guide-mech-";
+        public const string FirstPrefix = "Video/guide-first-";
         public const string FemaleSuffix = "-female";
         public const string Extension = ".mp4";
         /// <summary>카드·자세히 보기 칸 비율(가로:세로 = 8:3).</summary>
@@ -33,27 +36,40 @@ namespace SubTerra.App.UI.Guide
         /// </summary>
         public static bool Enabled { get; set; } = true;
 
-        /// <summary>영상 대상 데모 id(조작 카드 11장). 메커니즘·첫 탐사 데모와 겹치지 않는다.</summary>
+        /// <summary>영상 대상 데모 id(조작 카드 11장).</summary>
         public static readonly string[] DemoIds =
         {
             "move", "ladder", "elevator", "interact", "mine", "build",
             "inventory", "drone", "minimap", "clock", "guide"
         };
 
-        public static bool IsVideoDemo(string demoId)
+        /// <summary>핵심 메커니즘 카드 10장의 데모 id. 산소 카드의 데모 id는 예전 이름인 structure다.</summary>
+        public static readonly string[] MechanicIds =
         {
-            if (string.IsNullOrEmpty(demoId)) return false;
-            for (var i = 0; i < DemoIds.Length; i++)
-            {
-                if (string.Equals(DemoIds[i], demoId, StringComparison.Ordinal)) return true;
-            }
+            "base", "health", "power", "cargo", "grid", "core", "structure", "landing", "gas", "reset"
+        };
 
-            return false;
+        /// <summary>'처음이라면, 이 순서로 탐사하세요' 다섯 단계의 데모 id.</summary>
+        public static readonly string[] FirstStepIds =
+        {
+            "first.enter", "first.mine", "first.status", "first.return", "first.sell"
+        };
+
+        public static bool IsVideoDemo(string demoId) => Stem(demoId) != null;
+
+        public static string MaleRelativePath(string demoId) => Stem(demoId) + Extension;
+
+        public static string FemaleRelativePath(string demoId) => Stem(demoId) + FemaleSuffix + Extension;
+
+        // 확장자를 뺀 상대 경로. 영상 대상이 아니면 null.
+        private static string Stem(string demoId)
+        {
+            if (string.IsNullOrEmpty(demoId)) return null;
+            if (Array.IndexOf(DemoIds, demoId) >= 0) return Prefix + demoId;
+            if (Array.IndexOf(FirstStepIds, demoId) >= 0) return FirstPrefix + demoId.Substring("first.".Length);
+            if (Array.IndexOf(MechanicIds, demoId) >= 0) return MechanicPrefix + (demoId == "structure" ? "oxygen" : demoId);
+            return null;
         }
-
-        public static string MaleRelativePath(string demoId) => Prefix + demoId + Extension;
-
-        public static string FemaleRelativePath(string demoId) => Prefix + demoId + FemaleSuffix + Extension;
 
         /// <summary>
         /// 고른 성별로 재생할 상대 경로. 영상 대상이 아니거나 파일이 하나도 없으면 null.

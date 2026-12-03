@@ -212,6 +212,7 @@ namespace SubTerra.App.UI.Guide
 
             var stageWidth = StepWidth - 20f;
             view.Stage = GameGuideStageView.Create(rect, "Thumb", 10f, 42f, stageWidth, stageWidth * 0.375f, font, sprites);
+            view.Stage.EnableVideo(GuideVideoMode.Thumbnail, step.DemoId);
             if (GuideDemoLibrary.TryGet(step.DemoId, out var clip))
             {
                 view.Stage.Bind(clip, false);

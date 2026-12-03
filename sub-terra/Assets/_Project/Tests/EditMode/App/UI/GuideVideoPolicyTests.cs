@@ -33,9 +33,29 @@ namespace SubTerra.App.Tests.UI
                 Assert.That(def.DemoId, Is.EqualTo(id));
             }
 
-            Assert.That(GuideVideoPolicy.IsVideoDemo("first.mine"), Is.False);
+            Assert.That(GuideVideoPolicy.IsVideoDemo("res.copper"), Is.False);
             Assert.That(GuideVideoPolicy.IsVideoDemo(""), Is.False);
             Assert.That(GuideVideoPolicy.IsVideoDemo(null), Is.False);
+        }
+
+        [Test]
+        public void VideoDemoIds_CoverEveryMechanicCardAndFirstStep()
+        {
+            var mechanics = new List<string>();
+            foreach (var def in GameGuideCatalog.ForTab(GuideTabKind.Mechanics)) mechanics.Add(def.DemoId);
+            Assert.That(GuideVideoPolicy.MechanicIds, Is.EquivalentTo(mechanics));
+
+            var steps = new List<string>();
+            foreach (var step in GameGuideCatalog.FirstSteps) steps.Add(step.DemoId);
+            Assert.That(GuideVideoPolicy.FirstStepIds, Is.EquivalentTo(steps));
+        }
+
+        [Test]
+        public void FileNames_SeparateMechanicsAndFirstStepsFromControls()
+        {
+            Assert.That(GuideVideoPolicy.MaleRelativePath("gas"), Is.EqualTo("Video/guide-mech-gas.mp4"));
+            Assert.That(GuideVideoPolicy.FemaleRelativePath("structure"), Is.EqualTo("Video/guide-mech-oxygen-female.mp4"));
+            Assert.That(GuideVideoPolicy.MaleRelativePath("first.mine"), Is.EqualTo("Video/guide-first-mine.mp4"));
         }
 
         [Test]
@@ -82,9 +102,9 @@ namespace SubTerra.App.Tests.UI
         }
 
         [Test]
-        public void Resolve_NonControlDemoNeverUsesVideo()
+        public void Resolve_ResourceDemoNeverUsesVideo()
         {
-            Assert.That(GuideVideoPolicy.Resolve("first.mine", PlayerGender.Male, _ => true, out _), Is.Null);
+            Assert.That(GuideVideoPolicy.Resolve("res.copper", PlayerGender.Male, _ => true, out _), Is.Null);
         }
 
         [Test]
@@ -131,9 +151,12 @@ namespace SubTerra.App.Tests.UI
         }
 
         [Test]
-        public void StreamingAssets_HasMaleAndFemaleVideoForEveryControlCard()
+        public void StreamingAssets_HasMaleAndFemaleVideoForEveryCard()
         {
-            foreach (var id in GuideVideoPolicy.DemoIds)
+            var ids = new List<string>(GuideVideoPolicy.DemoIds);
+            ids.AddRange(GuideVideoPolicy.MechanicIds);
+            ids.AddRange(GuideVideoPolicy.FirstStepIds);
+            foreach (var id in ids)
             {
                 Assert.That(GuideVideoPolicy.ExistsInStreamingAssets(GuideVideoPolicy.MaleRelativePath(id)), Is.True, id);
                 Assert.That(GuideVideoPolicy.ExistsInStreamingAssets(GuideVideoPolicy.FemaleRelativePath(id)), Is.True, id + " female");

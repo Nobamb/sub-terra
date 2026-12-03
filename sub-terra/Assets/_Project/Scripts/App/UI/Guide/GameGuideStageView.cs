@@ -49,9 +49,11 @@ namespace SubTerra.App.UI.Guide
         private bool showKeys = true;
         private float clock;
         private float lastScaleWidth = -1f;
-        // B-217: 조작 카드는 실제 플레이 영상이 있으면 코드 시연 대신 영상을 보여 준다.
+        // B-217: 조작·메커니즘·첫 탐사 칸은 실제 플레이 영상이 있으면 코드 시연 대신 영상을 보여 준다.
         private GuideVideoSurface video;
         private GuideVideoMode videoMode;
+        // 첫 탐사 채굴·귀환 단계는 기본 조작과 같은 코드 시연을 쓰므로 영상 id를 따로 지정한다.
+        private string videoId;
         private bool videoActive;
 
         public DemoClip Clip => clip;
@@ -89,12 +91,13 @@ namespace SubTerra.App.UI.Guide
         }
 
         /// <summary>
-        /// B-217: 이 칸이 가이드 영상(guide-ctrl-*.mp4)을 쓸 수 있게 한다. 파일이 없거나 실패하면 코드 시연이 그대로 나온다.
-        /// 다음 Bind부터 적용된다.
+        /// B-217: 이 칸이 가이드 영상(guide-*.mp4)을 쓸 수 있게 한다. 파일이 없거나 실패하면 코드 시연이 그대로 나온다.
+        /// fixedVideoId를 주면 장면 id 대신 그 영상을 쓴다. 다음 Bind부터 적용된다.
         /// </summary>
-        internal void EnableVideo(GuideVideoMode mode)
+        internal void EnableVideo(GuideVideoMode mode, string fixedVideoId = null)
         {
             videoMode = mode;
+            videoId = fixedVideoId;
             if (mode == GuideVideoMode.None || video != null)
             {
                 return;
@@ -189,7 +192,7 @@ namespace SubTerra.App.UI.Guide
                 return false;
             }
 
-            var relative = GuideVideoPolicy.Resolve(source.Id, boundGender, out var fellBack);
+            var relative = GuideVideoPolicy.Resolve(videoId ?? source.Id, boundGender, out var fellBack);
             if (relative == null)
             {
                 return false;
