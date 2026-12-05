@@ -4031,3 +4031,6 @@ work_process/MVP2/power/B-185-1-power-on-range-result.md: "조명·보관함은 
 
 
 217. prompt-B-217.md 문서 내용 참고해서 가이드 조작에서 실제 플레이 영상을 찍어서 직접 넣어줘
+
+
+218. prompt-B-218.md 문서 내용 참고해서 기존에 있던 낡은 테스트 기대값에 대한 수정 진행해줘

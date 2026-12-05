@@ -15,6 +15,7 @@ using SubTerra.App.UI.Sell;
 using SubTerra.Gameplay.Building;
 using SubTerra.Gameplay.Player;
 using SubTerra.Gameplay.Power;
+using SubTerra.Shared.Localization;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -41,16 +42,20 @@ namespace SubTerra.App.Tests.PlayMode
 
         private UiTestEnvironment env;
         private readonly List<GameObject> spawned = new List<GameObject>();
+        private GameLanguage previousLanguage;
 
         [SetUp]
         public void SetUp()
         {
             Directory.CreateDirectory(EvidenceDirectory);
+            previousLanguage = LocalizationService.Current;
+            LocalizationService.SetLanguage(GameLanguage.Korean);
         }
 
         [TearDown]
         public void TearDown()
         {
+            LocalizationService.SetLanguage(previousLanguage);
             for (var i = 0; i < spawned.Count; i++)
             {
                 if (spawned[i] != null)
@@ -384,14 +389,14 @@ namespace SubTerra.App.Tests.PlayMode
             Assert.That(scene.View.transform.Find("PanelRoot"), Is.Null, "옛 패널은 프리팹에서 제거한다.");
             yield return UiTestWait.Until(() => popup.State == ResourceSellPopupView.PopupState.Open, "console popup open");
             Assert.That(popup.CardRect.sizeDelta, Is.EqualTo(ResourceSellPopupView.CardSize), "지상과 같은 레이아웃");
-            Assert.That(popup.HintString, Does.Contain("정산 콘솔"));
+            Assert.That(popup.HintString, Does.Contain("자원 정산기"));
             Assert.That(popup.CardRect.Find("Content/Header/CargoGauge"), Is.Not.Null);
 
             var fuel = Row(popup, Fuel);
             Assert.That(fuel.PlusButton.Button.interactable, Is.False, "정산 콘솔은 희귀 품목을 팔 수 없다");
             Assert.That(fuel.MaxButton.Button.interactable, Is.False);
             Assert.That(fuel.NoteString, Does.Contain("지상"));
-            Assert.That(popup.NoticeString, Does.Contain("정산 콘솔"));
+            Assert.That(popup.NoticeString, Does.Contain("자원 정산기"));
 
             yield return ClickCenter(popup.SelectAllButton.Button);
             Assert.That(Row(popup, Copper).QuantityString, Is.EqualTo("6"));
@@ -528,6 +533,8 @@ namespace SubTerra.App.Tests.PlayMode
                 binder = Object.FindAnyObjectByType<EconomyPanelBinder>(FindObjectsInactive.Include);
                 return binder != null && binder.IsBound && binder.SellSession != null && binder.View.SellPopup != null;
             });
+            // The surface binder reapplies the saved settings while loading the scene.
+            LocalizationService.SetLanguage(GameLanguage.Korean);
             env.Save.InventoryService.SetMaximumCapacity(120f);
             found(binder);
         }

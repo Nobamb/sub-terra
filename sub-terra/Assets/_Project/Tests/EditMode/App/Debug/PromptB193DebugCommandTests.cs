@@ -234,7 +234,8 @@ namespace SubTerra.App.Tests.Debug
 
             Assert.That(Session().Execute("falling 10m", Context(rig, ordinary)), Does.StartWith("falling 10m -"));
             Assert.That(Session().Execute(line, Context(rig, cushion)), Does.StartWith("falling 10m cushion -"));
-            Assert.That(100f - cushion.State.Health, Is.EqualTo((100f - ordinary.State.Health) * ratio).Within(0.01f));
+            var expectedDamage = (int)Math.Round((100f - ordinary.State.Health) * (double)ratio, MidpointRounding.AwayFromZero);
+            Assert.That(100f - cushion.State.Health, Is.EqualTo(expectedDamage));
         }
 
         [Test]

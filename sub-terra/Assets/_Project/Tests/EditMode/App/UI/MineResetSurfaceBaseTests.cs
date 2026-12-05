@@ -31,7 +31,7 @@ namespace SubTerra.App.Tests.UI
 
             Assert.That(reset, Is.Not.Null);
             Assert.That(reset.GetComponent<Button>(), Is.Not.Null);
-            Assert.That(reset.anchoredPosition.y, Is.EqualTo(-282f).Within(0.5f));
+            Assert.That(reset.anchoredPosition.y, Is.EqualTo(-415f).Within(0.5f));
             Assert.That(reset.sizeDelta, Is.EqualTo(new Vector2(530f, 112f)));
             Assert.That(message.anchoredPosition.y, Is.EqualTo(-375f).Within(0.5f));
             Assert.That(confirm, Is.Not.Null);
@@ -235,7 +235,7 @@ namespace SubTerra.App.Tests.UI
                 Assert.That(root.Find(Content + "CostPanel/BalanceText").GetComponent<TMP_Text>().text,
                     Is.EqualTo("보유 3,000 G → 이용 후 2,500 G"));
                 Assert.That(root.Find(Content + "ResetRow/Desc").GetComponent<TMP_Text>().text,
-                    Is.EqualTo("채굴한 타일 · 지하 시설 · 붕괴 · 가스"));
+                    Is.EqualTo("채굴한 타일 · 지하 시설 · 가스"));
                 Assert.That(root.Find(Content + "KeepRow/Desc").GetComponent<TMP_Text>().text,
                     Is.EqualTo("업그레이드 · 심층 해금 · 보유 광물"));
                 // 탐사 시간 문구는 실제 주기(MineResetService)에서 계산한다.
