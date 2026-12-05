@@ -1,4 +1,5 @@
 #if UNITY_EDITOR
+using System;
 using System.Collections;
 using System.Reflection;
 using NUnit.Framework;
@@ -6,6 +7,7 @@ using SubTerra.Gameplay.Structural;
 using SubTerra.Shared;
 using UnityEngine;
 using UnityEngine.TestTools;
+using Object = UnityEngine.Object;
 
 namespace SubTerra.Gameplay.Player.Tests
 {
@@ -97,7 +99,9 @@ namespace SubTerra.Gameplay.Player.Tests
             Assert.That(movement.IsOnAdjustablePlatform, Is.True, "완충판 위 착지");
             var padDamage = survival.State.MaximumHealth - survival.State.Health;
             Assert.That(padDamage, Is.GreaterThan(0f));
-            Assert.That(padDamage, Is.EqualTo(Mathf.Round(groundDamage * 0.1f)).Within(1f),
+            var expectedDamage = (int)Math.Round(groundDamage * 0.1, MidpointRounding.AwayFromZero);
+            TestContext.WriteLine($"완충판 {padDamage} / 일반 {groundDamage}");
+            Assert.That(padDamage, Is.EqualTo(expectedDamage),
                 $"완충판 {padDamage} / 일반 {groundDamage}");
             Assert.That(padDamage, Is.LessThan(groundDamage * 0.25f));
         }

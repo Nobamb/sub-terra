@@ -5,6 +5,7 @@ using SubTerra.App.Inventory;
 using SubTerra.App.Progression;
 using SubTerra.App.State;
 using SubTerra.Shared;
+using SubTerra.Shared.Localization;
 using UnityEngine;
 
 namespace SubTerra.App.Tests.Progression
@@ -368,12 +369,21 @@ namespace SubTerra.App.Tests.Progression
             Assert.That(ItemDisplayNames.NormalizeFacilityText("전진기지 코어 근처의 정산 콘솔"), Is.EqualTo("전진기지 근처의 자원 정산기"));
             Assert.That(DataIds.Buildings.SettlementBasic, Is.EqualTo("building.settlement.basic"));
             Assert.That(DataIds.Buildings.OutpostCoreBasic, Is.EqualTo("building.outpost_core.basic"));
-            var item = new SubTerra.App.UI.Building.BuildingMenuItemReadModel(
-                DataIds.Buildings.SettlementBasic, "정산 콘솔", "전진기지 코어 영역", null, 0, null);
-            Assert.That(item.DisplayName, Is.EqualTo("자원 정산기"));
-            Assert.That(item.Description, Is.EqualTo("전진기지 영역"));
-            Assert.That(SubTerra.App.UI.Guide.GameGuideCatalog.Get("fac.settlement").Title, Is.EqualTo("자원 정산기"));
-            Assert.That(SubTerra.App.UI.Guide.GameGuideCatalog.Get("fac.core").Title, Is.EqualTo("전진기지"));
+            var previousLanguage = LocalizationService.Current;
+            try
+            {
+                LocalizationService.SetLanguage(GameLanguage.Korean);
+                var item = new SubTerra.App.UI.Building.BuildingMenuItemReadModel(
+                    DataIds.Buildings.SettlementBasic, "정산 콘솔", "전진기지 코어 영역", null, 0, null);
+                Assert.That(item.DisplayName, Is.EqualTo("자원 정산기"));
+                Assert.That(item.Description, Is.EqualTo("들고 있는 광물을 판매해 골드를 얻습니다."));
+                Assert.That(SubTerra.App.UI.Guide.GameGuideCatalog.Get("fac.settlement").Title, Is.EqualTo("자원 정산기"));
+                Assert.That(SubTerra.App.UI.Guide.GameGuideCatalog.Get("fac.core").Title, Is.EqualTo("전진기지"));
+            }
+            finally
+            {
+                LocalizationService.SetLanguage(previousLanguage);
+            }
         }
 
         [Test]

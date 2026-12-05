@@ -9,6 +9,7 @@ using SubTerra.App.UI.Economy;
 using SubTerra.App.UI.Outpost;
 using SubTerra.App.UI.Sell;
 using SubTerra.Shared;
+using SubTerra.Shared.Localization;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
@@ -23,10 +24,19 @@ namespace SubTerra.App.Tests.UI
         private const string Fuel = DataIds.RareItems.EngineFuel;
 
         private readonly List<GameObject> created = new List<GameObject>();
+        private GameLanguage previousLanguage;
+
+        [SetUp]
+        public void SetUp()
+        {
+            previousLanguage = LocalizationService.Current;
+            LocalizationService.SetLanguage(GameLanguage.Korean);
+        }
 
         [TearDown]
         public void TearDown()
         {
+            LocalizationService.SetLanguage(previousLanguage);
             for (var i = 0; i < created.Count; i++)
             {
                 if (created[i] != null)

@@ -3,6 +3,7 @@ using System.Reflection;
 using NUnit.Framework;
 using SubTerra.App.Editor.DataValidation;
 using SubTerra.App.UI.HUD;
+using SubTerra.Shared.Localization;
 using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -56,19 +57,29 @@ namespace SubTerra.App.Tests.UI
         [Test]
         public void GuideContent_CoversThreeMajorSections()
         {
-            var controls = GameGuidePanelView.GetTabBody(GameGuidePanelView.GuideTab.Controls);
-            var mechanics = GameGuidePanelView.GetTabBody(GameGuidePanelView.GuideTab.Mechanics);
-            var resources = GameGuidePanelView.GetTabBody(GameGuidePanelView.GuideTab.Resources);
+            var previousLanguage = LocalizationService.Current;
+            try
+            {
+                LocalizationService.SetLanguage(GameLanguage.Korean);
+                var controls = GameGuidePanelView.GetTabBody(GameGuidePanelView.GuideTab.Controls);
+                var mechanics = GameGuidePanelView.GetTabBody(GameGuidePanelView.GuideTab.Mechanics);
+                var resources = GameGuidePanelView.GetTabBody(GameGuidePanelView.GuideTab.Resources);
 
-            // B-140: 글 본문이 카드 정의(GameGuideCatalog)로 바뀌었다. 세 탭의 핵심 항목이 모두 있는지 본다.
-            Assert.That(controls, Does.Contain("좌우 이동"));
-            Assert.That(controls, Does.Contain("채굴"));
-            Assert.That(controls, Does.Contain("[T]"));
-            Assert.That(controls, Does.Contain("광산 초기화 타이머"));
-            Assert.That(mechanics, Does.Contain("가스 지대"));
-            Assert.That(mechanics, Does.Contain("산소와 착지 위험"));
-            Assert.That(resources, Does.Contain("리튬"));
-            Assert.That(resources, Does.Contain("엘리베이터"));
+                // B-140: 글 본문이 카드 정의(GameGuideCatalog)로 바뀌었다. 세 탭의 핵심 항목이 모두 있는지 본다.
+                Assert.That(controls, Does.Contain("좌우 이동"));
+                Assert.That(controls, Does.Contain("채굴"));
+                Assert.That(controls, Does.Contain("[T]"));
+                Assert.That(controls, Does.Contain("광산 초기화 타이머"));
+                Assert.That(mechanics, Does.Contain("가스 지대"));
+                Assert.That(mechanics, Does.Contain("· 산소 -"));
+                Assert.That(mechanics, Does.Contain("· 착지 위험 -"));
+                Assert.That(resources, Does.Contain("리튬"));
+                Assert.That(resources, Does.Contain("엘리베이터"));
+            }
+            finally
+            {
+                LocalizationService.SetLanguage(previousLanguage);
+            }
         }
 
         [Test]
