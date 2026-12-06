@@ -9,6 +9,7 @@ using SubTerra.App.State;
 using SubTerra.App.UI.RunFailure;
 using SubTerra.Gameplay.Player;
 using SubTerra.Shared;
+using SubTerra.Shared.Localization;
 using UnityEngine;
 using UnityEngine.TestTools;
 
@@ -16,6 +17,21 @@ namespace SubTerra.App.Tests.PlayMode.RunFailure
 {
     public sealed class RunFailureRuntimePlayModeTests
     {
+        private GameLanguage previousLanguage;
+
+        [SetUp]
+        public void SetUp()
+        {
+            previousLanguage = LocalizationService.Current;
+            LocalizationService.SetLanguage(GameLanguage.Korean);
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            LocalizationService.SetLanguage(previousLanguage);
+        }
+
         [UnityTest]
         public IEnumerator PromptB46_SurfaceFallback_RespawnsAtElevatorCenterInMine()
         {

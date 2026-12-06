@@ -12,6 +12,7 @@ using SubTerra.App.UI.HUD;
 using SubTerra.Gameplay.Hazards;
 using SubTerra.Gameplay.Player;
 using SubTerra.Shared;
+using SubTerra.Shared.Localization;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -27,10 +28,19 @@ namespace SubTerra.App.Tests.PlayMode
     {
         private const string EvidenceFolder = "../../work_process/MVP2/guide-ui/evidence";
         private UiTestEnvironment environment;
+        private GameLanguage previousLanguage;
+
+        [SetUp]
+        public void SetUp()
+        {
+            previousLanguage = LocalizationService.Current;
+            LocalizationService.SetLanguage(GameLanguage.Korean);
+        }
 
         [UnityTearDown]
         public IEnumerator TearDown()
         {
+            LocalizationService.SetLanguage(previousLanguage);
             Time.timeScale = 1f;
             GameGuideState.ResetSessionForTests();
             if (environment != null) environment.Dispose();
