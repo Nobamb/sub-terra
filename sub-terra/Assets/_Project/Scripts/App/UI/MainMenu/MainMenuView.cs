@@ -889,6 +889,7 @@ namespace SubTerra.App.UI.MainMenu
             SetButtonLabel(settingsDefaultsButton, "settings.defaults");
             SetAutomaticOptionLabel(resolutionDropdown, "settings.resolution.auto");
             FrameRatePresets.ApplyOptionLabels(frameRateDropdown);
+            LanguageOptionLabels.Apply(languageDropdown);
 
             if (masterVolumeLabel != null)
             {
@@ -955,6 +956,8 @@ namespace SubTerra.App.UI.MainMenu
         private void RefreshSettingsLanguagePreview(float volume)
         {
             LocalizationService.PreviewLanguage(draftLanguageCode, () => RefreshSettingsLabels(volume));
+            // B-219: 키 조작 변경 버튼은 ControlSchemePanel이 그리므로 초안 언어를 따로 넘긴다.
+            if (controlSchemePanel != null) controlSchemePanel.SetLanguagePreview(draftLanguageCode);
         }
 
         private void SyncResolutionDropdown()
@@ -1002,12 +1005,7 @@ namespace SubTerra.App.UI.MainMenu
                 return;
             }
 
-            var expected = ResolutionPresets.All.Count;
-            if (resolutionDropdown.options == null || resolutionDropdown.options.Count != expected)
-            {
-                resolutionDropdown.ClearOptions();
-                resolutionDropdown.AddOptions(ResolutionPresets.BuildOptionLabels());
-            }
+            ResolutionPresets.ApplyOptionLabels(resolutionDropdown);
         }
 
         private void EnsureLanguageDropdownOptions()
@@ -1017,15 +1015,7 @@ namespace SubTerra.App.UI.MainMenu
                 return;
             }
 
-            if (languageDropdown.options == null || languageDropdown.options.Count < 2)
-            {
-                languageDropdown.ClearOptions();
-                languageDropdown.AddOptions(new System.Collections.Generic.List<string>
-                {
-                    LocalizationService.FormatLanguage(GameLanguage.Korean),
-                    LocalizationService.FormatLanguage(GameLanguage.English)
-                });
-            }
+            LanguageOptionLabels.Apply(languageDropdown);
         }
 
         private void EnsureFrameRateDropdownOptions()

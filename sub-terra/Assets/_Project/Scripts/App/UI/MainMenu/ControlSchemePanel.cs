@@ -30,6 +30,7 @@ namespace SubTerra.App.UI.MainMenu
         private TMP_Text changeControlsLabel;
         private TMP_Text closeControlsLabel;
         private bool isOpen;
+        private string previewLanguageCode;
         public ControlScheme Selected { get; private set; }
         public bool IsOpen => isOpen && overlay != null && overlay.activeSelf;
         public bool IsClosing => overlay != null && overlay.activeSelf && terminal != null && terminal.IsOutroPlaying;
@@ -59,6 +60,16 @@ namespace SubTerra.App.UI.MainMenu
         {
             ControlPreferences.IsSettingsOpen = true;
             LocalizationService.LanguageChanged += RefreshLanguage;
+            RefreshLanguage();
+        }
+
+        /// <summary>
+        /// B-219: 설정 초안 언어로 진입 버튼·단말 글자를 다시 쓴다. 적용 전 미리보기라 LanguageChanged는 내지 않는다.
+        /// null이면 적용된 언어를 쓴다.
+        /// </summary>
+        public void SetLanguagePreview(string languageCode)
+        {
+            previewLanguageCode = languageCode;
             RefreshLanguage();
         }
 
@@ -202,17 +213,26 @@ namespace SubTerra.App.UI.MainMenu
 
         private void RefreshLanguage()
         {
-            if (changeControlsLabel != null)
-                changeControlsLabel.text = LocalizationService.Text("키 조작 변경", "Change Controls");
-            if (closeControlsLabel != null)
-                closeControlsLabel.text = LocalizationService.Text("선택 후 돌아가기", "Confirm & Back");
+            InDraftLanguage(() =>
+            {
+                if (changeControlsLabel != null)
+                    changeControlsLabel.text = LocalizationService.Text("키 조작 변경", "Change Controls");
+                if (closeControlsLabel != null)
+                    closeControlsLabel.text = LocalizationService.Text("선택 후 돌아가기", "Confirm & Back");
+            });
             Refresh(false);
         }
 
         private void Refresh(bool animate = true)
         {
             if (terminal == null) return;
-            terminal.SetScheme(Selected, animate && IsOpen && !terminal.IsHidden);
+            InDraftLanguage(() => terminal.SetScheme(Selected, animate && IsOpen && !terminal.IsHidden));
+        }
+
+        private void InDraftLanguage(System.Action render)
+        {
+            if (string.IsNullOrEmpty(previewLanguageCode)) render();
+            else LocalizationService.PreviewLanguage(previewLanguageCode, render);
         }
 
         private static RectTransform Rect(Transform parent, string name, float x, float y, float width, float height)

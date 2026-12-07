@@ -19,6 +19,12 @@ namespace SubTerra.App.UI.MainMenu
     public sealed class SettingsMenuSkin : MonoBehaviour
     {
         private const SfxId VolumeDragSfx = SfxId.SettingsSliderDrag;
+        public const string LanguageDropdownName = "LanguageDropdown";
+        public const string ChangeControlsName = "ChangeControls";
+        public const float DropdownListOffset = 2f;
+        public const float DefaultDropdownItemHeight = 28f;
+        /// <summary>B-219: 아래로 펼친 언어 목록과 '키 조작 변경' 버튼 사이에 남길 여백.</summary>
+        public const float LanguageListClearance = 6f;
         private const float VolumeKeySfxGap = 0.70f;
         private SliderDragLoopAudio volumeLoop;
         private Slider soundingSlider;
@@ -110,6 +116,7 @@ namespace SubTerra.App.UI.MainMenu
             RefreshFooterHighlight();
             WireParticleTriggers();
             WireDropdownTriggers();
+            EnsureLanguageListClearance();
             if (reduceMotion != null)
             {
                 reduceMotion.onValueChanged.RemoveListener(OnReduceMotionChanged);
@@ -633,7 +640,8 @@ namespace SubTerra.App.UI.MainMenu
             foreach (var dropdown in dropdowns)
             {
                 if (dropdown == null) continue;
-                SetDropdownDirection(dropdown, dropdown.name == "LanguageDropdown");
+                // B-219: 언어도 해상도·프레임처럼 아래로 연다.
+                SetDropdownDownward(dropdown);
                 if (dropdown.GetComponent<SettingsDropdownToggleClose>() == null)
                     dropdown.gameObject.AddComponent<SettingsDropdownToggleClose>();
 
@@ -657,23 +665,37 @@ namespace SubTerra.App.UI.MainMenu
             }
         }
 
-        private static void SetDropdownDirection(TMP_Dropdown dropdown, bool upward)
+        private static void SetDropdownDownward(TMP_Dropdown dropdown)
         {
             var template = dropdown.template;
             if (template == null) return;
-            if (upward)
-            {
-                template.anchorMin = new Vector2(0f, 1f);
-                template.anchorMax = new Vector2(1f, 1f);
-                template.pivot = new Vector2(0.5f, 0f);
-                template.anchoredPosition = new Vector2(0f, 2f);
-                return;
-            }
-
             template.anchorMin = new Vector2(0f, 0f);
             template.anchorMax = new Vector2(1f, 0f);
             template.pivot = new Vector2(0.5f, 1f);
-            template.anchoredPosition = new Vector2(0f, -2f);
+            template.anchoredPosition = new Vector2(0f, -DropdownListOffset);
+        }
+
+        private static bool FitsTemplateToOptions(TMP_Dropdown dropdown)
+        {
+            return dropdown.name == "ResolutionDropdown" || dropdown.name == "FrameRateDropdown"
+                || dropdown.name == LanguageDropdownName;
+        }
+
+        /// <summary>펼친 목록 높이 = 옵션 수 × 아이템 높이. 템플릿 높이를 아직 맞추기 전에도 쓸 수 있다.</summary>
+        public static float ListHeight(TMP_Dropdown dropdown)
+        {
+            if (dropdown == null) return 0f;
+            float itemHeight = DefaultDropdownItemHeight;
+            var template = dropdown.template;
+            var toggle = template != null ? template.GetComponentInChildren<Toggle>(true) : null;
+            if (toggle != null)
+            {
+                float measured = ((RectTransform)toggle.transform).sizeDelta.y;
+                if (measured > 1f) itemHeight = measured;
+            }
+
+            int count = dropdown.options != null ? dropdown.options.Count : 0;
+            return Mathf.Max(count, 1) * itemHeight;
         }
 
         private void FitDropdownTemplates()
@@ -682,24 +704,46 @@ namespace SubTerra.App.UI.MainMenu
             for (int i = 0; i < dropdowns.Length; i++)
             {
                 var dropdown = dropdowns[i];
-                if (dropdown == null || dropdown.IsExpanded) continue;
-                if (dropdown.name != "ResolutionDropdown" && dropdown.name != "FrameRateDropdown")
-                    continue;
+                if (dropdown == null || dropdown.IsExpanded || !FitsTemplateToOptions(dropdown)) continue;
                 var template = dropdown.template;
                 if (template == null || dropdown.options == null || dropdown.options.Count <= 0)
                     continue;
-                float itemHeight = 28f;
-                var toggle = template.GetComponentInChildren<Toggle>(true);
-                if (toggle != null)
-                {
-                    float measured = ((RectTransform)toggle.transform).sizeDelta.y;
-                    if (measured > 1f) itemHeight = measured;
-                }
-
-                float height = dropdown.options.Count * itemHeight;
+                float height = ListHeight(dropdown);
                 if (Mathf.Abs(template.sizeDelta.y - height) > 0.5f)
                     template.sizeDelta = new Vector2(template.sizeDelta.x, height);
             }
+        }
+
+        /// <summary>
+        /// B-219: 언어 목록을 아래로 펼쳐도 '키 조작 변경' 버튼을 덮지 않도록 버튼만 필요한 만큼 내린다.
+        /// 이미 간격이 충분하면 아무것도 바꾸지 않으므로 다시 열어도 더 내려가지 않는다.
+        /// </summary>
+        public void EnsureLanguageListClearance()
+        {
+            if (card == null) return;
+            var language = card.Find(LanguageDropdownName) as RectTransform;
+            var change = card.Find(ChangeControlsName) as RectTransform;
+            if (language == null || change == null) return;
+            var dropdown = language.GetComponent<TMP_Dropdown>();
+            if (dropdown == null) return;
+
+            float listBottom = CardRect(language).yMin - DropdownListOffset - ListHeight(dropdown);
+            float limitTop = listBottom - LanguageListClearance;
+            float changeTop = CardRect(change).yMax;
+            if (changeTop <= limitTop + 0.01f) return;
+            var position = change.anchoredPosition;
+            position.y -= changeTop - limitTop;
+            change.anchoredPosition = position;
+        }
+
+        /// <summary>카드 기준 사각형. 카드 자체의 배율과 무관하다.</summary>
+        public Rect CardRect(RectTransform target)
+        {
+            var corners = new Vector3[4];
+            target.GetWorldCorners(corners);
+            Vector2 min = card.InverseTransformPoint(corners[0]);
+            Vector2 max = card.InverseTransformPoint(corners[2]);
+            return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
         }
 
         private void HideDropdownsExcept(TMP_Dropdown selected)
