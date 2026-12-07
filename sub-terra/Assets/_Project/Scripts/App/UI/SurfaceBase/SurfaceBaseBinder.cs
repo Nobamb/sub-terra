@@ -293,6 +293,8 @@ namespace SubTerra.App.UI.SurfaceBase
         private void RefreshLanguage()
         {
             view?.RefreshBaseLabels();
+            // B-219: 적용 직후 닫히는 중인 설정 창도 새 언어로 다시 그린다.
+            if (view != null) view.RefreshSettingsLanguagePreview();
             RefreshResources();
             presenter?.RefreshReadModel();
             RefreshMineResetFeeLabel();

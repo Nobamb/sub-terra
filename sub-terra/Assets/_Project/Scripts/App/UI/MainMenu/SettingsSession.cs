@@ -209,26 +209,7 @@ namespace SubTerra.App.UI.MainMenu
         /// </summary>
         public static void ApplyOptionLabels(TMP_Dropdown dropdown)
         {
-            if (dropdown == null)
-            {
-                return;
-            }
-
-            var labels = BuildOptionLabels();
-            if (dropdown.options == null || dropdown.options.Count != labels.Count)
-            {
-                dropdown.ClearOptions();
-                dropdown.AddOptions(labels);
-            }
-            else
-            {
-                for (var i = 0; i < labels.Count; i++)
-                {
-                    dropdown.options[i].text = labels[i];
-                }
-            }
-
-            dropdown.RefreshShownValue();
+            SettingsDropdownLabels.Apply(dropdown, BuildOptionLabels());
         }
 
         public static bool UsesVSync(FrameRateMode mode)
@@ -387,6 +368,59 @@ namespace SubTerra.App.UI.MainMenu
             }
 
             return list;
+        }
+
+        /// <summary>B-219: 옵션 개수가 같아도 현재(미리보기 포함) 언어로 문구를 다시 쓴다.</summary>
+        public static void ApplyOptionLabels(TMP_Dropdown dropdown)
+        {
+            SettingsDropdownLabels.Apply(dropdown, BuildOptionLabels());
+        }
+    }
+
+    /// <summary>
+    /// B-219: 언어 드롭다운 옵션(0 한국어, 1 English) 문구.
+    /// 다른 문구와 달리 화면 언어를 따르지 않고 각 언어의 자기 이름으로 고정한다.
+    /// </summary>
+    public static class LanguageOptionLabels
+    {
+        public const string Korean = "한국어";
+        public const string English = "English";
+
+        public static System.Collections.Generic.List<string> Build()
+        {
+            return new System.Collections.Generic.List<string> { Korean, English };
+        }
+
+        public static void Apply(TMP_Dropdown dropdown)
+        {
+            SettingsDropdownLabels.Apply(dropdown, Build());
+        }
+    }
+
+    internal static class SettingsDropdownLabels
+    {
+        /// <summary>개수가 다르면 옵션을 새로 만들고, 같으면 선택값을 유지한 채 문구만 바꾼다.</summary>
+        public static void Apply(TMP_Dropdown dropdown, System.Collections.Generic.List<string> labels)
+        {
+            if (dropdown == null || labels == null)
+            {
+                return;
+            }
+
+            if (dropdown.options == null || dropdown.options.Count != labels.Count)
+            {
+                dropdown.ClearOptions();
+                dropdown.AddOptions(labels);
+            }
+            else
+            {
+                for (var i = 0; i < labels.Count; i++)
+                {
+                    dropdown.options[i].text = labels[i];
+                }
+            }
+
+            dropdown.RefreshShownValue();
         }
     }
 
