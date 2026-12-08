@@ -778,6 +778,12 @@ namespace SubTerra.App.UI.MainMenu
                 reduceMotionToggle.SetIsOnWithoutNotify(values.ReduceMotion);
             }
 
+            var displayRows = DisplayRows();
+            if (displayRows != null)
+            {
+                displayRows.Toggle.SetIsOnWithoutNotify(values.ShowDroneSpeechBubbles);
+            }
+
             SyncResolutionDropdown();
             SyncLanguageDropdown();
             SyncFrameRateDropdown();
@@ -823,6 +829,12 @@ namespace SubTerra.App.UI.MainMenu
             if (reduceMotionToggle != null)
             {
                 result.ReduceMotion = reduceMotionToggle.isOn;
+            }
+
+            var displayRows = DisplayRows();
+            if (displayRows != null)
+            {
+                result.ShowDroneSpeechBubbles = displayRows.Toggle.isOn;
             }
 
             if (resolutionDropdown != null)
@@ -881,6 +893,14 @@ namespace SubTerra.App.UI.MainMenu
             return skin != null ? skin.EnsureAudioRows() : null;
         }
 
+        // B-220 드론 말풍선 줄도 스킨이 런타임에 만든다(연출 감소 줄 복제).
+        private SettingsDisplayRows DisplayRows()
+        {
+            var skin = settingsRoot != null ? settingsRoot.GetComponent<SettingsMenuSkin>() : null;
+            var rows = skin != null ? skin.EnsureDisplayRows() : null;
+            return rows != null && rows.IsAlive ? rows : null;
+        }
+
         private void RefreshSettingsLabels(float volume)
         {
             SetNamedLabel(settingsRoot, "SettingsTitle", "settings.title");
@@ -915,6 +935,12 @@ namespace SubTerra.App.UI.MainMenu
                 reduceMotionLabel.text = LocalizationService.Get(
                     "settings.reduce_animation_effects",
                     "애니메이션 연출 감소");
+            }
+
+            var displayRows = DisplayRows();
+            if (displayRows != null)
+            {
+                displayRows.RefreshLabel();
             }
 
             if (languageLabel != null)
