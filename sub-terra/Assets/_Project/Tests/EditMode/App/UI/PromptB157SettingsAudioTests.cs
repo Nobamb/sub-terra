@@ -188,7 +188,9 @@ namespace SubTerra.App.Tests.UI
                 Assert.That(CountChildren(card, name), Is.EqualTo(1), name);
             }
 
-            Assert.That(card.sizeDelta.y, Is.EqualTo(810f + SettingsAudioRows.CardHeightGrowth));
+            // B-220 디스플레이 칸 드론 말풍선 줄만큼 더 늘어난다.
+            Assert.That(card.sizeDelta.y,
+                Is.EqualTo(810f + SettingsAudioRows.CardHeightGrowth + SettingsDisplayRows.CardHeightGrowth));
             Assert.That(card.Find(SettingsAudioRows.StretchedArtName).GetComponent<Image>().type, Is.EqualTo(Image.Type.Sliced));
             Assert.That(card.GetChild(0).name, Is.EqualTo(SettingsAudioRows.StretchedArtName));
 
@@ -226,12 +228,14 @@ namespace SubTerra.App.Tests.UI
             float footer = ((RectTransform)card.Find("SettingsApply")).anchoredPosition.y;
             float display = ((RectTransform)card.Find("DisplayTitle")).anchoredPosition.y;
             EnableSkin(instance);
+            // B-220: 드론 말풍선 줄로 카드가 한 줄 더 늘어나 위 칸은 절반 더 올라가고 아래 칸은 절반 더 내려간다.
+            float half = SettingsDisplayRows.HalfGrowth;
             Assert.That(((RectTransform)card.Find("SettingsTitle")).anchoredPosition.y,
-                Is.EqualTo(title + SettingsAudioRows.RowSpacing));
+                Is.EqualTo(title + SettingsAudioRows.RowSpacing + half));
             Assert.That(((RectTransform)card.Find("SettingsApply")).anchoredPosition.y,
-                Is.EqualTo(footer - SettingsAudioRows.RowSpacing));
+                Is.EqualTo(footer - SettingsAudioRows.RowSpacing - half));
             Assert.That(((RectTransform)card.Find("DisplayTitle")).anchoredPosition.y,
-                Is.EqualTo(display - SettingsAudioRows.RowSpacing));
+                Is.EqualTo(display - SettingsAudioRows.RowSpacing + half));
             Assert.That(((RectTransform)card.Find("SfxVolumeSlider")).anchoredPosition.y,
                 Is.GreaterThan(display));
         }

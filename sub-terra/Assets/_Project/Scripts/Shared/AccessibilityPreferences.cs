@@ -8,5 +8,8 @@ namespace SubTerra.Shared
     {
         /// <summary>true면 화면 진동(카메라 쉐이크)을 억제한다.</summary>
         public static bool ReduceMotion { get; set; }
+
+        /// <summary>B-220 false면 드론이 스스로 띄우는 머리 위 말풍선만 숨긴다. Tab 드론 창은 그대로 보인다.</summary>
+        public static bool ShowDroneSpeechBubbles { get; set; } = true;
     }
 }

@@ -60,11 +60,24 @@ namespace SubTerra.App.UI.MainMenu
         private SettingsMuteButton muteButton;
         public int CurrentFooterButtonIndex => footerIndex;
 
-        private bool lastSwitchState;
         private float currentScale = 1f;
         private Coroutine openRoutine;
         private Coroutine closeRoutine;
-        private Coroutine toggleRoutine;
+
+        // B-220: 연출 감소 스위치와 복제한 드론 말풍선 스위치를 같은 방식으로 움직인다.
+        private sealed class SwitchVisual
+        {
+            public Toggle Toggle;
+            public RectTransform Handle;
+            public Image Track;
+            public Image On;
+            public Image Glow;
+            public bool LastState;
+            public Coroutine Routine;
+        }
+
+        private readonly List<SwitchVisual> switches = new List<SwitchVisual>();
+        private SettingsDisplayRows displayRows;
         private bool isClosing;
         private Action closeComplete;
 
@@ -106,6 +119,8 @@ namespace SubTerra.App.UI.MainMenu
             }
             // 배경음·효과음 줄은 복제본이라 다른 연결보다 먼저 만든다.
             EnsureAudioRows();
+            EnsureDisplayRows();
+            BuildSwitches();
             HookVolumeSliders();
 
             RefreshScale();
@@ -117,10 +132,10 @@ namespace SubTerra.App.UI.MainMenu
             WireParticleTriggers();
             WireDropdownTriggers();
             EnsureLanguageListClearance();
-            if (reduceMotion != null)
+            foreach (var s in switches)
             {
-                reduceMotion.onValueChanged.RemoveListener(OnReduceMotionChanged);
-                reduceMotion.onValueChanged.AddListener(OnReduceMotionChanged);
+                s.Toggle.onValueChanged.RemoveListener(OnSwitchChanged);
+                s.Toggle.onValueChanged.AddListener(OnSwitchChanged);
             }
             UiSfx.Attach(closeButton, SfxId.None, hover: true);
             UiSfx.Attach(cancelButton, SfxId.None, hover: true);
@@ -143,13 +158,15 @@ namespace SubTerra.App.UI.MainMenu
         {
             CancelVolumeSound();
             suppressNextCloseSound = false;
-            if (reduceMotion != null) reduceMotion.onValueChanged.RemoveListener(OnReduceMotionChanged);
+            foreach (var s in switches)
+                if (s.Toggle != null) s.Toggle.onValueChanged.RemoveListener(OnSwitchChanged);
             HideDropdowns();
             if (closeButton != null) closeButton.onClick.RemoveListener(Cancel);
             UnhookVolumeSliders();
             if (openRoutine != null) { StopCoroutine(openRoutine); openRoutine = null; }
             if (closeRoutine != null) { StopCoroutine(closeRoutine); closeRoutine = null; }
-            if (toggleRoutine != null) { StopCoroutine(toggleRoutine); toggleRoutine = null; }
+            foreach (var s in switches)
+                if (s.Routine != null) { StopCoroutine(s.Routine); s.Routine = null; }
             isClosing = false;
             closeComplete = null;
             footerIndex = -1;
@@ -210,7 +227,7 @@ namespace SubTerra.App.UI.MainMenu
             SfxPlayer.Play(SfxId.UiConfirm);
         }
 
-        private void OnReduceMotionChanged(bool value)
+        private void OnSwitchChanged(bool value)
         {
             if (Application.isPlaying) SfxPlayer.Play(SfxId.UiClick);
         }
@@ -324,9 +341,10 @@ namespace SubTerra.App.UI.MainMenu
             FitDropdownTemplates();
             if (particleCooldown > 0f)
                 particleCooldown = Mathf.Max(0f, particleCooldown - Time.unscaledDeltaTime);
-            if (reduceMotion != null && reduceMotion.isOn != lastSwitchState)
+            foreach (var s in switches)
             {
-                RefreshSwitch(instant: !Application.isPlaying);
+                if (s.Toggle != null && s.Toggle.isOn != s.LastState)
+                    RefreshSwitch(s, instant: !Application.isPlaying);
             }
             UpdateParticles();
         }
@@ -338,7 +356,7 @@ namespace SubTerra.App.UI.MainMenu
             if (card == null) return;
             var bounds = ((RectTransform)transform).rect;
             currentScale = Mathf.Min(1f, bounds.width / 1120f,
-                bounds.height / (1000f + SettingsAudioRows.CardHeightGrowth));
+                bounds.height / (1000f + SettingsAudioRows.CardHeightGrowth + SettingsDisplayRows.CardHeightGrowth));
             currentScale = Mathf.Max(0.01f, currentScale);
             card.localScale = Vector3.one * currentScale;
 
@@ -348,27 +366,64 @@ namespace SubTerra.App.UI.MainMenu
             }
         }
 
+        private void BuildSwitches()
+        {
+            switches.Clear();
+            AddSwitch(reduceMotion, switchHandle, switchTrack, switchOnImage, switchGlow);
+            if (displayRows == null || !displayRows.IsAlive) return;
+            // 복제한 줄은 연출 감소와 같은 자식 이름을 쓴다(PromptB104SettingsMenuBuilder).
+            var toggle = displayRows.Toggle;
+            var track = toggle.targetGraphic as Image;
+            var glow = toggle.transform.Find("SwitchGlow");
+            var on = track != null ? track.transform.Find("SwitchOn") : null;
+            var handle = track != null ? track.transform.Find("SwitchHandle") as RectTransform : null;
+            AddSwitch(toggle, handle, track,
+                on != null ? on.GetComponent<Image>() : null,
+                glow != null ? glow.GetComponent<Image>() : null);
+        }
+
+        private void AddSwitch(Toggle toggle, RectTransform handle, Image track, Image on, Image glow)
+        {
+            if (toggle == null) return;
+            switches.Add(new SwitchVisual
+            {
+                Toggle = toggle,
+                Handle = handle,
+                Track = track,
+                On = on,
+                Glow = glow,
+                LastState = toggle.isOn
+            });
+        }
+
         private void RefreshSwitch(bool instant = false)
         {
-            if (reduceMotion == null || switchHandle == null || switchTrack == null) return;
-            lastSwitchState = reduceMotion.isOn;
-            float targetX = lastSwitchState ? switchOnX : switchOffX;
+            foreach (var s in switches) RefreshSwitch(s, instant);
+        }
+
+        private void RefreshSwitch(SwitchVisual s, bool instant)
+        {
+            if (s.Toggle == null || s.Handle == null || s.Track == null) return;
+            s.LastState = s.Toggle.isOn;
+            float targetX = s.LastState ? switchOnX : switchOffX;
 
             if (instant || !Application.isPlaying)
             {
-                if (toggleRoutine != null) { StopCoroutine(toggleRoutine); toggleRoutine = null; }
-                switchHandle.anchoredPosition = new Vector2(targetX, 0);
-                ApplySwitchVisuals(lastSwitchState ? 1f : 0f);
+                if (s.Routine != null) { StopCoroutine(s.Routine); s.Routine = null; }
+                s.Handle.anchoredPosition = new Vector2(targetX, 0);
+                ApplySwitchVisuals(s, s.LastState ? 1f : 0f);
                 return;
             }
 
-            if (toggleRoutine != null) StopCoroutine(toggleRoutine);
-            toggleRoutine = StartCoroutine(AnimateToggle(targetX));
+            if (s.Routine != null) StopCoroutine(s.Routine);
+            s.Routine = StartCoroutine(AnimateToggle(s, targetX));
         }
 
-        private IEnumerator AnimateToggle(float targetX)
+        private IEnumerator AnimateToggle(SwitchVisual sw, float targetX)
         {
-            float startX = switchHandle.anchoredPosition.x;
+            var handle = sw.Handle;
+            var glow = sw.Glow;
+            float startX = handle.anchoredPosition.x;
             float duration = 0.5f;
             float elapsed = 0f;
             float particleTimer = 0f;
@@ -379,50 +434,50 @@ namespace SubTerra.App.UI.MainMenu
                 float t = Mathf.Clamp01(elapsed / duration);
                 float s = t * t * (3f - 2f * t);
                 float currentX = Mathf.Lerp(startX, targetX, s);
-                switchHandle.anchoredPosition = new Vector2(currentX, 0);
+                handle.anchoredPosition = new Vector2(currentX, 0);
 
                 float stateRatio = Mathf.InverseLerp(switchOffX, switchOnX, currentX);
-                ApplySwitchVisuals(stateRatio);
+                ApplySwitchVisuals(sw, stateRatio);
 
-                if (switchGlow != null)
+                if (glow != null)
                 {
                     float motionGlow = Mathf.Sin(t * Mathf.PI) * 0.55f;
                     float baseGlow = Mathf.Lerp(0.08f, 0.40f, stateRatio);
-                    switchGlow.color = new Color(0.29f, 0.88f, 0.95f, Mathf.Max(baseGlow, motionGlow));
+                    glow.color = new Color(0.29f, 0.88f, 0.95f, Mathf.Max(baseGlow, motionGlow));
                 }
 
                 particleTimer += Time.unscaledDeltaTime;
                 if (particleTimer >= 0.04f)
                 {
                     particleTimer = 0f;
-                    BurstAt(switchHandle, 3);
+                    BurstAt(handle, 3);
                 }
 
                 yield return null;
             }
 
-            switchHandle.anchoredPosition = new Vector2(targetX, 0);
-            toggleRoutine = null;
-            ApplySwitchVisuals(lastSwitchState ? 1f : 0f);
+            handle.anchoredPosition = new Vector2(targetX, 0);
+            sw.Routine = null;
+            ApplySwitchVisuals(sw, sw.LastState ? 1f : 0f);
         }
 
-        private void ApplySwitchVisuals(float onRatio)
+        private static void ApplySwitchVisuals(SwitchVisual s, float onRatio)
         {
-            if (switchTrack != null)
-                switchTrack.color = Color.white;
-            if (switchOnImage != null)
+            if (s.Track != null)
+                s.Track.color = Color.white;
+            if (s.On != null)
             {
                 var c = Color.white;
                 c.a = onRatio;
-                switchOnImage.color = c;
+                s.On.color = c;
             }
 
-            if (switchGlow != null && toggleRoutine == null)
+            if (s.Glow != null && s.Routine == null)
             {
-                switchGlow.color = new Color(0.29f, 0.88f, 0.95f, Mathf.Lerp(0.08f, 0.40f, onRatio));
+                s.Glow.color = new Color(0.29f, 0.88f, 0.95f, Mathf.Lerp(0.08f, 0.40f, onRatio));
             }
 
-            var handleImage = switchHandle != null ? switchHandle.GetComponent<Image>() : null;
+            var handleImage = s.Handle != null ? s.Handle.GetComponent<Image>() : null;
             if (handleImage != null)
                 handleImage.color = Color.white;
         }
@@ -442,6 +497,24 @@ namespace SubTerra.App.UI.MainMenu
             }
 
             return audioRows;
+        }
+
+        /// <summary>B-220 디스플레이 칸의 드론 말풍선 줄을 한 번만 만든다. 오디오 줄을 먼저 만든다.</summary>
+        public SettingsDisplayRows EnsureDisplayRows()
+        {
+            if (displayRows != null && displayRows.IsAlive) return displayRows;
+            displayRows = null;
+            EnsureAudioRows();
+            try
+            {
+                displayRows = SettingsDisplayRows.Ensure(card);
+            }
+            catch (Exception exception)
+            {
+                Debug.LogWarning("[SettingsMenuSkin] 드론 말풍선 줄 생성 실패: " + exception.Message);
+            }
+
+            return displayRows;
         }
 
         private void EnsureRowMuteButtons()
@@ -814,7 +887,11 @@ namespace SubTerra.App.UI.MainMenu
                 AddTrigger(trigger, EventTriggerType.PointerUp, _ => EndVolumeDrag(target));
                 AddTrigger(trigger, EventTriggerType.EndDrag, _ => EndVolumeDrag(target));
             }
-            WireBurst(reduceMotion != null ? reduceMotion.gameObject : null, OnToggleParticleEvent);
+            foreach (var s in switches)
+            {
+                var target = s;
+                WireBurst(target.Toggle.gameObject, _ => OnToggleParticleEvent(target));
+            }
         }
 
         private void WireBurst(GameObject target, UnityEngine.Events.UnityAction<BaseEventData> handler)
@@ -847,12 +924,12 @@ namespace SubTerra.App.UI.MainMenu
             EmitSliderParticles(slider, down ? 12 : 5, respectCooldown: !down);
         }
 
-        private void OnToggleParticleEvent(BaseEventData _)
+        private void OnToggleParticleEvent(SwitchVisual s)
         {
             if (!Application.isPlaying) return;
-            var origin = switchHandle != null
-                ? switchHandle
-                : reduceMotion != null ? reduceMotion.transform as RectTransform : null;
+            var origin = s.Handle != null
+                ? s.Handle
+                : s.Toggle != null ? s.Toggle.transform as RectTransform : null;
             BurstAt(origin, 12);
             particleCooldown = 0.04f;
         }
@@ -992,6 +1069,7 @@ namespace SubTerra.App.UI.MainMenu
             if (skin.volumeCaption != null)
                 skin.volumeCaption.text = LocalizationService.Get("settings.master_volume", "마스터 음량");
             if (skin.audioRows != null) skin.audioRows.RefreshCaptions();
+            if (skin.displayRows != null) skin.displayRows.RefreshLabel();
             bool english = LocalizationService.Current == GameLanguage.English;
             string[] titles = english
                 ? new[] { "Audio", "Display", "System", "Controls" }

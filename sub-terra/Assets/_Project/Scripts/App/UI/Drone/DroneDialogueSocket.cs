@@ -115,6 +115,13 @@ namespace SubTerra.App.UI.Drone
 
         private void LateUpdate()
         {
+            // B-220 설정을 끄고 적용하면 이미 떠 있는 말풍선도 바로 숨긴다.
+            if (!AccessibilityPreferences.ShowDroneSpeechBubbles)
+            {
+                HideForSpeechBubblePreference();
+                return;
+            }
+
             TickOxygenWarning(Time.unscaledDeltaTime);
             if (IsShowing && Time.unscaledTime >= visibleUntil)
             {
@@ -135,6 +142,12 @@ namespace SubTerra.App.UI.Drone
 
         public void SetDialogue(DroneDialogueResult dialogue)
         {
+            if (!AccessibilityPreferences.ShowDroneSpeechBubbles)
+            {
+                HideForSpeechBubblePreference();
+                return;
+            }
+
             if (oxygenWarningActive && Time.unscaledTime >= oxygenWarningUntil)
             {
                 EndOxygenWarning();
@@ -160,6 +173,13 @@ namespace SubTerra.App.UI.Drone
                 return;
             }
 
+            // B-220 말풍선을 끄면 빨간 말풍선과 그 소리를 내지 않는다. Tab 창 경고는 컨트롤러가 따로 연다.
+            if (!AccessibilityPreferences.ShowDroneSpeechBubbles)
+            {
+                HideForSpeechBubblePreference();
+                return;
+            }
+
             oxygenWarningActive = true;
             oxygenWarningUntil = Time.unscaledTime + urgentVisibleSeconds;
             oxygenWarningElapsed = 0f;
@@ -168,6 +188,20 @@ namespace SubTerra.App.UI.Drone
             if (oxygenWarningFx != null && IsShowing)
             {
                 oxygenWarningFx.Apply(0f);
+            }
+        }
+
+        /// <summary>B-220 말풍선 숨김 설정: 화면의 말풍선·산소 경고 연출만 끈다(소리 없음).</summary>
+        private void HideForSpeechBubblePreference()
+        {
+            if (oxygenWarningActive)
+            {
+                EndOxygenWarning();
+            }
+
+            if (IsShowing)
+            {
+                SetCanvasVisible(false);
             }
         }
 
@@ -546,7 +580,10 @@ namespace SubTerra.App.UI.Drone
             }
 
             boundVisible = visible;
-            SetCanvasVisible(visible && hasDialogue && Time.unscaledTime < visibleUntil);
+            SetCanvasVisible(visible
+                && hasDialogue
+                && Time.unscaledTime < visibleUntil
+                && AccessibilityPreferences.ShowDroneSpeechBubbles);
         }
 
         public void SetOperationalState(DroneOperationalState state)

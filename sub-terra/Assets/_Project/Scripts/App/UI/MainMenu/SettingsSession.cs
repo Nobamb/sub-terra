@@ -33,6 +33,8 @@ namespace SubTerra.App.UI.MainMenu
         /// <summary>효과음 채널 음량. UI·월드·경고를 나누지 않는 슬라이더 하나다.</summary>
         public float SfxVolume { get; set; }
         public bool ReduceMotion { get; set; }
+        /// <summary>B-220 드론 자동 말풍선 표시. 기본 켜짐.</summary>
+        public bool ShowDroneSpeechBubbles { get; set; }
         public int ResolutionWidth { get; set; }
         public int ResolutionHeight { get; set; }
         /// <summary>참이면 실행 시점의 모니터 해상도를 쓴다. 가로·세로는 그때 읽는다.</summary>
@@ -51,6 +53,7 @@ namespace SubTerra.App.UI.MainMenu
                 BgmVolume = 1f,
                 SfxVolume = 1f,
                 ReduceMotion = false,
+                ShowDroneSpeechBubbles = true,
                 ResolutionWidth = 1920,
                 ResolutionHeight = 1080,
                 ResolutionAutomatic = true,
@@ -68,6 +71,7 @@ namespace SubTerra.App.UI.MainMenu
                 BgmVolume = BgmVolume,
                 SfxVolume = SfxVolume,
                 ReduceMotion = ReduceMotion,
+                ShowDroneSpeechBubbles = ShowDroneSpeechBubbles,
                 ResolutionWidth = ResolutionWidth,
                 ResolutionHeight = ResolutionHeight,
                 ResolutionAutomatic = ResolutionAutomatic,
@@ -88,6 +92,7 @@ namespace SubTerra.App.UI.MainMenu
             BgmVolume = other.BgmVolume;
             SfxVolume = other.SfxVolume;
             ReduceMotion = other.ReduceMotion;
+            ShowDroneSpeechBubbles = other.ShowDroneSpeechBubbles;
             ResolutionWidth = other.ResolutionWidth;
             ResolutionHeight = other.ResolutionHeight;
             ResolutionAutomatic = other.ResolutionAutomatic;

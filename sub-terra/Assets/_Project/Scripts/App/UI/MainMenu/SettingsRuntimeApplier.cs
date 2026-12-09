@@ -32,6 +32,7 @@ namespace SubTerra.App.UI.MainMenu
         private static float bgmVolume = 1f;
         private static float sfxVolume = 1f;
         private const string PrefReduceMotion = "subterra.settings.reduceMotion";
+        public const string PrefShowDroneSpeechBubbles = "subterra.settings.showDroneSpeechBubbles";
         private const string PrefResAuto = "subterra.settings.resAuto";
         private const string PrefResWidth = "subterra.settings.resWidth";
         private const string PrefResHeight = "subterra.settings.resHeight";
@@ -43,7 +44,9 @@ namespace SubTerra.App.UI.MainMenu
         private static void ApplyPersistedControlsOnLoad()
         {
             ApplyPersistedControlScheme();
-            RestoreAppliedVolume(LoadOrDefaults());
+            var values = LoadOrDefaults();
+            RestoreAppliedVolume(values);
+            AccessibilityPreferences.ShowDroneSpeechBubbles = values.ShowDroneSpeechBubbles;
         }
 
         /// <summary>저장된 조작 방식을 Gameplay가 읽기 전에 복원한다.</summary>
@@ -91,6 +94,12 @@ namespace SubTerra.App.UI.MainMenu
                 values.ReduceMotion = PlayerPrefs.GetInt(PrefReduceMotion, 0) != 0;
             }
 
+            // 키가 없으면(이전 저장) 켜짐을 유지한다.
+            if (PlayerPrefs.HasKey(PrefShowDroneSpeechBubbles))
+            {
+                values.ShowDroneSpeechBubbles = PlayerPrefs.GetInt(PrefShowDroneSpeechBubbles, 1) != 0;
+            }
+
             ResolutionPresets.ApplyStored(
                 values,
                 PlayerPrefs.HasKey(PrefResAuto),
@@ -125,6 +134,7 @@ namespace SubTerra.App.UI.MainMenu
             PlayerPrefs.SetFloat(PrefBgmVolume, Mathf.Clamp01(values.BgmVolume));
             PlayerPrefs.SetFloat(PrefSfxVolume, Mathf.Clamp01(values.SfxVolume));
             PlayerPrefs.SetInt(PrefReduceMotion, values.ReduceMotion ? 1 : 0);
+            PlayerPrefs.SetInt(PrefShowDroneSpeechBubbles, values.ShowDroneSpeechBubbles ? 1 : 0);
             PlayerPrefs.SetInt(PrefResAuto, values.ResolutionAutomatic ? 1 : 0);
             PlayerPrefs.SetInt(PrefResWidth, values.ResolutionWidth);
             PlayerPrefs.SetInt(PrefResHeight, values.ResolutionHeight);
@@ -242,6 +252,7 @@ namespace SubTerra.App.UI.MainMenu
             AudioListener.volume = IsMasterMuted ? 0f : Mathf.Clamp01(values.MasterVolume);
             ApplyChannelVolumes(values);
             AccessibilityPreferences.ReduceMotion = values.ReduceMotion;
+            AccessibilityPreferences.ShowDroneSpeechBubbles = values.ShowDroneSpeechBubbles;
             SaveControlScheme(values.Controls);
             LocalizationService.SetLanguageCode(
                 string.IsNullOrEmpty(values.LanguageCode)
