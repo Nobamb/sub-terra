@@ -3,6 +3,7 @@ using System.Reflection;
 using NUnit.Framework;
 using SubTerra.App.Integration;
 using SubTerra.Shared;
+using SubTerra.Shared.Localization;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -25,10 +26,14 @@ namespace SubTerra.App.Tests.UI
         private Tilemap terrain;
         private Transform player;
         private Tile tileAsset;
+        private GameLanguage previousLanguage;
 
         [SetUp]
         public void SetUp()
         {
+            // 한국어 문구를 기대하므로 영어 세션에서도 한국어로 고정하고 끝나면 되돌린다.
+            previousLanguage = LocalizationService.Current;
+            LocalizationService.SetLanguage(GameLanguage.Korean);
             var canvas = Create("Canvas", typeof(RectTransform), typeof(Canvas));
             canvas.GetComponent<RectTransform>().sizeDelta = new Vector2(1920, 1080);
             var root = Create("ExplorationMinimap", typeof(RectTransform), typeof(CanvasRenderer), typeof(CanvasGroup));
@@ -64,6 +69,7 @@ namespace SubTerra.App.Tests.UI
             for (int i = objects.Count - 1; i >= 0; i--)
                 if (objects[i] != null) Object.DestroyImmediate(objects[i]);
             objects.Clear();
+            LocalizationService.SetLanguage(previousLanguage);
         }
 
         [Test]

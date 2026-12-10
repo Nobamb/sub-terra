@@ -7,6 +7,7 @@ using SubTerra.Gameplay.Player;
 using SubTerra.Gameplay.Power;
 using SubTerra.Shared;
 using SubTerra.Shared.Audio;
+using SubTerra.Shared.Localization;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -27,6 +28,9 @@ namespace SubTerra.App.Integration
         public const string TitleLabel = "광산 관측";
         public const string ShrinkHintLabel = "[M] 축소";
         public const string CloseHintLabel = "[M] 닫기";
+        public const string TitleKey = "minimap.title";
+        public const string ShrinkHintKey = "minimap.hint.shrink";
+        public const string CloseHintKey = "minimap.hint.close";
         /// <summary>바깥 화면 쪽 이벤트를 놓쳐도 표시 중 이 주기로 지형을 다시 읽는다.</summary>
         public const float TerrainSafetyRefreshSeconds = 1f;
         public static readonly Vector2 BottomRightCorner = new(1f, 0f);
@@ -47,6 +51,10 @@ namespace SubTerra.App.Integration
         private const float LegendLeft = 10f;
         private const float LegendIconSize = 14f;
         private const float HintPadding = 10f;
+        private const float HintFontSize = 13f;
+        private const float HintMinFontSize = 10f;
+        /// <summary>정사각형에서 줄인 범례(최소 배율)가 들어갈 자리를 남긴 힌트 칸 최대 폭.</summary>
+        private const float HintMaxBlockWidth = MinimapBoardLayout.SquareWidth * 0.5f;
         /// <summary>범례의 긴급 탈출 포탈 아이콘이 한 바퀴 도는 시간(초). 지도 속 포탈과 같은 속도다.</summary>
         private const float LegendSpinSeconds = MinimapFacilityGraphic.PortalSpinSeconds;
         private static readonly Vector2 FallbackPlayerCells = new(0.7f, 1.6f);
@@ -104,6 +112,8 @@ namespace SubTerra.App.Integration
         private TMP_Text hint;
         private Transform darknessOverlay;
         private bool hierarchyReady;
+        private bool languageSubscribed;
+        private bool hintShowsClose;
 
         private bool wasMapKeyDown;
         private bool terrainDirty = true;
@@ -147,6 +157,13 @@ namespace SubTerra.App.Integration
         public float HintLeftEdge { get; private set; }
         public bool IsPlacementSubscribed => placementSubscribed;
         public bool IsTilemapSubscribed => tilemapSubscribed;
+        public bool IsLanguageSubscribed => languageSubscribed;
+        public float HintFontSizeApplied => hint != null ? hint.fontSize : HintFontSize;
+
+        /// <summary>현재 언어의 제목·힌트. 키가 없으면 한국어 상수로 폴백한다.</summary>
+        public static string LocalizedTitle => LocalizationService.Get(TitleKey, TitleLabel);
+        public static string LocalizedShrinkHint => LocalizationService.Get(ShrinkHintKey, ShrinkHintLabel);
+        public static string LocalizedCloseHint => LocalizationService.Get(CloseHintKey, CloseHintLabel);
 
         public void Bind(Tilemap map, Transform target, WorldSnapshotDto snapshot)
         {
@@ -301,12 +318,16 @@ namespace SubTerra.App.Integration
         {
             SubscribeTilemap();
             SubscribePlacement();
+            SubscribeLanguage();
+            // 꺼져 있는 동안 바뀐 언어를 다시 맞춘다.
+            if (hierarchyReady) RefreshLanguage();
         }
 
         private void OnDisable()
         {
             UnsubscribeTilemap();
             UnsubscribePlacement();
+            UnsubscribeLanguage();
             // 비활성화 시 연출 잔상(광선·스캔선) 없이 즉시 닫는다.
             timeline.ForceClosed();
             wasMapKeyDown = false;
@@ -321,6 +342,25 @@ namespace SubTerra.App.Integration
         {
             UnsubscribeTilemap();
             UnsubscribePlacement();
+            UnsubscribeLanguage();
+        }
+
+        /// <summary>적용된 언어로 제목·힌트를 다시 넣고, 힌트 칸 폭이 바뀌면 하단 배치를 다시 잡는다.</summary>
+        public void RefreshLanguage()
+        {
+            EnsureHierarchy();
+            string titleText = LocalizedTitle;
+            if (title.text != titleText) title.text = titleText;
+            UpdateHint();
+            float previous = hintBlockWidth;
+            float previousSize = hint.fontSize;
+            MeasureHintBlock();
+            if (!Mathf.Approximately(previous, hintBlockWidth) || !Mathf.Approximately(previousSize, hint.fontSize))
+            {
+                // 프레임 폭이 같아도 푸터를 다시 배치하도록 캐시를 비운다.
+                appliedFrameWidth = -1f;
+                ApplyFrameWidth(CurrentFrameWidth);
+            }
         }
 
         private void Update()
@@ -530,10 +570,10 @@ namespace SubTerra.App.Integration
         private void UpdateHint()
         {
             if (hint == null) return;
-            string next = timeline.Mode == MinimapBoardMode.Square ? CloseHintLabel
-                : timeline.Mode == MinimapBoardMode.Wide ? ShrinkHintLabel
-                : hint.text;
-            if (string.IsNullOrEmpty(next)) next = ShrinkHintLabel;
+            // 닫힘 연출 중에는 직전 단계의 안내를 그대로 둔다.
+            if (timeline.Mode == MinimapBoardMode.Square) hintShowsClose = true;
+            else if (timeline.Mode == MinimapBoardMode.Wide) hintShowsClose = false;
+            string next = hintShowsClose ? LocalizedCloseHint : LocalizedShrinkHint;
             if (hint.text != next) hint.text = next;
         }
 
@@ -767,6 +807,32 @@ namespace SubTerra.App.Integration
             placementSubscribed = false;
         }
 
+        private void OnLanguageChanged()
+        {
+            // EditMode에서 DestroyImmediate된 뒤 남은 구독은 스스로 끊는다.
+            if (this == null)
+            {
+                LocalizationService.LanguageChanged -= OnLanguageChanged;
+                return;
+            }
+
+            if (hierarchyReady) RefreshLanguage();
+        }
+
+        private void SubscribeLanguage()
+        {
+            if (languageSubscribed) return;
+            LocalizationService.LanguageChanged += OnLanguageChanged;
+            languageSubscribed = true;
+        }
+
+        private void UnsubscribeLanguage()
+        {
+            if (!languageSubscribed) return;
+            LocalizationService.LanguageChanged -= OnLanguageChanged;
+            languageSubscribed = false;
+        }
+
         private void SubscribeTilemap()
         {
             if (tilemapSubscribed) return;
@@ -832,7 +898,7 @@ namespace SubTerra.App.Integration
             Stretch(frameGraphic.rectTransform);
 
             var font = FacilityProximityLabelController.ResolveKoreanFont();
-            title = Text(chrome, "Title", TitleLabel, 14f, MinimapPalette.Title, TextAlignmentOptions.MidlineLeft, font);
+            title = Text(chrome, "Title", LocalizedTitle, 14f, MinimapPalette.Title, TextAlignmentOptions.MidlineLeft, font);
             title.fontStyle = FontStyles.Bold;
             var titleRect = title.rectTransform;
             titleRect.anchorMin = titleRect.anchorMax = new Vector2(0f, 1f);
@@ -855,12 +921,12 @@ namespace SubTerra.App.Integration
                 legendIcons[i] = icon;
             }
 
-            hint = Text(footer, "Hint", ShrinkHintLabel, 13f, MinimapPalette.Title, TextAlignmentOptions.Center, font);
+            hint = Text(footer, "Hint", LocalizedShrinkHint, HintFontSize, MinimapPalette.Title, TextAlignmentOptions.Center, font);
             hintRect = hint.rectTransform;
             hintRect.anchorMin = hintRect.anchorMax = new Vector2(1f, 0f);
             hintRect.pivot = new Vector2(1f, 0f);
             hintRect.anchoredPosition = Vector2.zero;
-            hintBlockWidth = Mathf.Max(Measure(hint, 13f, ShrinkHintLabel), Measure(hint, 13f, CloseHintLabel)) + HintPadding * 2f;
+            MeasureHintBlock();
 
             viewport = Child(board, ViewportName, typeof(RectMask2D));
             viewport.anchorMin = Vector2.zero;
@@ -920,6 +986,29 @@ namespace SubTerra.App.Integration
             ApplyFrameWidth(CurrentFrameWidth);
             SetBoardRendered(timeline.IsVisible);
         }
+
+        /// <summary>
+        /// 현재 언어의 축소·닫기 중 긴 쪽에 맞춰 힌트 칸 폭을 잰다. 칸이 최대 폭을 넘으면
+        /// 범례 자리가 남도록 글자 크기를 조금씩 줄인다.
+        /// </summary>
+        private void MeasureHintBlock()
+        {
+            string shrink = LocalizedShrinkHint;
+            string close = LocalizedCloseHint;
+            float size = HintFontSize;
+            float width = HintWidth(size, shrink, close);
+            while (width > HintMaxBlockWidth && size > HintMinFontSize)
+            {
+                size = Mathf.Max(HintMinFontSize, size - 0.5f);
+                width = HintWidth(size, shrink, close);
+            }
+
+            if (!Mathf.Approximately(hint.fontSize, size)) hint.fontSize = size;
+            hintBlockWidth = Mathf.Min(width, HintMaxBlockWidth);
+        }
+
+        private float HintWidth(float size, string shrink, string close) =>
+            Mathf.Max(Measure(hint, size, shrink), Measure(hint, size, close)) + HintPadding * 2f;
 
         private static float Measure(TMP_Text text, float size, string value = null)
         {
