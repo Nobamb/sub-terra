@@ -5,6 +5,7 @@ using NUnit.Framework;
 using SubTerra.App.Integration;
 using SubTerra.Gameplay.Building;
 using SubTerra.Shared;
+using SubTerra.Shared.Localization;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
@@ -30,11 +31,15 @@ namespace SubTerra.App.Tests.PlayMode.MineDemo
         private BuildingPlacementSystem placement;
         private Tile tile;
         private float previousTimeScale;
+        private GameLanguage previousLanguage;
 
         [UnitySetUp]
         public IEnumerator SetUp()
         {
             previousTimeScale = Time.timeScale;
+            // 한국어 안내 문구를 기대하므로 영어 세션에서도 한국어로 고정하고 끝나면 되돌린다.
+            previousLanguage = LocalizationService.Current;
+            LocalizationService.SetLanguage(GameLanguage.Korean);
             keyboard = InputSystem.AddDevice<Keyboard>();
 
             var cameraObject = Track(new GameObject("MainCamera", typeof(Camera)));
@@ -94,6 +99,7 @@ namespace SubTerra.App.Tests.PlayMode.MineDemo
         public IEnumerator TearDown()
         {
             Time.timeScale = previousTimeScale;
+            LocalizationService.SetLanguage(previousLanguage);
             if (keyboard != null) InputSystem.RemoveDevice(keyboard);
             for (int i = created.Count - 1; i >= 0; i--)
                 if (created[i] != null) Object.Destroy(created[i]);

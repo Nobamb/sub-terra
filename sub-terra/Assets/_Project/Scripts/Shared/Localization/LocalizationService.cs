@@ -233,6 +233,9 @@ namespace SubTerra.Shared.Localization
             English["dialogue.drone.structural.warning"] = "{safetyGuidance}";
             English["dialogue.low_power.warning"] = "Power: {currentEnergy}. Estimated return cost: {returnEnergyEstimate}. Recommendation: {action}.";
 
+            Add("minimap.title", "광산 관측", "Mine Survey");
+            Add("minimap.hint.shrink", "[M] 축소", "[M] Shrink");
+            Add("minimap.hint.close", "[M] 닫기", "[M] Close");
             Add("hud.energy", "전력", "Power");
             Add("hud.health", "체력", "Health");
             Add("hud.oxygen", "산소", "Oxygen");
