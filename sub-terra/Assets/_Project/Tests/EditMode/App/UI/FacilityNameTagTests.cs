@@ -263,12 +263,19 @@ namespace SubTerra.App.Tests.UI
                 var clinicInstance = clinic.GetComponent<BuildingInstance>();
                 var chargerInstance = charger.GetComponent<BuildingInstance>();
                 var roof = clinicRenderer.bounds.max.y;
-                var heartPeak = roof + FacilityIdleAnchors.IconLift + FacilityIdleAnchors.IconRise
-                    + clinicRenderer.bounds.size.x * FacilityIdleAnchors.IconWidth * 0.625f;
+                var visible = FacilityGroundedVisual.GetVisibleBounds(sprite);
+                // 하트 꼭대기: 탑 꼭대기 + 최대로 떠오른 높이 + 투명 여백을 뺀 하트 반높이(셀의 약 0.394).
+                var heartPeak = visible.min.y + visible.size.y * FacilityIdleAnchors.ClinicTower.y
+                    + FacilityIdleAnchors.IconLift + FacilityIdleAnchors.IconRise
+                    + visible.size.x * FacilityIdleAnchors.IconWidth * 0.394f;
+                // B-222 이전 식: 스프라이트 전체 윗면 + 간격 + 아이콘 이동 + 폭 x 아이콘 크기 x 0.65.
+                var previous = roof + FacilityNameTagAnchor.Gap + FacilityIdleAnchors.IconLift + FacilityIdleAnchors.IconRise
+                    + clinicRenderer.bounds.size.x * FacilityIdleAnchors.IconWidth * 0.65f;
 
                 var proximity = FacilityNameTagAnchor.Compute(clinicInstance, reserveClinicHeartSpace: true);
                 Assert.That(proximity.x, Is.EqualTo(clinicRenderer.bounds.center.x));
-                Assert.That(proximity.y, Is.GreaterThan(heartPeak));
+                Assert.That(proximity.y, Is.GreaterThan(heartPeak), "하트 꼭대기보다 위");
+                Assert.That(proximity.y, Is.LessThan(previous), "B-222 이전 높이보다 낮음");
                 Assert.That(FacilityNameTagAnchor.Compute(clinicInstance).y,
                     Is.EqualTo(roof + FacilityNameTagAnchor.Gap), "CCTV 기준점 유지");
                 Assert.That(FacilityNameTagAnchor.Compute(chargerInstance, reserveClinicHeartSpace: true),
