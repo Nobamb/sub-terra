@@ -4043,3 +4043,6 @@ work_process/MVP2/power/B-185-1-power-on-range-result.md: "조명·보관함은 
 
 
 221. prompt-B-221.md 문서 내용 참고해서 미니맵 부분에도 영어로 적용하도록 작업 진행해줘
+
+
+222. prompt-B-222.md 문서 내용 참고해서 보건소 이름표의 위치를 다른 시설들의 이름표 위치만큼 낮춰줘
