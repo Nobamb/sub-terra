@@ -4046,3 +4046,6 @@ work_process/MVP2/power/B-185-1-power-on-range-result.md: "조명·보관함은 
 
 
 222. prompt-B-222.md 문서 내용 참고해서 보건소 이름표의 위치를 다른 시설들의 이름표 위치만큼 낮춰줘
+
+
+223. prompt-B-223.md 문서 내용 참고해서 HUD 오른쪽에 있는 "상호작용: 광물 정산" 라는 텍스트 제거해줘
