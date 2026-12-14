@@ -16,6 +16,20 @@ namespace SubTerra.Gameplay.Drone
         [SerializeField, Min(0f)] private float facingDeadZone = 0.01f;
 
         private Vector3 velocity;
+        private System.Func<bool> inCabin;
+        private int? normalOrder;
+        private const int CabinOrder = 13; // StartElevator doors use 12.
+
+        public void SetCabinCheck(System.Func<bool> check) => inCabin = check;
+
+        private void OnDisable() => RestoreOrder();
+
+        private void RestoreOrder()
+        {
+            if (normalOrder.HasValue && visualRenderer != null)
+                visualRenderer.sortingOrder = normalOrder.Value;
+            normalOrder = null;
+        }
         public Transform Target => target;
 
         private void Awake()
@@ -31,6 +45,18 @@ namespace SubTerra.Gameplay.Drone
 
         public void Tick(float deltaTime)
         {
+            if (target != null && inCabin?.Invoke() == true)
+            {
+                if (CacheVisualRenderer())
+                {
+                    normalOrder ??= visualRenderer.sortingOrder;
+                    visualRenderer.sortingOrder = CabinOrder;
+                }
+                velocity = Vector3.zero;
+                transform.position = new Vector3(target.position.x, target.position.y + followOffset.y, transform.position.z);
+                return;
+            }
+            RestoreOrder();
             if (target == null) return;
             Vector3 desired = target.position + (Vector3)followOffset;
             // 회피 목표만 바꾼다. 최소 거리를 강제로 맞춰 현재 위치를 반대편으로 순간 이동시키지 않는다.

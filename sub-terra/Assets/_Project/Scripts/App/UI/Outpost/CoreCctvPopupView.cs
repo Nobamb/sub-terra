@@ -1,4 +1,4 @@
-using static SubTerra.Shared.Localization.LocalizationService;
+using SubTerra.Shared.Localization;
 using SubTerra.App.Audio;
 using SubTerra.App.Core.Data;
 using System;
@@ -136,6 +136,7 @@ namespace SubTerra.App.UI.Outpost
         private bool cctvOnPlayed;
         private bool connectedPhase;
         private bool terminalLatched;
+        private int terminalFacilityCount;
         private int activeItemCount;
         private string cameraTargetId = string.Empty;
         private float noiseTimer;
@@ -215,17 +216,27 @@ namespace SubTerra.App.UI.Outpost
 
         private void BindStaticLabels()
         {
-            foreach (var label in GetComponentsInChildren<TMP_Text>(true))
-            {
-                if (label.text == TitleLabel) LocalizedUiText.Bind(label, () => Text(TitleLabel, "Outpost"));
-                else if (label.text == "연결된 시설") LocalizedUiText.Bind(label, () => Text("연결된 시설", "Connected Facilities"));
-                else if (label.text == EmptyListLabel) LocalizedUiText.Bind(label, () => Text(EmptyListLabel, "No Connected Facilities"));
-                else if (label.text == ConnectedLabel) LocalizedUiText.Bind(label, () => Text(ConnectedLabel, "Connected"));
-            }
+            var title = titleGroup != null ? titleGroup.transform.Find("Title") : null;
+            var header = listGroup != null ? listGroup.transform.Find("Header") : null;
+            LocalizedUiText.Bind(title?.GetComponent<TMP_Text>(), () => LocalizationService.Get("building.outpost_core.basic.name"));
+            LocalizedUiText.Bind(header?.GetComponent<TMP_Text>(), () => LocalizationService.Get("outpost.facilities"));
+            LocalizedUiText.Bind(emptyLabel, () => LocalizationService.Get("outpost.empty"));
+            LocalizedUiText.Bind(connectedText, () => LocalizationService.Get("outpost.connected"));
+        }
+
+        private void RefreshFacilityNames()
+        {
+            RefreshTerminalText();
+            foreach (var item in items)
+                if (item != null) item.RefreshName();
+            if (nameTag != null && nameTagFacilityId == list.SelectedInstanceId)
+                nameTag.SetLabel(SelectedDisplayName());
         }
 
         private void OnEnable()
         {
+            LocalizationService.LanguageChanged += RefreshFacilityNames;
+            RefreshFacilityNames();
             // 닫힘 소리는 Hide가 내므로 닫기 버튼에는 호버만 붙인다.
             UiSfx.Attach(closeButton, SfxId.None, hover: true);
             // Show를 거치지 않은 활성화(부모 패널이 꺼졌다 켜진 경우)에는 멈춘 화면이 남지 않도록 다시 숨긴다.
@@ -237,6 +248,7 @@ namespace SubTerra.App.UI.Outpost
 
         private void OnDisable()
         {
+            LocalizationService.LanguageChanged -= RefreshFacilityNames;
             showRequested = false;
             state = PlayState.Hidden;
             // 씬 전환·비활성화로 꺼져도 다음 표시가 깨끗하게 시작되도록 모든 상태와 렌더링을 되돌린다.
@@ -508,9 +520,8 @@ namespace SubTerra.App.UI.Outpost
             if (!terminalLatched && t >= CoreCctvTimeline.TerminalLineStart(2))
             {
                 terminalLatched = true;
-                var count = list.Count;
-                SetTerminalLine(2, count > 0 ? Text($"> 시설 {count}개 확인", $"> Facilities found: {count}") : Text("> 연결된 시설 없음", "> No connected facilities"));
-                SetTerminalLine(3, count > 0 ? Text("> 영상 연결", "> Video connected") : string.Empty);
+                terminalFacilityCount = list.Count;
+                RefreshTerminalText();
             }
 
             for (var i = 0; i < CoreCctvTimeline.TerminalLineCount; i++)
@@ -1516,10 +1527,18 @@ namespace SubTerra.App.UI.Outpost
                 terminalLengths[i] = 0;
             }
 
-            SetTerminalLine(0, Text("> 코어 단말 접속", "> Connecting to outpost"));
-            SetTerminalLine(1, Text("> 연결된 시설 조회", "> Scanning connected facilities"));
-            SetTerminalLine(2, string.Empty);
-            SetTerminalLine(3, string.Empty);
+            RefreshTerminalText();
+        }
+
+        private void RefreshTerminalText()
+        {
+            SetTerminalLine(0, LocalizationService.Get("outpost.connecting"));
+            SetTerminalLine(1, LocalizationService.Get("outpost.scanning"));
+            SetTerminalLine(2, !terminalLatched ? string.Empty : terminalFacilityCount > 0
+                ? string.Format(LocalizationService.Get("outpost.count"), terminalFacilityCount)
+                : LocalizationService.Get("outpost.none"));
+            SetTerminalLine(3, terminalLatched && terminalFacilityCount > 0
+                ? LocalizationService.Get("outpost.video") : string.Empty);
         }
 
         private void ResetVisuals()

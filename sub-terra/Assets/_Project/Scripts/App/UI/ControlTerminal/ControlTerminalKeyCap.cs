@@ -188,7 +188,7 @@ namespace SubTerra.App.UI.ControlTerminal
         {
             Function = ControlTerminalBindings.FunctionOf(scheme, Id);
             if (Def.IsMouse && label != null)
-                label.text = SubTerra.Shared.Localization.LocalizationService.Text(ControlTerminalBindings.MouseKey, "Mouse click");
+                label.text = SubTerra.Shared.Localization.LocalizationService.Get("controls.mouse");
             if (role != null) role.text = ControlTerminalBindings.RoleLabel(scheme, Id);
             if (hit != null) hit.raycastTarget = IsFunctionKey;
             if (!IsFunctionKey)

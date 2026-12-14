@@ -114,7 +114,7 @@ namespace SubTerra.App.UI.ControlTerminal
 
         private Phase phase = Phase.Hidden;
         private ControlScheme scheme = ControlScheme.Classic;
-        private GameLanguage language;
+        private string language;
         private bool schemeApplied;
         private float introTime;
         private float outroTime;
@@ -458,14 +458,14 @@ namespace SubTerra.App.UI.ControlTerminal
         /// <summary>조작 방식에 맞춰 키 기능·글자·설명을 갱신한다. 키·시연 화면 오브젝트는 다시 만들지 않는다.</summary>
         public void SetScheme(ControlScheme next, bool animate)
         {
-            var currentLanguage = LocalizationService.Current;
+            var currentLanguage = LocalizationService.CurrentCode;
             bool changed = !schemeApplied || next != scheme || currentLanguage != language;
             scheme = next;
             language = currentLanguage;
             schemeApplied = true;
             title.text = ControlTerminalBindings.Title(next);
-            caption.text = LocalizationService.Text(ControlTerminalBindings.Caption, "Keyboard · Move / Mine");
-            hint.text = LocalizationService.Text(ControlTerminalBindings.HoverHint, "Hover over a key to preview its action.");
+            caption.text = LocalizationService.Get("controls.caption");
+            hint.text = LocalizationService.Get("controls.hover");
             description.text = ControlTerminalBindings.Description(next);
             if (!changed) return;
             ClearHover();
@@ -637,7 +637,8 @@ namespace SubTerra.App.UI.ControlTerminal
                 stage.Bind(clip, false);
                 stage.Play();
                 boundKey = activeKey;
-                functionCaption.text = ControlTerminalBindings.FunctionName(function);
+                LocalizationService.PreviewLanguage(language, () =>
+                    functionCaption.text = ControlTerminalBindings.FunctionName(function));
             }
 
             if (hover.VideoPlaying && dt > 0f) stage.Tick(dt);

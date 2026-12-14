@@ -3,10 +3,34 @@ using System.Collections.Generic;
 
 namespace SubTerra.App.Drone
 {
+    internal readonly struct ReasonText
+    {
+        private readonly string key;
+        private readonly object[] values;
+
+        public ReasonText(string key, params object[] values)
+        {
+            this.key = key;
+            this.values = values;
+        }
+
+        public string Render()
+        {
+            var format = SubTerra.Shared.Localization.LocalizationService.Get(key);
+            return values.Length == 0 ? format : string.Format(format, values);
+        }
+    }
+
     public sealed class DroneReason
     {
         public string Id { get; }
-        public string Message { get; }
+        private readonly string message;
+        private readonly ReasonText? localized;
+        public string Message => localized?.Render() ?? message;
+
+        internal DroneReason(string id, ReasonText text, double actualValue, string unit, int score)
+            : this(id, string.Empty, actualValue, unit, score) => localized = text;
+
         public double ActualValue { get; }
         public string Unit { get; }
         public int Score { get; }
@@ -19,7 +43,7 @@ namespace SubTerra.App.Drone
             int score)
         {
             Id = id ?? string.Empty;
-            Message = message ?? string.Empty;
+            this.message = message ?? string.Empty;
             ActualValue = actualValue;
             Unit = unit ?? string.Empty;
             Score = score;

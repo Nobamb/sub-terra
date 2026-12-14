@@ -17,7 +17,7 @@ namespace SubTerra.App.UI.Drone
         {
             var root = panelRoot != null ? panelRoot.transform : transform;
             var title = root.Find("TitleText")?.GetComponent<TMP_Text>();
-            LocalizedUiText.Bind(title, () => LocalizationService.Text("드론 추천", "Drone Advice"));
+            LocalizedUiText.Bind(title, () => LocalizationService.Get("drone.advice_title"));
         }
 
         private void OnEnable()
@@ -31,12 +31,17 @@ namespace SubTerra.App.UI.Drone
             LocalizationService.LanguageChanged -= RefreshPlaceholders;
         }
 
+        private DroneAnalysisResult currentAnalysis;
+
         private void RefreshPlaceholders()
         {
-            DroneReasonDisplayFormatter.LocalizePlaceholder(actionText, "분석 대기 중", "Awaiting analysis");
-            DroneReasonDisplayFormatter.LocalizePlaceholder(reasonText, "상태 정보 없음", "No status information");
-            DroneReasonDisplayFormatter.LocalizePlaceholder(
-                reasonText, DroneReasonDisplayFormatter.EmptyReasons, DroneReasonDisplayFormatter.EmptyReasonsEnglish);
+            if (currentAnalysis != null)
+            {
+                SetAnalysis(currentAnalysis);
+                return;
+            }
+            if (actionText != null) actionText.text = LocalizationService.Get("drone.wait");
+            if (reasonText != null) reasonText.text = LocalizationService.Get("drone.no_status");
         }
 
         public void SetAnalysis(DroneAnalysisResult analysis)
@@ -45,6 +50,7 @@ namespace SubTerra.App.UI.Drone
             {
                 return;
             }
+            currentAnalysis = analysis;
 
             if (actionText != null)
             {

@@ -493,6 +493,14 @@ namespace SubTerra.App.UI.Tutorial
 
             ApplyBackdrop(1f);
             ApplySignal(StartBriefingTimeline.IntroDuration);
+
+            // Shared transitions also drive other popups. Only focus the briefing's own button.
+            if (playsBriefingSfx && content != null)
+            {
+                var dismiss = content.transform.Find("DismissButton")?.GetComponent<Button>();
+                if (dismiss != null && dismiss.isActiveAndEnabled && dismiss.IsInteractable())
+                    dismiss.Select();
+            }
         }
 
         private void CompleteClose()

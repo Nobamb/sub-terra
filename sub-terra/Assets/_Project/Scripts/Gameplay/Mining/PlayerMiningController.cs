@@ -34,6 +34,14 @@ namespace SubTerra.Gameplay.Mining
         private bool pointerClaimedByPlacement;
         private bool pointerClaimedByDrone;
         private bool enterMiningSuppressed;
+        private float enterGuardUntil;
+
+        public void GuardBriefingSubmit()
+        {
+            // Absorb a rapid second submit, then wait for release if still held.
+            enterGuardUntil = Time.unscaledTime + 0.35f;
+            SuppressEnterUntilReleased();
+        }
         private bool activeMiningOnLadder;
         private bool hasMiningAnimationContext;
         private bool wasHitStunned;
@@ -413,7 +421,7 @@ namespace SubTerra.Gameplay.Mining
                 return true;
             bool enterHeld = Keyboard.current != null
                 && Keyboard.current.enterKey.isPressed;
-            if (!enterHeld)
+            if (!enterHeld && Time.unscaledTime >= enterGuardUntil)
             {
                 enterMiningSuppressed = false;
             }

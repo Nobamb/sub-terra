@@ -857,6 +857,36 @@ namespace SubTerra.App.UI.Tutorial
             SetDumpMineral(DataIds.Minerals.Lithium, dumpLithiumText, dumpLithiumOneButton, dumpLithiumAllButton, rows);
         }
 
+        // Carry the existing inactive panel across the scene boundary. The mine's
+        // other tutorial widgets and their subscriptions stay in the mine.
+        internal DemoObjectiveView TransferClaimPanel(Transform persistentParent)
+        {
+            if (!HasClaimReferences() || claimRoot.activeSelf) return null;
+            var close = System.Array.Find(claimRoot.GetComponentsInChildren<Button>(true),
+                b => b.name == QuestClearPopupMotion.CloseButtonName);
+            if (close == null) return null;
+
+            var holder = new GameObject("ElevatorQuestClaim", typeof(RectTransform));
+            holder.transform.SetParent(persistentParent, false);
+            var target = holder.AddComponent<DemoObjectiveView>();
+            target.claimRoot = claimRoot;
+            target.claimCanvas = claimCanvas;
+            target.claimTitleText = claimTitleText;
+            target.claimQuestTitleText = claimQuestTitleText;
+            target.claimRewardText = claimRewardText;
+            target.claimHintText = claimHintText;
+            target.claimProgressText = claimProgressText;
+            target.claimRewardRow = claimRewardRow;
+            claimRoot.transform.SetParent(holder.transform, false);
+            close.onClick = new Button.ButtonClickedEvent();
+            close.onClick.AddListener(target.OnClaimConfirmClicked);
+            claimRoot = null;
+            claimCanvas = null;
+            return target;
+        }
+
+        internal bool ClaimActive => claimRoot != null && claimRoot.activeSelf;
+
         public void SetClaimVisible(bool visible)
         {
             claimAfterCapacityClose = visible && IsCapacityClosing();

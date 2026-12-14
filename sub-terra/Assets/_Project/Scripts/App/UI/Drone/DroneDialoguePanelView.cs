@@ -125,11 +125,19 @@ namespace SubTerra.App.UI.Drone
             RefreshPlaceholders();
         }
 
+        private DroneAnalysisResult currentAnalysis;
+        private bool hasDialogue;
+
         private void RefreshPlaceholders()
         {
-            DroneReasonDisplayFormatter.LocalizePlaceholder(dialogueText, "분석 대기 중", "Awaiting analysis");
-            DroneReasonDisplayFormatter.LocalizePlaceholder(actionText, "추천: 분석 대기 중", "Advice: Awaiting analysis");
-            DroneReasonDisplayFormatter.LocalizePlaceholder(reasonText, "상태 정보 없음", "No status information");
+            if (!hasDialogue && dialogueText != null) dialogueText.text = LocalizationService.Get("drone.wait");
+            if (currentAnalysis != null)
+            {
+                SetAnalysis(currentAnalysis);
+                return;
+            }
+            if (actionText != null) actionText.text = LocalizationService.Get("drone.advice_wait");
+            if (reasonText != null) reasonText.text = LocalizationService.Get("drone.no_status");
         }
 
         private void OnDisable()
@@ -227,6 +235,7 @@ namespace SubTerra.App.UI.Drone
 
             ApplyTerminalSkin();
             // 같은 추천에서 바뀐 대사는 타이핑 없이 조용히 교체한다.
+            hasDialogue = true;
             SetTextIfChanged(dialogueText, dialogue.Text);
             // 창 제목과 같은 크기의 본문 글자 크기를 유지한다.
             dialogueText.fontSize = PanelDialogueFontSize;
@@ -253,6 +262,7 @@ namespace SubTerra.App.UI.Drone
             oxygenWarningActive = true;
             oxygenWarningUntil = Time.unscaledTime + Mathf.Max(0.1f, holdSeconds);
             oxygenWarningElapsed = 0f;
+            hasDialogue = true;
             SetTextIfChanged(dialogueText, dialogue.Text);
             dialogueText.fontSize = PanelDialogueFontSize;
             ApplyOxygenWarningTheme(true);
@@ -351,6 +361,7 @@ namespace SubTerra.App.UI.Drone
             {
                 return;
             }
+            currentAnalysis = analysis;
 
             // 점수는 화면에 보이지 않는다. 근거 줄에는 실제 수치·단위를 붙인다.
             var lines = DroneReasonDisplayFormatter.FormatReasonLines(analysis.Recommendation.Reasons);

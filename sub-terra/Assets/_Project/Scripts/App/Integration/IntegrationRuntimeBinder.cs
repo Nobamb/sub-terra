@@ -816,6 +816,19 @@ namespace SubTerra.App.Integration
             }
 
             var elevator = Resolve<ElevatorController>(null);
+            var follower = Resolve<DroneFollower>(null, FindObjectsInactive.Include);
+            if (elevator != null && follower != null)
+            {
+                var door = elevator.GetComponent<ElevatorDoorVisual>();
+                bool onArrival = SaveRuntimeController.Instance?.ElevatorState == ElevatorTravelState.Arrived;
+                follower.SetCabinCheck(() =>
+                {
+                    if (elevator == null) return false;
+                    if (elevator.IsRiding) onArrival = true;
+                    if (!elevator.IsRiding && (door == null || door.ClosedFraction <= 0f)) onArrival = false;
+                    return onArrival;
+                });
+            }
             if (gameplayEventBridge != null)
             {
                 gameplayEventBridge.SetElevatorPowerOrigin(
@@ -1605,6 +1618,8 @@ namespace SubTerra.App.Integration
             if (miningController != null)
             {
                 miningController.SetPointerMiningBlocker(PlacementOwnsPointerInput);
+                if (tutorialDirector != null)
+                    tutorialDirector.BriefingInputReleased = miningController.GuardBriefingSubmit;
             }
 
             var chrome = Resolve<HudPanelChromeController>(null);

@@ -396,6 +396,9 @@ namespace SubTerra.App.UI.Tutorial
         }
 
         private void RenderClaimText(string objectiveId, QuestReward reward)
+            => RenderClaimText(view, objectiveId, reward);
+
+        internal static void RenderClaimText(IDemoObjectiveView view, string objectiveId, QuestReward reward)
         {
             var questTitle = DemoObjectiveCatalog.TryGet(objectiveId, out var definition)
                 ? definition.Title

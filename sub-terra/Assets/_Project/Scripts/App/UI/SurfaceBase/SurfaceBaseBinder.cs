@@ -1,3 +1,5 @@
+using SubTerra.App.Tutorial;
+using SubTerra.App.UI.Tutorial;
 using SubTerra.App.Audio;
 using SubTerra.App.Core;
 using SubTerra.App.Inventory;
@@ -35,6 +37,54 @@ namespace SubTerra.App.UI.SurfaceBase
         private SettingsSession settings;
         private InventoryService boundInventory;
         private GameState boundCycleState;
+        private DemoObjectiveView arrivalPanel;
+        private QuestRewardService arrivalRewards;
+
+        // Start runs after sceneLoaded has recorded the successful arrival.
+        private void Start()
+        {
+            var runtime = SaveRuntimeController.Instance;
+            if (runtime == null || view == null || boundCycleState == null) return;
+            arrivalPanel = runtime.TakeSurfaceClaim();
+            if (arrivalPanel == null) return;
+
+            var canvas = view.GetComponentInParent<Canvas>();
+            var holder = (RectTransform)arrivalPanel.transform;
+            holder.SetParent(canvas != null ? canvas.rootCanvas.transform : view.transform, false);
+            holder.anchorMin = Vector2.zero;
+            holder.anchorMax = Vector2.one;
+            holder.offsetMin = holder.offsetMax = Vector2.zero;
+            holder.SetAsLastSibling();
+
+            arrivalRewards = new QuestRewardService();
+            arrivalRewards.Bind(boundInventory, boundCycleState);
+            arrivalRewards.SyncFromProgress();
+            if (arrivalRewards.PendingObjectiveId != DemoObjectiveIds.TravelToSurface) return;
+            arrivalPanel.ClaimConfirmRequested += ConfirmArrival;
+            RefreshArrival();
+            arrivalPanel.SetClaimVisible(true);
+        }
+
+        private void RefreshArrival()
+        {
+            if (arrivalPanel != null && arrivalRewards?.PendingObjectiveId == DemoObjectiveIds.TravelToSurface)
+                DemoObjectivePresenter.RenderClaimText(arrivalPanel, arrivalRewards.PendingObjectiveId, arrivalRewards.PendingReward);
+        }
+
+        private void ConfirmArrival()
+        {
+            if (arrivalRewards?.PendingObjectiveId != DemoObjectiveIds.TravelToSurface) return;
+            arrivalPanel.ClaimConfirmRequested -= ConfirmArrival;
+            arrivalPanel.SetClaimVisible(false);
+            arrivalRewards.ClaimPending();
+            SaveRuntimeController.Instance?.NotifyAutoSave(AutoSaveReason.SurfaceReturn);
+        }
+
+        private void OnDestroy()
+        {
+            if (arrivalPanel != null) arrivalPanel.ClaimConfirmRequested -= ConfirmArrival;
+            arrivalRewards?.Unbind();
+        }
         private bool mineResetBusy;
         private SurfaceBaseQuestPanel questPanel;
 
@@ -205,6 +255,12 @@ namespace SubTerra.App.UI.SurfaceBase
             if (settings == null || view == null || keyboard == null) return;
             // 종료 확인 창이 ESC를 먼저 받고, 같은 프레임의 다른 단축키를 막는다.
             if (QuitConfirmFlow.IsBlockingInput) return;
+            if (arrivalPanel != null && arrivalPanel.ClaimActive)
+            {
+                if (keyboard.escapeKey.wasPressedThisFrame)
+                    arrivalPanel.TryCloseClaimPopup(PopupWindowSorting.FindTop(IsSurfaceWindowVisible));
+                return;
+            }
             if (keyboard.escapeKey.wasPressedThisFrame)
             {
                 if (settings.IsOpen)
@@ -292,6 +348,7 @@ namespace SubTerra.App.UI.SurfaceBase
 
         private void RefreshLanguage()
         {
+            RefreshArrival();
             view?.RefreshBaseLabels();
             // B-219: 적용 직후 닫히는 중인 설정 창도 새 언어로 다시 그린다.
             if (view != null) view.RefreshSettingsLanguagePreview();
@@ -345,6 +402,7 @@ namespace SubTerra.App.UI.SurfaceBase
 
         private void OnExploreClicked()
         {
+            if (arrivalPanel != null && arrivalPanel.ClaimActive) return;
             if (presenter == null)
             {
                 return;
@@ -550,11 +608,7 @@ namespace SubTerra.App.UI.SurfaceBase
             }
 
             // B-170: 바로 끄지 않고 종료 확인 창을 띄운다. 설정 창이 열려 있으면 무시한다.
-            var result = QuitConfirmFlow.Request(true, null, settings != null && settings.IsOpen);
-            if (result == QuitRequestResult.DeferredWhileSaving)
-            {
-                view?.SetMessage("저장 중입니다. 잠시 후 다시 시도하세요.");
-            }
+            QuitConfirmFlow.Request(true, null, settings != null && settings.IsOpen);
         }
 
         /// <summary>
@@ -565,7 +619,7 @@ namespace SubTerra.App.UI.SurfaceBase
             var runtime = SaveRuntimeController.Instance;
             if (runtime == null)
             {
-                return (false, "저장 런타임 없음");
+                return (false, string.Empty);
             }
 
             // 유효 슬롯·State 없거나 로드 실패 시 광산 Scene에 들어가지 않는다.

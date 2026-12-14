@@ -75,27 +75,32 @@ namespace SubTerra.App.Tests.Integration
             }
         }
 
-        [TestCase(GameLanguage.Korean, true, "드론 구조 완료: 전진기지에서 탐사를 재개하세요.")]
-        [TestCase(GameLanguage.Korean, false, "드론 구조 완료: Surface Base에서 장비를 정비하세요.")]
-        [TestCase(GameLanguage.English, true, "Drone rescue complete. Resume your expedition from the Outpost.")]
-        [TestCase(GameLanguage.English, false, "Drone rescue complete. Service your equipment at the Surface Base.")]
-        public void DroneRescuePrompt_StillUsesInteractionPrompt(
+        [TestCase(GameLanguage.Korean, true)]
+        [TestCase(GameLanguage.Korean, false)]
+        [TestCase(GameLanguage.English, true)]
+        [TestCase(GameLanguage.English, false)]
+        public void DroneRescuePrompt_PreservesInteractionPrompt(
             GameLanguage language,
-            bool usedCheckpoint,
-            string expected)
+            bool usedCheckpoint)
         {
-            LocalizationService.SetLanguage(language);
-            var state = GameState.CreateNew();
-            var director = new DemoObjectiveDirector();
-            director.BindGameState(state);
-
-            director.OnGameplayEvent(new GameplayEventDto
+            LocalizationService.PreviewLanguage(GameLanguageCodes.ToCode(language), () =>
             {
-                type = GameplayEventType.PlayerRescued,
-                playerRescue = new PlayerRescueResultDto { usedCheckpoint = usedCheckpoint }
-            });
+                foreach (var expected in new[] { string.Empty, "Other" })
+                {
+                    var state = GameState.CreateNew();
+                    var director = new DemoObjectiveDirector();
+                    director.BindGameState(state);
+                    state.SetInteractionPrompt(expected);
 
-            Assert.That(state.InteractionPrompt, Is.EqualTo(expected));
+                    director.OnGameplayEvent(new GameplayEventDto
+                    {
+                        type = GameplayEventType.PlayerRescued,
+                        playerRescue = new PlayerRescueResultDto { usedCheckpoint = usedCheckpoint }
+                    });
+
+                    Assert.That(state.InteractionPrompt, Is.EqualTo(expected));
+                }
+            });
         }
 
         private static OutpostStatusDto CreateSettlementStatus()
