@@ -119,25 +119,31 @@ namespace SubTerra.Gameplay.Player
         private void AdvanceOxygen(float deltaTime)
         {
             if (oxygenDepth == null || !State.CanAct || deltaTime <= 0f) return;
-            bool climbing = playerMovement != null && playerMovement.IsMovingOnLadder
-                && Mathf.Abs(playerMovement.VerticalSpeed) > 0.05f;
-            bool moving = playerMovement != null && !playerMovement.IsClimbing
-                && (playerMovement.IsJumpInProgress || playerMovement.HorizontalSpeed > 0.05f);
-            float workload = PlayerOxygenState.DrainMultiplier(climbing, moving, oxygenCargoLoadRatio,
-                settings.OxygenMovementMultiplier, settings.OxygenLadderMultiplier,
-                settings.OxygenFullCargoMultiplier, settings.OxygenLadderCargoCap);
+            var inputs = ReadOxygenInputs();
             double before = oxygen.Remaining;
-            float gasMultiplier = isOxygenGasExposed?.Invoke() == true ? settings.GasOxygenDrainMultiplier : 1f;
-            // 소모 감소는 #334 배율·가스 배율이 곱해진 최종 소모율에 한 번 더 곱한다. 얕은 구간 회복에는 쓰이지 않는다.
-            float reductionMultiplier = ResolveOxygenDrainMultiplier();
-            int hits = oxygen.Advance(deltaTime, oxygenDepth(), settings.OxygenPerSecond,
+            int hits = oxygen.Advance(deltaTime, inputs.Depth, settings.OxygenPerSecond,
                 settings.OxygenPerSecondPerMeter, settings.OxygenDamageInterval,
-                settings.ShallowOxygenRecoveryPerSecond, workload * gasMultiplier * reductionMultiplier);
+                settings.ShallowOxygenRecoveryPerSecond, inputs.DrainMultiplier);
             if (oxygen.Remaining != before) OxygenChanged?.Invoke(OxygenRemaining, OxygenMaximum);
             RefreshOxygenRisk();
             if (hits > 0)
                 ApplyDamage(RunFailureCause.OxygenDepleted, hits * settings.OxygenDepletionDamage, false,
                     "oxygen:" + (++tokenSequence).ToString(CultureInfo.InvariantCulture), "oxygen");
+        }
+
+        private (float Depth, bool Climbing, float Cargo, float Activity, float Gas, float Upgrade,
+            float DrainMultiplier) ReadOxygenInputs()
+        {
+            bool climbing = playerMovement != null && playerMovement.IsMovingOnLadder
+                && Mathf.Abs(playerMovement.VerticalSpeed) > 0.05f;
+            bool moving = playerMovement != null && !playerMovement.IsClimbing
+                && (playerMovement.IsJumpInProgress || playerMovement.HorizontalSpeed > 0.05f);
+            var (cargo, activity) = PlayerOxygenState.DrainFactors(climbing, moving, oxygenCargoLoadRatio,
+                settings.OxygenMovementMultiplier, settings.OxygenLadderMultiplier,
+                settings.OxygenFullCargoMultiplier, settings.OxygenLadderCargoCap);
+            float gas = isOxygenGasExposed?.Invoke() == true ? settings.GasOxygenDrainMultiplier : 1f;
+            float upgrade = ResolveOxygenDrainMultiplier();
+            return (oxygenDepth(), climbing, cargo, activity, gas, upgrade, activity * cargo * gas * upgrade);
         }
 
         private void RefreshOxygenRisk()
@@ -371,17 +377,27 @@ namespace SubTerra.Gameplay.Player
         }
 
 #if UNITY_EDITOR || SUBTERRA_BUILD_DEVELOPMENT
-        public bool TryGetDebugOxygen(out float remaining, out float maximum)
+        public bool TryGetDebugOxygenRates(out (bool Recovering, double BaseRate, double FinalRate,
+            bool Climbing, float Cargo, float Activity, float Gas, float Upgrade) rates)
         {
             if (oxygenDepth == null || oxygen == null)
             {
-                remaining = 0f;
-                maximum = 0f;
+                rates = default;
                 return false;
             }
 
-            remaining = OxygenRemaining;
-            maximum = OxygenMaximum;
+            var inputs = ReadOxygenInputs();
+            if (PlayerOxygenState.IsRecoveryDepth(inputs.Depth))
+            {
+                double recovery = settings.ShallowOxygenRecoveryPerSecond;
+                rates = (true, recovery, recovery, false, 1f, 1f, 1f, 1f);
+                return true;
+            }
+
+            double baseRate = PlayerOxygenState.BaseDrainRate(inputs.Depth, settings.OxygenPerSecond,
+                settings.OxygenPerSecondPerMeter);
+            rates = (false, baseRate, baseRate * inputs.DrainMultiplier,
+                inputs.Climbing, inputs.Cargo, inputs.Activity, inputs.Gas, inputs.Upgrade);
             return true;
         }
 
