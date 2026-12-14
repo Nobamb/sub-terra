@@ -364,7 +364,7 @@ namespace SubTerra.App.UI.Guide
             Resource("res.fuel", ItemDisplayNames.LocalizedMineral(DataIds.RareItems.EngineFuel), L("희귀 · 지상에서 판매", "Rare item, sold at the surface"), DataIds.RareItems.EngineFuel)
                 .Link("fac.storage", "fac.settlement");
             Resource("res.gold", L("골드", "Gold"), L("판매·초기화·구출 비용", "Pays for sales-related costs, resets and rescue"), DataIds.Currency.Gold)
-                .Data(L("얻는 방법", "How to Obtain"), L("자원을 판매하거나 금이 박힌 블록(금맥 칸)을 채굴하면 얻습니다.", "Sell resources or mine a gold-bearing block."))
+                .Data(L("얻는 방법", "How to Obtain"), LocalizationService.Get("guide.gold.obtain"))
                 .Data(L("쓰이는 곳", "Uses"), L("새 광산 초기화 · 긴급 구출 · " + portal + " 이용 비용", "Pays for mine resets, emergency rescue and emergency portals."))
                 .Tip(L("골드는 화물 무게에 포함되지 않습니다.", "Gold does not count toward cargo weight."))
                 .Link("mech.reset", "mech.power", "fac.settlement");

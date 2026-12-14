@@ -580,6 +580,33 @@ namespace SubTerra.App.Tests.UI
 
         // ---------------------------------------------------------------- 시연
 
+        [TestCase(GameLanguageCodes.Korean, "엔진스톤", "희귀 신호")]
+        [TestCase(GameLanguageCodes.English, "Engine Stone", "Rare Signal")]
+        public void Demo_GoldAndEngineStoneUseMineSprites(string language, string stone, string signal)
+        {
+            LocalizationService.PreviewLanguage(language, () =>
+            {
+                Assert.That(GuideDemoLibrary.TryGet("res.gold", out var gold), Is.True);
+                CollectionAssert.IsSubsetOf(new[] { "tile.gold", "tile.pure-gold" }, gold.UsedSpriteKeys().ToArray());
+                Assert.That(gold.Layers.Any(layer => layer.Kind == DemoLayerKind.Text), Is.False);
+                var goldDetail = GuideDetailBuilder.Build(GameGuideCatalog.Get("res.gold"), new FakeData());
+                Assert.That(GuideDetailBuilder.ToPlainText(goldDetail), Does.Not.Contain("(금맥 칸)"));
+
+                Assert.That(GuideDemoLibrary.TryGet("res.fuel", out var fuel), Is.True);
+                Assert.That(fuel.UsedSpriteKeys(), Does.Contain("tile.sealed.glyph").And.Not.Contain("tile.hard"));
+                Assert.That(fuel.Duration, Is.EqualTo(10f));
+                Assert.That(fuel.Layers.Any(layer => layer.Kind == DemoLayerKind.Text), Is.False);
+                var glyph = fuel.Layers.Single(layer => layer.SpriteKey == "fx.sealed.glyph");
+                Assert.That(glyph.Alpha.Eval(0f), Is.Zero);
+                Assert.That(glyph.Alpha.Eval(fuel.ThumbTime), Is.EqualTo(0.8f));
+                Assert.That(glyph.Alpha.Eval(1.6f), Is.Zero);
+                Assert.That(glyph.Alpha.Eval(fuel.Duration), Is.Zero);
+
+                var detail = GuideDetailBuilder.Build(GameGuideCatalog.Get("res.fuel"), new FakeData());
+                Assert.That(GuideDetailBuilder.ToPlainText(detail), Does.Contain(stone).And.Contain(signal));
+            });
+        }
+
         [Test]
         public void Demo_AllClipsUseSpritesThatExistInTheSkin()
         {
@@ -714,6 +741,12 @@ namespace SubTerra.App.Tests.UI
                 var cards = popup.Cards(GuideTabKind.Resources);
                 Assert.That(cards.Count(c => c.gameObject.activeSelf), Is.EqualTo(15));
                 Assert.That(cards.All(c => c.CardLayout == GameGuideCardView.Layout.Icon), Is.True);
+                var skin = AssetDatabase.LoadAssetAtPath<GameGuideSkin>(PromptB140GameGuideSkinBuilder.SkinAssetPath);
+                var sprites = new GuideSprites(skin, null);
+                var gold = cards.Single(c => c.Def.Id == "res.gold").Rect.Find("Icon").GetComponent<Image>();
+                var fuel = cards.Single(c => c.Def.Id == "res.fuel").Rect.Find("Icon").GetComponent<Image>();
+                Assert.That(gold.sprite, Is.EqualTo(sprites.Get("icon.gold")));
+                Assert.That(fuel.sprite, Is.EqualTo(sprites.Get("item:" + DataIds.RareItems.EngineFuel)));
                 popup.GuideState.SetFilter(GuideFilter.Resources);
                 rig.Advance(0.2f);
                 Assert.That(cards.Count(c => c.gameObject.activeSelf), Is.EqualTo(5));

@@ -50,6 +50,9 @@ namespace SubTerra.App.Editor.DataValidation
             Add("tile.hard", "Tiles/Ground/ground_hard_01.png");
             Add("tile.gas", "Tiles/Ground/ground_gas_01.png");
             Add("tile.gold", "Tiles/Ground/ground_normal_gold_01.png");
+            Add("tile.pure-gold", "Tiles/Ground/ground_pure_gold_01.png");
+            Add("tile.sealed.glyph", "Tiles/SealedGlyph/sealed_glyph_stone_01.png");
+            Add("fx.sealed.glyph", "Tiles/SealedGlyph/sealed_glyph_awakened_01.png");
             Add("tile.ore.copper", "Tiles/Ore/ore_copper_01.png");
             Add("tile.ore.iron", "Tiles/Ore/ore_iron_01.png");
             Add("tile.ore.lithium", "Tiles/Ore/ore_lithium_01.png");

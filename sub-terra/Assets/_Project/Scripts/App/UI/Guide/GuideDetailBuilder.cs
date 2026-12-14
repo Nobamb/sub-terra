@@ -116,7 +116,7 @@ namespace SubTerra.App.UI.Guide
             else
             {
                 lines.Add(new GuideLine(GuideLineKind.Data, Text("얻는 방법", "How to Obtain"),
-                    Text("광산의 희귀 신호 칸을 채굴하면 얻습니다. Digger-Bot이 '희귀 신호'로 알려 줍니다.", "Mine rare signal tiles. Digger-Bot announces them as Rare Signals.")));
+                    Get("guide.fuel.obtain")));
                 lines.Add(new GuideLine(GuideLineKind.Data, Text("보관·판매", "Storage & Sales"),
                     Text("보관함에 보관할 수 있습니다. " + ItemDisplayNames.SettlementName + "에서는 정산할 수 없고, 지상 기지 판매 창에서 수량을 직접 정해 판매합니다.",
                         "Store in a chest. To sell, select the amount in the surface base sales window.")));

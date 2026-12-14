@@ -62,11 +62,11 @@ namespace SubTerra.App.UI.Guide
             Register(Guide());
             Register(Base()); Register(Health()); Register(Power()); Register(Cargo()); Register(Grid());
             Register(Core()); Register(Structure()); Register(Landing()); Register(Gas()); Register(Reset());
-            Register(ResourceScene("res.copper", "tile.ore.copper", "item:" + DataIds.Minerals.Copper, string.Empty));
-            Register(ResourceScene("res.iron", "tile.ore.iron", "item:" + DataIds.Minerals.Iron, string.Empty));
-            Register(ResourceScene("res.lithium", "tile.ore.lithium", "item:" + DataIds.Minerals.Lithium, string.Empty));
-            Register(ResourceScene("res.fuel", "tile.hard", "item:" + DataIds.RareItems.EngineFuel, LocalizationService.Text("희귀 신호", "Rare Signal")));
-            Register(ResourceScene("res.gold", "tile.gold", "icon.gold", string.Empty));
+            Register(ResourceScene("res.copper", "tile.ore.copper", "item:" + DataIds.Minerals.Copper));
+            Register(ResourceScene("res.iron", "tile.ore.iron", "item:" + DataIds.Minerals.Iron));
+            Register(ResourceScene("res.lithium", "tile.ore.lithium", "item:" + DataIds.Minerals.Lithium));
+            Register(EngineFuel());
+            Register(Gold());
             Register(FacilityScene("fac.storage", "fac.storage", 56f, true, Teal));
             Register(FacilityScene("fac.charger", "fac.charger", 60f, true, Teal));
             Register(FacilityScene("fac.clinic", "fac.clinic", 58f, true, Green));
@@ -679,19 +679,35 @@ namespace SubTerra.App.UI.Guide
 
         // ------------------------------------------------------------------ 자원·시설
 
-        private static DemoClip ResourceScene(string id, string source, string icon, string caption)
+        private static DemoClip ResourceScene(string id, string source, string icon, float sourceX = -70f)
         {
             var c = New(id, 3f, 0.6f);
             Backdrop(c);
             Spr(c, "art.soft", 110f, 56f, 4f).Color_(new Color(0.3f, 0.8f, 1f, 1f)).Fade(S(0f, 0.25f, 1.5f, 0.55f, 3f, 0.25f));
-            Tile(c, source, -70f, 0f, 58f);
+            Tile(c, source, sourceX, 0f, 58f);
             Spr(c, "art.arrow", 24f, -14f, 0f).Color_(Teal);
             Spr(c, icon, 58f, 54f, 0f).PosY(S(0f, 0f, 0.75f, 5f, 1.5f, 0f, 2.25f, 5f, 3f, 0f));
-            if (!string.IsNullOrEmpty(caption))
-            {
-                Txt(c, caption, 9f, -70f, -40f, 80f, Amber, true);
-            }
+            return c;
+        }
 
+        private static DemoClip Gold()
+        {
+            var c = ResourceScene("res.gold", "tile.gold", "icon.gold", -124f);
+            Tile(c, "tile.pure-gold", -60f, 0f, 58f);
+            return c;
+        }
+
+        private static DemoClip EngineFuel()
+        {
+            const float stoneX = -70f;
+            const float peak = 0.8f;
+            const float engraveSeconds = 1.6f;
+            var c = ResourceScene("res.fuel", "tile.sealed.glyph", "item:" + DataIds.RareItems.EngineFuel, stoneX);
+            c.Duration = 10f;
+            c.ThumbTime = peak;
+            Tile(c, "fx.sealed.glyph", stoneX, 0f, 58f)
+                .Fade(S(0f, 0f, peak, 0.8f, engraveSeconds, 0f))
+                .Scale(S(0f, 0.94f, peak, 1f));
             return c;
         }
 
