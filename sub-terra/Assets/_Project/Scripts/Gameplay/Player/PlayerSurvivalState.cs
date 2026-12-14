@@ -74,17 +74,31 @@ namespace SubTerra.Gameplay.Player
         public static float DrainMultiplier(bool climbing, bool moving, float loadRatio, float movementMultiplier,
             float ladderMultiplier, float fullCargoMultiplier, float ladderCargoCap)
         {
-            float cargo = 1f + (fullCargoMultiplier - 1f) * Math.Clamp(loadRatio, 0f, 1f);
-            if (climbing) return ladderMultiplier * Math.Min(cargo, ladderCargoCap);
-            return (moving ? movementMultiplier : 1f) * cargo;
+            var (cargo, activity) = DrainFactors(climbing, moving, loadRatio, movementMultiplier,
+                ladderMultiplier, fullCargoMultiplier, ladderCargoCap);
+            return activity * cargo;
         }
+
+        internal static (float Cargo, float Activity) DrainFactors(bool climbing, bool moving, float loadRatio,
+            float movementMultiplier, float ladderMultiplier, float fullCargoMultiplier, float ladderCargoCap)
+        {
+            float cargo = 1f + (fullCargoMultiplier - 1f) * Math.Clamp(loadRatio, 0f, 1f);
+            return climbing
+                ? (Math.Min(cargo, ladderCargoCap), ladderMultiplier)
+                : (cargo, moving ? movementMultiplier : 1f);
+        }
+
+        internal static bool IsRecoveryDepth(float depth) => depth <= MaximumRecoveryDepthMeters;
+
+        internal static double BaseDrainRate(float depth, float baseRate, float perMeter)
+            => baseRate + perMeter * Math.Round(depth);
 
         public int Advance(float deltaTime, float depth, float baseRate, float perMeter, float damageInterval,
             float shallowRecoveryPerSecond, float drainMultiplier = 1f)
         {
             if (deltaTime <= 0f) return 0;
 
-            if (depth <= MaximumRecoveryDepthMeters)
+            if (IsRecoveryDepth(depth))
             {
                 Remaining = Math.Min(Maximum, Remaining + shallowRecoveryPerSecond * (double)deltaTime);
                 timeWithoutOxygen = 0d;
@@ -95,7 +109,7 @@ namespace SubTerra.Gameplay.Player
             if (Remaining > 0d)
             {
                 // 깊이별 소모량에는 기존과 같이 반올림한 깊이를 사용한다.
-                double drainRate = (baseRate + perMeter * Math.Round(depth)) * drainMultiplier;
+                double drainRate = BaseDrainRate(depth, baseRate, perMeter) * drainMultiplier;
                 if (drainRate <= 0d) return 0;
                 depletedTime -= Remaining / drainRate;
                 Remaining = Math.Max(0d, Remaining - drainRate * deltaTime);
