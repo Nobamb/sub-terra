@@ -1,6 +1,8 @@
 using System.IO;
+using System.Reflection;
 using NUnit.Framework;
 using SubTerra.App.Editor.DataValidation;
+using SubTerra.App.Integration;
 using SubTerra.Gameplay.Hazards;
 using UnityEditor;
 using UnityEngine;
@@ -9,6 +11,43 @@ namespace SubTerra.App.Tests.Integration
 {
     public sealed class PromptB50GasVisionTests
     {
+        [TestCase(GasVisionOverlayDriver.ShaderResourceName, GasVisionOverlayDriver.ShaderName)]
+        [TestCase(GasVisionWorldVeil.ShaderResourceName, GasVisionWorldVeil.ShaderName)]
+        public void GasVisionShaders_AreAvailableAsPlayerResources(string resourceName, string shaderName)
+        {
+            var shader = Resources.Load<Shader>(resourceName);
+            Assert.That(shader, Is.Not.Null);
+            Assert.That(shader.name, Is.EqualTo(shaderName));
+        }
+
+        [Test]
+        public void GasVisionWithoutShaders_KeepsBothOverlaysHidden()
+        {
+            var overlay = new GameObject("Gas UI", typeof(RectTransform));
+            var world = new GameObject("Gas world");
+            try
+            {
+                overlay.SetActive(false);
+                world.SetActive(false);
+                var driver = overlay.AddComponent<GasVisionOverlayDriver>();
+                var veil = world.AddComponent<GasVisionWorldVeil>();
+                const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+                // A completed lookup without a material represents a missing or unsupported shader.
+                typeof(GasVisionOverlayDriver).GetField("shaderLookupAttempted", flags).SetValue(driver, true);
+                typeof(GasVisionWorldVeil).GetField("shaderLookupAttempted", flags).SetValue(veil, true);
+
+                driver.SetOpacity(0.95f);
+                veil.SetOpacity(0.95f);
+                Assert.That(overlay.GetComponent<CanvasGroup>().alpha, Is.Zero);
+                Assert.That(world.GetComponent<SpriteRenderer>().enabled, Is.False);
+            }
+            finally
+            {
+                Object.DestroyImmediate(overlay);
+                Object.DestroyImmediate(world);
+            }
+        }
+
         [Test]
         public void PromptB50_GasZonePrefab_HasSpawnVisualAndFiveBlockRadius()
         {

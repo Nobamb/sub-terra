@@ -290,12 +290,12 @@ namespace SubTerra.App.Integration
                     return "플레이어 없음";
                 }
 
-                if (!survival.TryGetDebugOxygen(out var remaining, out var maximum))
+                if (!survival.TryGetDebugOxygenRates(out _))
                 {
                     return "광산 탐사 중에만 산소를 조회할 수 있습니다";
                 }
 
-                return string.Format(CultureInfo.InvariantCulture, "O2 {0:F3} / {1:F3}", remaining, maximum);
+                return DebugOxygenStatusOverlay.Toggle(survival);
             }
 
             if (tokens.Length != 2 || !TryParseInt(tokens[1], out var percent))

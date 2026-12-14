@@ -5,10 +5,12 @@ using NUnit.Framework;
 using SubTerra.App.Core;
 using SubTerra.App.Core.Data;
 using SubTerra.App.Integration;
+using SubTerra.App.UI.HUD;
 using SubTerra.Gameplay.Mining;
 using SubTerra.Gameplay.Player;
 using SubTerra.Gameplay.Structural;
 using SubTerra.Shared;
+using TMPro;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Tilemaps;
@@ -89,21 +91,52 @@ namespace SubTerra.App.Tests.Debug
         }
 
         [Test]
-        public void OxygenStatus_ReportsFractionalRemainingWithoutChangingState()
+        public void OxygenStatus_TogglesDrainReadoutWithoutChangingState()
         {
             var rig = CreateRig(SceneNames.Integration);
             var survival = CreateSurvival();
-            survival.BindOxygenDepth(() => 25);
+            var clockHost = new GameObject("OxygenStatusClockHost");
+            created.Add(clockHost);
+            var clock = MineResetClockOverlay.Create(clockHost.transform);
+            survival.BindOxygenDepth(() => 20f, () => true);
             survival.RestoreOxygen(42.125f);
             var originalRisk = survival.OxygenRisk;
             int changes = 0;
             survival.OxygenChanged += (_, _) => changes++;
-            string maximum = survival.OxygenMaximum.ToString("F3", System.Globalization.CultureInfo.InvariantCulture);
-
-            Assert.That(Session().Execute("o2 STATUS", Context(rig, survival)), Is.EqualTo("O2 42.125 / " + maximum));
+            var session = Session();
+            var context = Context(rig, survival);
+            Assert.That(session.Execute("o2 STATUS", context), Is.EqualTo("O2 상태 표시 켜짐"));
+            var box = clock.transform.Find("DebugOxygenStatus");
+            Assert.That(box, Is.Not.Null);
+            Assert.That(box.Find("Readout").GetComponent<TMP_Text>().text,
+                Is.EqualTo("0.9dem/s(+0.9dem/s)=1.8dem/s\n가스노출 2배"));
+            Assert.That(session.Execute("O2 status", context), Is.EqualTo("O2 상태 표시 꺼짐"));
+            Assert.That(box.gameObject.activeSelf, Is.False);
             Assert.That(survival.OxygenRemaining, Is.EqualTo(42.125f));
             Assert.That(survival.OxygenRisk, Is.EqualTo(originalRisk));
             Assert.That(changes, Is.Zero);
+        }
+
+        [Test]
+        public void OxygenDebugRates_UseSameCargoAndGasFactorsAsConsumption()
+        {
+            var survival = CreateSurvival();
+            float depth = 20f;
+            survival.BindOxygenDepth(() => depth, () => true);
+            survival.SetOxygenCargoLoadRatio(1f);
+            Assert.That(survival.TryGetDebugOxygenRates(out var rates), Is.True);
+            Assert.That(rates.Cargo, Is.EqualTo(1.5f));
+            Assert.That(rates.Gas, Is.EqualTo(2f));
+            Assert.That(rates.FinalRate, Is.EqualTo(2.7d).Within(0.0001d));
+            var before = survival.OxygenRemaining;
+            typeof(PlayerSurvivalController).GetMethod("AdvanceOxygen", BindingFlags.Instance | BindingFlags.NonPublic)
+                .Invoke(survival, new object[] { 1f });
+            Assert.That(before - survival.OxygenRemaining, Is.EqualTo(rates.FinalRate).Within(0.0001d));
+
+            depth = 10f;
+            Assert.That(survival.TryGetDebugOxygenRates(out rates), Is.True);
+            Assert.That(rates.Recovering, Is.True);
+            Assert.That(rates.FinalRate, Is.EqualTo(0.5d));
         }
 
         [Test]
