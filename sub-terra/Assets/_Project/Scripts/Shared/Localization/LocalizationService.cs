@@ -233,6 +233,11 @@ namespace SubTerra.Shared.Localization
             English["dialogue.drone.structural.warning"] = "{safetyGuidance}";
             English["dialogue.low_power.warning"] = "Power: {currentEnergy}. Estimated return cost: {returnEnergyEstimate}. Recommendation: {action}.";
 
+            Add("guide.gold.obtain", "자원을 판매하거나 금이 박힌 블록 또는 황금 블록을 채굴하면 얻습니다.",
+                "Earn gold by selling resources, mining gold-bearing blocks, or mining pure gold blocks.");
+            Add("guide.fuel.obtain", "광산의 엔진스톤을 채굴하면 얻습니다. Digger-Bot이 '희귀 신호'로 알려 줍니다.",
+                "Mine Engine Stone. Digger-Bot announces it as a Rare Signal.");
+
             Add("minimap.title", "광산 관측", "Mine Survey");
             Add("minimap.hint.shrink", "[M] 축소", "[M] Shrink");
             Add("minimap.hint.close", "[M] 닫기", "[M] Close");
