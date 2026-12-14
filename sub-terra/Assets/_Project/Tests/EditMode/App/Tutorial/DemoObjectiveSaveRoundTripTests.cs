@@ -5,6 +5,7 @@ using SubTerra.App.Progression;
 using SubTerra.App.Save;
 using SubTerra.App.State;
 using SubTerra.App.Tutorial;
+using SubTerra.Shared.Localization;
 
 namespace SubTerra.App.Tests.Tutorial
 {
@@ -43,6 +44,22 @@ namespace SubTerra.App.Tests.Tutorial
             director.RestoreFromProgress(restored.GameState.Progress);
             Assert.That(director.CurrentObjectiveId, Is.EqualTo(DemoObjectiveIds.InstallOutpostCore));
             Assert.That(director.CompletedCount, Is.EqualTo(10));
+            LocalizationService.PreviewLanguage(GameLanguageCodes.Korean, () =>
+            {
+                var objective = director.ReadModel;
+                Assert.That(objective.ObjectiveId, Is.EqualTo("demo.quest.install_outpost_core"));
+                Assert.That(objective.Title, Is.EqualTo("전진기지 설치"));
+                Assert.That(objective.Description, Is.EqualTo("전진기지를 설치해 체크포인트를 활성화하세요."));
+                Assert.That(objective.NextActionHint, Is.EqualTo("건설 메뉴에서 전진기지 배치"));
+            });
+            LocalizationService.PreviewLanguage(GameLanguageCodes.English, () =>
+            {
+                var objective = director.ReadModel;
+                Assert.That(objective.ObjectiveId, Is.EqualTo("demo.quest.install_outpost_core"));
+                Assert.That(objective.Title, Is.EqualTo("Install an Outpost"));
+                Assert.That(objective.Description, Is.EqualTo("Install an outpost to activate a checkpoint."));
+                Assert.That(objective.NextActionHint, Is.EqualTo("Place an outpost from the build menu."));
+            });
         }
 
         [Test]

@@ -246,24 +246,6 @@ namespace SubTerra.Shared.Localization
             English["quest.demo_complete_title"] = "All Demo Objectives Complete";
             English["quest.demo_complete_body"] = "You made it back through the emergency escape portal.";
             // Korean objective text lives in DemoObjectiveCatalog and remains the fallback.
-            AddQuestEnglish("mine_block", "Remove a Block", "Press Enter or click to remove one block.", "Aim at a block, then press Enter or click.");
-            AddQuestEnglish("mine_copper", "Mine Copper", "Mine a copper block to collect copper.", "Find and mine a copper block.");
-            AddQuestEnglish("upgrade_drill_speed", "Upgrade Drill Speed", "Open the upgrade window and upgrade drill speed once.", "Buy a drill speed upgrade.");
-            AddQuestEnglish("travel_to_surface", "Travel to the Surface", "Enter the elevator and press the interact key (E) to return to the surface base.", "Press E while inside the elevator.");
-            AddQuestEnglish("return_to_mine", "Resume Mining", "Return to the mine, step out of the elevator, and keep mining.", "Move beyond the three dark blocks beneath the elevator.");
-            AddQuestEnglish("mine_iron", "Mine Iron", "Mine an iron block to collect iron.", "Find and mine an iron block.");
-            AddQuestEnglish("place_support_in_danger", "Install a Cushion Pad", "Place a cushion pad. Landing on it reduces fall damage to about 10%.", "Install one cushion pad.");
-            AddQuestEnglish("place_ladder", "Install a Ladder", "Select a ladder in the build menu and place it.", "Place a ladder in a vertical passage.");
-            AddQuestEnglish("place_light_at_depth", "Install a Deep-Mine Light", "Descend to at least 10 m and install a light.", "Place a light at a depth of 10 m or more.");
-            AddQuestEnglish("store_mineral", "Store Minerals", "Install a storage chest, then store at least one mineral.", "Place a storage chest and deposit a mineral.");
-            AddQuestEnglish("install_outpost_core", "Install an Outpost", "Install an outpost to activate a checkpoint.", "Place an outpost from the build menu.");
-            AddQuestEnglish("charge_near_outpost", "Recharge at an Outpost", "Place a charger near the outpost you just built, then recharge your power.", "Place a charger within 10 tiles of the outpost and recharge.");
-            AddQuestEnglish("heal_near_outpost", "Heal at an Outpost", "Install a clinic near an outpost and restore your health.", "Place a clinic within 10 tiles of the outpost and heal.");
-            AddQuestEnglish("unlock_deep_zone", "Unlock the Deep Zone", "Reach Drill Speed Lv. 2, Drone Scan Lv. 2 and Gas Resistance Lv. 1 to unlock the deep zone.", "Buy the required upgrades.");
-            AddQuestEnglish("mine_lithium", "Mine Lithium", "Mine a lithium block in the deep zone to collect lithium.", "Mine a deep-zone lithium deposit.");
-            AddQuestEnglish("purify_gas_with_outpost", "Purify Gas", "Build an outpost within five tiles of a lithium or gas block before mining it. Approach the released gas while inside the purification area.", "Build an outpost, mine a nearby lithium or gas block, then approach the gas inside the purification area.");
-            AddQuestEnglish("sell_at_settlement", "Sell Minerals at an Outpost", "Install a settlement terminal within 10 tiles of the outpost, then sell minerals.", "Place a settlement terminal and sell minerals.");
-            AddQuestEnglish("emergency_escape_return", "Return by Emergency Portal", "Use an emergency escape portal to return to an outpost or the elevator.", "Enter the portal and choose a destination.");
             // B-209 새 게임 전 광부 선택 화면.
             Add("economy.sell.title", "자원 판매", "Sell Resources");
             Add("economy.sell.owned", "보유 {0}", "Owned {0}");
@@ -382,14 +364,6 @@ namespace SubTerra.Shared.Localization
                 default:
                     return Get("settings.frame.auto", "자동(기본값)");
             }
-        }
-
-        private static void AddQuestEnglish(string id, string title, string description, string hint)
-        {
-            var key = "demo.quest." + id;
-            English[key + ".title"] = title;
-            English[key + ".description"] = description;
-            English[key + ".hint"] = hint;
         }
 
         private static void Add(string key, string ko, string en)

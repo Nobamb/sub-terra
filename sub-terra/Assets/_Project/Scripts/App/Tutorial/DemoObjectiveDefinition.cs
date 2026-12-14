@@ -6,25 +6,21 @@ namespace SubTerra.App.Tutorial
     public sealed class DemoObjectiveDefinition
     {
         public string Id { get; }
-        private readonly string title;
-        private readonly string description;
-        private readonly string nextActionHint;
-        public string Title => LocalizationService.Get(Id + ".title", title);
-        public string Description => LocalizationService.Get(Id + ".description", description);
-        public string NextActionHint => LocalizationService.Get(Id + ".hint", nextActionHint);
+        private readonly string guidanceTitle;
+        private readonly string guidanceBody;
+        public string Title => LocalizationService.Get(Id + ".title");
+        public string Description => LocalizationService.Get(Id + ".description");
+        public string NextActionHint => LocalizationService.Get(Id + ".hint");
         public DemoProgressSignal RequiredSignal { get; }
         public string NextObjectiveId { get; }
         public bool IsTerminal { get; }
         public bool ShowsDismissibleGuidance { get; }
-        public string GuidanceTitle { get; }
-        public string GuidanceBody { get; }
+        public string GuidanceTitle => string.IsNullOrEmpty(guidanceTitle) ? Title : guidanceTitle;
+        public string GuidanceBody => string.IsNullOrEmpty(guidanceBody) ? Description : guidanceBody;
         public QuestReward Reward { get; }
 
         public DemoObjectiveDefinition(
             string id,
-            string title,
-            string description,
-            string nextActionHint,
             DemoProgressSignal requiredSignal,
             string nextObjectiveId,
             bool isTerminal = false,
@@ -34,15 +30,12 @@ namespace SubTerra.App.Tutorial
             QuestReward reward = default)
         {
             Id = id ?? string.Empty;
-            this.title = title ?? string.Empty;
-            this.description = description ?? string.Empty;
-            this.nextActionHint = nextActionHint ?? string.Empty;
             RequiredSignal = requiredSignal;
             NextObjectiveId = nextObjectiveId ?? string.Empty;
             IsTerminal = isTerminal;
             ShowsDismissibleGuidance = showsDismissibleGuidance;
-            GuidanceTitle = string.IsNullOrEmpty(guidanceTitle) ? this.title : guidanceTitle;
-            GuidanceBody = string.IsNullOrEmpty(guidanceBody) ? this.description : guidanceBody;
+            this.guidanceTitle = guidanceTitle;
+            this.guidanceBody = guidanceBody;
             Reward = reward;
         }
     }
