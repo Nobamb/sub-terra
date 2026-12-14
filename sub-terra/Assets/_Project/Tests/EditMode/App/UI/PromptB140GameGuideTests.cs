@@ -580,9 +580,9 @@ namespace SubTerra.App.Tests.UI
 
         // ---------------------------------------------------------------- 시연
 
-        [TestCase(GameLanguageCodes.Korean, "엔진스톤", "희귀 신호")]
-        [TestCase(GameLanguageCodes.English, "Engine Stone", "Rare Signal")]
-        public void Demo_GoldAndEngineStoneUseMineSprites(string language, string stone, string signal)
+        [TestCase(GameLanguageCodes.Korean, "황금 블록", "엔진스톤", "희귀 신호")]
+        [TestCase(GameLanguageCodes.English, "pure gold blocks", "Engine Stone", "Rare Signal")]
+        public void Demo_GoldAndEngineStoneUseMineSprites(string language, string pureGold, string stone, string signal)
         {
             LocalizationService.PreviewLanguage(language, () =>
             {
@@ -590,7 +590,7 @@ namespace SubTerra.App.Tests.UI
                 CollectionAssert.IsSubsetOf(new[] { "tile.gold", "tile.pure-gold" }, gold.UsedSpriteKeys().ToArray());
                 Assert.That(gold.Layers.Any(layer => layer.Kind == DemoLayerKind.Text), Is.False);
                 var goldDetail = GuideDetailBuilder.Build(GameGuideCatalog.Get("res.gold"), new FakeData());
-                Assert.That(GuideDetailBuilder.ToPlainText(goldDetail), Does.Not.Contain("(금맥 칸)"));
+                Assert.That(GuideDetailBuilder.ToPlainText(goldDetail), Does.Contain(pureGold).And.Not.Contain("(금맥 칸)"));
 
                 Assert.That(GuideDemoLibrary.TryGet("res.fuel", out var fuel), Is.True);
                 Assert.That(fuel.UsedSpriteKeys(), Does.Contain("tile.sealed.glyph").And.Not.Contain("tile.hard"));

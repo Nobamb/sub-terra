@@ -570,16 +570,16 @@ namespace SubTerra.App.UI.MainMenu
 
         private void RefreshTexts()
         {
-            if (titleText != null) titleText.text = LocalizationService.Get("miner_select.title", "광부 선택");
+            if (titleText != null) titleText.text = LocalizationService.Get("miner_select.title");
             if (subtitleText != null)
-                subtitleText.text = LocalizationService.Get("miner_select.subtitle", "탐사를 시작할 광부를 선택하세요.");
-            if (hintText != null) hintText.text = LocalizationService.Get("miner_select.hint", "광부를 선택해 주세요");
-            if (startButton != null) startButton.Label.text = LocalizationService.Get("miner_select.start", "탐사 시작");
-            if (backButton != null) backButton.Label.text = "←  " + LocalizationService.Get("miner_select.back", "돌아가기");
+                subtitleText.text = LocalizationService.Get("miner_select.subtitle");
+            if (hintText != null) hintText.text = LocalizationService.Get("miner_select.hint");
+            if (startButton != null) startButton.Label.text = LocalizationService.Get("miner_select.start");
+            if (backButton != null) backButton.Label.text = "←  " + LocalizationService.Get("miner_select.back");
             if (cards != null)
             {
-                cards[0].SetLabel(LocalizationService.Get("miner_select.male", "남자"));
-                cards[1].SetLabel(LocalizationService.Get("miner_select.female", "여자"));
+                cards[0].SetLabel(LocalizationService.Get("miner_select.male"));
+                cards[1].SetLabel(LocalizationService.Get("miner_select.female"));
             }
         }
 
@@ -665,7 +665,7 @@ namespace SubTerra.App.UI.MainMenu
 
         private void BuildHeader(TMP_FontAsset font)
         {
-            var ops = NewText(content, "OpsLabel", font, LocalizationService.Get("miner_select.ops", "SUB-TERRA OPS"), 24f,
+            var ops = NewText(content, "OpsLabel", font, LocalizationService.Get("miner_select.ops"), 24f,
                 MinerSelectArt.Cyan, new Vector2(0f, 502f), new Vector2(400f, 36f));
             ops.characterSpacing = 8f;
             OpsLine(content, -238f, 502f);
@@ -680,7 +680,7 @@ namespace SubTerra.App.UI.MainMenu
             titleText.characterSpacing = 6f;
 
             var registration = NewText(content, "Registration", font,
-                LocalizationService.Get("miner_select.registration", "MINER REGISTRATION"), 24f, MinerSelectArt.Cyan,
+                LocalizationService.Get("miner_select.registration"), 24f, MinerSelectArt.Cyan,
                 new Vector2(0f, 396f), new Vector2(700f, 36f));
             registration.characterSpacing = 14f;
 

@@ -438,7 +438,7 @@ namespace SubTerra.App.UI.Guide
 
             var header = ResourceSellUi.Label(detailRows, "RelatedHeader", 0f, y + 4f, DetailInner, 24f, font, 17f, FontStyles.Bold,
                 ResourceSellUi.TextMuted, TextAlignmentOptions.MidlineLeft);
-            header.text = Text("관련 안내", "Related Guides");
+            header.text = LocalizationService.Get("guide.related");
             y += 34f;
             var x = 0f;
             var rowY = y;

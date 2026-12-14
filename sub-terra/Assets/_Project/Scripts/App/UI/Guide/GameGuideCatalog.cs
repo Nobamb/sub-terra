@@ -27,7 +27,7 @@ namespace SubTerra.App.UI.Guide
         private static List<GuideCardDef> cards;
         private static Dictionary<string, GuideCardDef> byId;
         private static List<GuideFirstStep> firstSteps;
-        private static GameLanguage catalogLanguage;
+        private static string catalogLanguage;
         private static string L(string korean, string english) => LocalizationService.Text(korean, english);
 
         public static IReadOnlyList<GuideCardDef> All
@@ -81,7 +81,7 @@ namespace SubTerra.App.UI.Guide
             {
                 case GuideTabKind.Controls: return L("기본 조작", "Controls");
                 case GuideTabKind.Mechanics: return L("핵심 메커니즘", "Mechanics");
-                default: return L("자원·시설", "Resources & Facilities");
+                default: return LocalizationService.Get("guide.tab.resources");
             }
         }
 
@@ -113,7 +113,7 @@ namespace SubTerra.App.UI.Guide
 
         private static void Ensure()
         {
-            var language = LocalizationService.Current;
+            var language = LocalizationService.CurrentCode;
             if (cards != null && catalogLanguage == language)
             {
                 return;
@@ -164,7 +164,7 @@ namespace SubTerra.App.UI.Guide
 
         private static string Minutes(double seconds)
         {
-            return Math.Round(seconds / 60d).ToString("0", CultureInfo.InvariantCulture) + L("분", " min");
+            return Math.Round(seconds / 60d).ToString("0", CultureInfo.InvariantCulture) + LocalizationService.Get("guide.minutes");
         }
 
         private static void Build()
@@ -182,8 +182,8 @@ namespace SubTerra.App.UI.Guide
             var resetHours = Hours(MineResetService.CycleDurationSeconds);
             var elevatorEnergy = SaveRuntimeController.MineElevatorEnergyCost;
             var elevatorEnergyText = elevatorEnergy > 0
-                ? L("전력 " + elevatorEnergy + "이 필요합니다.", $"Requires {elevatorEnergy} power.")
-                : L("귀환에는 전력이 들지 않습니다.", "Returning uses no power.");
+                ? string.Format(LocalizationService.Get("guide.elevator.energy"), elevatorEnergy)
+                : LocalizationService.Get("guide.elevator.free");
 
             var requirements = string.Join(" · ", DeepZoneUnlockRule.Mvp.UpgradeRequirements.Select(requirement => ItemDisplayNames.LocalizedUpgrade(requirement.UpgradeId) + " Lv." + requirement.RequiredLevel));
             var regen = ItemDisplayNames.LocalizedUpgrade(DataIds.Upgrades.HealthRegeneration);
@@ -354,86 +354,85 @@ namespace SubTerra.App.UI.Guide
                 .Link("ctrl.clock", "mech.base");
 
             // ---------------------------------------------------------------- 자원
-            Resource("res.copper", ItemDisplayNames.LocalizedMineral(DataIds.Minerals.Copper), L("채굴 · 보관 · 판매", "Mine, store or sell"), DataIds.Minerals.Copper)
+            Resource("res.copper", ItemDisplayNames.LocalizedMineral(DataIds.Minerals.Copper), LocalizationService.Get("guide.mineral.summary"), DataIds.Minerals.Copper)
                 .Link("mech.cargo", "fac.storage");
-            Resource("res.iron", ItemDisplayNames.LocalizedMineral(DataIds.Minerals.Iron), L("채굴 · 보관 · 판매", "Mine, store or sell"), DataIds.Minerals.Iron)
+            Resource("res.iron", ItemDisplayNames.LocalizedMineral(DataIds.Minerals.Iron), LocalizationService.Get("guide.mineral.summary"), DataIds.Minerals.Iron)
                 .Link("mech.cargo", "fac.storage");
-            Resource("res.lithium", ItemDisplayNames.LocalizedMineral(DataIds.Minerals.Lithium), L("채굴 · 보관 · 판매", "Mine, store or sell"), DataIds.Minerals.Lithium)
-                .Data(L("심층 해금", "Deep Zone Access"), L(requirements + " 조건을 모두 갖추면 해금됩니다.", $"Meet the requirements ({requirements}) to unlock the deep zone."))
+            Resource("res.lithium", ItemDisplayNames.LocalizedMineral(DataIds.Minerals.Lithium), LocalizationService.Get("guide.mineral.summary"), DataIds.Minerals.Lithium)
+                .Data(LocalizationService.Get("guide.label.deep_zone"), string.Format(LocalizationService.Get("guide.lithium.unlock"), requirements))
                 .Link("mech.cargo", "fac.storage");
-            Resource("res.fuel", ItemDisplayNames.LocalizedMineral(DataIds.RareItems.EngineFuel), L("희귀 · 지상에서 판매", "Rare item, sold at the surface"), DataIds.RareItems.EngineFuel)
+            Resource("res.fuel", ItemDisplayNames.LocalizedMineral(DataIds.RareItems.EngineFuel), LocalizationService.Get("guide.fuel.summary"), DataIds.RareItems.EngineFuel)
                 .Link("fac.storage", "fac.settlement");
-            Resource("res.gold", L("골드", "Gold"), L("판매·초기화·구출 비용", "Pays for sales-related costs, resets and rescue"), DataIds.Currency.Gold)
-                .Data(L("얻는 방법", "How to Obtain"), LocalizationService.Get("guide.gold.obtain"))
-                .Data(L("쓰이는 곳", "Uses"), L("새 광산 초기화 · 긴급 구출 · " + portal + " 이용 비용", "Pays for mine resets, emergency rescue and emergency portals."))
-                .Tip(L("골드는 화물 무게에 포함되지 않습니다.", "Gold does not count toward cargo weight."))
+            Resource("res.gold", LocalizationService.Get("guide.gold.title"), LocalizationService.Get("guide.gold.summary"), DataIds.Currency.Gold)
+                .Data(LocalizationService.Get("guide.label.obtain"), LocalizationService.Get("guide.gold.obtain"))
+                .Data(LocalizationService.Get("guide.label.gold_uses"), string.Format(LocalizationService.Get("guide.gold.uses"), portal))
+                .Tip(LocalizationService.Get("guide.gold.tip"))
                 .Link("mech.reset", "mech.power", "fac.settlement");
 
             // ---------------------------------------------------------------- 시설
-            Facility("fac.storage", storage, L("자원을 맡기거나 꺼내기", "Deposit or withdraw resources"), "E", DataIds.Buildings.StorageBasic)
-                .Step(L("열기", "Open"), L("가까이에서 E 키를 누르면 보관함 창이 열립니다.", "Press E near the chest to open it."))
-                .Step(L("보관·꺼내기", "Transfer"), L("자원과 수량을 고른 뒤 보관하거나 꺼냅니다.", "Choose a resource and an amount, then deposit or withdraw."))
-                .Data(L("연결 조건", "Power"), L("전력망 연결 없이 가까이에서 쓸 수 있습니다.", "Use nearby without a power connection."))
-                .Data(L("수량", "Quantity"), L("요청한 수량이 가진·보관한 수량보다 많으면 있는 만큼만 옮깁니다. 꺼낼 때 화물 무게 한도를 넘으면 꺼내지 못합니다.", "A request above the available quantity transfers only what is available. Cargo capacity limits withdrawals."))
-                .Tip(L("보관함의 자원은 탐사 실패·구출 비용에서 제외됩니다.", "Stored resources are safe from loss on expedition failure or rescue."))
-                .Data(L("미니맵 아이콘", "Minimap Icon"), L("주황색 정육면체 모양으로, 1×1칸 크기로 표시됩니다.", "Orange cube, one tile wide and tall."))
+            Facility("fac.storage", storage, LocalizationService.Get("guide.storage.summary"), "E", DataIds.Buildings.StorageBasic)
+                .Step(LocalizationService.Get("guide.label.open"), LocalizationService.Get("guide.storage.open"))
+                .Step(LocalizationService.Get("guide.label.transfer"), LocalizationService.Get("guide.storage.transfer"))
+                .Data(LocalizationService.Get("guide.label.connection"), LocalizationService.Get("guide.storage.power"))
+                .Data(LocalizationService.Get("guide.label.quantity"), LocalizationService.Get("guide.storage.quantity"))
+                .Tip(LocalizationService.Get("guide.storage.tip"))
+                .Data(LocalizationService.Get("guide.label.minimap"), LocalizationService.Get("guide.storage.minimap"))
                 .Link("mech.cargo", "ctrl.interact");
 
-            Facility("fac.charger", charger, L("탐사 전력 충전", "Recharge your power"), "E", DataIds.Buildings.ChargerBasic)
-                .Data(L("효과", "Effect"), L("전력을 가득 채웁니다.", "Refills your power."))
-                .Data(L("연결 조건", "Power"), L("엘리베이터나 " + core + "의 전력 공급 범위 안에서만 쓸 수 있습니다.", "Use within range of an elevator or outpost power supply."))
-                .Data(L("재사용", "Cooldown"), L("한 번 쓰면 " + cooldown + " 동안 다시 쓸 수 없습니다.", $"Wait {cooldown} between uses."))
-                .Data(L("미니맵 아이콘", "Minimap Icon"), L("노란색 번개 모양입니다. 전력을 받지 못하면 흐리게 표시됩니다.", "Yellow lightning bolt. Dim when unpowered."))
+            Facility("fac.charger", charger, LocalizationService.Get("guide.charger.summary"), "E", DataIds.Buildings.ChargerBasic)
+                .Data(LocalizationService.Get("guide.label.effect"), LocalizationService.Get("guide.charger.effect"))
+                .Data(LocalizationService.Get("guide.label.connection"), string.Format(LocalizationService.Get("guide.powered.range"), core))
+                .Data(LocalizationService.Get("guide.label.cooldown"), string.Format(LocalizationService.Get("guide.powered.cooldown"), cooldown))
+                .Data(LocalizationService.Get("guide.label.minimap"), LocalizationService.Get("guide.charger.minimap"))
                 .Link("ctrl.interact", "mech.grid", "mech.power");
 
-            Facility("fac.clinic", clinic, L("체력 회복", "Restore health"), "E", DataIds.Buildings.ClinicBasic)
-                .Data(L("효과", "Effect"), L("체력을 최대치까지 회복합니다.", "Restores you to full health."))
-                .Data(L("연결 조건", "Power"), L("엘리베이터나 " + core + "의 전력 공급 범위 안에서만 쓸 수 있습니다.", "Use within range of an elevator or outpost power supply."))
-                .Data(L("재사용", "Cooldown"), L("한 번 쓰면 " + cooldown + " 동안 다시 쓸 수 없습니다.", $"Wait {cooldown} between uses."))
-                .Data(L("미니맵 아이콘", "Minimap Icon"), L("초록색 십자 모양입니다. 전력을 받지 못하면 흐리게 표시됩니다.", "Green cross. Dim when unpowered."))
+            Facility("fac.clinic", clinic, LocalizationService.Get("guide.clinic.summary"), "E", DataIds.Buildings.ClinicBasic)
+                .Data(LocalizationService.Get("guide.label.effect"), LocalizationService.Get("guide.clinic.effect"))
+                .Data(LocalizationService.Get("guide.label.connection"), string.Format(LocalizationService.Get("guide.powered.range"), core))
+                .Data(LocalizationService.Get("guide.label.cooldown"), string.Format(LocalizationService.Get("guide.powered.cooldown"), cooldown))
+                .Data(LocalizationService.Get("guide.label.minimap"), LocalizationService.Get("guide.clinic.minimap"))
                 .Link("ctrl.interact", "mech.grid", "mech.health");
 
-            Facility("fac.settlement", settlement, L("보유 자원 판매", "Sell carried resources"), "E", DataIds.Buildings.SettlementBasic)
-                .Data(L("효과", "Effect"), L("가진 광물을 골드로 정산합니다. 정산할 자원을 고르는 판매 창이 열립니다.", "Opens a window to choose minerals to sell for gold."))
-                .Data(L("연결 조건", "Power"), L("엘리베이터나 " + core + "의 전력 공급 범위 안에서만 쓸 수 있습니다.", "Use within range of an elevator or outpost power supply."))
-                .Data(L("제외", "Exceptions"), L(ItemDisplayNames.LocalizedMineral(DataIds.RareItems.EngineFuel) + " 같은 희귀 품목은 정산할 수 없고 지상 기지에서 판매합니다.", "Sell rare items such as engine fuel at the surface base."))
-                .Data(L("미니맵 아이콘", "Minimap Icon"), L("보라색 코인 모양으로, 가로 1칸 × 세로 2칸 크기로 표시됩니다. 전력을 받지 못하면 흐리게 표시됩니다.", "Purple coin, one tile wide and two tall. Dim when unpowered."))
+            Facility("fac.settlement", settlement, LocalizationService.Get("guide.settlement.summary"), "E", DataIds.Buildings.SettlementBasic)
+                .Data(LocalizationService.Get("guide.label.effect"), LocalizationService.Get("guide.settlement.effect"))
+                .Data(LocalizationService.Get("guide.label.connection"), string.Format(LocalizationService.Get("guide.powered.range"), core))
+                .Data(LocalizationService.Get("guide.label.exceptions"), string.Format(LocalizationService.Get("guide.settlement.exceptions"), ItemDisplayNames.LocalizedMineral(DataIds.RareItems.EngineFuel)))
+                .Data(LocalizationService.Get("guide.label.minimap"), LocalizationService.Get("guide.settlement.minimap"))
                 .Link("ctrl.interact", "res.fuel", "mech.grid");
 
-            Facility("fac.core", core, L("기지 핵심 시설", "Main outpost facility"), "E", DataIds.Buildings.OutpostCoreBasic)
-                .Data(L("효과", "Effect"), L("주변 시설에 전력을 공급하고 유독 가스 정화 안전지대를 만들며 탐사 체크포인트가 됩니다.", "Powers nearby facilities, creates a gas purification zone and serves as a checkpoint."))
-                .Data(L("사용", "Use"), L("가까이에서 E 키로 CCTV 창을 열어 연결된 시설을 확인합니다.", "Press E nearby to view connected facilities on CCTV."))
-                .Data(L("미니맵 아이콘", "Minimap Icon"), L("청록색 육각형 모양입니다.", "Teal hexagon."))
+            Facility("fac.core", core, LocalizationService.Get("guide.core.summary"), "E", DataIds.Buildings.OutpostCoreBasic)
+                .Data(LocalizationService.Get("guide.label.effect"), LocalizationService.Get("guide.core.effect"))
+                .Data(LocalizationService.Get("guide.label.use"), LocalizationService.Get("guide.core.use"))
+                .Data(LocalizationService.Get("guide.label.minimap"), LocalizationService.Get("guide.core.minimap"))
                 .Link("mech.core", "mech.grid", "mech.gas");
 
-            Facility("fac.ladder", ladder, L("다른 높이로 이동", "Climb between levels"), "W S", DataIds.Buildings.LadderBasic)
-                .Data(L("사용", "Use"), L("닿은 상태에서 위·아래 이동 키로 오르내립니다. E 키는 쓰지 않습니다.", "Press the up or down movement key while touching the ladder. E is unnecessary."))
-                .Tip(L("사다리를 오를 때는 화물 무게에 따른 산소 소모 증가에 상한이 있습니다.", "Climbing caps the increase in oxygen consumption caused by cargo weight."))
+            Facility("fac.ladder", ladder, LocalizationService.Get("guide.ladder.summary"), "W S", DataIds.Buildings.LadderBasic)
+                .Data(LocalizationService.Get("guide.label.use"), LocalizationService.Get("guide.ladder.use"))
+                .Tip(LocalizationService.Get("guide.ladder.tip"))
                 .Link("ctrl.ladder", "ctrl.build", "mech.oxygen");
 
-            Facility("fac.support", support, L("높이를 바꾸는 착지 발판", "Adjustable landing platform"), string.Empty, DataIds.Buildings.SupportBasic)
-                .Data(L("효과", "Effect"), L(support + " 위에 착지하게 될 경우, 피해가 10%까지 줄어들게 됩니다.", "Landing on a cushion pad reduces damage to 10% of normal."))
-                .Data(L("높이 조절", "Adjust Height"), L(support + " 위에 서서 위/아래 방향키를 누르면 한 단계씩 높이거나 낮춥니다. 처음에는 가장 낮아 짐을 가득 싣고도 뛰어올라 탈 수 있습니다.", "Stand on the pad and press Up or Down to adjust it one step at a time. It starts at the lowest height so you can jump onto it with a full load."))
+            Facility("fac.support", support, LocalizationService.Get("guide.support.summary"), string.Empty, DataIds.Buildings.SupportBasic)
+                .Data(LocalizationService.Get("guide.label.effect"), string.Format(LocalizationService.Get("guide.support.effect"), support))
+                .Data(LocalizationService.Get("guide.label.height"), string.Format(LocalizationService.Get("guide.support.height"), support))
                 .Link("mech.landing", "ctrl.build");
 
-            Facility("fac.light", light, L("지하 구역을 밝힘", "Light an underground area"), string.Empty, DataIds.Buildings.LightBasic)
-                .Data(L("효과", "Effect"), L("전력이 연결된 구역을 밝힙니다.", "Lights the area when powered."))
-                .Data(L("미니맵 아이콘", "Minimap Icon"), L("노란색 전구 모양으로, 세로로 긴 1×2칸 크기로 표시됩니다. 전력을 받지 못하면 흐리게 표시됩니다.", "Yellow bulb, one tile wide and two tall. Dim when unpowered."))
+            Facility("fac.light", light, LocalizationService.Get("guide.light.summary"), string.Empty, DataIds.Buildings.LightBasic)
+                .Data(LocalizationService.Get("guide.label.effect"), LocalizationService.Get("guide.light.effect"))
+                .Data(LocalizationService.Get("guide.label.minimap"), LocalizationService.Get("guide.light.minimap"))
                 .Link("ctrl.build", "mech.grid");
 
-            Facility("fac.portal", portal, L("긴급 이동 시설", "Emergency transport"), "E", DataIds.Buildings.EmergencyEscapePortal)
-                .Step(L("열기", "Open"), L("전력망에 등록된 포탈 가까이에서 E 키를 누릅니다.", "Press E near a powered portal."))
-                .Step(L("목적지 선택", "Choose a Destination"), L("엘리베이터 또는 설치한 " + core + " 중에서 고릅니다.", "Select the elevator or a built outpost."))
-                .Step(L("비용 확인 후 이동", "Confirm and Travel"), L("비용을 확인하고 실행하면 선택한 곳으로 이동합니다.", "Check the cost and confirm to travel to the selected destination."))
-                .Data(L("비용", "Cost"), L("골드 " + EmergencyEscapeService.GoldCost + "G와 최대 전력의 "
-                    + Math.Round(EmergencyEscapeService.MaximumEnergyCostRatio * 100d).ToString("0", CultureInfo.InvariantCulture) + "%", $"{EmergencyEscapeService.GoldCost}G and {Math.Round(EmergencyEscapeService.MaximumEnergyCostRatio * 100d):0}% of maximum power."))
-                .Data(L("미니맵 아이콘", "Minimap Icon"), L("분홍색 웜홀 모양으로, 안쪽 소용돌이가 천천히 돕니다. 2×2칸 크기로 표시됩니다.", "Pink wormhole with a slow swirl, two tiles wide and tall."))
+            Facility("fac.portal", portal, LocalizationService.Get("guide.portal.summary"), "E", DataIds.Buildings.EmergencyEscapePortal)
+                .Step(LocalizationService.Get("guide.label.open"), LocalizationService.Get("guide.portal.open"))
+                .Step(LocalizationService.Get("guide.label.destination"), string.Format(LocalizationService.Get("guide.portal.destination"), core))
+                .Step(LocalizationService.Get("guide.label.travel"), LocalizationService.Get("guide.portal.travel"))
+                .Data(LocalizationService.Get("guide.label.cost"), string.Format(LocalizationService.Get("guide.portal.cost"), EmergencyEscapeService.GoldCost, Math.Round(EmergencyEscapeService.MaximumEnergyCostRatio * 100d).ToString("0", CultureInfo.InvariantCulture)))
+                .Data(LocalizationService.Get("guide.label.minimap"), LocalizationService.Get("guide.portal.minimap"))
                 .Link("ctrl.interact", "mech.core");
 
-            Add(new GuideCardDef("fac.elevator", GuideTabKind.Resources, GuideCardKind.Facility, L("엘리베이터", "Elevator"), L("지상 기지로 귀환", "Return to the surface base"), "E", "fac.elevator"))
-                .Data(L("사용", "Use"), L("광산의 엘리베이터 안에서 E 키를 누르면 지상 기지로 귀환합니다. " + elevatorEnergyText, $"Press E while inside the mine elevator to return to the surface base. {elevatorEnergyText}"))
-                .Data(L("전력 공급", "Power Supply"), L("엘리베이터 주변에는 전력이 공급됩니다. " + charger + "·" + clinic + "·" + settlement + "를 가까이 두면 쓸 수 있습니다.", "The area around the elevator powers chargers, clinics and settlement terminals."))
-                .Data(L("미니맵 아이콘", "Minimap Icon"), L("하늘색 위·아래 화살표 모양입니다. 승강로를 따라 화살표가 세로로 늘어서 표시됩니다.", "Light blue up and down arrows stacked along the shaft."))
+            Add(new GuideCardDef("fac.elevator", GuideTabKind.Resources, GuideCardKind.Facility, LocalizationService.Get("guide.elevator.title"), LocalizationService.Get("guide.elevator.summary"), "E", "fac.elevator"))
+                .Data(LocalizationService.Get("guide.label.use"), string.Format(LocalizationService.Get("guide.elevator.use"), elevatorEnergyText))
+                .Data(LocalizationService.Get("guide.label.supply"), string.Format(LocalizationService.Get("guide.elevator.supply"), charger, clinic, settlement))
+                .Data(LocalizationService.Get("guide.label.minimap"), LocalizationService.Get("guide.elevator.minimap"))
                 .Link("ctrl.elevator", "mech.grid");
 
             // ---------------------------------------------------------------- 첫 탐사 안내

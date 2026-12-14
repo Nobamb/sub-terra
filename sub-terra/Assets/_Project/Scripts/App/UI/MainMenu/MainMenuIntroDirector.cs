@@ -32,8 +32,6 @@ namespace SubTerra.App.UI.MainMenu
 
         [Header("Content")]
         [SerializeField] private TMP_Text headerText;
-        [SerializeField] private string headerConnecting = "SUB-TERRA OPS // 신호 연결 중...";
-        [SerializeField] private string headerConnected = "SUB-TERRA OPS // 신호 연결됨";
         [SerializeField] private CanvasGroup logoGroup;
         [SerializeField] private RectTransform logoGlitchTarget;
         [SerializeField] private float logoGlitchOffset = 9f;
@@ -304,8 +302,7 @@ namespace SubTerra.App.UI.MainMenu
                 if (secondaryGroups[i] != null) secondaryGroups[i].alpha = Boot.SecondaryAlpha(i);
         }
 
-        private string ConnectingLabel => LocalizationService.Text(headerConnecting ?? string.Empty,
-            "SUB-TERRA OPS // CONNECTING...");
+        private string ConnectingLabel => LocalizationService.Get("main_menu.boot_connecting");
 
         private void RefreshBootLabels() => ApplyBootLabels(Boot.Sample());
 
@@ -314,7 +311,7 @@ namespace SubTerra.App.UI.MainMenu
             if (headerText != null)
             {
                 headerText.text = frame.HeaderConnected
-                    ? LocalizationService.Text(headerConnected ?? string.Empty, "SUB-TERRA OPS // SIGNAL CONNECTED")
+                    ? LocalizationService.Get("main_menu.boot_connected")
                     : ConnectingLabel;
                 headerText.maxVisibleCharacters = frame.HeaderConnected
                     ? 99999 : Mathf.CeilToInt(headerText.text.Length * frame.HeaderTyping);
@@ -322,7 +319,7 @@ namespace SubTerra.App.UI.MainMenu
 
             if (subtitleText != null)
             {
-                subtitleText.text = LocalizationService.Text("봉인 너머에서 신호가 온다.", "A signal comes from beyond the seal.");
+                subtitleText.text = LocalizationService.Get("main_menu.boot_subtitle");
                 subtitleText.maxVisibleCharacters = frame.IsComplete
                     ? 99999 : Mathf.CeilToInt(subtitleText.text.Length * frame.SubtitleTyping);
             }

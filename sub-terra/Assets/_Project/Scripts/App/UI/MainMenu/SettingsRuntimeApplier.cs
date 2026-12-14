@@ -45,6 +45,7 @@ namespace SubTerra.App.UI.MainMenu
         {
             ApplyPersistedControlScheme();
             var values = LoadOrDefaults();
+            LocalizationService.SetLanguageCode(values.LanguageCode);
             RestoreAppliedVolume(values);
             AccessibilityPreferences.ShowDroneSpeechBubbles = values.ShowDroneSpeechBubbles;
         }
@@ -110,7 +111,8 @@ namespace SubTerra.App.UI.MainMenu
 
             if (PlayerPrefs.HasKey(PrefLanguage))
             {
-                values.LanguageCode = PlayerPrefs.GetString(PrefLanguage, GameLanguageCodes.Korean);
+                values.LanguageCode = LocalizationService.NormalizeLanguageCode(
+                    PlayerPrefs.GetString(PrefLanguage, GameLanguageCodes.Korean));
             }
 
             if (PlayerPrefs.HasKey(PrefFrameRate))
@@ -138,11 +140,7 @@ namespace SubTerra.App.UI.MainMenu
             PlayerPrefs.SetInt(PrefResAuto, values.ResolutionAutomatic ? 1 : 0);
             PlayerPrefs.SetInt(PrefResWidth, values.ResolutionWidth);
             PlayerPrefs.SetInt(PrefResHeight, values.ResolutionHeight);
-            PlayerPrefs.SetString(
-                PrefLanguage,
-                string.IsNullOrEmpty(values.LanguageCode)
-                    ? GameLanguageCodes.Korean
-                    : values.LanguageCode);
+            PlayerPrefs.SetString(PrefLanguage, LocalizationService.NormalizeLanguageCode(values.LanguageCode));
             PlayerPrefs.SetInt(PrefFrameRate, FrameRatePresets.ToSavedValue(values.FrameRate));
             SaveControlScheme(values.Controls);
         }
@@ -254,10 +252,7 @@ namespace SubTerra.App.UI.MainMenu
             AccessibilityPreferences.ReduceMotion = values.ReduceMotion;
             AccessibilityPreferences.ShowDroneSpeechBubbles = values.ShowDroneSpeechBubbles;
             SaveControlScheme(values.Controls);
-            LocalizationService.SetLanguageCode(
-                string.IsNullOrEmpty(values.LanguageCode)
-                    ? GameLanguageCodes.Korean
-                    : values.LanguageCode);
+            LocalizationService.SetLanguageCode(values.LanguageCode);
 
             ApplyFrameRate(values.FrameRate);
 

@@ -233,9 +233,9 @@ namespace SubTerra.App.UI.Guide
 
         private static string FilterChipLabel(GuideFilter filter) => filter switch
         {
-            GuideFilter.Resources => Text("자원", "Resources"),
-            GuideFilter.Facilities => Text("시설", "Facilities"),
-            _ => Text("전체", "All"),
+            GuideFilter.Resources => LocalizationService.Get("guide.filter.resources"),
+            GuideFilter.Facilities => LocalizationService.Get("guide.filter.facilities"),
+            _ => LocalizationService.Get("guide.filter.all"),
         };
 
         private void RefreshFilterChipLayout()

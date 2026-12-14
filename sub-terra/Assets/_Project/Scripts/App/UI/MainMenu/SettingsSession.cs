@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using System.Linq;
 using SubTerra.Shared;
 using SubTerra.Shared.Localization;
 using TMPro;
@@ -383,7 +385,7 @@ namespace SubTerra.App.UI.MainMenu
     }
 
     /// <summary>
-    /// B-219: 언어 드롭다운 옵션(0 한국어, 1 English) 문구.
+    /// 설정 창에서 동일한 언어 코드 순서와 파일에 정의된 언어 이름을 사용한다.
     /// 다른 문구와 달리 화면 언어를 따르지 않고 각 언어의 자기 이름으로 고정한다.
     /// </summary>
     public static class LanguageOptionLabels
@@ -391,9 +393,37 @@ namespace SubTerra.App.UI.MainMenu
         public const string Korean = "한국어";
         public const string English = "English";
 
-        public static System.Collections.Generic.List<string> Build()
+        private static string[] Codes() => LocalizationService.FileLanguageCodes
+            .Concat(new[] { GameLanguageCodes.Korean, GameLanguageCodes.English })
+            .Distinct(StringComparer.Ordinal)
+            .OrderBy(code => code == GameLanguageCodes.Korean ? 0 : code == GameLanguageCodes.English ? 1 : 2)
+            .ThenBy(code => code, StringComparer.Ordinal)
+            .ToArray();
+
+        public static List<string> Build() => Codes().Select(DisplayName).ToList();
+
+        public static string DisplayName(string code)
         {
-            return new System.Collections.Generic.List<string> { Korean, English };
+            var name = LocalizationService.GetLanguageName(code);
+            if (name != code) return name;
+            return code == GameLanguageCodes.Korean ? Korean : English;
+        }
+
+        public static int ToIndex(string code)
+        {
+            return Math.Max(0, Array.IndexOf(Codes(), LocalizationService.NormalizeLanguageCode(code)));
+        }
+
+        public static string FromIndex(int index)
+        {
+            var codes = Codes();
+            return index >= 0 && index < codes.Length ? codes[index] : GameLanguageCodes.Korean;
+        }
+
+        public static string NextCode(string code)
+        {
+            var codes = Codes();
+            return codes[(Array.IndexOf(codes, code) + 1) % codes.Length];
         }
 
         public static void Apply(TMP_Dropdown dropdown)

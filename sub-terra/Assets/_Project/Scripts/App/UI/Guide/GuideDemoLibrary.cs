@@ -750,7 +750,7 @@ namespace SubTerra.App.UI.Guide
             Floor(c);
             Spr(c, "fac.support", 52f, 30f, GroundTop + 26f);
             Player(c, 30f).PosY(S(0f, PlayerY + 76f, 0.7f, PlayerY + 76f, 1.25f, PlayerY + 52f, 3f, PlayerY + 52f));
-            Txt(c, LocalizationService.Text("화물 추가 피해 방지", "Prevents Extra Cargo Damage"), 10f, -78f, 24f, 128f, Teal, true);
+            Txt(c, LocalizationService.Get("guide.support.demo"), 10f, -78f, 24f, 128f, Teal, true);
             return c;
         }
 
