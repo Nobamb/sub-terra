@@ -232,9 +232,6 @@ namespace SubTerra.Shared.Localization
             Add("quest.reward_header", "클리어 보상", "Completion Rewards");
             Add("quest.reward", "보상", "Reward");
             Add("quest.reward_none", "없음", "None");
-            Add("quest.reward_copper", "구리", "Copper");
-            Add("quest.reward_iron", "철", "Iron");
-            Add("quest.reward_lithium", "리튬", "Lithium");
             Add("quest.reward_gold", "골드", "Gold");
             English["quest.briefing_title"] = "Survivor Briefing";
             English["quest.briefing_body"] = "No resources remain on the surface.\n"
@@ -333,7 +330,6 @@ namespace SubTerra.Shared.Localization
             Add("rescue.resource.mineral.copper", "구리", "Copper");
             Add("rescue.resource.mineral.iron", "철", "Iron");
             Add("rescue.resource.mineral.lithium", "리튬", "Lithium");
-            Add("rescue.resource.item.rare.engine_fuel", "엔진 연료", "Engine Fuel");
             Add("rescue.cost.free", "보유 골드와 미정산 화물이 없어 무료로 구출됩니다.",
                 "Rescue is free because you have no gold or unsold cargo.");
             Add("rescue.cost.missing", "비용 정보를 불러올 수 없습니다.", "Couldn’t load the rescue cost.");

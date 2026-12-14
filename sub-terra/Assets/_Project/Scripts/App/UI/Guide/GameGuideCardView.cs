@@ -283,7 +283,7 @@ namespace SubTerra.App.UI.Guide
                 name.overflowMode = TextOverflowModes.Ellipsis;
             }
 
-            var tagText = def.Kind == GuideCardKind.Resource ? Text("자원", "Resource") : Text("시설", "Facility");
+            var tagText = def.Kind == GuideCardKind.Resource ? LocalizationService.Get("guide.badge.resource") : LocalizationService.Get("guide.badge.facility");
             // 기준 크기(영어 74x22, 한국어 52x24)에서 가로/세로 10% 확대, 세로 중심은 유지
             var baseTagHeight = english ? 22f : 24f;
             var tagWidth = (english ? 74f : 52f) * 1.1f;

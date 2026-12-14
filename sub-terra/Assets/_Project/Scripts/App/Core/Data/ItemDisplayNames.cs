@@ -18,25 +18,24 @@ namespace SubTerra.App.Core.Data
                 DataIds.Minerals.Copper => LocalizationService.Get("quest.reward_copper"),
                 DataIds.Minerals.Iron => LocalizationService.Get("quest.reward_iron"),
                 DataIds.Minerals.Lithium => LocalizationService.Get("quest.reward_lithium"),
-                DataIds.RareItems.EngineFuel => LocalizationService.Text("엔진 연료", "Engine Fuel"),
+                DataIds.RareItems.EngineFuel => LocalizationService.Get("rescue.resource.item.rare.engine_fuel"),
                 _ => Mineral(itemId)
             };
         }
 
         public static string LocalizedBuilding(string buildingId)
         {
-            if (LocalizationService.Current != GameLanguage.English) return Building(buildingId);
             return buildingId switch
             {
-                DataIds.Buildings.SupportBasic => "Cushion Pad",
-                DataIds.Buildings.LadderBasic => "Ladder",
-                DataIds.Buildings.LightBasic => "Light",
-                DataIds.Buildings.ChargerBasic => "Charger",
-                DataIds.Buildings.ClinicBasic => "Clinic",
-                DataIds.Buildings.StorageBasic => "Storage Chest",
-                DataIds.Buildings.SettlementBasic => "Settlement Terminal",
-                DataIds.Buildings.OutpostCoreBasic => "Outpost",
-                DataIds.Buildings.EmergencyEscapePortal => "Emergency Escape Portal",
+                DataIds.Buildings.SupportBasic => LocalizationService.Get("building.support.basic.name"),
+                DataIds.Buildings.LadderBasic => LocalizationService.Get("building.ladder.basic.name"),
+                DataIds.Buildings.LightBasic => LocalizationService.Get("building.light.basic.name"),
+                DataIds.Buildings.ChargerBasic => LocalizationService.Get("building.charger.basic.name"),
+                DataIds.Buildings.ClinicBasic => LocalizationService.Get("building.clinic.basic.name"),
+                DataIds.Buildings.StorageBasic => LocalizationService.Get("building.storage.basic.name"),
+                DataIds.Buildings.SettlementBasic => LocalizationService.Get("building.settlement.basic.name"),
+                DataIds.Buildings.OutpostCoreBasic => LocalizationService.Get("building.outpost_core.basic.name"),
+                DataIds.Buildings.EmergencyEscapePortal => LocalizationService.Get("building.escape_portal.emergency.name"),
                 _ => Building(buildingId)
             };
         }
