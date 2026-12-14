@@ -1061,6 +1061,11 @@ namespace SubTerra.App.UI.MainMenu
             }
         }
 
+        private static readonly string[] SectionTitleKeys =
+        {
+            "settings.section.audio", "settings.section.display", "settings.section.system", "settings.section.controls"
+        };
+
         public static string FormatVolume(GameObject root, float volume)
         {
             var skin = root != null ? root.GetComponent<SettingsMenuSkin>() : null;
@@ -1070,12 +1075,8 @@ namespace SubTerra.App.UI.MainMenu
                 skin.volumeCaption.text = LocalizationService.Get("settings.master_volume", "마스터 음량");
             if (skin.audioRows != null) skin.audioRows.RefreshCaptions();
             if (skin.displayRows != null) skin.displayRows.RefreshLabel();
-            bool english = LocalizationService.Current == GameLanguage.English;
-            string[] titles = english
-                ? new[] { "Audio", "Display", "System", "Controls" }
-                : new[] { "오디오", "디스플레이", "시스템", "조작" };
-            for (int i = 0; i < skin.sectionTitles.Length && i < titles.Length; i++)
-                if (skin.sectionTitles[i] != null) skin.sectionTitles[i].text = titles[i];
+            for (int i = 0; i < skin.sectionTitles.Length && i < SectionTitleKeys.Length; i++)
+                if (skin.sectionTitles[i] != null) skin.sectionTitles[i].text = LocalizationService.Get(SectionTitleKeys[i]);
             return Mathf.RoundToInt(Mathf.Clamp01(volume) * 100f) + "%";
         }
     }

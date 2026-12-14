@@ -30,6 +30,29 @@ namespace SubTerra.Shared.Tests
         }
 
         [Test]
+        public void MenuLanguageFiles_ResolveKeysDuringPreviewAndRestoreAppliedLanguage()
+        {
+            var applied = LocalizationService.CurrentCode;
+            try
+            {
+                LocalizationService.SetLanguageCode(GameLanguageCodes.Korean);
+                Assert.That(LocalizationService.FileLanguageCodes, Does.Contain("ko").And.Contain("en"));
+                Assert.That(LocalizationService.Get("main_menu.start_expedition"), Is.EqualTo("새 탐사 시작"));
+                LocalizationService.PreviewLanguage(GameLanguageCodes.English, () =>
+                {
+                    Assert.That(LocalizationService.Get("main_menu.start_expedition"), Is.EqualTo("Start Expedition"));
+                    Assert.That(LocalizationService.Get("settings.section.audio"), Is.EqualTo("Audio"));
+                });
+                Assert.That(LocalizationService.CurrentCode, Is.EqualTo(GameLanguageCodes.Korean));
+                Assert.That(LocalizationService.Get("main_menu.start_expedition"), Is.EqualTo("새 탐사 시작"));
+            }
+            finally
+            {
+                LocalizationService.SetLanguageCode(applied);
+            }
+        }
+
+        [Test]
         public void SetLanguage_FailingSubscriberDoesNotBlockOthersOrTheSwitch()
         {
             LocalizationService.SetLanguage(GameLanguage.Korean);

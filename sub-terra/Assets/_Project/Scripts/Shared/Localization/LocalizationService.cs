@@ -9,35 +9,47 @@ namespace SubTerra.Shared.Localization
     /// </summary>
     public static class LocalizationService
     {
-        private static GameLanguage current = GameLanguage.Korean;
-        private static GameLanguage? previewLanguage;
+        private static string currentCode = GameLanguageCodes.Korean;
+        private static string previewCode;
+        private static Func<IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>>> loadFiles;
+        private static IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> languageFiles;
         private static readonly Dictionary<string, string> Korean = new Dictionary<string, string>(StringComparer.Ordinal);
         private static readonly Dictionary<string, string> English = new Dictionary<string, string>(StringComparer.Ordinal);
         private static bool tablesReady;
 
-        public static GameLanguage Current
+        public static string CurrentCode => previewCode ?? currentCode;
+
+        public static GameLanguage Current => CurrentCode == GameLanguageCodes.Korean
+            ? GameLanguage.Korean : GameLanguage.English;
+
+        public static void SetLanguageFileLoader(Func<IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>>> loader)
         {
-            get
-            {
-                EnsureTables();
-                return previewLanguage ?? current;
-            }
+            loadFiles = loader;
+            languageFiles = null;
         }
+
+        public static IEnumerable<string> FileLanguageCodes
+            => GetLanguageFiles()?.Keys ?? Array.Empty<string>();
+
+        private static IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> GetLanguageFiles()
+            => languageFiles ??= loadFiles?.Invoke();
 
         public static event Action LanguageChanged;
 
         /// <summary>언어 변경 구독자가 던진 예외를 알린다. Shared는 UnityEngine을 못 쓰므로 App이 로그로 연결한다.</summary>
         public static Action<Exception> SubscriberFailed;
 
-        public static void SetLanguage(GameLanguage language)
+        public static void SetLanguage(GameLanguage language) => SetLanguageCode(GameLanguageCodes.ToCode(language));
+
+        public static void SetLanguageCode(string code)
         {
-            EnsureTables();
-            if (current == language)
+            var normalized = NormalizeLanguageCode(code);
+            if (currentCode == normalized)
             {
                 return;
             }
 
-            current = language;
+            currentCode = normalized;
             RaiseLanguageChanged();
         }
 
@@ -72,28 +84,44 @@ namespace SubTerra.Shared.Localization
             }
         }
 
-        public static void SetLanguageCode(string code)
+        public static string NormalizeLanguageCode(string code)
         {
-            SetLanguage(GameLanguageCodes.FromCode(code));
+            var normalized = code?.Trim().ToLowerInvariant();
+            var files = GetLanguageFiles();
+            if (!string.IsNullOrEmpty(normalized) && files != null && files.ContainsKey(normalized))
+                return normalized;
+            return GameLanguageCodes.ToCode(GameLanguageCodes.FromCode(code));
         }
 
         /// <summary>Render the settings draft without notifying listeners of an applied language change.</summary>
         public static void PreviewLanguage(string code, Action render)
         {
-            var previous = previewLanguage;
-            previewLanguage = GameLanguageCodes.FromCode(code);
+            var previous = previewCode;
+            previewCode = NormalizeLanguageCode(code);
             try { render(); }
-            finally { previewLanguage = previous; }
+            finally { previewCode = previous; }
         }
 
         public static string Get(string key, string fallback = null)
         {
-            EnsureTables();
             if (string.IsNullOrEmpty(key))
             {
                 return fallback ?? string.Empty;
             }
 
+            var files = GetLanguageFiles();
+            if (files != null)
+            {
+                var translated = GetFileText(files, CurrentCode, key)
+                    ?? GetFileText(files, GameLanguageCodes.English, key);
+                if (translated != null) return translated;
+
+                // 파일로 옮긴 키에 영어 값도 없으면 원문 대신 키를 표시한다.
+                foreach (var table in files.Values)
+                    if (table.ContainsKey(key)) return key;
+            }
+
+            EnsureTables();
             Dictionary<string, string> primary = Current == GameLanguage.English ? English : Korean;
             if (primary.TryGetValue(key, out string value) && !string.IsNullOrEmpty(value))
             {
@@ -107,6 +135,19 @@ namespace SubTerra.Shared.Localization
             }
 
             return fallback ?? key;
+        }
+
+        public static string GetLanguageName(string code)
+        {
+            var files = GetLanguageFiles();
+            return files == null ? code : GetFileText(files, code, "language.name") ?? code;
+        }
+
+        private static string GetFileText(IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> files,
+            string code, string key)
+        {
+            return files.TryGetValue(code, out var table) && table.TryGetValue(key, out var value)
+                && !string.IsNullOrEmpty(value) ? value : null;
         }
 
         public static string Text(string korean, string english) =>
@@ -144,72 +185,7 @@ namespace SubTerra.Shared.Localization
             }
 
             tablesReady = true;
-            Add("settings.title", "설정", "Settings");
-            Add("settings.master_volume", "마스터 음량", "Master Volume");
-            Add("settings.resolution", "해상도", "Resolution");
-            Add("settings.reduce_animation_effects", "애니메이션 연출 감소", "Reduce Animation Effects");
-            Add("settings.show_drone_speech_bubbles", "드론 말풍선 표시", "Show Drone Speech Bubbles");
-            Add("settings.language", "언어", "Language");
-            Add("settings.language.ko", "한국어", "Korean");
-            Add("settings.language.en", "English", "English");
-            Add("settings.frame_rate", "프레임", "Frame Rate");
-            Add("settings.frame.auto", "자동(기본값)", "Auto (Default)");
-            Add("settings.frame.30", "30", "30");
-            Add("settings.frame.60", "60", "60");
-            Add("settings.frame.120", "120", "120");
-            Add("settings.frame.144", "144", "144");
-            Add("settings.frame.165", "165", "165");
-            Add("settings.frame.180", "180", "180");
-            Add("settings.frame.240", "240", "240");
-            Add("settings.frame.unlimited", "제한없음", "Unlimited");
-            Add("settings.resolution.auto", "자동(기본값)", "Auto (Default)");
-            Add("settings.apply", "적용", "Apply");
-            Add("settings.cancel", "취소", "Cancel");
-            Add("settings.defaults", "기본값", "Defaults");
-            Add("settings.bgm_volume", "배경음", "Music");
-            Add("settings.sfx_volume", "효과음", "Sound Effects");
-            Add("settings.bgm_hint", "배경음은 배경음 슬라이더로 조절됩니다.", "Music is adjusted with the Music slider.");
 
-            Add("main_menu.continue", "이어하기", "Continue");
-            Add("main_menu.start_expedition", "새 탐사 시작", "Start Expedition");
-            Add("main_menu.new_game", "새 게임", "New Game");
-            Add("main_menu.settings", "설정(esc)", "Settings (Esc)");
-            Add("main_menu.quit", "종료", "Quit");
-            Add("main_menu.slot_title", "탐사 기록 {0:00}", "Expedition Log {0:00}");
-            Add("main_menu.slot_unknown", "Slot ?", "Slot ?");
-            Add("main_menu.slot_empty", "비어 있는 기록", "Empty Log");
-            Add("main_menu.slot_start_hint", "새 탐사를 시작하세요.", "Start a new expedition.");
-            Add("main_menu.slot_corrupted", "기록 손상 · 이어하기 불가", "Corrupted log · Cannot continue");
-            Add("main_menu.slot_gold", "골드", "Gold");
-            Add("main_menu.slot_depth", "최대 깊이", "Max Depth");
-            Add("main_menu.slot_objectives", "목표", "Goals");
-            Add("main_menu.slot_last_save", "마지막 저장", "Last Saved");
-            Add("main_menu.signal_missing", "신호 없음", "NO SIGNAL");
-            Add("main_menu.signal_corrupted", "신호 손상", "CORRUPTED SIGNAL");
-            Add("main_menu.slot_status_empty", "세이브 없음", "No save");
-            Add("main_menu.slot_status_ready", "이어하기 가능", "Ready to continue");
-            Add("main_menu.slot_status_backup", "백업으로 복구 가능", "Recoverable from backup");
-            Add("main_menu.slot_status_corrupted", "세이브 손상 — 복구 불가", "Save corrupted — unrecoverable");
-            Add("main_menu.slot_status_invalid", "잘못된 슬롯", "Invalid slot");
-            Add("main_menu.selected_slot", "선택 슬롯 {0} — {1}", "Slot {0} selected — {1}");
-            Add("main_menu.selected_slot_corrupted", " (이어하기 불가, 새 게임 시 확인 필요)", " (Confirm overwrite to start a new game)");
-            Add("main_menu.overwrite_title", "덮어쓰기?", "Overwrite Save?");
-            Add("main_menu.overwrite_question", "슬롯 {0} 세이브를 덮어쓰시겠습니까?", "Overwrite the save in slot {0}?");
-            Add("main_menu.overwrite_status", "슬롯 {0}에 세이브가 있습니다. 덮어쓸까요?", "Slot {0} contains a save. Overwrite it?");
-            Add("main_menu.confirm", "확인", "Confirm");
-            Add("main_menu.delete_title", "기록 삭제?", "Delete Log?");
-            Add("main_menu.delete", "삭제", "Delete");
-            Add("main_menu.delete_question", "{0}을 삭제할까요?", "Delete {0}?");
-            Add("main_menu.delete_warning", "되돌릴 수 없습니다.", "This cannot be undone.");
-            Add("main_menu.delete_success", "{0}을 삭제했습니다.", "Deleted {0}.");
-            Add("main_menu.delete_failed", "{0}을 삭제하지 못했습니다.", "Could not delete {0}.");
-            Add("main_menu.start_failed", "새 게임을 시작할 수 없습니다.", "Could not start a new game.");
-            Add("main_menu.start_cancelled", "새 게임이 취소되었습니다.", "New game cancelled.");
-            Add("main_menu.continue_failed", "이어하기 실패: {0}", "Could not continue: {0}");
-            Add("main_menu.quit_blocked", "저장 중입니다. 잠시 후 다시 시도하세요.", "Saving. Try again in a moment.");
-            Add("quit_confirm.title", "게임 종료", "Quit Game");
-            Add("quit_confirm.question", "게임을 종료할까요?", "Quit the game?");
-            Add("quit_confirm.autosave", "진행 상황은 자동으로 저장됩니다.", "Your progress will be saved automatically.");
 
             English["building.support.basic.description"] = "Reduces fall damage to 10% of normal. Stand on the pad and press Up or Down to adjust its height.";
             English["building.ladder.basic.description"] = "Climb up and down vertical shafts. Places a five-tile section.";
@@ -289,15 +265,6 @@ namespace SubTerra.Shared.Localization
             AddQuestEnglish("sell_at_settlement", "Sell Minerals at an Outpost", "Install a settlement terminal within 10 tiles of the outpost, then sell minerals.", "Place a settlement terminal and sell minerals.");
             AddQuestEnglish("emergency_escape_return", "Return by Emergency Portal", "Use an emergency escape portal to return to an outpost or the elevator.", "Enter the portal and choose a destination.");
             // B-209 새 게임 전 광부 선택 화면.
-            Add("miner_select.ops", "SUB-TERRA OPS", "SUB-TERRA OPS");
-            Add("miner_select.title", "광부 선택", "Select Miner");
-            Add("miner_select.registration", "MINER REGISTRATION", "MINER REGISTRATION");
-            Add("miner_select.subtitle", "탐사를 시작할 광부를 선택하세요.", "Choose the miner who will lead the expedition.");
-            Add("miner_select.male", "남자", "Male");
-            Add("miner_select.female", "여자", "Female");
-            Add("miner_select.hint", "광부를 선택해 주세요", "Select a miner");
-            Add("miner_select.start", "탐사 시작", "Start Expedition");
-            Add("miner_select.back", "돌아가기", "Back");
             Add("economy.sell.title", "자원 판매", "Sell Resources");
             Add("economy.sell.owned", "보유 {0}", "Owned {0}");
             Add("economy.sell.unit_price", "단가 {0}G", "Unit {0}G");

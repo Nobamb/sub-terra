@@ -216,9 +216,9 @@ namespace SubTerra.App.UI.MainMenu
             InDraftLanguage(() =>
             {
                 if (changeControlsLabel != null)
-                    changeControlsLabel.text = LocalizationService.Text("키 조작 변경", "Change Controls");
+                    changeControlsLabel.text = LocalizationService.Get("settings.change_controls");
                 if (closeControlsLabel != null)
-                    closeControlsLabel.text = LocalizationService.Text("선택 후 돌아가기", "Confirm & Back");
+                    closeControlsLabel.text = LocalizationService.Get("settings.confirm_controls");
             });
             Refresh(false);
         }
