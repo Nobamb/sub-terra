@@ -36,8 +36,6 @@ namespace SubTerra.App.Integration
         private const string NoPowerNetworkInfo = "power_network_unknown";
         private const string CheckPowerConnection = "check_power_connection";
         private const string NoPowerNetworkInfoKorean = "전력망 정보 없음";
-        private const string SettlementPromptKorean = "상호작용: 광물 정산";
-        private const string SettlementPromptEnglish = "Interact: Settle minerals";
 
         private GameState gameState;
         private string powerReasonId = NoPowerNetworkInfo;
@@ -158,7 +156,8 @@ namespace SubTerra.App.Integration
 
             if (gameState != null)
             {
-                gameState.SetInteractionPrompt(BuildInteractionPrompt(status));
+                // 시설 앞 HUD 상호작용 안내는 표시하지 않는다(B-223).
+                gameState.SetInteractionPrompt(string.Empty);
             }
         }
 
@@ -342,12 +341,6 @@ namespace SubTerra.App.Integration
         {
             var status = PowerStatus;
             SetPowerStatus(status.IsConnected, status.Supply, status.Demand, status.ActiveFacilityCount, powerReasonId);
-
-            var prompt = gameState?.InteractionPrompt;
-            if (prompt == SettlementPromptKorean || prompt == SettlementPromptEnglish)
-            {
-                gameState.SetInteractionPrompt(LocalizationService.Text(SettlementPromptKorean, SettlementPromptEnglish));
-            }
         }
 
         private void ApplyGameState()
@@ -409,44 +402,6 @@ namespace SubTerra.App.Integration
             }
 
             return count;
-        }
-
-        private static string BuildInteractionPrompt(OutpostStatusDto status)
-        {
-            if (!status.isInInteractionRange || status.connectedFacilities == null)
-            {
-                return string.Empty;
-            }
-
-            for (var i = 0; i < status.connectedFacilities.Count; i++)
-            {
-                var facility = status.connectedFacilities[i];
-                if (facility == null || !IsCurrentInteractionFacility(status, facility))
-                {
-                    continue;
-                }
-
-                if (facility.buildingId == DataIds.Buildings.SettlementBasic)
-                {
-                    return facility.isActive
-                        ? LocalizationService.Text(SettlementPromptKorean, SettlementPromptEnglish)
-                        : string.Empty;
-                }
-            }
-
-            return string.Empty;
-        }
-
-        private static bool IsCurrentInteractionFacility(
-            OutpostStatusDto status,
-            ConnectedFacilityStatusDto facility)
-        {
-            if (!string.IsNullOrEmpty(status.interactionFacilityInstanceId))
-            {
-                return facility.instanceId == status.interactionFacilityInstanceId;
-            }
-
-            return facility.buildingId == status.interactionFacilityBuildingId;
         }
 
         private static string FormatReason(string reasonId)
