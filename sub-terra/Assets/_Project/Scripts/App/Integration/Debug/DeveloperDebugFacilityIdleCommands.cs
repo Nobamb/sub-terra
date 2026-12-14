@@ -9,12 +9,13 @@ namespace SubTerra.App.Integration
     /// <summary>
     /// B-214: `idlefx` 시설 주기 연출 디버그 명령.
     /// `idlefx` 시설별 남은 시간 / `idlefx now [종류]` 화면의 켜진 시설이 바로 한 번 재생(엇갈림 무시) /
+    /// `idlefx now all` 화면 밖 시설도 포함해 한 번 재생 /
     /// `idlefx period &lt;초|reset&gt;` 이번 실행 동안만 주기 변경(최소 2초, 저장 안 함).
     /// </summary>
     public static class DeveloperDebugFacilityIdleCommands
     {
         public const string Usage =
-            "사용법: idlefx | idlefx now [light|charger|clinic|storage|settlement|outpost] | idlefx period <초|reset>";
+            "사용법: idlefx | idlefx now [all|light|charger|clinic|storage|settlement|outpost] | idlefx period <초|reset>";
 
         public static void Register(DeveloperDebugCommandRegistry registry)
         {
@@ -26,8 +27,8 @@ namespace SubTerra.App.Integration
             registry.Register(new DeveloperDebugCommandSpec(
                 "idlefx",
                 new[] { "idlefx", "시설연출" },
-                "[now [종류] | period <초|reset>]",
-                "idlefx now clinic",
+                "[now [all|종류] | period <초|reset>]",
+                "idlefx now clinic / idlefx now all",
                 HandleIdleFx));
         }
 
@@ -90,11 +91,13 @@ namespace SubTerra.App.Integration
             return builder.ToString();
         }
 
-        /// <summary>화면에 있는 켜진 시설을 바로 한 번 재생한다. 종류를 주면 그 종류만.</summary>
+        /// <summary>화면 안 시설을 바로 재생한다. all이면 화면 밖도 포함하고, 종류를 주면 해당 종류만 재생한다.</summary>
         public static string PlayNow(string kindToken, Camera camera)
         {
+            var includeOffscreen = string.Equals(kindToken?.Trim(), "all", System.StringComparison.OrdinalIgnoreCase);
             var filter = FacilityIdleKind.None;
-            if (!string.IsNullOrWhiteSpace(kindToken) && !FacilityIdleAnchors.TryParseKind(kindToken, out filter))
+            if (!includeOffscreen && !string.IsNullOrWhiteSpace(kindToken)
+                && !FacilityIdleAnchors.TryParseKind(kindToken, out filter))
             {
                 return Usage;
             }
@@ -113,7 +116,7 @@ namespace SubTerra.App.Integration
                     continue;
                 }
 
-                if (!IsOnScreen(camera, entry.transform.position))
+                if (!includeOffscreen && !IsOnScreen(camera, entry.transform.position))
                 {
                     continue;
                 }
