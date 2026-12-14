@@ -13,6 +13,7 @@ namespace SubTerra.App.Integration
     public sealed class GasVisionOverlayDriver : MonoBehaviour
     {
         public const string ShaderName = "SubTerra/GasVisionOverlayUI";
+        public const string ShaderResourceName = "GasVisionOverlayUI";
 
         private static readonly int DarkColorId = Shader.PropertyToID("_DarkColor");
         private static readonly int LightColorId = Shader.PropertyToID("_LightColor");
@@ -29,6 +30,7 @@ namespace SubTerra.App.Integration
         [SerializeField, Range(0f, 0.3f)] private float hazeHoleExtraAlpha = 0.08f;
 
         private Material runtimeMaterial;
+        private bool shaderLookupAttempted;
         private readonly Vector4[] lightBuffer = new Vector4[GasVisionHoleEvaluator.MaxLights];
         private float opacity;
 
@@ -77,7 +79,7 @@ namespace SubTerra.App.Integration
             EnsureBindings();
             if (canvasGroup != null)
             {
-                canvasGroup.alpha = opacity > 0.001f ? 1f : 0f;
+                canvasGroup.alpha = runtimeMaterial != null && opacity > 0.001f ? 1f : 0f;
                 canvasGroup.interactable = false;
                 canvasGroup.blocksRaycasts = false;
             }
@@ -123,10 +125,11 @@ namespace SubTerra.App.Integration
                 overlayImage = GetComponent<Image>();
             }
 
-            if (runtimeMaterial == null)
+            if (!shaderLookupAttempted)
             {
-                var shader = Shader.Find(ShaderName);
-                if (shader == null)
+                shaderLookupAttempted = true;
+                var shader = Resources.Load<Shader>(ShaderResourceName);
+                if (shader == null || !shader.isSupported)
                 {
                     return;
                 }
@@ -138,7 +141,7 @@ namespace SubTerra.App.Integration
                 };
             }
 
-            if (overlayImage != null && overlayImage.material != runtimeMaterial)
+            if (runtimeMaterial != null && overlayImage != null && overlayImage.material != runtimeMaterial)
             {
                 overlayImage.material = runtimeMaterial;
                 overlayImage.color = Color.white;

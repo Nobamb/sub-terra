@@ -12,6 +12,7 @@ namespace SubTerra.Gameplay.Hazards
     {
         public const string ObjectName = "GasWorldVeil";
         public const string ShaderName = "SubTerra/GasVisionVeil";
+        public const string ShaderResourceName = "GasVisionVeil";
         public const int SortingOrder = 80;
 
         private static readonly int ColorId = Shader.PropertyToID("_Color");
@@ -28,6 +29,7 @@ namespace SubTerra.Gameplay.Hazards
         [SerializeField, Range(0f, 0.3f)] private float hazeHoleExtraAlpha = 0.08f;
 
         private Material runtimeMaterial;
+        private bool shaderLookupAttempted;
         private readonly Vector4[] lightBuffer = new Vector4[GasVisionHoleEvaluator.MaxLights];
 
         public float Opacity => opacity;
@@ -130,7 +132,7 @@ namespace SubTerra.Gameplay.Hazards
             veilRenderer.color = Color.white;
             veilRenderer.sortingOrder = SortingOrder;
             veilRenderer.maskInteraction = SpriteMaskInteraction.None;
-            veilRenderer.enabled = opacity > 0.001f;
+            veilRenderer.enabled = runtimeMaterial != null && opacity > 0.001f;
         }
 
         private void EnsureRenderer()
@@ -145,10 +147,11 @@ namespace SubTerra.Gameplay.Hazards
                 veilRenderer.sprite = CreateSquareSprite();
             }
 
-            if (runtimeMaterial == null)
+            if (!shaderLookupAttempted)
             {
-                var shader = Shader.Find(ShaderName);
-                if (shader != null)
+                shaderLookupAttempted = true;
+                var shader = Resources.Load<Shader>(ShaderResourceName);
+                if (shader != null && shader.isSupported)
                 {
                     runtimeMaterial = new Material(shader)
                     {
