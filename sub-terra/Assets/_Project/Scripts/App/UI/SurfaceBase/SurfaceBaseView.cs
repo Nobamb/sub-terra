@@ -725,9 +725,7 @@ namespace SubTerra.App.UI.SurfaceBase
             draftResolutionAutomatic = values.ResolutionAutomatic;
             draftResolutionWidth = values.ResolutionWidth > 0 ? values.ResolutionWidth : 1920;
             draftResolutionHeight = values.ResolutionHeight > 0 ? values.ResolutionHeight : 1080;
-            draftLanguageCode = string.IsNullOrEmpty(values.LanguageCode)
-                ? GameLanguageCodes.Korean
-                : values.LanguageCode;
+            draftLanguageCode = LocalizationService.NormalizeLanguageCode(values.LanguageCode);
             draftFrameRate = values.FrameRate;
             if (controlSchemePanel == null) controlSchemePanel = ControlSchemePanel.Attach(settingsRoot);
             if (controlSchemePanel != null) controlSchemePanel.SetDraft(values.Controls);
@@ -811,9 +809,7 @@ namespace SubTerra.App.UI.SurfaceBase
 
             if (languageDropdown != null)
             {
-                draftLanguageCode = languageDropdown.value == 1
-                    ? GameLanguageCodes.English
-                    : GameLanguageCodes.Korean;
+                draftLanguageCode = LanguageOptionLabels.FromIndex(languageDropdown.value);
             }
 
             if (frameRateDropdown != null)
@@ -923,10 +919,9 @@ namespace SubTerra.App.UI.SurfaceBase
                 }
                 else
                 {
-                    var language = GameLanguageCodes.FromCode(draftLanguageCode);
                     languageLabel.text = LocalizationService.Get("settings.language", "언어")
                         + ": "
-                        + LocalizationService.FormatLanguage(language);
+                        + LanguageOptionLabels.DisplayName(draftLanguageCode);
                 }
             }
 
@@ -979,8 +974,7 @@ namespace SubTerra.App.UI.SurfaceBase
             }
 
             EnsureLanguageDropdownOptions();
-            var index = draftLanguageCode == GameLanguageCodes.English ? 1 : 0;
-            languageDropdown.SetValueWithoutNotify(index);
+            languageDropdown.SetValueWithoutNotify(LanguageOptionLabels.ToIndex(draftLanguageCode));
         }
 
         private void SyncFrameRateDropdown()
@@ -1051,9 +1045,7 @@ namespace SubTerra.App.UI.SurfaceBase
 
         private void OnLanguageDropdownChanged(int index)
         {
-            draftLanguageCode = index == 1
-                ? GameLanguageCodes.English
-                : GameLanguageCodes.Korean;
+            draftLanguageCode = LanguageOptionLabels.FromIndex(index);
             RefreshSettingsLanguagePreview(masterVolumeSlider != null ? masterVolumeSlider.value : 0.5f);
         }
 
@@ -1064,7 +1056,7 @@ namespace SubTerra.App.UI.SurfaceBase
 
         private void OnMasterVolumeChanged(float value)
         {
-            if (LocalizationService.Current != GameLanguageCodes.FromCode(draftLanguageCode))
+            if (LocalizationService.CurrentCode != draftLanguageCode)
             {
                 // FormatVolume은 섹션 제목도 다시 쓰므로 미리보기 언어 안에서 그린다.
                 RefreshSettingsLanguagePreview(value);
@@ -1106,9 +1098,8 @@ namespace SubTerra.App.UI.SurfaceBase
 
         private void OnLanguageCycle()
         {
-            draftLanguageCode = draftLanguageCode == GameLanguageCodes.English
-                ? GameLanguageCodes.Korean
-                : GameLanguageCodes.English;
+            draftLanguageCode = LanguageOptionLabels.NextCode(draftLanguageCode);
+            SyncLanguageDropdown();
             RefreshSettingsLanguagePreview(masterVolumeSlider != null ? masterVolumeSlider.value : 0.5f);
         }
 

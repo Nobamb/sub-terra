@@ -51,8 +51,9 @@ namespace SubTerra.App.Tests.UI
                     string outsideBefore = OutsideSettingsLabel(instance);
 
                     var language = Dropdown(card, "LanguageDropdown");
-                    language.value = 1;
+                    language.value = LanguageOptionLabels.ToIndex(GameLanguageCodes.English);
                     AssertLabels(card, English, "영어 미리보기");
+                    Assert.That(ReadDraft(view).LanguageCode, Is.EqualTo(GameLanguageCodes.English));
                     // 언어 목록은 화면 언어와 무관하게 각 언어의 자기 이름으로 고정한다.
                     Assert.That(language.options[0].text, Is.EqualTo("한국어"));
                     Assert.That(language.options[1].text, Is.EqualTo("English"));
@@ -62,6 +63,7 @@ namespace SubTerra.App.Tests.UI
                     // 취소: 바인더는 적용값으로 되돌린 초안을 다시 넣는다.
                     SetDraft(view, GameLanguageCodes.Korean);
                     AssertLabels(card, Korean, "취소 후");
+                    Assert.That(ReadDraft(view).LanguageCode, Is.EqualTo(GameLanguageCodes.Korean));
                     Assert.That(language.options[0].text, Is.EqualTo("한국어"));
                 }
                 finally
@@ -191,6 +193,14 @@ namespace SubTerra.App.Tests.UI
             draft.LanguageCode = languageCode;
             if (view is MainMenuView main) main.SetSettingsDraft(draft);
             else ((SurfaceBaseView)view).SetSettingsDraft(draft);
+        }
+
+        private static SettingsValues ReadDraft(Component view)
+        {
+            var fallback = SettingsValues.CreateDefaults();
+            return view is MainMenuView main
+                ? main.ReadSettingsDraft(fallback)
+                : ((SurfaceBaseView)view).ReadSettingsDraft(fallback);
         }
 
         private static void AssertLabels(Transform card, Expected expected, string step)
