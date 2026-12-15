@@ -1,5 +1,4 @@
 using System;
-using SubTerra.App.Core.Data;
 using SubTerra.App.State;
 using SubTerra.App.UI.Hazards;
 using SubTerra.Gameplay.Hazards;
@@ -35,10 +34,10 @@ namespace SubTerra.App.Integration
 
         private const string NoPowerNetworkInfo = "power_network_unknown";
         private const string CheckPowerConnection = "check_power_connection";
-        private const string NoPowerNetworkInfoKorean = "전력망 정보 없음";
 
         private GameState gameState;
         private string powerReasonId = NoPowerNetworkInfo;
+        private PowerStatusReadModel? powerStatus;
         private Vector3Int lastStructuralCell;
         private bool hasStructuralCell;
         private bool hasStructuralStatus;
@@ -50,8 +49,8 @@ namespace SubTerra.App.Integration
             new(HazardSeverity.Safe, "안전", string.Empty);
         public HazardStatusReadModel GasStatus { get; private set; } =
             new(HazardSeverity.Safe, "안전", string.Empty);
-        public PowerStatusReadModel PowerStatus { get; private set; } =
-            new(false, 0, 0, 0, NoPowerNetworkInfoKorean);
+        public PowerStatusReadModel PowerStatus =>
+            powerStatus ?? new PowerStatusReadModel(false, 0, 0, 0, FormatReason(NoPowerNetworkInfo));
 
         public event Action<HazardStatusReadModel> StructuralStatusChanged;
         public event Action<HazardStatusReadModel> GasStatusChanged;
@@ -330,10 +329,11 @@ namespace SubTerra.App.Integration
         private void SetPowerStatus(bool connected, float supply, float demand, int activeFacilityCount, string reasonId)
         {
             powerReasonId = reasonId;
-            PowerStatus = new PowerStatusReadModel(
+            var status = new PowerStatusReadModel(
                 connected, supply, demand, activeFacilityCount,
                 connected ? string.Empty : FormatReason(reasonId));
-            PowerStatusChanged?.Invoke(PowerStatus);
+            powerStatus = status;
+            PowerStatusChanged?.Invoke(status);
         }
 
         private void RefreshFacilityLanguage()
@@ -408,11 +408,10 @@ namespace SubTerra.App.Integration
             switch (reasonId)
             {
                 case NoPowerNetworkInfo:
-                    return LocalizationService.Text(NoPowerNetworkInfoKorean, "No power network information");
+                    return LocalizationService.Get("hud.facility.power_network_unknown");
                 case CheckPowerConnection:
-                    return LocalizationService.Text(
-                        ItemDisplayNames.OutpostName + " 또는 케이블 연결을 확인하세요.",
-                        "Check the Outpost or cable connections.");
+                    return string.Format(LocalizationService.Get("hud.facility.check_power_connection"),
+                        LocalizationService.Get("building.outpost_core.basic.name"));
                 case "power_disconnected":
                     return LocalizationService.Get("hud.facility.power_disconnected");
                 case "insufficient_power":
@@ -420,10 +419,11 @@ namespace SubTerra.App.Integration
                 case "out_of_range":
                     return LocalizationService.Get("hud.facility.out_of_range");
                 case "core_inactive":
-                    return LocalizationService.Text(ItemDisplayNames.OutpostName + " 비활성", "Outpost inactive");
+                    return string.Format(LocalizationService.Get("hud.facility.core_inactive"),
+                        LocalizationService.Get("building.outpost_core.basic.name"));
                 default:
                     return string.IsNullOrEmpty(reasonId)
-                        ? LocalizationService.Text("원인 정보 없음", "Reason unknown")
+                        ? LocalizationService.Get("hud.facility.reason_unknown")
                         : reasonId;
             }
         }

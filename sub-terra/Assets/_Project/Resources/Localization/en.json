@@ -532,6 +532,10 @@
     {"key":"hud.gas_detail.danger","value":"Danger"},
     {"key":"hud.facility.power_disconnected","value":"Disconnected from the power grid"},
     {"key":"hud.facility.insufficient_power","value":"Insufficient power"},
-    {"key":"hud.facility.out_of_range","value":"Out of interaction range"}
+    {"key":"hud.facility.out_of_range","value":"Out of interaction range"},
+    {"key":"hud.facility.power_network_unknown","value":"No power network information"},
+    {"key":"hud.facility.check_power_connection","value":"Check the {0} or cable connections."},
+    {"key":"hud.facility.core_inactive","value":"{0} inactive"},
+    {"key":"hud.facility.reason_unknown","value":"Reason unknown"}
   ]
 }
