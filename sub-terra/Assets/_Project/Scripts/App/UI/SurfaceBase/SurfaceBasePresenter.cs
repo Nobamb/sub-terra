@@ -167,13 +167,13 @@ namespace SubTerra.App.UI.SurfaceBase
         {
             if (state == null)
             {
-                CompleteExplorationFailure("탐사를 시작할 수 없습니다. 상태가 없습니다.");
+                CompleteExplorationFailure(string.Empty);
                 return false;
             }
 
             if (startExploration == null)
             {
-                CompleteExplorationFailure("탐사 시작 경로가 없습니다.");
+                CompleteExplorationFailure(string.Empty);
                 return false;
             }
 
@@ -185,10 +185,7 @@ namespace SubTerra.App.UI.SurfaceBase
             var result = startExploration();
             if (!result.success)
             {
-                CompleteExplorationFailure(
-                    string.IsNullOrEmpty(result.reason)
-                        ? "탐사 진입 실패"
-                        : result.reason);
+                CompleteExplorationFailure(result.reason);
                 return false;
             }
 
@@ -199,7 +196,7 @@ namespace SubTerra.App.UI.SurfaceBase
         public void CompleteExplorationFailure(string message)
         {
             view.SetExplorationBusy(false);
-            view.SetMessage(string.IsNullOrEmpty(message) ? "탐사 진입 실패" : message);
+            view.SetMessage(message ?? string.Empty);
         }
 
         /// <summary>확인 팝업에 표시할 현재/차감 후 골드와 이번 이용료를 계산한다. 상태는 변경하지 않는다.</summary>

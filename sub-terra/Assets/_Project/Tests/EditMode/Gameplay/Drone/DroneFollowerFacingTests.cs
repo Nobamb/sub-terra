@@ -40,6 +40,61 @@ namespace SubTerra.Gameplay.Tests.Drone
             }
         }
 
+        [Test]
+        public void Cabin_AlignsWithMinerAndHidesOnlyWhenDoorIsClosed()
+        {
+            var drone = new GameObject("CabinDrone");
+            var miner = new GameObject("CabinMiner");
+            var texture = new Texture2D(2, 2);
+            var sprite = Sprite.Create(texture, new Rect(0f, 0f, 2f, 2f), new Vector2(0.25f, 0.25f), 2f);
+            try
+            {
+                var minerRenderer = miner.AddComponent<SpriteRenderer>();
+                minerRenderer.sprite = sprite;
+                miner.transform.position = new Vector3(2f, -0.65f, 0f);
+                var renderer = drone.AddComponent<SpriteRenderer>();
+                renderer.sprite = sprite;
+                renderer.sortingOrder = 9;
+                var follower = drone.AddComponent<DroneFollower>();
+                bool inCabin = true, fullyClosed = false;
+                follower.SetTarget(miner.transform);
+                follower.SetCabinCheck(() => inCabin, () => fullyClosed);
+
+                follower.Tick(0f);
+                Assert.That(renderer.bounds.center.y, Is.EqualTo(minerRenderer.bounds.center.y).Within(0.001f));
+                Assert.That(renderer.bounds.center.x, Is.LessThan(minerRenderer.bounds.center.x));
+                Assert.That(renderer.sortingOrder, Is.EqualTo(9));
+                Assert.That(renderer.forceRenderingOff, Is.False);
+
+                fullyClosed = true;
+                follower.Tick(0f);
+                Assert.That(renderer.forceRenderingOff, Is.True);
+                fullyClosed = false;
+                follower.Tick(0f);
+                Assert.That(renderer.forceRenderingOff, Is.False);
+
+                fullyClosed = true;
+                follower.Tick(0f);
+                inCabin = false;
+                follower.Tick(0f);
+                Assert.That(renderer.forceRenderingOff, Is.False);
+
+                inCabin = true;
+                follower.Tick(0f);
+                // EditMode doesn't invoke the component callback on disable.
+                typeof(DroneFollower).GetMethod("OnDisable", BindingFlags.Instance | BindingFlags.NonPublic)
+                    .Invoke(follower, null);
+                Assert.That(renderer.forceRenderingOff, Is.False);
+            }
+            finally
+            {
+                Object.DestroyImmediate(drone);
+                Object.DestroyImmediate(miner);
+                Object.DestroyImmediate(sprite);
+                Object.DestroyImmediate(texture);
+            }
+        }
+
         private const string DronePrefabPath = "Assets/_Project/Prefabs/Gameplay/Drone/DiggerBot_Runtime.prefab";
         private const string RightFacingSpritePath = "Assets/_Project/Art/Characters/Drone/digger_bot_side_right.png";
 

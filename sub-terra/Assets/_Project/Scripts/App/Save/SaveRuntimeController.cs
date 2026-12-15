@@ -14,6 +14,7 @@ using SubTerra.App.State;
 using SubTerra.App.Tutorial;
 using SubTerra.App.UI.EmergencyEscape;
 using SubTerra.App.UI.HUD;
+using SubTerra.App.UI.Tutorial;
 using SubTerra.App.UI.MainMenu;
 using SubTerra.Shared;
 using SubTerra.Shared.Audio;
@@ -65,6 +66,15 @@ namespace SubTerra.App.Save
         private ContinueResult lastContinueResult;
         private readonly ExplorationStartGuard explorationGuard = new ExplorationStartGuard();
         private ElevatorTravelSession elevatorTravel;
+        private string pendingElevatorScene;
+        private DemoObjectiveView surfaceClaim;
+
+        internal DemoObjectiveView TakeSurfaceClaim()
+        {
+            var panel = surfaceClaim;
+            surfaceClaim = null;
+            return panel;
+        }
         private RunLifecycleService runLifecycle;
         private OutpostStatusDto latestOutpostStatus;
         private string pendingInitialScene = SceneNames.SurfaceBase;
@@ -303,7 +313,7 @@ namespace SubTerra.App.Save
         {
             if (pendingMineWorldRestore)
             {
-                reason = "광산을 복원 중입니다. 잠시 후 다시 시도하세요.";
+                reason = string.Empty;
                 return false;
             }
             // 씬 로드/탐사 시작 이벤트의 자동 저장이 복원 전 기본 맵으로 캐시를 덮지 않게 한다.
@@ -321,7 +331,7 @@ namespace SubTerra.App.Save
             if (runLifecycle == null)
             {
                 pendingMineWorldRestore = false;
-                reason = "Run 수명주기 서비스가 준비되지 않았습니다.";
+                reason = string.Empty;
                 return false;
             }
 
@@ -665,6 +675,7 @@ namespace SubTerra.App.Save
             UnbindStateDirtyEvents();
             inventory = restoredInventory;
             upgrades = restoredUpgrades;
+            pendingElevatorScene = null;
             elevatorTravel = new ElevatorTravelSession(state);
             runLifecycle = new RunLifecycleService(state);
             latestOutpostStatus = null;
@@ -1111,7 +1122,7 @@ namespace SubTerra.App.Save
             reason = string.Empty;
             if (activeSlot == 0 || boundState == null || !GameState.IsComplete(boundState))
             {
-                reason = "유효한 슬롯과 게임 상태가 없어 엘리베이터를 이용할 수 없습니다.";
+                reason = string.Empty;
                 return false;
             }
 
@@ -1140,6 +1151,9 @@ namespace SubTerra.App.Save
                 reason = DescribeElevatorFailure(departFailure);
                 return false;
             }
+
+            pendingElevatorScene = destinationScene;
+            if (toSurface && !(sceneLoader is ClockOffSceneLoader)) PrepareSurfaceClaim();
 
             // 목적지 Scene 시스템의 Start가 끝난 다음 프레임에 저장해 생성 seed와 위치를 함께 잡는다.
             StartCoroutine(SaveAfterElevatorArrival(
@@ -1182,14 +1196,14 @@ namespace SubTerra.App.Save
             elevatorTravel.CompleteArrival(succeeded);
             if (!succeeded)
             {
+                pendingElevatorScene = null;
                 runLifecycle.AbortPendingReturn();
                 LastReturnTarget = default;
             }
             else if (runLifecycle.Phase == RunLifecyclePhase.Returning)
             {
                 runLifecycle.CompleteNormalReturn(out _);
-                // 기존 광산의 Bridge는 씬 전환 때 사라지므로 지연 도착 신호는 영속 런타임에서 보낸다.
-                DemoObjectiveDirector.AdvancePersistedState(boundState, DemoProgressSignal.SurfaceReachedByElevator);
+                PrepareSurfaceClaim();
             }
         }
 
@@ -1312,8 +1326,35 @@ namespace SubTerra.App.Save
             nextPeriodicSaveAt = Time.unscaledTime + periodicDirtySeconds;
         }
 
+        private void PrepareSurfaceClaim()
+        {
+            if (boundState?.Progress?.CurrentObjectiveId != DemoObjectiveIds.TravelToSurface) return;
+            var source = FindAnyObjectByType<DemoObjectiveView>(FindObjectsInactive.Include);
+            if (source != null) surfaceClaim = source.TransferClaimPanel(transform);
+        }
+
         private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
+            // Load() only schedules the scene. A continued save or a portal must
+            // never count as an elevator trip, even if the last state was Arrived.
+            if (mode == LoadSceneMode.Single && pendingElevatorScene != null)
+            {
+                bool arrived = scene.name == pendingElevatorScene && ElevatorState == ElevatorTravelState.Arrived;
+                pendingElevatorScene = null;
+                if (arrived)
+                {
+                    var signal = scene.name == SceneNames.SurfaceBase
+                        ? DemoProgressSignal.SurfaceReachedByElevator
+                        : DemoProgressSignal.MineReachedByElevator;
+                    DemoObjectiveDirector.AdvancePersistedState(boundState, signal);
+                }
+                if ((!arrived || scene.name != SceneNames.SurfaceBase) && surfaceClaim != null)
+                {
+                    Destroy(surfaceClaim.gameObject);
+                    surfaceClaim = null;
+                }
+            }
+
             if (scene.name == SceneNames.SurfaceBase
                 && GameState.IsComplete(boundState))
             {

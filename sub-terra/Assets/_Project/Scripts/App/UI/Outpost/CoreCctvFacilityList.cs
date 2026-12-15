@@ -10,13 +10,12 @@ namespace SubTerra.App.UI.Outpost
     {
         public string InstanceId { get; }
         public string BuildingId { get; }
-        public string DisplayName { get; }
+        public string DisplayName => ItemDisplayNames.LocalizedBuilding(BuildingId);
 
-        public CoreCctvFacility(string instanceId, string buildingId, string displayName)
+        public CoreCctvFacility(string instanceId, string buildingId)
         {
             InstanceId = instanceId ?? string.Empty;
             BuildingId = buildingId ?? string.Empty;
-            DisplayName = displayName ?? string.Empty;
         }
     }
 
@@ -162,8 +161,7 @@ namespace SubTerra.App.UI.Outpost
 
                 result.Add(new CoreCctvFacility(
                     facility.InstanceId,
-                    facility.BuildingId,
-                    ItemDisplayNames.LocalizedBuilding(facility.BuildingId)));
+                    facility.BuildingId));
             }
 
             result.Sort(Compare);

@@ -8,6 +8,7 @@ using SubTerra.App.Inventory;
 using SubTerra.App.Outpost;
 using SubTerra.App.Save;
 using SubTerra.App.State;
+using SubTerra.App.UI;
 using SubTerra.App.UI.HUD;
 using SubTerra.App.UI.Inventory;
 using SubTerra.App.UI.Outpost;
@@ -816,6 +817,19 @@ namespace SubTerra.App.Integration
             }
 
             var elevator = Resolve<ElevatorController>(null);
+            var follower = Resolve<DroneFollower>(null, FindObjectsInactive.Include);
+            if (elevator != null && follower != null)
+            {
+                var door = elevator.GetComponent<ElevatorDoorVisual>();
+                bool onArrival = SaveRuntimeController.Instance?.ElevatorState == ElevatorTravelState.Arrived;
+                follower.SetCabinCheck(() =>
+                {
+                    if (elevator == null) return false;
+                    if (elevator.IsRiding) onArrival = true;
+                    if (!elevator.IsRiding && (door == null || door.ClosedFraction <= 0f)) onArrival = false;
+                    return onArrival;
+                }, () => door != null && door.ClosedFraction >= 0.999f);
+            }
             if (gameplayEventBridge != null)
             {
                 gameplayEventBridge.SetElevatorPowerOrigin(
@@ -1577,12 +1591,15 @@ namespace SubTerra.App.Integration
                 return;
             }
 
+            var suspender = GetComponent<PauseInputSuspender>();
             for (var i = 0; i < deferredInputBehaviours.Length; i++)
             {
-                if (deferredInputBehaviours[i] != null)
-                {
-                    deferredInputBehaviours[i].enabled = enabled;
-                }
+                var behaviour = deferredInputBehaviours[i];
+                if (behaviour == null) continue;
+                if (suspender != null && (behaviour is PlayerMiningController || behaviour is PlayerController))
+                    suspender.SetInputReady(behaviour, enabled);
+                else
+                    behaviour.enabled = enabled;
             }
         }
 
@@ -1605,6 +1622,10 @@ namespace SubTerra.App.Integration
             if (miningController != null)
             {
                 miningController.SetPointerMiningBlocker(PlacementOwnsPointerInput);
+                miningController.SetGameplayInputBlocker(() =>
+                    UiPauseGate.IsInputBlocked || tutorialDirector?.Presenter?.IsGuidanceOpen == true);
+                if (tutorialDirector != null)
+                    tutorialDirector.BriefingInputReleased = miningController.GuardBriefingSubmit;
             }
 
             var chrome = Resolve<HudPanelChromeController>(null);

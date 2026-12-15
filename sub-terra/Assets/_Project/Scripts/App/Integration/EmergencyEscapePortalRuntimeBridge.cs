@@ -149,19 +149,16 @@ namespace SubTerra.App.Integration
 
             if (service == null || playerTransform == null)
             {
-                reason = "긴급 탈출 상태가 준비되지 않았습니다.";
                 return false;
             }
 
             if (warpPending)
             {
-                reason = "긴급 이동 중입니다.";
                 return false;
             }
 
             if (panelBinder == null)
             {
-                reason = "긴급 탈출 선택 창이 준비되지 않았습니다.";
                 return false;
             }
 
@@ -171,7 +168,6 @@ namespace SubTerra.App.Integration
             var options = GetDestinationOptions();
             if (options.Count == 0)
             {
-                reason = "이동할 엘리베이터를 찾을 수 없습니다.";
                 return false;
             }
 
@@ -228,7 +224,6 @@ namespace SubTerra.App.Integration
 
             if (service == null || playerTransform == null)
             {
-                reason = "긴급 탈출 상태가 준비되지 않았습니다.";
                 return false;
             }
 
@@ -243,9 +238,8 @@ namespace SubTerra.App.Integration
             }
 
             // 결제는 확인 직후 한 번만. 이동은 연출이 끝난 뒤(BeginWarp)에 한다.
-            if (!service.TrySpend(out _, out var failure))
+            if (!service.TrySpend(out _, out _))
             {
-                reason = ToReason(failure);
                 return false;
             }
 
@@ -485,7 +479,6 @@ namespace SubTerra.App.Integration
 
                 if (elevatorCenter == null)
                 {
-                    reason = "이동할 엘리베이터를 찾을 수 없습니다.";
                     return false;
                 }
 
@@ -495,7 +488,6 @@ namespace SubTerra.App.Integration
 
             if (string.IsNullOrWhiteSpace(outpostInstanceId))
             {
-                reason = (ItemDisplayNames.OutpostName + "를 선택해 주세요.");
                 return false;
             }
 
@@ -517,7 +509,6 @@ namespace SubTerra.App.Integration
                 return true;
             }
 
-            reason = ("선택한 " + ItemDisplayNames.OutpostName + "를 찾을 수 없습니다.");
             return false;
         }
 
@@ -533,16 +524,6 @@ namespace SubTerra.App.Integration
             }
 
             playerTransform.position = target;
-        }
-
-        private static string ToReason(EmergencyEscapePaymentFailure failure)
-        {
-            return failure switch
-            {
-                EmergencyEscapePaymentFailure.InsufficientGold => "긴급 탈출에는 100G가 필요합니다.",
-                EmergencyEscapePaymentFailure.InsufficientEnergy => "긴급 탈출에 필요한 최대 전력의 10%가 부족합니다.",
-                _ => "긴급 탈출 비용을 처리할 수 없습니다."
-            };
         }
     }
 }

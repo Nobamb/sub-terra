@@ -5,6 +5,7 @@ using SubTerra.App.Progression;
 using SubTerra.App.Save;
 using SubTerra.App.State;
 using SubTerra.App.Tutorial;
+using SubTerra.App.UI.Tutorial;
 using SubTerra.Shared.Localization;
 
 namespace SubTerra.App.Tests.Tutorial
@@ -79,6 +80,41 @@ namespace SubTerra.App.Tests.Tutorial
             engine.Restore(DemoObjectiveIds.PlaceSupportInDanger, 6);
             Assert.That(engine.CurrentObjectiveId, Is.EqualTo(DemoObjectiveIds.PlaceSupportInDanger));
             Assert.That(engine.CompletedCount, Is.EqualTo(6));
+        }
+
+        [Test]
+        public void StartBriefingDismissal_SurvivesRebindingAndSaveRestore_WithoutCompletingFirstQuest()
+        {
+            var game = GameState.CreateNew();
+            var director = new DemoObjectiveDirector();
+            director.BindGameState(game);
+            director.ResetNewGame();
+            using var presenter = new DemoObjectivePresenter(null);
+            presenter.Bind(director);
+            Assert.That(presenter.IsGuidanceOpen, Is.True);
+            Assert.That(presenter.DismissGuidance(), Is.True);
+            Assert.That(presenter.DismissGuidance(), Is.False);
+            Assert.That(game.Progress.HasDismissedStartBriefing, Is.True);
+            Assert.That(game.Progress.CompletedObjectives, Is.Zero);
+            Assert.That(game.Progress.CurrentObjectiveId, Is.EqualTo(DemoObjectiveIds.MineBlock));
+            presenter.Bind(director);
+            Assert.That(presenter.IsGuidanceOpen, Is.False);
+
+            var mapper = new SaveDataMapper(new FixedClock(1000));
+            var data = mapper.Capture(new SaveCaptureContext(game, new InventoryState(), new UpgradeState(),
+                null, null, "Mine_Demo_Integration", "1.0.0"));
+            Assert.That(data.progress.hasDismissedStartBriefing, Is.True);
+            Assert.That(mapper.TryRestore(data, out var restored), Is.True);
+            director.BindGameState(restored.GameState);
+            director.RestoreFromProgress(restored.GameState.Progress);
+            presenter.Bind(director);
+            Assert.That(presenter.IsGuidanceOpen, Is.False);
+            Assert.That(director.CurrentObjectiveId, Is.EqualTo(DemoObjectiveIds.MineBlock));
+
+            director.BindGameState(GameState.CreateNew());
+            director.ResetNewGame();
+            presenter.Bind(director);
+            Assert.That(presenter.IsGuidanceOpen, Is.True, "A new slot must still get the briefing.");
         }
 
         private sealed class FixedClock : ISaveClock

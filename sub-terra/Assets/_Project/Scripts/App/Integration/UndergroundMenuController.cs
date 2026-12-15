@@ -87,6 +87,11 @@ namespace SubTerra.App.Integration
                 HandleEscape();
                 return;
             }
+            if (!IsSettingsOpen && (keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame))
+            {
+                var briefing = FindFirstObjectByType<DemoObjectiveView>();
+                if (briefing != null && briefing.TryCloseGuidance(keyboardFeedback: true)) return;
+            }
             var selected = UnityEngine.EventSystems.EventSystem.current;
             if (selected != null && selected.currentSelectedGameObject != null
                 && selected.currentSelectedGameObject.GetComponent<TMPro.TMP_InputField>() != null) return;
@@ -113,7 +118,7 @@ namespace SubTerra.App.Integration
 
             // 시작 브리핑은 최상위 고정 모달이다. 보관함과 인벤토리는 ESC 후보에서 뺀다.
             var briefing = FindFirstObjectByType<DemoObjectiveView>();
-            if (briefing != null && briefing.TryCloseGuidance()) return true;
+            if (briefing != null && briefing.TryCloseGuidance(keyboardFeedback: true)) return true;
 
             var topWindow = PopupWindowSorting.FindTop(canvas =>
                 (chrome == null || !chrome.ContainsInventoryWindow(canvas))

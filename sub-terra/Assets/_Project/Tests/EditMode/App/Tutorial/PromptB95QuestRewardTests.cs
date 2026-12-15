@@ -45,6 +45,24 @@ namespace SubTerra.App.Tests.Tutorial
         }
 
         [Test]
+        public void SurfaceArrival_ClaimIsSettledBeforeBindingMineAgain()
+        {
+            var env = CreateEnv(maxCapacity: 100f);
+            env.State.SetDemoProgress(DemoObjectiveIds.TravelToSurface, 3, false);
+            env.State.SetQuestRewardSettlement(string.Empty, 3);
+            DemoObjectiveDirector.AdvancePersistedState(env.State, DemoProgressSignal.SurfaceReachedByElevator);
+            Assert.That(env.Rewards.SyncFromProgress().ObjectiveId, Is.EqualTo(DemoObjectiveIds.TravelToSurface));
+            Assert.That(env.Rewards.ClaimPending().DidGrant, Is.True);
+
+            var rebound = new QuestRewardService();
+            rebound.Bind(env.Inventory, env.State);
+            Assert.That(rebound.SyncFromProgress().IsAwaitingClaim, Is.False);
+            DemoObjectiveDirector.AdvancePersistedState(env.State, DemoProgressSignal.MineReachedByElevator);
+            Assert.That(rebound.SyncFromProgress().ObjectiveId, Is.EqualTo(DemoObjectiveIds.ReturnToMine));
+            Assert.That(env.State.Player.Gold, Is.EqualTo(100));
+        }
+
+        [Test]
         public void Grant_GoldOnlyNeverBlocksOnFullCargo()
         {
             var env = CreateEnv(maxCapacity: 0.1f);

@@ -767,6 +767,21 @@ namespace SubTerra.App.Tests.UI
             Assert.That(terminal.DescriptionText, Does.StartWith("방향키: 이동"));
         }
 
+        [TestCase("en", "Climb down")]
+        [TestCase("ko", "사다리 아래로")]
+        public void Panel_DelayedHoverUsesDraftLanguage(string code, string expected)
+        {
+            var applied = LocalizationService.CurrentCode;
+            var panel = CreatePanel(out _);
+            panel.SetLanguagePreview(code);
+            panel.Open();
+            var terminal = panel.Terminal;
+            terminal.GetCap("S").OnPointerEnter(null);
+            Run(terminal, 0.8f);
+            Assert.That(terminal.FunctionCaptionText, Is.EqualTo(expected));
+            Assert.That(LocalizationService.CurrentCode, Is.EqualTo(applied));
+        }
+
         [Test]
         public void Panel_HoverPressesImmediatelyThenShowsLineAndSingleScreenAfterDwell()
         {

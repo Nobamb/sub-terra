@@ -59,6 +59,7 @@ namespace SubTerra.App.Save
                 {
                     completedObjectives = game.Progress.CompletedObjectives,
                     hasSeenOutpostTutorial = game.Progress.HasSeenOutpostTutorial,
+                    hasDismissedStartBriefing = game.Progress.HasDismissedStartBriefing,
                     currentObjectiveId = game.Progress.CurrentObjectiveId ?? string.Empty,
                     isDemoComplete = game.Progress.IsDemoComplete,
                     pendingQuestRewardId = game.Progress.PendingQuestRewardId ?? string.Empty,
@@ -111,7 +112,8 @@ namespace SubTerra.App.Save
                 data.progress.currentObjectiveId,
                 data.progress.isDemoComplete,
                 data.progress.pendingQuestRewardId,
-                data.progress.questRewardSettledCount);
+                data.progress.questRewardSettledCount,
+                data.progress.hasDismissedStartBriefing);
             var run = new RunState(
                 data.run.depth,
                 data.run.maximumDepth,
