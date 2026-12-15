@@ -512,6 +512,9 @@
     {"key":"quest.mission_details","value":"임무 내용"},
     {"key":"quest.cleared","value":"클리어"},
     {"key":"quest.in_progress","value":"진행 중"},
-    {"key":"quest.incomplete","value":"미완료"}
+    {"key":"quest.incomplete","value":"미완료"},
+    {"key":"quest.mission_hint","value":"MISSION · 방법 보기"},
+    {"key":"quest.next_action","value":"다음 행동: {0}"},
+    {"key":"quest.all_goals","value":"모든 목표 완료"}
   ]
 }

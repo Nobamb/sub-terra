@@ -512,6 +512,9 @@
     {"key":"quest.mission_details","value":"Mission Details"},
     {"key":"quest.cleared","value":"Cleared"},
     {"key":"quest.in_progress","value":"In Progress"},
-    {"key":"quest.incomplete","value":"Incomplete"}
+    {"key":"quest.incomplete","value":"Incomplete"},
+    {"key":"quest.mission_hint","value":"MISSION · View Details"},
+    {"key":"quest.next_action","value":"Next: {0}"},
+    {"key":"quest.all_goals","value":"All Goals Complete"}
   ]
 }

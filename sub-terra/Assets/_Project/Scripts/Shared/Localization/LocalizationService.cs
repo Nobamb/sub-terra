@@ -219,9 +219,6 @@ namespace SubTerra.Shared.Localization
             Add("hud.oxygen_caution", "산소 위험도 주의", "Oxygen: Caution");
             Add("hud.oxygen_critical", "산소 위험도 위험", "Oxygen: Critical");
             Add("hud.cargo", "화물", "Cargo");
-            Add("quest.mission_hint", "MISSION · 방법 보기", "MISSION · View Details");
-            Add("quest.next_action", "다음 행동: {0}", "Next: {0}");
-            Add("quest.all_goals", "모든 목표 완료", "All Goals Complete");
             // B-209 새 게임 전 광부 선택 화면.
             Add("economy.sell.title", "자원 판매", "Sell Resources");
             Add("economy.sell.owned", "보유 {0}", "Owned {0}");
