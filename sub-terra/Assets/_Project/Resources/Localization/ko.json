@@ -469,6 +469,11 @@
     {"key":"guide.demo.normal_fall_damage","value":"일반 착지 피해"},
     {"key":"guide.demo.10_of_normal_damage","value":"일반 피해의 10%"},
     {"key":"guide.copy.powered_facilities","value":"전력이 필요한 시설"},
-    {"key":"guide.copy.facilities_that_need_no_power","value":"전력이 필요 없는 시설"}
+    {"key":"guide.copy.facilities_that_need_no_power","value":"전력이 필요 없는 시설"},
+    {"key":"quest.briefing_title","value":"생존자 브리핑"},
+    {"key":"quest.briefing_body","value":"지상에는 더 이상 자원이 남지 않았습니다.\n배양시설에는 인류의 유전 정보가 보존되어 있습니다.\n유전자 개량에 성공하면, 인류를 다시 태어나게 할 수 있습니다.\n시설을 가동할 자원은 이제 땅 아래에 있습니다.\n\n내려가십시오. 캐고, 버티고, 살아서 돌아오십시오."},
+    {"key":"quest.briefing_confirm","value":"작업 시작"},
+    {"key":"quest.demo_complete_title","value":"모든 데모 목표 완료"},
+    {"key":"quest.demo_complete_body","value":"긴급 탈출 포탈을 통한 귀환까지 완료했습니다."}
   ]
 }

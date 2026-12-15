@@ -233,16 +233,6 @@ namespace SubTerra.Shared.Localization
             Add("quest.reward", "보상", "Reward");
             Add("quest.reward_none", "없음", "None");
             Add("quest.reward_gold", "골드", "Gold");
-            English["quest.briefing_title"] = "Survivor Briefing";
-            English["quest.briefing_body"] = "No resources remain on the surface.\n"
-                + "The cultivation facility preserves humanity's genetic information.\n"
-                + "Successful genetic engineering could bring humanity back.\n"
-                + "The resources we need are now underground.\n\n"
-                + "Descend. Mine what you can. Endure, and return alive.";
-            Add("quest.briefing_confirm", "작업 시작", "Begin Work");
-            English["quest.demo_complete_title"] = "All Demo Objectives Complete";
-            English["quest.demo_complete_body"] = "You made it back through the emergency escape portal.";
-            // Korean objective text lives in DemoObjectiveCatalog and remains the fallback.
             // B-209 새 게임 전 광부 선택 화면.
             Add("economy.sell.title", "자원 판매", "Sell Resources");
             Add("economy.sell.owned", "보유 {0}", "Owned {0}");

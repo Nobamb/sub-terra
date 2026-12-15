@@ -2,6 +2,7 @@ using System;
 using SubTerra.App.Tutorial;
 using SubTerra.App.UI;
 using SubTerra.App.UI.Tutorial;
+using SubTerra.Shared.Localization;
 using TMPro;
 using UnityEditor;
 using UnityEditor.Events;
@@ -180,7 +181,7 @@ namespace SubTerra.App.Editor.DataValidation
             var title = NewText(contentRect, "GuidanceTitle", font, 36f, FontStyles.Bold,
                 new Color(0.4f, 1f, 1f, 1f), TextAlignmentOptions.Center);
             Place(title.rectTransform, new Vector2(0f, TitleY), new Vector2(1100f, 60f));
-            title.text = DemoObjectiveCatalog.IntroductionGuidanceTitle;
+            title.text = ReadKoreanCopy(() => DemoObjectiveCatalog.IntroductionGuidanceTitle);
             title.characterSpacing = 4f;
 
             var body = NewText(contentRect, "GuidanceBody", font, 30f, FontStyles.Normal,
@@ -189,7 +190,7 @@ namespace SubTerra.App.Editor.DataValidation
             body.lineSpacing = 8f;
             body.textWrappingMode = TextWrappingModes.Normal;
             body.overflowMode = TextOverflowModes.Overflow;
-            body.text = DemoObjectiveCatalog.IntroductionGuidanceBody;
+            body.text = ReadKoreanCopy(() => DemoObjectiveCatalog.IntroductionGuidanceBody);
 
             var buttonRect = NewRect(contentRect, "DismissButton");
             Place(buttonRect, new Vector2(0f, ButtonY), new Vector2(380f, 78f));
@@ -206,7 +207,7 @@ namespace SubTerra.App.Editor.DataValidation
             var label = NewText(buttonRect, "Label", font, 30f, FontStyles.Bold,
                 new Color(0.9f, 0.99f, 1f, 1f), TextAlignmentOptions.Center);
             Fill(label.rectTransform);
-            label.text = DemoObjectiveCatalog.IntroductionGuidanceConfirmLabel;
+            label.text = ReadKoreanCopy(() => DemoObjectiveCatalog.IntroductionGuidanceConfirmLabel);
             label.transform.SetAsLastSibling();
             while (button.onClick.GetPersistentEventCount() > 0)
             {
@@ -283,14 +284,14 @@ namespace SubTerra.App.Editor.DataValidation
             window.sizeDelta = WindowSize;
             Place(title.rectTransform, new Vector2(0f, TitleY), new Vector2(1100f, 60f));
             title.alignment = TextAlignmentOptions.Center;
-            title.text = DemoObjectiveCatalog.IntroductionGuidanceTitle;
+            title.text = ReadKoreanCopy(() => DemoObjectiveCatalog.IntroductionGuidanceTitle);
             Place(body.rectTransform, new Vector2(0f, BodyY), new Vector2(1360f, 292f));
-            body.text = DemoObjectiveCatalog.IntroductionGuidanceBody;
+            body.text = ReadKoreanCopy(() => DemoObjectiveCatalog.IntroductionGuidanceBody);
             body.overflowMode = TextOverflowModes.Overflow;
             body.maxVisibleCharacters = int.MaxValue;
             body.maxVisibleLines = int.MaxValue;
             Place(button, new Vector2(0f, ButtonY), new Vector2(380f, 78f));
-            label.text = DemoObjectiveCatalog.IntroductionGuidanceConfirmLabel;
+            label.text = ReadKoreanCopy(() => DemoObjectiveCatalog.IntroductionGuidanceConfirmLabel);
             foreach (var text in new[] { title, body, label })
             {
                 text.font = font;
@@ -304,11 +305,18 @@ namespace SubTerra.App.Editor.DataValidation
             motionSo.ApplyModifiedPropertiesWithoutUndo();
         }
 
+        private static string ReadKoreanCopy(Func<string> read)
+        {
+            string copy = null;
+            LocalizationService.PreviewLanguage(GameLanguageCodes.Korean, () => copy = read());
+            return copy;
+        }
+
         private static TMP_FontAsset ResolveFont()
         {
-            var characters = DemoObjectiveCatalog.IntroductionGuidanceTitle
+            var characters = ReadKoreanCopy(() => DemoObjectiveCatalog.IntroductionGuidanceTitle
                 + DemoObjectiveCatalog.IntroductionGuidanceBody
-                + DemoObjectiveCatalog.IntroductionGuidanceConfirmLabel;
+                + DemoObjectiveCatalog.IntroductionGuidanceConfirmLabel);
             var font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(BriefingFontPath);
             if (font != null)
             {
