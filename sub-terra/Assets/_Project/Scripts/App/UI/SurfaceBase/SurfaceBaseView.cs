@@ -217,11 +217,7 @@ namespace SubTerra.App.UI.SurfaceBase
         // 구 버전 Prefab 호환(비활성 유지). 더 이상 사용하지 않는다.
         [SerializeField] private Button refreshButton;
 
-        private int draftResolutionWidth = 1920;
-        private int draftResolutionHeight = 1080;
-        private bool draftResolutionAutomatic = true;
-        private string draftLanguageCode = GameLanguageCodes.Korean;
-        private FrameRateMode draftFrameRate = FrameRateMode.Auto;
+        private readonly SettingsControlDraft settingsDraft = new SettingsControlDraft();
 
         public event Action ExploreClicked;
         public event Action SettingsClicked;
@@ -722,11 +718,7 @@ namespace SubTerra.App.UI.SurfaceBase
                 return;
             }
 
-            draftResolutionAutomatic = values.ResolutionAutomatic;
-            draftResolutionWidth = values.ResolutionWidth > 0 ? values.ResolutionWidth : 1920;
-            draftResolutionHeight = values.ResolutionHeight > 0 ? values.ResolutionHeight : 1080;
-            draftLanguageCode = LocalizationService.NormalizeLanguageCode(values.LanguageCode);
-            draftFrameRate = values.FrameRate;
+            settingsDraft.Load(values);
             if (controlSchemePanel == null) controlSchemePanel = ControlSchemePanel.Attach(settingsRoot);
             if (controlSchemePanel != null) controlSchemePanel.SetDraft(values.Controls);
 
@@ -771,57 +763,24 @@ namespace SubTerra.App.UI.SurfaceBase
 
         private void RefreshSettingsLanguagePreview(float volume)
         {
-            LocalizationService.PreviewLanguage(draftLanguageCode, () => RefreshSettingsLabels(volume));
+            LocalizationService.PreviewLanguage(settingsDraft.LanguageCode, () => RefreshSettingsLabels(volume));
             // 키 조작 변경 버튼은 ControlSchemePanel이 그리므로 초안 언어를 따로 넘긴다.
-            if (controlSchemePanel != null) controlSchemePanel.SetLanguagePreview(draftLanguageCode);
+            if (controlSchemePanel != null) controlSchemePanel.SetLanguagePreview(settingsDraft.LanguageCode);
         }
 
         public SettingsValues ReadSettingsDraft(SettingsValues fallback)
         {
-            var result = fallback != null ? fallback.Clone() : SettingsValues.CreateDefaults();
-            if (masterVolumeSlider != null)
-            {
-                result.MasterVolume = masterVolumeSlider.value;
-            }
-
             var audioRows = AudioRows();
-            if (audioRows != null)
-            {
-                result.BgmVolume = audioRows.Bgm.Slider.value;
-                result.SfxVolume = audioRows.Sfx.Slider.value;
-            }
-
-            if (reduceMotionToggle != null)
-            {
-                result.ReduceMotion = reduceMotionToggle.isOn;
-            }
-
             var displayRows = DisplayRows();
-            if (displayRows != null)
-            {
-                result.ShowDroneSpeechBubbles = displayRows.Toggle.isOn;
-            }
-
-            if (resolutionDropdown != null)
-            {
-                ApplyResolutionIndex(resolutionDropdown.value);
-            }
-
-            if (languageDropdown != null)
-            {
-                draftLanguageCode = LanguageOptionLabels.FromIndex(languageDropdown.value);
-            }
-
-            if (frameRateDropdown != null)
-            {
-                draftFrameRate = FrameRatePresets.FromIndex(frameRateDropdown.value);
-            }
-
-            result.ResolutionAutomatic = draftResolutionAutomatic;
-            result.ResolutionWidth = draftResolutionWidth;
-            result.ResolutionHeight = draftResolutionHeight;
-            result.LanguageCode = draftLanguageCode;
-            result.FrameRate = draftFrameRate;
+            var result = settingsDraft.Read(fallback,
+                masterVolumeSlider != null ? masterVolumeSlider.value : (float?)null,
+                audioRows?.Bgm.Slider.value,
+                audioRows?.Sfx.Slider.value,
+                reduceMotionToggle != null ? reduceMotionToggle.isOn : (bool?)null,
+                displayRows?.Toggle.isOn,
+                resolutionDropdown != null ? resolutionDropdown.value : (int?)null,
+                languageDropdown != null ? languageDropdown.value : (int?)null,
+                frameRateDropdown != null ? frameRateDropdown.value : (int?)null);
             result.Controls = ControlSchemePanel.PeekSelected(
                 settingsRoot,
                 controlSchemePanel != null ? controlSchemePanel.Selected : result.Controls);
@@ -893,8 +852,8 @@ namespace SubTerra.App.UI.SurfaceBase
                 else
                 {
                     resolutionLabel.text = LocalizationService.FormatResolution(
-                        draftResolutionWidth,
-                        draftResolutionHeight);
+                        settingsDraft.ResolutionWidth,
+                        settingsDraft.ResolutionHeight);
                 }
             }
 
@@ -921,7 +880,7 @@ namespace SubTerra.App.UI.SurfaceBase
                 {
                     languageLabel.text = LocalizationService.Get("settings.language", "언어")
                         + ": "
-                        + LanguageOptionLabels.DisplayName(draftLanguageCode);
+                        + LanguageOptionLabels.DisplayName(settingsDraft.LanguageCode);
                 }
             }
 
@@ -961,9 +920,9 @@ namespace SubTerra.App.UI.SurfaceBase
             EnsureResolutionDropdownOptions();
             resolutionDropdown.SetValueWithoutNotify(
                 ResolutionPresets.IndexFor(
-                    draftResolutionAutomatic,
-                    draftResolutionWidth,
-                    draftResolutionHeight));
+                    settingsDraft.ResolutionAutomatic,
+                    settingsDraft.ResolutionWidth,
+                    settingsDraft.ResolutionHeight));
         }
 
         private void SyncLanguageDropdown()
@@ -974,7 +933,7 @@ namespace SubTerra.App.UI.SurfaceBase
             }
 
             EnsureLanguageDropdownOptions();
-            languageDropdown.SetValueWithoutNotify(LanguageOptionLabels.ToIndex(draftLanguageCode));
+            languageDropdown.SetValueWithoutNotify(LanguageOptionLabels.ToIndex(settingsDraft.LanguageCode));
         }
 
         private void SyncFrameRateDropdown()
@@ -985,7 +944,7 @@ namespace SubTerra.App.UI.SurfaceBase
             }
 
             EnsureFrameRateDropdownOptions();
-            frameRateDropdown.SetValueWithoutNotify(FrameRatePresets.ToIndex(draftFrameRate));
+            frameRateDropdown.SetValueWithoutNotify(FrameRatePresets.ToIndex(settingsDraft.FrameRate));
         }
 
         private void EnsureResolutionDropdownOptions()
@@ -1020,43 +979,29 @@ namespace SubTerra.App.UI.SurfaceBase
 
         private void OnResolutionDropdownChanged(int index)
         {
-            ApplyResolutionIndex(index);
-            if (resolutionLabel != null && resolutionDropdown == null && !draftResolutionAutomatic)
+            settingsDraft.SetResolutionIndex(index);
+            if (resolutionLabel != null && resolutionDropdown == null && !settingsDraft.ResolutionAutomatic)
             {
                 resolutionLabel.text = LocalizationService.FormatResolution(
-                    draftResolutionWidth,
-                    draftResolutionHeight);
+                    settingsDraft.ResolutionWidth,
+                    settingsDraft.ResolutionHeight);
             }
-        }
-
-        private void ApplyResolutionIndex(int index)
-        {
-            if (ResolutionPresets.IsAutomaticIndex(index))
-            {
-                draftResolutionAutomatic = true;
-                return;
-            }
-
-            var preset = ResolutionPresets.Get(index);
-            draftResolutionAutomatic = false;
-            draftResolutionWidth = preset.width;
-            draftResolutionHeight = preset.height;
         }
 
         private void OnLanguageDropdownChanged(int index)
         {
-            draftLanguageCode = LanguageOptionLabels.FromIndex(index);
+            settingsDraft.SetLanguageIndex(index);
             RefreshSettingsLanguagePreview(masterVolumeSlider != null ? masterVolumeSlider.value : 0.5f);
         }
 
         private void OnFrameRateDropdownChanged(int index)
         {
-            draftFrameRate = FrameRatePresets.FromIndex(index);
+            settingsDraft.SetFrameRateIndex(index);
         }
 
         private void OnMasterVolumeChanged(float value)
         {
-            if (LocalizationService.CurrentCode != draftLanguageCode)
+            if (LocalizationService.CurrentCode != settingsDraft.LanguageCode)
             {
                 // FormatVolume은 섹션 제목도 다시 쓰므로 미리보기 언어 안에서 그린다.
                 RefreshSettingsLanguagePreview(value);
@@ -1081,24 +1026,14 @@ namespace SubTerra.App.UI.SurfaceBase
 
         private void CycleResolution(int delta)
         {
-            var next = ResolutionPresets.Cycle(
-                draftResolutionAutomatic,
-                draftResolutionWidth,
-                draftResolutionHeight,
-                delta);
-            draftResolutionAutomatic = next.automatic;
-            if (!next.automatic)
-            {
-                draftResolutionWidth = next.width;
-                draftResolutionHeight = next.height;
-            }
+            settingsDraft.CycleResolution(delta);
 
             SyncResolutionDropdown();
         }
 
         private void OnLanguageCycle()
         {
-            draftLanguageCode = LanguageOptionLabels.NextCode(draftLanguageCode);
+            settingsDraft.CycleLanguage();
             SyncLanguageDropdown();
             RefreshSettingsLanguagePreview(masterVolumeSlider != null ? masterVolumeSlider.value : 0.5f);
         }
