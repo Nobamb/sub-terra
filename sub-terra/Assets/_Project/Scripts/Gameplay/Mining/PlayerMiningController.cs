@@ -31,9 +31,24 @@ namespace SubTerra.Gameplay.Mining
         private MiningSystem animationMiningSystem;
         private static readonly List<RaycastResult> PointerHits = new(8);
         private System.Func<bool> pointerMiningBlocker;
+        private System.Func<bool> gameplayInputBlocker;
+        private bool IsGameplayInputBlocked => gameplayInputBlocker?.Invoke() == true;
         private bool pointerClaimedByPlacement;
         private bool pointerClaimedByDrone;
         private bool enterMiningSuppressed;
+        private float enterGuardUntil;
+        private bool briefingMiningSuppressed;
+
+        public void GuardBriefingSubmit()
+        {
+            // The close input belongs to the briefing, not to any mining source.
+            briefingMiningSuppressed = true;
+            enterGuardUntil = Time.unscaledTime + 0.35f;
+            startPending = false;
+            miningInputPressedLastFrame = false;
+            lastMiningDirection = Vector2.zero;
+            SuppressEnterUntilReleased();
+        }
         private bool activeMiningOnLadder;
         private bool hasMiningAnimationContext;
         private bool wasHitStunned;
@@ -57,9 +72,15 @@ namespace SubTerra.Gameplay.Mining
             pointerMiningBlocker = blocker;
         }
 
+        public void SetGameplayInputBlocker(System.Func<bool> blocker)
+        {
+            gameplayInputBlocker = blocker;
+        }
+
         public bool CanPrioritizePointerMining(Vector2 worldPoint)
         {
             return isActiveAndEnabled
+                && !IsGameplayInputBlocked
                 && !ControlPreferences.IsSettingsOpen
                 && movement != null
                 && miningSystem != null
@@ -112,6 +133,17 @@ namespace SubTerra.Gameplay.Mining
 
         private void Update()
         {
+            if (IsGameplayInputBlocked)
+            {
+                startPending = false;
+                miningInputPressedLastFrame = false;
+                lastMiningDirection = Vector2.zero;
+                miningSystem?.CancelMining();
+                animationController?.SetMining(false);
+                return;
+            }
+            if (IsBriefingMiningBlocked()) return;
+
             if (Mouse.current == null || !Mouse.current.leftButton.isPressed)
             {
                 pointerClaimedByPlacement = false;
@@ -276,7 +308,7 @@ namespace SubTerra.Gameplay.Mining
             }
 
             Tilemap map = miningSystem != null ? miningSystem.ForegroundTilemap : null;
-            if (map == null || movement == null || ControlPreferences.IsSettingsOpen
+            if (map == null || movement == null || IsGameplayInputBlocked || ControlPreferences.IsSettingsOpen
                 || BuildingPlacementActivity.IsActive)
             {
                 reticle.Present(false, default, Vector2.one, deltaTime);
@@ -407,25 +439,43 @@ namespace SubTerra.Gameplay.Mining
             else animationController.SetMining(true);
         }
 
+        private bool IsBriefingMiningBlocked()
+        {
+            if (!briefingMiningSuppressed) return false;
+            var keyboard = Keyboard.current;
+            if (Time.unscaledTime < enterGuardUntil
+                || (keyboard != null && (keyboard.enterKey.isPressed || keyboard.numpadEnterKey.isPressed
+                    || keyboard.escapeKey.isPressed))
+                || (Mouse.current?.leftButton.isPressed ?? false)
+                || (mineAction?.IsPressed() ?? false)
+                || PlayerKeyboardControls.ReadMiningDirection(ControlPreferences.Scheme) != Vector2.zero)
+                return true;
+
+            briefingMiningSuppressed = false;
+            return false;
+        }
+
         private bool IsMiningInputPressed()
         {
+            if (IsBriefingMiningBlocked()) return false;
             if (PlayerKeyboardControls.ReadMiningDirection(ControlPreferences.Scheme) != Vector2.zero)
                 return true;
-            bool enterHeld = Keyboard.current != null
-                && Keyboard.current.enterKey.isPressed;
-            if (!enterHeld)
+            var keyboard = Keyboard.current;
+            bool enterHeld = keyboard != null && (keyboard.enterKey.isPressed || keyboard.numpadEnterKey.isPressed);
+            if (!enterHeld && Time.unscaledTime >= enterGuardUntil)
             {
                 enterMiningSuppressed = false;
             }
 
-            bool enterMining = enterHeld && !enterMiningSuppressed;
+            bool enterMining = keyboard != null && keyboard.enterKey.isPressed && !enterMiningSuppressed;
             if (enterMining)
             {
                 return true;
             }
 
             bool mousePressed = Mouse.current != null && Mouse.current.leftButton.isPressed;
-            bool actionPressed = mineAction != null && mineAction.IsPressed();
+            bool actionPressed = mineAction != null && mineAction.IsPressed()
+                && !IsGuardedEnterAction(mineAction.activeControl, keyboard, enterHeld, enterMiningSuppressed);
             if (!mousePressed && !actionPressed)
             {
                 return false;
@@ -438,6 +488,12 @@ namespace SubTerra.Gameplay.Mining
             }
 
             return true;
+        }
+
+        private static bool IsGuardedEnterAction(InputControl control, Keyboard keyboard, bool enterHeld, bool suppressed)
+        {
+            return suppressed && keyboard != null
+                && (control == keyboard.enterKey || control == keyboard.numpadEnterKey || (control == null && enterHeld));
         }
 
         private static bool IsPointerOverUi()

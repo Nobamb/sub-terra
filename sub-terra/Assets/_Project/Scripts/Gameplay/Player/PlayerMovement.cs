@@ -113,6 +113,7 @@ namespace SubTerra.Gameplay.Player
         public Vector2 Position => body != null ? body.position : (Vector2)transform.position;
         public float FacingDirection { get; private set; } = 1f;
         public bool IsGrounded { get; private set; }
+        internal bool HasSampledGround { get; private set; }
         internal bool IsOnStableLandingPlatform { get; private set; }
         private IAdjustableLandingPlatform standingPlatform;
         /// <summary>완충판 위에 서 있는 동안 true. 위/아래 키는 사다리·수직 이동이 아니라 판 높이 조절에 쓴다.</summary>
@@ -202,6 +203,7 @@ namespace SubTerra.Gameplay.Player
 
             // 점프 판정과 같은 물리 틱에서 착지를 갱신한다.
             UpdateGroundedState();
+            HasSampledGround = true;
             if (CanMove && IsGrounded && !jumpUsedUntilLand)
                 jumpWindow.ObserveGround(Time.time, coyoteTimeSeconds);
             ApplyHorizontalMovement();
@@ -226,6 +228,7 @@ namespace SubTerra.Gameplay.Player
 
         private void OnDisable()
         {
+            HasSampledGround = false;
             jumpWindow.Clear();
             jumpHeld = false;
             jumpCutArmed = false;

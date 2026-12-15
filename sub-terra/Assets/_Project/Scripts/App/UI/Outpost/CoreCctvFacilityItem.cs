@@ -1,3 +1,4 @@
+using SubTerra.App.Core.Data;
 using System;
 using TMPro;
 using UnityEngine;
@@ -55,15 +56,17 @@ namespace SubTerra.App.UI.Outpost
             }
         }
 
+        internal void RefreshName()
+        {
+            if (nameText != null) nameText.text = ItemDisplayNames.LocalizedBuilding(BuildingId);
+        }
+
         public void Bind(CoreCctvFacility facility, Sprite sprite)
         {
             InstanceId = facility.InstanceId;
             BuildingId = facility.BuildingId;
             gameObject.name = "Facility_" + facility.InstanceId;
-            if (nameText != null)
-            {
-                nameText.text = facility.DisplayName;
-            }
+            RefreshName();
 
             if (icon != null)
             {

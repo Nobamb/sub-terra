@@ -36,10 +36,10 @@ namespace SubTerra.App.Tests.Tutorial
             Assert.That(DemoObjectiveCatalog.All[17].IsTerminal, Is.True);
             Assert.That(
                 DemoObjectiveCatalog.GetRequired(DemoObjectiveIds.ReturnToMine).Description,
-                Is.EqualTo("다시 광산으로 돌아온 뒤, 엘리베이터에서 벗어나 채굴을 이어가주세요."));
+                Is.EqualTo("엘리베이터를 타고 광산으로 내려가 도착하면 완료됩니다."));
             Assert.That(
                 DemoObjectiveCatalog.GetRequired(DemoObjectiveIds.ReturnToMine).NextActionHint,
-                Does.Contain("검은색 블록 3칸에서 벗어나기"));
+                Does.Contain("지상 기지에서 엘리베이터를 타고 광산으로 내려가기"));
             Assert.That(DemoObjectiveCatalog.GetRequired(DemoObjectiveIds.PlaceLightAtDepth).Description, Does.Contain("10m"));
             Assert.That(DemoObjectiveCatalog.GetRequired(DemoObjectiveIds.PurifyGasWithOutpost).Description, Does.Contain("리튬 또는 가스"));
         }
@@ -57,14 +57,17 @@ namespace SubTerra.App.Tests.Tutorial
         }
 
         [Test]
-        public void PromptB60_1_MineReturnCompletesOnlyAfterLeavingElevatorProtectedArea()
+        public void ElevatorArrivals_AdvanceOnceWithoutWalking()
         {
-            var gate = new MineReturnDepartureGate();
-
-            Assert.That(gate.Observe(false, -6.5f, -6.5f, 1.5f), Is.False);
-            Assert.That(gate.Observe(true, -6.5f, -6.5f, 1.5f), Is.False);
-            Assert.That(gate.Observe(true, -5f, -6.5f, 1.5f), Is.False);
-            Assert.That(gate.Observe(true, -4.99f, -6.5f, 1.5f), Is.True);
+            var engine = new DemoObjectiveTransitionEngine();
+            engine.Restore(DemoObjectiveIds.TravelToSurface, 3);
+            Assert.That(engine.TryAdvance(DemoProgressSignal.MineReachedByElevator).Advanced, Is.False);
+            Assert.That(engine.TryAdvance(DemoProgressSignal.SurfaceReachedByElevator).Advanced, Is.True);
+            Assert.That(engine.TryAdvance(DemoProgressSignal.SurfaceReachedByElevator).Advanced, Is.False);
+            engine.Restore(engine.CurrentObjectiveId, engine.CompletedCount);
+            Assert.That(engine.TryAdvance(DemoProgressSignal.MineReachedByElevator).Advanced, Is.True);
+            Assert.That(engine.TryAdvance(DemoProgressSignal.MineReachedByElevator).Advanced, Is.False);
+            Assert.That(engine.CurrentObjectiveId, Is.EqualTo(DemoObjectiveIds.MineIron));
         }
 
         [Test]

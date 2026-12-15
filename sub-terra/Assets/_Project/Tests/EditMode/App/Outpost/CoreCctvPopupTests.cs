@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using NUnit.Framework;
+using SubTerra.Shared.Localization;
 using SubTerra.App.Core.Data;
 using SubTerra.App.Outpost;
 using SubTerra.App.UI.Outpost;
@@ -28,6 +29,21 @@ namespace SubTerra.App.Tests.Outpost
         }
 
         // ---- 시설 목록 모델 ----
+
+        [Test]
+        public void List_UnchangedInstancesFollowLanguage()
+        {
+            var list = new CoreCctvFacilityList();
+            var facilities = new[] { Facility("charger-0001", DataIds.Buildings.ChargerBasic, true) };
+            list.Update(facilities);
+            var row = list.Items[0];
+            foreach (var code in new[] { "ko", "en", "ko" })
+                LocalizationService.PreviewLanguage(code, () =>
+                {
+                    Assert.That(list.Update(facilities), Is.False);
+                    Assert.That(row.DisplayName, Is.EqualTo(code == "ko" ? "충전기" : "Charger"));
+                });
+        }
 
         [Test]
         public void List_ShowsOnlyActiveFacilities_WithDisplayNames()

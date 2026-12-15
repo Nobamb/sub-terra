@@ -84,6 +84,29 @@ namespace SubTerra.App.Tests.EditMode.Readiness
                 .GetArrayElementAtIndex(11).objectReferenceValue));
         }
 
+        [Test]
+        public void SpawnBeforePhysics_UsesIdleSpriteAndDoesNotStartJumpAnimation()
+        {
+            var root = Object.Instantiate(prefab);
+            try
+            {
+                var animation = root.GetComponentInChildren<PlayerAnimationController>();
+                const System.Reflection.BindingFlags flags =
+                    System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+                var type = typeof(PlayerAnimationController);
+                type.GetMethod("Awake", flags).Invoke(animation, null);
+                type.GetMethod("LateUpdate", flags).Invoke(animation, null);
+                var renderer = animation.GetComponent<SpriteRenderer>();
+                CollectionAssert.Contains((Sprite[])type.GetField("idleFrames", flags).GetValue(animation),
+                    renderer.sprite);
+                Assert.That(animation.JumpAnimation.Phase, Is.EqualTo(PlayerJumpPhase.None));
+            }
+            finally
+            {
+                Object.DestroyImmediate(root);
+            }
+        }
+
         private static Color32[] Load(byte[] bytes, out int width, out int height)
         {
             var texture = new Texture2D(2, 2);

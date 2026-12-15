@@ -140,6 +140,7 @@ namespace SubTerra.App.Tests.EditMode.Readiness
                 typeof(PlayerMovement).GetMethod("Awake", flags).Invoke(movement, null);
                 typeof(PlayerAnimationController).GetMethod("Awake", flags).Invoke(controller, null);
                 var grounded = typeof(PlayerMovement).GetField("<IsGrounded>k__BackingField", flags);
+                typeof(PlayerMovement).GetField("<HasSampledGround>k__BackingField", flags).SetValue(movement, true);
                 var lateUpdate = typeof(PlayerAnimationController).GetMethod("LateUpdate", flags);
                 var start = typeof(PlayerAnimationController).GetField("stateStartedAt", flags);
                 var frames = new SerializedObject(controller);

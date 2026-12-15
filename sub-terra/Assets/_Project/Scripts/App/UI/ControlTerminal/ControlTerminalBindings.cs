@@ -41,7 +41,7 @@ namespace SubTerra.App.UI.ControlTerminal
         public const int SchemeCount = 3;
 
         public static string Title(ControlScheme scheme) =>
-            string.Format(Text("키 조작 방식 {0} / {1}", "Control Scheme {0} / {1}"), (int)scheme + 1, SchemeCount);
+            string.Format(Get("controls.scheme"), (int)scheme + 1, SchemeCount);
 
         public const string Caption = "키보드 · 이동 / 채굴";
         public const string HoverHint = "키에 마우스를 올리면 동작을 미리 볼 수 있습니다.";
@@ -50,15 +50,13 @@ namespace SubTerra.App.UI.ControlTerminal
         {
             if (scheme == ControlScheme.Classic)
             {
-                return Text("WASD / 방향키: 이동 (위·아래는 사다리)\n마우스 클릭: 선택 블록 채굴 · Enter: 바라보는 방향 채굴",
-                    "WASD / arrows: move (up and down on ladders)\nClick to mine a block · Enter to mine ahead");
+                return Get("controls.classic");
             }
 
             return (scheme == ControlScheme.WasdMove
-                    ? Text("WASD: 이동 · 방향키: 상하좌우 채굴", "WASD: move · Arrows: mine in four directions")
-                    : Text("방향키: 이동 · WASD: 상하좌우 채굴", "Arrows: move · WASD: mine in four directions"))
-                + "\n" + Text("캐릭터 위치 기준 인접 블록 채굴 · 마우스 / Enter도 사용 가능",
-                    "Mine adjacent blocks. You can also click or press Enter.");
+                    ? Get("controls.wasd")
+                    : Get("controls.arrows"))
+                + "\n" + Get("controls.adjacent");
         }
 
         public static bool IsWasd(string key) => key == "W" || key == "A" || key == "S" || key == "D";
@@ -125,11 +123,11 @@ namespace SubTerra.App.UI.ControlTerminal
             {
                 case ControlKeyRole.Move:
                 case ControlKeyRole.Mine:
-                    var role = RoleOf(function) == ControlKeyRole.Move ? Text("이동", "Move") : Text("채굴", "Mine");
+                    var role = RoleOf(function) == ControlKeyRole.Move ? Get("controls.move") : Get("controls.mine");
                     if (IsWasd(key) || IsArrow(key)) return DirectionGlyph(key) + " " + role;
                     return role;
                 case ControlKeyRole.Jump:
-                    return Text("점프", "Jump");
+                    return Get("controls.jump");
                 default:
                     return string.Empty;
             }
@@ -146,17 +144,17 @@ namespace SubTerra.App.UI.ControlTerminal
         {
             switch (function)
             {
-                case ControlKeyFunction.MoveLeft: return Text("왼쪽 이동", "Move left");
-                case ControlKeyFunction.MoveRight: return Text("오른쪽 이동", "Move right");
-                case ControlKeyFunction.MoveUp: return Text("사다리 위로", "Climb up");
-                case ControlKeyFunction.MoveDown: return Text("사다리 아래로", "Climb down");
-                case ControlKeyFunction.Jump: return Text("점프", "Jump");
-                case ControlKeyFunction.MineLeft: return Text("왼쪽 블록 채굴", "Mine left");
-                case ControlKeyFunction.MineRight: return Text("오른쪽 블록 채굴", "Mine right");
-                case ControlKeyFunction.MineUp: return Text("위쪽 블록 채굴", "Mine above");
-                case ControlKeyFunction.MineDown: return Text("아래쪽 블록 채굴", "Mine below");
-                case ControlKeyFunction.MineFacing: return Text("바라보는 방향 채굴", "Mine ahead");
-                case ControlKeyFunction.MineMouse: return Text("선택한 블록 채굴", "Mine selected block");
+                case ControlKeyFunction.MoveLeft: return Get("controls.action.MoveLeft");
+                case ControlKeyFunction.MoveRight: return Get("controls.action.MoveRight");
+                case ControlKeyFunction.MoveUp: return Get("controls.action.MoveUp");
+                case ControlKeyFunction.MoveDown: return Get("controls.action.MoveDown");
+                case ControlKeyFunction.Jump: return Get("controls.action.Jump");
+                case ControlKeyFunction.MineLeft: return Get("controls.action.MineLeft");
+                case ControlKeyFunction.MineRight: return Get("controls.action.MineRight");
+                case ControlKeyFunction.MineUp: return Get("controls.action.MineUp");
+                case ControlKeyFunction.MineDown: return Get("controls.action.MineDown");
+                case ControlKeyFunction.MineFacing: return Get("controls.action.MineFacing");
+                case ControlKeyFunction.MineMouse: return Get("controls.action.MineMouse");
                 default: return string.Empty;
             }
         }

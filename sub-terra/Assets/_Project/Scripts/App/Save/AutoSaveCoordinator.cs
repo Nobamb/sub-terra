@@ -16,7 +16,8 @@ namespace SubTerra.App.Save
         PeriodicDirty = 7,
         Manual = 8,
         RunFailure = 9,
-        MineReset = 10
+        MineReset = 10,
+        StartBriefingDismissed = 11
     }
 
     /// <summary>

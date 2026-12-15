@@ -53,6 +53,7 @@ namespace SubTerra.App.Tests.EditMode.Readiness
             Invoke(animation, "Awake");
             Invoke(facing, "Awake");
             Set(movement, "<IsGrounded>k__BackingField", true);
+            Set(movement, "<HasSampledGround>k__BackingField", true);
             health = 100f;
             Set(animation, "previousHealth", health);
         }

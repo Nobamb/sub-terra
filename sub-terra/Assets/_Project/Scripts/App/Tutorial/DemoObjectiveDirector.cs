@@ -5,7 +5,6 @@ using SubTerra.App.Outpost;
 using SubTerra.App.Progression;
 using SubTerra.App.State;
 using SubTerra.Shared;
-using SubTerra.Shared.Localization;
 
 namespace SubTerra.App.Tutorial
 {
@@ -36,6 +35,10 @@ namespace SubTerra.App.Tutorial
         public int CompletedCount => engine.CompletedCount;
         public bool IsDemoComplete => engine.IsDemoComplete;
         public DemoObjectiveReadModel ReadModel => engine.GetReadModel();
+        public bool HasDismissedStartBriefing => gameState?.Progress?.HasDismissedStartBriefing == true;
+
+        internal bool TryDismissStartBriefing() => CurrentObjectiveId == DemoObjectiveIds.MineBlock
+            && (gameState?.Progress?.TryDismissStartBriefing() ?? false);
 
         public event Action<DemoObjectiveReadModel> ProgressChanged;
 
@@ -138,17 +141,6 @@ namespace SubTerra.App.Tutorial
                     break;
                 case GameplayEventType.GasPurified:
                     OnGasPurified(gameplayEvent);
-                    break;
-                case GameplayEventType.PlayerRescued:
-                    var rescue = gameplayEvent.playerRescue;
-                    gameState?.SetInteractionPrompt(
-                        rescue != null && rescue.usedCheckpoint
-                            ? LocalizationService.Text(
-                                "드론 구조 완료: 전진기지에서 탐사를 재개하세요.",
-                                "Drone rescue complete. Resume your expedition from the Outpost.")
-                            : LocalizationService.Text(
-                                "드론 구조 완료: Surface Base에서 장비를 정비하세요.",
-                                "Drone rescue complete. Service your equipment at the Surface Base."));
                     break;
             }
         }
