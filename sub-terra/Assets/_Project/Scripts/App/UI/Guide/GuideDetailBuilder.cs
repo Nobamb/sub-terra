@@ -158,12 +158,12 @@ namespace SubTerra.App.UI.Guide
 
             if (needs.Count > 0)
             {
-                lines.Add(new GuideLine(GuideLineKind.Data, Text("전력이 필요한 시설", "Powered Facilities"), string.Join(" · ", needs)));
+                lines.Add(new GuideLine(GuideLineKind.Data, LocalizationService.Get("guide.copy.powered_facilities"), string.Join(" · ", needs)));
             }
 
             if (free.Count > 0)
             {
-                lines.Add(new GuideLine(GuideLineKind.Data, Text("전력이 필요 없는 시설", "Facilities That Need No Power"), string.Join(" · ", free)));
+                lines.Add(new GuideLine(GuideLineKind.Data, LocalizationService.Get("guide.copy.facilities_that_need_no_power"), string.Join(" · ", free)));
             }
         }
 
