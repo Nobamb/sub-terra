@@ -477,6 +477,23 @@
     {"key":"quest.demo_complete_body","value":"You made it back through the emergency escape portal."},
     {"key":"quest.claim_title","value":"Quest Complete"},
     {"key":"quest.claim_description","value":"You completed the quest objective."},
-    {"key":"quest.claim_hint","value":"Close this window to receive your reward."}
+    {"key":"quest.claim_hint","value":"Close this window to receive your reward."},
+    {"key":"quest.progress.summary","value":"Progress {0} / {1}"},
+    {"key":"quest.progress.claim","value":"Progress  {0} / {1}"},
+    {"key":"quest.reward_header","value":"Completion Rewards"},
+    {"key":"quest.reward","value":"Reward"},
+    {"key":"quest.reward_none","value":"None"},
+    {"key":"quest.reward_gold","value":"Gold"},
+    {"key":"quest.cargo_full.title","value":"Cargo Space Needed"},
+    {"key":"quest.cargo_full.guide","value":"Free up cargo space to claim the reward."},
+    {"key":"quest.cargo_full.reward_caption","value":"Quest Reward"},
+    {"key":"quest.cargo_full.load_caption","value":"Cargo Load"},
+    {"key":"quest.cargo_full.discard_title","value":"Discard Cargo"},
+    {"key":"quest.cargo_full.discard_hint","value":"Discard carried resources and claim the reward"},
+    {"key":"quest.cargo_full.skip_title","value":"Skip Reward"},
+    {"key":"quest.cargo_full.discard_footer","value":"Discarded resources earn no gold."},
+    {"key":"quest.cargo_full.skip_reward","value":"Skip {0}"},
+    {"key":"quest.cargo_full.load","value":"{0} / {1}"},
+    {"key":"quest.cargo_full.shortfall","value":"Space needed: {0}"}
   ]
 }

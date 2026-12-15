@@ -477,6 +477,23 @@
     {"key":"quest.demo_complete_body","value":"긴급 탈출 포탈을 통한 귀환까지 완료했습니다."},
     {"key":"quest.claim_title","value":"퀘스트 클리어"},
     {"key":"quest.claim_description","value":"퀘스트 목표를 달성했습니다."},
-    {"key":"quest.claim_hint","value":"닫으면 보상이 지급됩니다."}
+    {"key":"quest.claim_hint","value":"닫으면 보상이 지급됩니다."},
+    {"key":"quest.progress.summary","value":"진행도 {0} / {1}"},
+    {"key":"quest.progress.claim","value":"진행도  {0} / {1}"},
+    {"key":"quest.reward_header","value":"클리어 보상"},
+    {"key":"quest.reward","value":"보상"},
+    {"key":"quest.reward_none","value":"없음"},
+    {"key":"quest.reward_gold","value":"골드"},
+    {"key":"quest.cargo_full.title","value":"화물 공간 부족"},
+    {"key":"quest.cargo_full.guide","value":"보상을 받으려면 화물 공간을 확보하세요."},
+    {"key":"quest.cargo_full.reward_caption","value":"퀘스트 보상"},
+    {"key":"quest.cargo_full.load_caption","value":"화물 적재량"},
+    {"key":"quest.cargo_full.discard_title","value":"버릴 자원 선택"},
+    {"key":"quest.cargo_full.discard_hint","value":"기존 자원을 버리고 보상받기"},
+    {"key":"quest.cargo_full.skip_title","value":"보상 버리기"},
+    {"key":"quest.cargo_full.discard_footer","value":"버린 자원은 판매 금액을 받지 않습니다."},
+    {"key":"quest.cargo_full.skip_reward","value":"{0} 수령 포기"},
+    {"key":"quest.cargo_full.load","value":"{0} / {1}"},
+    {"key":"quest.cargo_full.shortfall","value":"부족한 공간 {0}"}
   ]
 }

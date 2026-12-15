@@ -198,7 +198,8 @@ namespace SubTerra.App.Editor.DataValidation
                 new Vector2(DemoObjectiveView.ClaimRewardLabelMinWidth, 44f),
                 DemoObjectiveView.ClaimRewardLabelFontSize, TextAlignmentOptions.MidlineLeft, font);
             rewardLabel.transform.SetAsFirstSibling();
-            rewardLabel.text = "보상";
+            LocalizationService.PreviewLanguage(GameLanguageCodes.Korean,
+                () => rewardLabel.text = LocalizationService.Get("quest.reward"));
             rewardLabel.textWrappingMode = TextWrappingModes.NoWrap;
             rewardLabel.color = new Color(0.4f, 1f, 1f, 1f);
             var check = EnsureImage(panel.transform, "ClaimCheckSign", SpriteAt("check-sign.png"),

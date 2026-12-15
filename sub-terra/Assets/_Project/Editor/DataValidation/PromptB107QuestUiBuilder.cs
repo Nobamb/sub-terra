@@ -3,6 +3,7 @@ using System.IO;
 using SubTerra.App.Tutorial;
 using SubTerra.App.UI.HUD;
 using SubTerra.App.UI.Tutorial;
+using SubTerra.Shared.Localization;
 using TMPro;
 using UnityEditor;
 using UnityEditor.Events;
@@ -360,7 +361,8 @@ namespace SubTerra.App.Editor.DataValidation
             var rewardHeader = EnsureLabel(panel, "QuestRewardHeader", font);
             Style(rewardHeader, 17f, Color.white, TextAlignmentOptions.MidlineLeft, false);
             rewardHeader.fontStyle = FontStyles.Bold;
-            rewardHeader.text = "클리어 보상";
+            LocalizationService.PreviewLanguage(GameLanguageCodes.Korean,
+                () => rewardHeader.text = LocalizationService.Get("quest.reward_header"));
             Place(rewardHeader.rectTransform, 108f, -534f, 120f, 26f, new Vector2(0f, 1f), new Vector2(0f, 1f));
 
             EnsureDivider(panel, "QuestRewardDivider", 232f, -546f, 570f);
