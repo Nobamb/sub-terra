@@ -8,6 +8,7 @@ using SubTerra.App.Inventory;
 using SubTerra.App.Outpost;
 using SubTerra.App.Save;
 using SubTerra.App.State;
+using SubTerra.App.UI;
 using SubTerra.App.UI.HUD;
 using SubTerra.App.UI.Inventory;
 using SubTerra.App.UI.Outpost;
@@ -1590,12 +1591,15 @@ namespace SubTerra.App.Integration
                 return;
             }
 
+            var suspender = GetComponent<PauseInputSuspender>();
             for (var i = 0; i < deferredInputBehaviours.Length; i++)
             {
-                if (deferredInputBehaviours[i] != null)
-                {
-                    deferredInputBehaviours[i].enabled = enabled;
-                }
+                var behaviour = deferredInputBehaviours[i];
+                if (behaviour == null) continue;
+                if (suspender != null && (behaviour is PlayerMiningController || behaviour is PlayerController))
+                    suspender.SetInputReady(behaviour, enabled);
+                else
+                    behaviour.enabled = enabled;
             }
         }
 
@@ -1618,6 +1622,8 @@ namespace SubTerra.App.Integration
             if (miningController != null)
             {
                 miningController.SetPointerMiningBlocker(PlacementOwnsPointerInput);
+                miningController.SetGameplayInputBlocker(() =>
+                    UiPauseGate.IsInputBlocked || tutorialDirector?.Presenter?.IsGuidanceOpen == true);
                 if (tutorialDirector != null)
                     tutorialDirector.BriefingInputReleased = miningController.GuardBriefingSubmit;
             }

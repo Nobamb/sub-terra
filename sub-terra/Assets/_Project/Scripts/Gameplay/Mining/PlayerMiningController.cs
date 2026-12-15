@@ -31,6 +31,8 @@ namespace SubTerra.Gameplay.Mining
         private MiningSystem animationMiningSystem;
         private static readonly List<RaycastResult> PointerHits = new(8);
         private System.Func<bool> pointerMiningBlocker;
+        private System.Func<bool> gameplayInputBlocker;
+        private bool IsGameplayInputBlocked => gameplayInputBlocker?.Invoke() == true;
         private bool pointerClaimedByPlacement;
         private bool pointerClaimedByDrone;
         private bool enterMiningSuppressed;
@@ -70,9 +72,15 @@ namespace SubTerra.Gameplay.Mining
             pointerMiningBlocker = blocker;
         }
 
+        public void SetGameplayInputBlocker(System.Func<bool> blocker)
+        {
+            gameplayInputBlocker = blocker;
+        }
+
         public bool CanPrioritizePointerMining(Vector2 worldPoint)
         {
             return isActiveAndEnabled
+                && !IsGameplayInputBlocked
                 && !ControlPreferences.IsSettingsOpen
                 && movement != null
                 && miningSystem != null
@@ -125,6 +133,15 @@ namespace SubTerra.Gameplay.Mining
 
         private void Update()
         {
+            if (IsGameplayInputBlocked)
+            {
+                startPending = false;
+                miningInputPressedLastFrame = false;
+                lastMiningDirection = Vector2.zero;
+                miningSystem?.CancelMining();
+                animationController?.SetMining(false);
+                return;
+            }
             if (IsBriefingMiningBlocked()) return;
 
             if (Mouse.current == null || !Mouse.current.leftButton.isPressed)
@@ -291,7 +308,7 @@ namespace SubTerra.Gameplay.Mining
             }
 
             Tilemap map = miningSystem != null ? miningSystem.ForegroundTilemap : null;
-            if (map == null || movement == null || ControlPreferences.IsSettingsOpen
+            if (map == null || movement == null || IsGameplayInputBlocked || ControlPreferences.IsSettingsOpen
                 || BuildingPlacementActivity.IsActive)
             {
                 reticle.Present(false, default, Vector2.one, deltaTime);

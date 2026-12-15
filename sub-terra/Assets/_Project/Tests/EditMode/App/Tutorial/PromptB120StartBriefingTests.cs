@@ -430,6 +430,39 @@ namespace SubTerra.App.Tests.UI
             }
         }
 
+        [Test]
+        public void OpenModal_DropsPendingMiningEvenIfControllerIsEnabled()
+        {
+            var host = new GameObject("Actor");
+            var systemHost = new GameObject("MiningSystem");
+            var keyboard = InputSystem.AddDevice<Keyboard>();
+            try
+            {
+                var mining = host.AddComponent<PlayerMiningController>();
+                var system = systemHost.AddComponent<MiningSystem>();
+                SetField(mining, "miningSystem", system);
+                SetField(mining, "startPending", true);
+                mining.SetGameplayInputBlocker(() => true);
+                int presses = 0, failures = 0;
+                mining.MiningPressed += () => presses++;
+                system.ProgressChanged += state => { if (state.Phase == MiningPhase.Failed) failures++; };
+                keyboard.MakeCurrent();
+                InputState.Change(keyboard, new KeyboardState(Key.Enter));
+                Invoke(mining, "Update");
+                Assert.That(presses, Is.Zero);
+                Assert.That(failures, Is.Zero);
+                Assert.That(mining.IsMining, Is.False);
+                Assert.That(typeof(PlayerMiningController).GetField("startPending", BindingFlags.Instance |
+                    BindingFlags.NonPublic).GetValue(mining), Is.False);
+            }
+            finally
+            {
+                InputSystem.RemoveDevice(keyboard);
+                UnityEngine.Object.DestroyImmediate(host);
+                UnityEngine.Object.DestroyImmediate(systemHost);
+            }
+        }
+
         private static object Invoke(object target, string method, params object[] args) =>
             target.GetType().GetMethod(method, BindingFlags.Instance | BindingFlags.NonPublic).Invoke(target, args);
 

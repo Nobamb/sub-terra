@@ -19,6 +19,21 @@ namespace SubTerra.App.Integration
 
         public bool IsSuspended => suspended.Count > 0;
 
+        internal void SetInputReady(Behaviour input, bool ready)
+        {
+            // Scene activation can complete while a modal already owns input.
+            // Keep this component disabled, but restore it when that ownership ends.
+            suspended.Remove(input);
+            if (ready && UiPauseGate.IsInputBlocked)
+            {
+                input.enabled = false;
+                suspended.Add(input);
+                return;
+            }
+
+            input.enabled = ready;
+        }
+
         private void OnEnable()
         {
             UiPauseGate.InputChanged += Sync;

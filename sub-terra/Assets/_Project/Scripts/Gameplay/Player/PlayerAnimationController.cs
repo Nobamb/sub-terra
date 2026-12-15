@@ -477,6 +477,8 @@ namespace SubTerra.Gameplay.Player
 
             if (!movement.IsGrounded)
             {
+                // A player waiting for the first physics sample has not started falling.
+                if (!movement.HasSampledGround) return "Idle";
                 return IsWalkGroundGrace() ? "Walk" : "Jump";
             }
 
@@ -508,7 +510,7 @@ namespace SubTerra.Gameplay.Player
             bool cut = movement.JumpCutCount != observedJumpCutCount;
             observedJumpCutCount = movement.JumpCutCount;
 
-            if (incapacitated || IsHoldingLadder)
+            if (incapacitated || !movement.HasSampledGround || IsHoldingLadder)
             {
                 JumpSequence.Reset();
                 return;
