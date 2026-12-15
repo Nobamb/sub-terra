@@ -1,5 +1,6 @@
 using SubTerra.App.Tutorial;
 using SubTerra.App.UI.Tutorial;
+using SubTerra.Shared.Localization;
 using TMPro;
 using UnityEditor;
 using UnityEditor.Events;
@@ -148,7 +149,6 @@ namespace SubTerra.App.Editor.DataValidation
                 32f,
                 TextAlignmentOptions.MidlineLeft,
                 font);
-            title.text = "퀘스트 클리어";
             title.color = new Color(0.4f, 1f, 1f, 1f);
             var quest = EnsureText(
                 panel.transform,
@@ -174,7 +174,6 @@ namespace SubTerra.App.Editor.DataValidation
                 16f,
                 TextAlignmentOptions.MidlineLeft,
                 font);
-            hint.text = "닫으면 보상이 지급됩니다.";
             hint.color = new Color(0.83f, 0.94f, 0.96f, 1f);
             var progress = EnsureText(panel.transform, "ClaimProgress", new Vector2(725f, -127f),
                 new Vector2(180f, 48f), 18f, TextAlignmentOptions.MidlineRight, font);
@@ -183,8 +182,13 @@ namespace SubTerra.App.Editor.DataValidation
             if (oldMission != null) Object.DestroyImmediate(oldMission.gameObject);
             var description = EnsureText(panel.transform, "ClaimDescription", new Vector2(330f, -266f),
                 new Vector2(620f, 36f), 18f, TextAlignmentOptions.MidlineLeft, font);
-            description.text = "퀘스트 목표를 달성했습니다.";
             description.color = new Color(0.83f, 0.94f, 0.96f, 1f);
+            LocalizationService.PreviewLanguage(GameLanguageCodes.Korean, () =>
+            {
+                title.text = LocalizationService.Get("quest.claim_title");
+                description.text = LocalizationService.Get("quest.claim_description");
+                hint.text = LocalizationService.Get("quest.claim_hint");
+            });
             var rewardRow = EnsureRect(panel.transform, "ClaimRewardRow",
                 new Vector2(0.5f, 1f), new Vector2(0f, DemoObjectiveView.ClaimRewardRowY), new Vector2(870f, 44f));
             rewardRow.pivot = new Vector2(0.5f, 0.5f);

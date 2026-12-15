@@ -226,9 +226,6 @@ namespace SubTerra.Shared.Localization
             Add("quest.in_progress", "진행 중", "In Progress");
             Add("quest.incomplete", "미완료", "Incomplete");
             Add("quest.all_goals", "모든 목표 완료", "All Goals Complete");
-            Add("quest.claim_title", "퀘스트 클리어", "Quest Complete");
-            Add("quest.claim_description", "퀘스트 목표를 달성했습니다.", "You completed the quest objective.");
-            Add("quest.claim_hint", "닫으면 보상이 지급됩니다.", "Close this window to receive your reward.");
             Add("quest.reward_header", "클리어 보상", "Completion Rewards");
             Add("quest.reward", "보상", "Reward");
             Add("quest.reward_none", "없음", "None");

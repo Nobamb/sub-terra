@@ -474,6 +474,9 @@
     {"key":"quest.briefing_body","value":"No resources remain on the surface.\nThe cultivation facility preserves humanity's genetic information.\nSuccessful genetic engineering could bring humanity back.\nThe resources we need are now underground.\n\nDescend. Mine what you can. Endure, and return alive."},
     {"key":"quest.briefing_confirm","value":"Begin Work"},
     {"key":"quest.demo_complete_title","value":"All Demo Objectives Complete"},
-    {"key":"quest.demo_complete_body","value":"You made it back through the emergency escape portal."}
+    {"key":"quest.demo_complete_body","value":"You made it back through the emergency escape portal."},
+    {"key":"quest.claim_title","value":"Quest Complete"},
+    {"key":"quest.claim_description","value":"You completed the quest objective."},
+    {"key":"quest.claim_hint","value":"Close this window to receive your reward."}
   ]
 }
