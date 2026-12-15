@@ -746,9 +746,7 @@ namespace SubTerra.App.UI.SurfaceBase
                 displayRows.Toggle.SetIsOnWithoutNotify(values.ShowDroneSpeechBubbles);
             }
 
-            SyncResolutionDropdown();
-            SyncLanguageDropdown();
-            SyncFrameRateDropdown();
+            SettingsControlPresentation.SyncDropdowns(settingsDraft, resolutionDropdown, languageDropdown, frameRateDropdown);
             RefreshSettingsLanguagePreview(values.MasterVolume);
         }
 
@@ -763,9 +761,11 @@ namespace SubTerra.App.UI.SurfaceBase
 
         private void RefreshSettingsLanguagePreview(float volume)
         {
-            LocalizationService.PreviewLanguage(settingsDraft.LanguageCode, () => RefreshSettingsLabels(volume));
-            // 키 조작 변경 버튼은 ControlSchemePanel이 그리므로 초안 언어를 따로 넘긴다.
-            if (controlSchemePanel != null) controlSchemePanel.SetLanguagePreview(settingsDraft.LanguageCode);
+            SettingsControlPresentation.RefreshPreview(settingsDraft, settingsRoot, volume,
+                (settingsApplyButton, settingsCancelButton, settingsDefaultsButton),
+                (resolutionDropdown, languageDropdown, frameRateDropdown),
+                (masterVolumeLabel, resolutionLabel, reduceMotionLabel, languageLabel, frameRateLabel, bgmHintLabel),
+                DisplayRows, controlSchemePanel, keepResolutionOptions: false);
         }
 
         public SettingsValues ReadSettingsDraft(SettingsValues fallback)
@@ -829,154 +829,6 @@ namespace SubTerra.App.UI.SurfaceBase
             return rows != null && rows.IsAlive ? rows : null;
         }
 
-        private void RefreshSettingsLabels(float volume)
-        {
-            SetSettingsTitle(LocalizationService.Get("settings.title", "설정"));
-            SetButtonLabel(settingsApplyButton, LocalizationService.Get("settings.apply"));
-            SetButtonLabel(settingsCancelButton, LocalizationService.Get("settings.cancel"));
-            SetButtonLabel(settingsDefaultsButton, LocalizationService.Get("settings.defaults"));
-            ResolutionPresets.ApplyOptionLabels(resolutionDropdown);
-            LanguageOptionLabels.Apply(languageDropdown);
-
-            if (masterVolumeLabel != null)
-            {
-                masterVolumeLabel.text = SettingsMenuSkin.FormatVolume(settingsRoot, volume);
-            }
-
-            if (resolutionLabel != null)
-            {
-                if (resolutionDropdown != null)
-                {
-                    resolutionLabel.text = LocalizationService.Get("settings.resolution", "해상도");
-                }
-                else
-                {
-                    resolutionLabel.text = LocalizationService.FormatResolution(
-                        settingsDraft.ResolutionWidth,
-                        settingsDraft.ResolutionHeight);
-                }
-            }
-
-            if (reduceMotionLabel != null)
-            {
-                reduceMotionLabel.text = LocalizationService.Get(
-                    "settings.reduce_animation_effects",
-                    "애니메이션 연출 감소");
-            }
-
-            var displayRows = DisplayRows();
-            if (displayRows != null)
-            {
-                displayRows.RefreshLabel();
-            }
-
-            if (languageLabel != null)
-            {
-                if (languageDropdown != null)
-                {
-                    languageLabel.text = LocalizationService.Get("settings.language", "언어");
-                }
-                else
-                {
-                    languageLabel.text = LocalizationService.Get("settings.language", "언어")
-                        + ": "
-                        + LanguageOptionLabels.DisplayName(settingsDraft.LanguageCode);
-                }
-            }
-
-            if (frameRateLabel != null)
-            {
-                frameRateLabel.text = LocalizationService.Get("settings.frame_rate", "프레임");
-            }
-
-            FrameRatePresets.ApplyOptionLabels(frameRateDropdown);
-
-            if (bgmHintLabel != null)
-            {
-                bgmHintLabel.text = LocalizationService.Get(
-                    "settings.bgm_hint",
-                    "배경음은 배경음 슬라이더로 조절됩니다.");
-            }
-        }
-
-        private void SetSettingsTitle(string text)
-        {
-            if (settingsRoot == null) return;
-            foreach (var label in settingsRoot.GetComponentsInChildren<TMP_Text>(true))
-            {
-                if (label.name != "SettingsTitle") continue;
-                label.text = text;
-                return;
-            }
-        }
-
-        private void SyncResolutionDropdown()
-        {
-            if (resolutionDropdown == null)
-            {
-                return;
-            }
-
-            EnsureResolutionDropdownOptions();
-            resolutionDropdown.SetValueWithoutNotify(
-                ResolutionPresets.IndexFor(
-                    settingsDraft.ResolutionAutomatic,
-                    settingsDraft.ResolutionWidth,
-                    settingsDraft.ResolutionHeight));
-        }
-
-        private void SyncLanguageDropdown()
-        {
-            if (languageDropdown == null)
-            {
-                return;
-            }
-
-            EnsureLanguageDropdownOptions();
-            languageDropdown.SetValueWithoutNotify(LanguageOptionLabels.ToIndex(settingsDraft.LanguageCode));
-        }
-
-        private void SyncFrameRateDropdown()
-        {
-            if (frameRateDropdown == null)
-            {
-                return;
-            }
-
-            EnsureFrameRateDropdownOptions();
-            frameRateDropdown.SetValueWithoutNotify(FrameRatePresets.ToIndex(settingsDraft.FrameRate));
-        }
-
-        private void EnsureResolutionDropdownOptions()
-        {
-            if (resolutionDropdown == null)
-            {
-                return;
-            }
-
-            ResolutionPresets.ApplyOptionLabels(resolutionDropdown);
-        }
-
-        private void EnsureLanguageDropdownOptions()
-        {
-            if (languageDropdown == null)
-            {
-                return;
-            }
-
-            LanguageOptionLabels.Apply(languageDropdown);
-        }
-
-        private void EnsureFrameRateDropdownOptions()
-        {
-            if (frameRateDropdown == null)
-            {
-                return;
-            }
-
-            FrameRatePresets.ApplyOptionLabels(frameRateDropdown);
-        }
-
         private void OnResolutionDropdownChanged(int index)
         {
             settingsDraft.SetResolutionIndex(index);
@@ -1028,13 +880,13 @@ namespace SubTerra.App.UI.SurfaceBase
         {
             settingsDraft.CycleResolution(delta);
 
-            SyncResolutionDropdown();
+            SettingsControlPresentation.SyncResolutionDropdown(settingsDraft, resolutionDropdown);
         }
 
         private void OnLanguageCycle()
         {
             settingsDraft.CycleLanguage();
-            SyncLanguageDropdown();
+            SettingsControlPresentation.SyncLanguageDropdown(settingsDraft, languageDropdown);
             RefreshSettingsLanguagePreview(masterVolumeSlider != null ? masterVolumeSlider.value : 0.5f);
         }
 
