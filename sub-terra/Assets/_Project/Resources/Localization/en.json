@@ -515,6 +515,7 @@
     {"key":"quest.incomplete","value":"Incomplete"},
     {"key":"quest.mission_hint","value":"MISSION · View Details"},
     {"key":"quest.next_action","value":"Next: {0}"},
-    {"key":"quest.all_goals","value":"All Goals Complete"}
+    {"key":"quest.all_goals","value":"All Goals Complete"},
+    {"key":"quest.thumbnail_preparing","value":"Preparing scene"}
   ]
 }

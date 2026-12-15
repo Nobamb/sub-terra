@@ -375,10 +375,10 @@ namespace SubTerra.App.Editor.DataValidation
 
             var row = EnsureRect(panel, "QuestRewardRow");
             Place(row, 78f, -564f, 724f, 72f, new Vector2(0f, 1f), new Vector2(0f, 1f));
-            var copper = EnsureSlot(row, "RewardSlotCopper", font, "구리", SpriteAt(IconCopper), 0f);
-            var iron = EnsureSlot(row, "RewardSlotIron", font, "철", SpriteAt(IconIron), 330f);
-            var lithium = EnsureSlot(row, "RewardSlotLithium", font, "리튬", SpriteAt(IconLithium), 0f);
-            var gold = EnsureSlot(row, "RewardSlotGold", font, "골드", SpriteAt(IconGold), 330f);
+            var copper = EnsureSlot(row, "RewardSlotCopper", font, "quest.reward_copper", SpriteAt(IconCopper), 0f);
+            var iron = EnsureSlot(row, "RewardSlotIron", font, "quest.reward_iron", SpriteAt(IconIron), 330f);
+            var lithium = EnsureSlot(row, "RewardSlotLithium", font, "quest.reward_lithium", SpriteAt(IconLithium), 0f);
+            var gold = EnsureSlot(row, "RewardSlotGold", font, "quest.reward_gold", SpriteAt(IconGold), 330f);
 
             var index = StyleExisting(panel, "QuestDetailsIndex", 14f, new Color(0.7f, 0.9f, 0.93f), TextAlignmentOptions.Center, false);
             Place(index.rectTransform, 330f, -636f, 220f, 28f, new Vector2(0f, 1f), new Vector2(0f, 1f));
@@ -467,7 +467,7 @@ namespace SubTerra.App.Editor.DataValidation
             Transform row,
             string name,
             TMP_FontAsset font,
-            string label,
+            string labelKey,
             Sprite icon,
             float x)
         {
@@ -481,7 +481,8 @@ namespace SubTerra.App.Editor.DataValidation
             Place(iconImage.rectTransform, 16f, -12f, 52f, 52f, new Vector2(0f, 1f), new Vector2(0f, 1f));
             var nameText = EnsureLabel(rect, "Name", font);
             Style(nameText, 15f, new Color(0.75f, 0.9f, 0.95f), TextAlignmentOptions.MidlineLeft, false);
-            nameText.text = label;
+            LocalizationService.PreviewLanguage(GameLanguageCodes.Korean,
+                () => nameText.text = LocalizationService.Get(labelKey));
             Place(nameText.rectTransform, 78f, -12f, 210f, 24f, new Vector2(0f, 1f), new Vector2(0f, 1f));
             var amount = EnsureLabel(rect, "Amount", font);
             Style(amount, 24f, Color.white, TextAlignmentOptions.MidlineLeft, false);
@@ -521,7 +522,8 @@ namespace SubTerra.App.Editor.DataValidation
             tertiary.gameObject.SetActive(false);
             var placeholder = EnsureLabel(rect, "Placeholder", font);
             Style(placeholder, 16f, new Color(0.55f, 0.75f, 0.8f), TextAlignmentOptions.Center, false);
-            placeholder.text = "장면 준비 중";
+            LocalizationService.PreviewLanguage(GameLanguageCodes.Korean,
+                () => placeholder.text = LocalizationService.Get("quest.thumbnail_preparing"));
             var placeholderRect = placeholder.rectTransform;
             placeholderRect.anchorMin = Vector2.zero;
             placeholderRect.anchorMax = Vector2.one;

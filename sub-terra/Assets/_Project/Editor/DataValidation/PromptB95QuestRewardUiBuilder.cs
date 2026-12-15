@@ -1,5 +1,6 @@
 using SubTerra.App.Tutorial;
 using SubTerra.App.UI.Tutorial;
+using SubTerra.Shared.Localization;
 using TMPro;
 using UnityEditor;
 using UnityEditor.Events;
@@ -253,14 +254,16 @@ namespace SubTerra.App.Editor.DataValidation
         private static DumpRefs EnsureDumpPanel(Transform root, TMP_FontAsset font)
         {
             var panel = EnsurePanel(root, "QuestRewardDumpPanel", new Vector2(720f, 480f));
-            EnsureText(
+            var dumpTitle = EnsureText(
                 panel.transform,
                 "DumpTitle",
                 new Vector2(28f, -22f),
                 new Vector2(600f, 40f),
                 24f,
                 TextAlignmentOptions.TopLeft,
-                font).text = "화물 버리기";
+                font);
+            LocalizationService.PreviewLanguage(GameLanguageCodes.Korean,
+                () => dumpTitle.text = LocalizationService.Get("quest.cargo_discard.title"));
             var summary = EnsureText(
                 panel.transform,
                 "DumpSummary",
