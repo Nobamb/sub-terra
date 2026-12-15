@@ -516,6 +516,19 @@
     {"key":"quest.mission_hint","value":"MISSION · 방법 보기"},
     {"key":"quest.next_action","value":"다음 행동: {0}"},
     {"key":"quest.all_goals","value":"모든 목표 완료"},
-    {"key":"quest.thumbnail_preparing","value":"장면 준비 중"}
+    {"key":"quest.thumbnail_preparing","value":"장면 준비 중"},
+    {"key":"hud.gold_amount","value":"골드 {0}"},
+    {"key":"hud.depth_meters","value":"깊이 {0}m"},
+    {"key":"hud.inventory_summary","value":"인벤토리 {0} / {1}"},
+    {"key":"hud.unsettled_amount","value":"미정산 {0}"},
+    {"key":"hud.gas_risk.elevated","value":"가스 노출"},
+    {"key":"hud.gas_risk.hazard","value":"가스 위험"},
+    {"key":"hud.gas_risk.safe","value":"가스 안전"},
+    {"key":"hud.gas_detail.remaining","value":"잔여 {0:0.0}초"},
+    {"key":"hud.gas_detail.sheltered","value":"전진기지 정화 보호"},
+    {"key":"hud.gas_detail.exposure","value":"노출 {0:0.0}초 · 한계 {1:0.0}초"},
+    {"key":"hud.gas_detail.safe","value":"안전"},
+    {"key":"hud.gas_detail.caution","value":"주의"},
+    {"key":"hud.gas_detail.danger","value":"위험"}
   ]
 }

@@ -516,6 +516,19 @@
     {"key":"quest.mission_hint","value":"MISSION · View Details"},
     {"key":"quest.next_action","value":"Next: {0}"},
     {"key":"quest.all_goals","value":"All Goals Complete"},
-    {"key":"quest.thumbnail_preparing","value":"Preparing scene"}
+    {"key":"quest.thumbnail_preparing","value":"Preparing scene"},
+    {"key":"hud.gold_amount","value":"Gold {0}"},
+    {"key":"hud.depth_meters","value":"Depth {0}m"},
+    {"key":"hud.inventory_summary","value":"Inventory {0} / {1}"},
+    {"key":"hud.unsettled_amount","value":"Unsettled {0}"},
+    {"key":"hud.gas_risk.elevated","value":"Gas exposure"},
+    {"key":"hud.gas_risk.hazard","value":"Gas danger"},
+    {"key":"hud.gas_risk.safe","value":"Gas safe"},
+    {"key":"hud.gas_detail.remaining","value":"Remaining {0:0.0}s"},
+    {"key":"hud.gas_detail.sheltered","value":"Protected by Outpost purification"},
+    {"key":"hud.gas_detail.exposure","value":"Exposure {0:0.0}s · Limit {1:0.0}s"},
+    {"key":"hud.gas_detail.safe","value":"Safe"},
+    {"key":"hud.gas_detail.caution","value":"Caution"},
+    {"key":"hud.gas_detail.danger","value":"Danger"}
   ]
 }

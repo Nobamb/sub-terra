@@ -274,7 +274,7 @@ namespace SubTerra.App.Integration
                     ? HazardSeverity.Caution
                     : HazardSeverity.Safe;
             var duration = exposure.IsExposed
-                ? string.Format(Text("잔여 {0:0.0}초", "Remaining {0:0.0}s"),
+                ? string.Format(Get("hud.gas_detail.remaining"),
                     Mathf.Max(0f, exposure.RemainingDuration))
                 : string.Empty;
             GasStatus = new HazardStatusReadModel(
@@ -293,10 +293,9 @@ namespace SubTerra.App.Integration
                     ? HazardSeverity.Caution
                     : HazardSeverity.Safe;
             var value = effect.IsSheltered
-                ? Text("전진기지 정화 보호", "Protected by Outpost purification")
+                ? Get("hud.gas_detail.sheltered")
                 : effect.IsExposed
-                    ? string.Format(Text("노출 {0:0.0}초 · 한계 {1:0.0}초",
-                        "Exposure {0:0.0}s · Limit {1:0.0}s"), effect.CumulativeExposure, effect.FailureThreshold)
+                    ? string.Format(Get("hud.gas_detail.exposure"), effect.CumulativeExposure, effect.FailureThreshold)
                     : string.Empty;
             GasStatus = new HazardStatusReadModel(
                 severity,
@@ -310,9 +309,9 @@ namespace SubTerra.App.Integration
         {
             return severity switch
             {
-                HazardSeverity.Safe => Text("안전", "Safe"),
-                HazardSeverity.Caution => Text("주의", "Caution"),
-                _ => Text("위험", "Danger")
+                HazardSeverity.Safe => Get("hud.gas_detail.safe"),
+                HazardSeverity.Caution => Get("hud.gas_detail.caution"),
+                _ => Get("hud.gas_detail.danger")
             };
         }
 

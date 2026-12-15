@@ -72,13 +72,13 @@ namespace SubTerra.App.UI.HUD
         public static string FormatGold(int gold)
         {
             var safe = gold < 0 ? 0 : gold;
-            return LocalizationService.Text("골드 ", "Gold ") + safe;
+            return string.Format(LocalizationService.Get("hud.gold_amount"), safe);
         }
 
         public static string FormatDepth(int depth)
         {
             var safe = depth < 0 ? 0 : depth;
-            return LocalizationService.Text("깊이 ", "Depth ") + safe + "m";
+            return string.Format(LocalizationService.Get("hud.depth_meters"), safe);
         }
 
         public static string FormatCargoAmount(float cargoWeight)
@@ -102,8 +102,8 @@ namespace SubTerra.App.UI.HUD
         /// </summary>
         public static string FormatCargoSummary(float currentWeight, float maxCapacity)
         {
-            return LocalizationService.Text("인벤토리 ", "Inventory ") + FormatCargoAmount(currentWeight)
-                + " / " + FormatCargoAmount(maxCapacity);
+            return string.Format(LocalizationService.Get("hud.inventory_summary"),
+                FormatCargoAmount(currentWeight), FormatCargoAmount(maxCapacity));
         }
 
         public static string FormatUnsettledValue(float value)
@@ -113,7 +113,7 @@ namespace SubTerra.App.UI.HUD
                 value = 0f;
             }
 
-            return LocalizationService.Text("미정산 ", "Unsettled ") + value.ToString("0");
+            return string.Format(LocalizationService.Get("hud.unsettled_amount"), value.ToString("0"));
         }
 
         public static string FormatStructuralRisk(StructuralRiskLevel level)
@@ -135,11 +135,11 @@ namespace SubTerra.App.UI.HUD
             switch (level)
             {
                 case GasRiskLevel.Elevated:
-                    return LocalizationService.Text("가스 " + LabelGasElevated, "Gas exposure");
+                    return LocalizationService.Get("hud.gas_risk.elevated");
                 case GasRiskLevel.Hazard:
-                    return LocalizationService.Text("가스 " + LabelGasHazard, "Gas danger");
+                    return LocalizationService.Get("hud.gas_risk.hazard");
                 default:
-                    return LocalizationService.Text("가스 " + LabelSafe, "Gas safe");
+                    return LocalizationService.Get("hud.gas_risk.safe");
             }
         }
 
