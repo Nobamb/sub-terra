@@ -494,6 +494,20 @@
     {"key":"quest.cargo_full.discard_footer","value":"Discarded resources earn no gold."},
     {"key":"quest.cargo_full.skip_reward","value":"Skip {0}"},
     {"key":"quest.cargo_full.load","value":"{0} / {1}"},
-    {"key":"quest.cargo_full.shortfall","value":"Space needed: {0}"}
+    {"key":"quest.cargo_full.shortfall","value":"Space needed: {0}"},
+    {"key":"quest.cargo_discard.all","value":"All"},
+    {"key":"quest.cargo_discard.needed","value":"Needed"},
+    {"key":"quest.cargo_discard.ten","value":"10 items"},
+    {"key":"quest.cargo_discard.five","value":"5 items"},
+    {"key":"quest.cargo_discard.one","value":"1 item"},
+    {"key":"quest.cargo_discard.cleared","value":"Space available"},
+    {"key":"quest.cargo_discard.back_hint","value":"Return to cargo space warning"},
+    {"key":"quest.cargo_discard.back","value":"Back"},
+    {"key":"quest.cargo_discard.pending_reward","value":"Pending Reward"},
+    {"key":"quest.cargo_discard.title","value":"Discard Cargo"},
+    {"key":"quest.cargo_discard.detail","value":"Each {0} · Total {1}"},
+    {"key":"quest.cargo_discard.still_short","value":"Still short by {0}"},
+    {"key":"quest.cargo_discard.needed_result","value":"{0}{1} ({2})"},
+    {"key":"quest.cargo_discard.summary","value":"Cargo {0} / {1}  ·  Reward weight {2}"}
   ]
 }

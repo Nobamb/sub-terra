@@ -209,12 +209,10 @@ namespace SubTerra.App.Tutorial
             }
 
             var needed = PendingReward.ComputeMineralWeight(inventory.CatalogLookup);
-            return Text("현재 화물 ", "Cargo ")
-                + inventory.CurrentWeight.ToString("0.#")
-                + " / "
-                + inventory.MaxCapacity.ToString("0.#")
-                + Text("  ·  보상 중량 ", "  ·  Reward weight ")
-                + needed.ToString("0.#");
+            return string.Format(Get("quest.cargo_discard.summary"),
+                inventory.CurrentWeight.ToString("0.#"),
+                inventory.MaxCapacity.ToString("0.#"),
+                needed.ToString("0.#"));
         }
 
         /// <summary>화물 부족 팝업 표시용 읽기 전용 값. 지급·포기 판정에는 쓰지 않는다.</summary>

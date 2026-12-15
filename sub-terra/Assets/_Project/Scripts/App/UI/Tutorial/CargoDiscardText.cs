@@ -17,11 +17,11 @@ namespace SubTerra.App.UI.Tutorial
     /// <summary>화물 버리기 창(B-153) 문구. 무게는 화물 부족 창과 같은 HUD 형식이다.</summary>
     public static class CargoDiscardText
     {
-        public static string Title => Text("화물 버리기", "Discard Cargo");
-        public static string RewardCaption => Text("받을 보상", "Pending Reward");
-        public static string BackTitle => Text("돌아가기", "Back");
-        public static string BackSubtitle => Text("화물 부족 창으로", "Return to cargo space warning");
-        public static string Cleared => Text("공간 확보 완료", "Space available");
+        public static string Title => Get("quest.cargo_discard.title");
+        public static string RewardCaption => Get("quest.cargo_discard.pending_reward");
+        public static string BackTitle => Get("quest.cargo_discard.back");
+        public static string BackSubtitle => Get("quest.cargo_discard.back_hint");
+        public static string Cleared => Get("quest.cargo_discard.cleared");
         public const string Minus = "−";
 
         public static readonly CargoDiscardKind[] Kinds =
@@ -53,7 +53,7 @@ namespace SubTerra.App.UI.Tutorial
             + CargoFullPopupText.DumpTitle
             + CargoFullPopupText.DumpSubtitle
             + CargoFullPopupText.ForfeitTitle
-            + CargoFullPopupText.ForfeitSuffix
+            + CargoFullPopupText.ForfeitSubtitle(QuestReward.None)
             + CargoFullPopupText.Footer
             + CargoFullPopupText.ShortfallLabel(CargoShortfallModel.From(1f, 0f, 0f))
             + CargoFullPopupText.RewardLabel(new QuestReward(1, 1, 1, 1))
@@ -78,15 +78,15 @@ namespace SubTerra.App.UI.Tutorial
             switch (kind)
             {
                 case CargoDiscardKind.One:
-                    return Text("1개", "1 item");
+                    return Get("quest.cargo_discard.one");
                 case CargoDiscardKind.Five:
-                    return Text("5개", "5 items");
+                    return Get("quest.cargo_discard.five");
                 case CargoDiscardKind.Ten:
-                    return Text("10개", "10 items");
+                    return Get("quest.cargo_discard.ten");
                 case CargoDiscardKind.Needed:
-                    return Text("필요", "Needed");
+                    return Get("quest.cargo_discard.needed");
                 default:
-                    return Text("전부", "All");
+                    return Get("quest.cargo_discard.all");
             }
         }
 
@@ -116,10 +116,9 @@ namespace SubTerra.App.UI.Tutorial
         /// <summary>"개당 2 · 합계 160".</summary>
         public static string Detail(float unitWeight, int quantity)
         {
-            return Text("개당 ", "Each ")
-                + HudFormatter.FormatCargoAmount(CargoDiscardMath.Round2(unitWeight))
-                + Text(" · 합계 ", " · Total ")
-                + HudFormatter.FormatCargoAmount(CargoDiscardMath.Weight(quantity, unitWeight));
+            return string.Format(Get("quest.cargo_discard.detail"),
+                HudFormatter.FormatCargoAmount(CargoDiscardMath.Round2(unitWeight)),
+                HudFormatter.FormatCargoAmount(CargoDiscardMath.Weight(quantity, unitWeight)));
         }
 
         /// <summary>1개·5개·10개·전부 아래 "−3". 버릴 것이 없으면 빈 문자열.</summary>
@@ -139,10 +138,10 @@ namespace SubTerra.App.UI.Tutorial
             if (!need.Covers)
             {
                 var remaining = HudFormatter.FormatCargoAmount(need.Remaining);
-                return Text($"전부 버려도 {remaining} 부족", $"Still short by {remaining}");
+                return string.Format(Get("quest.cargo_discard.still_short"), remaining);
             }
 
-            return Minus + HudFormatter.FormatCargoAmount(need.Freed) + " (" + Text(need.Count + "개", need.Count.ToString()) + ")";
+            return string.Format(Get("quest.cargo_discard.needed_result"), Minus, HudFormatter.FormatCargoAmount(need.Freed), need.Count);
         }
     }
 }

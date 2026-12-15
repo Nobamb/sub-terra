@@ -494,6 +494,20 @@
     {"key":"quest.cargo_full.discard_footer","value":"버린 자원은 판매 금액을 받지 않습니다."},
     {"key":"quest.cargo_full.skip_reward","value":"{0} 수령 포기"},
     {"key":"quest.cargo_full.load","value":"{0} / {1}"},
-    {"key":"quest.cargo_full.shortfall","value":"부족한 공간 {0}"}
+    {"key":"quest.cargo_full.shortfall","value":"부족한 공간 {0}"},
+    {"key":"quest.cargo_discard.all","value":"전부"},
+    {"key":"quest.cargo_discard.needed","value":"필요"},
+    {"key":"quest.cargo_discard.ten","value":"10개"},
+    {"key":"quest.cargo_discard.five","value":"5개"},
+    {"key":"quest.cargo_discard.one","value":"1개"},
+    {"key":"quest.cargo_discard.cleared","value":"공간 확보 완료"},
+    {"key":"quest.cargo_discard.back_hint","value":"화물 부족 창으로"},
+    {"key":"quest.cargo_discard.back","value":"돌아가기"},
+    {"key":"quest.cargo_discard.pending_reward","value":"받을 보상"},
+    {"key":"quest.cargo_discard.title","value":"화물 버리기"},
+    {"key":"quest.cargo_discard.detail","value":"개당 {0} · 합계 {1}"},
+    {"key":"quest.cargo_discard.still_short","value":"전부 버려도 {0} 부족"},
+    {"key":"quest.cargo_discard.needed_result","value":"{0}{1} ({2}개)"},
+    {"key":"quest.cargo_discard.summary","value":"현재 화물 {0} / {1}  ·  보상 중량 {2}"}
   ]
 }
