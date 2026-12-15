@@ -529,6 +529,9 @@
     {"key":"hud.gas_detail.exposure","value":"Exposure {0:0.0}s · Limit {1:0.0}s"},
     {"key":"hud.gas_detail.safe","value":"Safe"},
     {"key":"hud.gas_detail.caution","value":"Caution"},
-    {"key":"hud.gas_detail.danger","value":"Danger"}
+    {"key":"hud.gas_detail.danger","value":"Danger"},
+    {"key":"hud.facility.power_disconnected","value":"Disconnected from the power grid"},
+    {"key":"hud.facility.insufficient_power","value":"Insufficient power"},
+    {"key":"hud.facility.out_of_range","value":"Out of interaction range"}
   ]
 }

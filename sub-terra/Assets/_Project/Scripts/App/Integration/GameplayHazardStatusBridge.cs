@@ -414,11 +414,11 @@ namespace SubTerra.App.Integration
                         ItemDisplayNames.OutpostName + " 또는 케이블 연결을 확인하세요.",
                         "Check the Outpost or cable connections.");
                 case "power_disconnected":
-                    return LocalizationService.Text("전력망 미연결", "Disconnected from the power grid");
+                    return LocalizationService.Get("hud.facility.power_disconnected");
                 case "insufficient_power":
-                    return LocalizationService.Text("전력 부족", "Insufficient power");
+                    return LocalizationService.Get("hud.facility.insufficient_power");
                 case "out_of_range":
-                    return LocalizationService.Text("상호작용 거리 밖", "Out of interaction range");
+                    return LocalizationService.Get("hud.facility.out_of_range");
                 case "core_inactive":
                     return LocalizationService.Text(ItemDisplayNames.OutpostName + " 비활성", "Outpost inactive");
                 default:

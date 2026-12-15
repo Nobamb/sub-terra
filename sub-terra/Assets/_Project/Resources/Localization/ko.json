@@ -529,6 +529,9 @@
     {"key":"hud.gas_detail.exposure","value":"노출 {0:0.0}초 · 한계 {1:0.0}초"},
     {"key":"hud.gas_detail.safe","value":"안전"},
     {"key":"hud.gas_detail.caution","value":"주의"},
-    {"key":"hud.gas_detail.danger","value":"위험"}
+    {"key":"hud.gas_detail.danger","value":"위험"},
+    {"key":"hud.facility.power_disconnected","value":"전력망 미연결"},
+    {"key":"hud.facility.insufficient_power","value":"전력 부족"},
+    {"key":"hud.facility.out_of_range","value":"상호작용 거리 밖"}
   ]
 }
