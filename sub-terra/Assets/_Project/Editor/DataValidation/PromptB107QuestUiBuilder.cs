@@ -340,7 +340,8 @@ namespace SubTerra.App.Editor.DataValidation
             var missionHeader = EnsureLabel(panel, "QuestMissionHeader", font);
             Style(missionHeader, 17f, Color.white, TextAlignmentOptions.MidlineLeft, false);
             missionHeader.fontStyle = FontStyles.Bold;
-            missionHeader.text = "임무 내용";
+            LocalizationService.PreviewLanguage(GameLanguageCodes.Korean,
+                () => missionHeader.text = LocalizationService.Get("quest.mission_details"));
             Place(missionHeader.rectTransform, 108f, -200f, 80f, 26f, new Vector2(0f, 1f), new Vector2(0f, 1f));
 
             EnsureDivider(panel, "QuestMissionDivider", 192f, -212f, 610f);
@@ -451,7 +452,8 @@ namespace SubTerra.App.Editor.DataValidation
             image.raycastTarget = false;
             var label = EnsureLabel(rect, "Label", font);
             Style(label, 14f, Color.white, TextAlignmentOptions.Center, false);
-            label.text = "클리어";
+            LocalizationService.PreviewLanguage(GameLanguageCodes.Korean,
+                () => label.text = LocalizationService.Get("quest.cleared"));
             var labelRect = label.rectTransform;
             labelRect.anchorMin = Vector2.zero;
             labelRect.anchorMax = Vector2.one;

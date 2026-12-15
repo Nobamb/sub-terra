@@ -484,7 +484,7 @@ namespace SubTerra.App.UI.Tutorial
             LayoutRewardSlots(reward);
             var panel = detailsRoot != null ? detailsRoot.transform : null;
             var missionHeader = panel?.Find("QuestMissionHeader")?.GetComponent<TMP_Text>();
-            if (missionHeader != null) missionHeader.text = LocalizationService.Text("임무 내용", "Mission Details");
+            if (missionHeader != null) missionHeader.text = LocalizationService.Get("quest.mission_details");
             SetLocalizedLabel(panel, "QuestRewardHeader", "quest.reward_header");
 
             if (detailsStatusIcon != null)

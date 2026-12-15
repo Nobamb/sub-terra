@@ -508,6 +508,10 @@
     {"key":"quest.cargo_discard.detail","value":"개당 {0} · 합계 {1}"},
     {"key":"quest.cargo_discard.still_short","value":"전부 버려도 {0} 부족"},
     {"key":"quest.cargo_discard.needed_result","value":"{0}{1} ({2}개)"},
-    {"key":"quest.cargo_discard.summary","value":"현재 화물 {0} / {1}  ·  보상 중량 {2}"}
+    {"key":"quest.cargo_discard.summary","value":"현재 화물 {0} / {1}  ·  보상 중량 {2}"},
+    {"key":"quest.mission_details","value":"임무 내용"},
+    {"key":"quest.cleared","value":"클리어"},
+    {"key":"quest.in_progress","value":"진행 중"},
+    {"key":"quest.incomplete","value":"미완료"}
   ]
 }

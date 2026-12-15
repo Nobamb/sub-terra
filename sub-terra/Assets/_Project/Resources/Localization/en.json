@@ -508,6 +508,10 @@
     {"key":"quest.cargo_discard.detail","value":"Each {0} · Total {1}"},
     {"key":"quest.cargo_discard.still_short","value":"Still short by {0}"},
     {"key":"quest.cargo_discard.needed_result","value":"{0}{1} ({2})"},
-    {"key":"quest.cargo_discard.summary","value":"Cargo {0} / {1}  ·  Reward weight {2}"}
+    {"key":"quest.cargo_discard.summary","value":"Cargo {0} / {1}  ·  Reward weight {2}"},
+    {"key":"quest.mission_details","value":"Mission Details"},
+    {"key":"quest.cleared","value":"Cleared"},
+    {"key":"quest.in_progress","value":"In Progress"},
+    {"key":"quest.incomplete","value":"Incomplete"}
   ]
 }
