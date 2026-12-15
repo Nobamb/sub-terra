@@ -573,7 +573,7 @@ namespace SubTerra.App.Outpost
                 return Complete(Fail(
                     OutpostOperationStatus.InvalidRequest,
                     kind,
-                    Text("희귀 품목은 지상 기지에서 개별 선택 판매하세요.", "Select and sell rare items individually at the surface base.")));
+                    Get("settlement.result.rare_surface_only")));
             }
             if (!TryValidateFacility(DataIds.Buildings.SettlementBasic, kind, out var failure))
             {
@@ -595,7 +595,7 @@ namespace SubTerra.App.Outpost
                 return Complete(Fail(
                     OutpostOperationStatus.InvalidRequest,
                     kind,
-                    Text("정산 ID가 필요합니다.", "A sale ID is required.")));
+                    Get("settlement.result.id_required")));
             }
 
             if (completedSettlementIds.Contains(settlementId))
@@ -603,7 +603,7 @@ namespace SubTerra.App.Outpost
                 return Complete(Fail(
                     OutpostOperationStatus.AlreadyProcessed,
                     kind,
-                    Text("이미 처리된 정산입니다.", "This sale was already processed.")));
+                    Get("settlement.result.already_processed")));
             }
 
             if (inventory.State.GetQuantity(mineralId) < quantity)
@@ -611,7 +611,7 @@ namespace SubTerra.App.Outpost
                 return Complete(Fail(
                     OutpostOperationStatus.InsufficientQuantity,
                     kind,
-                    Text("보유 수량이 부족합니다.", "Not enough in cargo.")));
+                    Get("settlement.result.cargo_short")));
             }
 
             if (info.UnitPrice > 0 && quantity > int.MaxValue / info.UnitPrice)
@@ -619,7 +619,7 @@ namespace SubTerra.App.Outpost
                 return Complete(Fail(
                     OutpostOperationStatus.OverflowRisk,
                     kind,
-                    Text("정산 금액 한도를 초과합니다.", "Sale value limit exceeded.")));
+                    Get("settlement.result.value_limit")));
             }
 
             var goldGain = info.UnitPrice * quantity;
@@ -629,7 +629,7 @@ namespace SubTerra.App.Outpost
                 return Complete(Fail(
                     OutpostOperationStatus.OverflowRisk,
                     kind,
-                    Text("골드 한도를 초과합니다.", "Gold limit exceeded.")));
+                    Get("settlement.result.gold_limit")));
             }
 
             var reduction = inventory.TryReduceMineral(mineralId, quantity);
@@ -638,7 +638,7 @@ namespace SubTerra.App.Outpost
                 return Complete(Fail(
                     OutpostOperationStatus.InsufficientQuantity,
                     kind,
-                    Text("플레이어 화물 정산에 실패했습니다.", "Could not sell the selected cargo.")));
+                    Get("settlement.result.sale_failed")));
             }
 
             gameState.AddGold(goldGain);
@@ -648,7 +648,7 @@ namespace SubTerra.App.Outpost
                 mineralId,
                 quantity,
                 goldGain,
-                Text("정산이 완료되었습니다. +", "Sale completed. +") + EconomyPricing.FormatGoldGain(goldGain, goldBonus));
+                string.Format(Get("settlement.result.success"), EconomyPricing.FormatGoldGain(goldGain, goldBonus)));
             RaiseSnapshotChanged();
             Complete(result);
             AutoSaveRequested?.Invoke(
@@ -676,7 +676,7 @@ namespace SubTerra.App.Outpost
             const OutpostOperationKind kind = OutpostOperationKind.SettlePlayerCargo;
             if (items == null || items.Count == 0)
             {
-                return Complete(Fail(OutpostOperationStatus.InvalidRequest, kind, Text("판매할 자원을 선택하세요.", "Select resources to sell.")));
+                return Complete(Fail(OutpostOperationStatus.InvalidRequest, kind, Get("settlement.result.select_resources")));
             }
 
             for (var i = 0; i < items.Count; i++)
@@ -686,7 +686,7 @@ namespace SubTerra.App.Outpost
                     return Complete(Fail(
                         OutpostOperationStatus.InvalidRequest,
                         kind,
-                        Text("희귀 품목은 지상 기지에서 개별 선택 판매하세요.", "Select and sell rare items individually at the surface base.")));
+                        Get("settlement.result.rare_surface_only")));
                 }
             }
 
@@ -697,12 +697,12 @@ namespace SubTerra.App.Outpost
 
             if (string.IsNullOrEmpty(settlementId))
             {
-                return Complete(Fail(OutpostOperationStatus.InvalidRequest, kind, Text("정산 ID가 필요합니다.", "A sale ID is required.")));
+                return Complete(Fail(OutpostOperationStatus.InvalidRequest, kind, Get("settlement.result.id_required")));
             }
 
             if (completedSettlementIds.Contains(settlementId))
             {
-                return Complete(Fail(OutpostOperationStatus.AlreadyProcessed, kind, Text("이미 처리된 정산입니다.", "This sale was already processed.")));
+                return Complete(Fail(OutpostOperationStatus.AlreadyProcessed, kind, Get("settlement.result.already_processed")));
             }
 
             var merged = new List<KeyValuePair<string, int>>(items.Count);
@@ -729,7 +729,7 @@ namespace SubTerra.App.Outpost
                 }
                 else if (merged[index].Value > int.MaxValue - items[i].Value)
                 {
-                    return Complete(Fail(OutpostOperationStatus.OverflowRisk, kind, Text("정산 수량 한도를 초과합니다.", "Sale quantity limit exceeded.")));
+                    return Complete(Fail(OutpostOperationStatus.OverflowRisk, kind, Get("settlement.result.quantity_limit")));
                 }
                 else
                 {
@@ -744,26 +744,26 @@ namespace SubTerra.App.Outpost
                 catalog.TryGetMineral(merged[i].Key, out var info);
                 if (inventory.State.GetQuantity(merged[i].Key) < merged[i].Value)
                 {
-                    return Complete(Fail(OutpostOperationStatus.InsufficientQuantity, kind, Text("보유 수량이 부족합니다.", "Not enough in cargo.")));
+                    return Complete(Fail(OutpostOperationStatus.InsufficientQuantity, kind, Get("settlement.result.cargo_short")));
                 }
 
                 baseGold += (long)info.UnitPrice * merged[i].Value;
                 if (baseGold > int.MaxValue)
                 {
-                    return Complete(Fail(OutpostOperationStatus.OverflowRisk, kind, Text("정산 금액 한도를 초과합니다.", "Sale value limit exceeded.")));
+                    return Complete(Fail(OutpostOperationStatus.OverflowRisk, kind, Get("settlement.result.value_limit")));
                 }
             }
 
             if (!EconomyPricing.TryAddBonus((int)baseGold, effects?.GetGoldGainBonusPercent() ?? 0,
                 gameState.Player.Gold, out var goldBonus, out var goldGain, out _))
             {
-                return Complete(Fail(OutpostOperationStatus.OverflowRisk, kind, Text("골드 한도를 초과합니다.", "Gold limit exceeded.")));
+                return Complete(Fail(OutpostOperationStatus.OverflowRisk, kind, Get("settlement.result.gold_limit")));
             }
 
             var reduction = inventory.TryReduceMany(merged);
             if (reduction.Status != InventoryMutationStatus.Success)
             {
-                return Complete(Fail(OutpostOperationStatus.InsufficientQuantity, kind, Text("플레이어 화물 정산에 실패했습니다.", "Could not sell the selected cargo.")));
+                return Complete(Fail(OutpostOperationStatus.InsufficientQuantity, kind, Get("settlement.result.sale_failed")));
             }
 
             gameState.AddGold(goldGain);
@@ -773,7 +773,7 @@ namespace SubTerra.App.Outpost
                 merged.Count == 1 ? merged[0].Key : string.Empty,
                 SumQuantities(merged),
                 goldGain,
-                Text("정산이 완료되었습니다. +", "Sale completed. +") + EconomyPricing.FormatGoldGain(goldGain, goldBonus));
+                string.Format(Get("settlement.result.success"), EconomyPricing.FormatGoldGain(goldGain, goldBonus)));
             RaiseSnapshotChanged();
             Complete(result);
             AutoSaveRequested?.Invoke(
@@ -808,7 +808,7 @@ namespace SubTerra.App.Outpost
                 return Complete(Fail(
                     OutpostOperationStatus.InvalidRequest,
                     kind,
-                    Text("정산 ID가 필요합니다.", "A sale ID is required.")));
+                    Get("settlement.result.id_required")));
             }
 
             if (completedSettlementIds.Contains(settlementId))
@@ -816,7 +816,7 @@ namespace SubTerra.App.Outpost
                 return Complete(Fail(
                     OutpostOperationStatus.AlreadyProcessed,
                     kind,
-                    Text("이미 처리된 정산입니다.", "This sale was already processed.")));
+                    Get("settlement.result.already_processed")));
             }
 
             if (!TryBuildSettlement(
@@ -835,7 +835,7 @@ namespace SubTerra.App.Outpost
                 return Complete(Fail(
                     OutpostOperationStatus.OverflowRisk,
                     kind,
-                    Text("골드 한도를 초과합니다.", "Gold limit exceeded.")));
+                    Get("settlement.result.gold_limit")));
             }
 
             if (source == OutpostSettlementSource.PlayerCargo)
@@ -846,7 +846,7 @@ namespace SubTerra.App.Outpost
                     return Complete(Fail(
                         OutpostOperationStatus.InsufficientQuantity,
                         kind,
-                        Text("플레이어 화물 정산에 실패했습니다.", "Could not sell the selected cargo.")));
+                        Get("settlement.result.sale_failed")));
                 }
             }
             else
@@ -860,7 +860,7 @@ namespace SubTerra.App.Outpost
             gameState.AddGold(goldGain);
             completedSettlementIds.Add(settlementId);
             var result = Success(kind, string.Empty, SumQuantities(reductions), goldGain,
-                Text("정산이 완료되었습니다. +", "Sale completed. +") + EconomyPricing.FormatGoldGain(goldGain, goldBonus));
+                string.Format(Get("settlement.result.success"), EconomyPricing.FormatGoldGain(goldGain, goldBonus)));
             RaiseSnapshotChanged();
             Complete(result);
             AutoSaveRequested?.Invoke(
@@ -1177,7 +1177,7 @@ namespace SubTerra.App.Outpost
                 failure = Fail(
                     OutpostOperationStatus.InsufficientQuantity,
                     kind,
-                    Text("정산할 광물이 없습니다.", "There are no minerals to sell."));
+                    Get("settlement.result.no_minerals"));
                 return false;
             }
 
@@ -1191,7 +1191,7 @@ namespace SubTerra.App.Outpost
                     failure = Fail(
                         OutpostOperationStatus.InvalidRequest,
                         kind,
-                        Text("정산할 수 없는 광물이 있습니다.", "Some minerals cannot be sold here."));
+                        Get("settlement.result.unsellable_minerals"));
                     return false;
                 }
 
@@ -1200,7 +1200,7 @@ namespace SubTerra.App.Outpost
                     failure = Fail(
                         OutpostOperationStatus.OverflowRisk,
                         kind,
-                        Text("정산 금액 한도를 초과합니다.", "Sale value limit exceeded."));
+                        Get("settlement.result.value_limit"));
                     return false;
                 }
 
@@ -1210,7 +1210,7 @@ namespace SubTerra.App.Outpost
                     failure = Fail(
                         OutpostOperationStatus.OverflowRisk,
                         kind,
-                        Text("정산 금액 한도를 초과합니다.", "Sale value limit exceeded."));
+                        Get("settlement.result.value_limit"));
                     return false;
                 }
 

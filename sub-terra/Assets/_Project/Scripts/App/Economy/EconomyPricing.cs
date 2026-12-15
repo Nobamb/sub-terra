@@ -34,7 +34,7 @@ namespace SubTerra.App.Economy
 
         public static string FormatGoldGain(int total, int bonus)
         {
-            return bonus > 0 ? (total - bonus) + "G + " + bonus + LocalizationService.Text("G 보너스", "G Bonus") : total + "G";
+            return bonus > 0 ? string.Format(LocalizationService.Get("economy.gold_gain_bonus"), total - bonus, bonus) : total + "G";
         }
 
         /// <summary>단가 × 수량. 오버플로 시 false.</summary>

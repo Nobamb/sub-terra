@@ -592,6 +592,19 @@
     {"key":"storage.ui.column.quantity","value":"수량"},
     {"key":"storage.ui.column.weight","value":"무게"},
     {"key":"storage.ui.quantity","value":"수량"},
-    {"key":"storage.ui.transfer_preview","value":"옮길 수량"}
+    {"key":"storage.ui.transfer_preview","value":"옮길 수량"},
+    {"key":"settlement.result.rare_surface_only","value":"희귀 품목은 지상 기지에서 개별 선택 판매하세요."},
+    {"key":"settlement.result.id_required","value":"정산 ID가 필요합니다."},
+    {"key":"settlement.result.already_processed","value":"이미 처리된 정산입니다."},
+    {"key":"settlement.result.cargo_short","value":"보유 수량이 부족합니다."},
+    {"key":"settlement.result.value_limit","value":"정산 금액 한도를 초과합니다."},
+    {"key":"settlement.result.gold_limit","value":"골드 한도를 초과합니다."},
+    {"key":"settlement.result.sale_failed","value":"플레이어 화물 정산에 실패했습니다."},
+    {"key":"settlement.result.select_resources","value":"판매할 자원을 선택하세요."},
+    {"key":"settlement.result.quantity_limit","value":"정산 수량 한도를 초과합니다."},
+    {"key":"settlement.result.no_minerals","value":"정산할 광물이 없습니다."},
+    {"key":"settlement.result.unsellable_minerals","value":"정산할 수 없는 광물이 있습니다."},
+    {"key":"settlement.result.success","value":"정산이 완료되었습니다. +{0}"},
+    {"key":"economy.gold_gain_bonus","value":"{0}G + {1}G 보너스"}
   ]
 }

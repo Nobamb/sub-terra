@@ -592,6 +592,19 @@
     {"key":"storage.ui.column.quantity","value":"Qty"},
     {"key":"storage.ui.column.weight","value":"Weight"},
     {"key":"storage.ui.quantity","value":"Quantity"},
-    {"key":"storage.ui.transfer_preview","value":"Transfer Preview"}
+    {"key":"storage.ui.transfer_preview","value":"Transfer Preview"},
+    {"key":"settlement.result.rare_surface_only","value":"Select and sell rare items individually at the surface base."},
+    {"key":"settlement.result.id_required","value":"A sale ID is required."},
+    {"key":"settlement.result.already_processed","value":"This sale was already processed."},
+    {"key":"settlement.result.cargo_short","value":"Not enough in cargo."},
+    {"key":"settlement.result.value_limit","value":"Sale value limit exceeded."},
+    {"key":"settlement.result.gold_limit","value":"Gold limit exceeded."},
+    {"key":"settlement.result.sale_failed","value":"Could not sell the selected cargo."},
+    {"key":"settlement.result.select_resources","value":"Select resources to sell."},
+    {"key":"settlement.result.quantity_limit","value":"Sale quantity limit exceeded."},
+    {"key":"settlement.result.no_minerals","value":"There are no minerals to sell."},
+    {"key":"settlement.result.unsellable_minerals","value":"Some minerals cannot be sold here."},
+    {"key":"settlement.result.success","value":"Sale completed. +{0}"},
+    {"key":"economy.gold_gain_bonus","value":"{0}G + {1}G Bonus"}
   ]
 }
