@@ -537,6 +537,10 @@
     {"key":"hud.facility.check_power_connection","value":"Check the {0} or cable connections."},
     {"key":"hud.facility.core_inactive","value":"{0} inactive"},
     {"key":"hud.facility.reason_unknown","value":"Reason unknown"},
-    {"key":"facility.interaction.power_disconnected","value":"{0} is offline. Build within power range of an elevator or outpost."}
+    {"key":"facility.interaction.power_disconnected","value":"{0} is offline. Build within power range of an elevator or outpost."},
+    {"key":"facility.cooldown.seconds","value":"{0} ready in {1}s."},
+    {"key":"facility.cooldown.whole_minutes","value":"{0} ready in {1}m {2}s."},
+    {"key":"facility.cooldown.minutes_seconds","value":"{0} ready in {1}m {2}s."},
+    {"key":"facility.cooldown.caption","value":"Cooldown Remaining"}
   ]
 }

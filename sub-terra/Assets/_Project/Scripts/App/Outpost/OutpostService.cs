@@ -197,35 +197,18 @@ namespace SubTerra.App.Outpost
 
         public static string FormatFacilityCooldownMessage(string buildingId, double remainingSeconds)
         {
-            var facilityName = buildingId == DataIds.Buildings.ClinicBasic ? "보건소" : "충전기";
+            var facilityName = ItemDisplayNames.LocalizedBuilding(buildingId == DataIds.Buildings.ClinicBasic
+                ? DataIds.Buildings.ClinicBasic : DataIds.Buildings.ChargerBasic);
             var total = Math.Max(1, GetCooldownDisplaySeconds(remainingSeconds));
-
             var minutes = total / 60;
             var seconds = total % 60;
-            if (Current == SubTerra.Shared.Localization.GameLanguage.English)
+            if (minutes == 0)
             {
-                var facility = ItemDisplayNames.LocalizedBuilding(buildingId == DataIds.Buildings.ClinicBasic
-                    ? DataIds.Buildings.ClinicBasic : DataIds.Buildings.ChargerBasic);
-                var duration = minutes == 0 ? $"{seconds}s" : $"{minutes}m {seconds}s";
-                return $"{facility} ready in {duration}.";
+                return string.Format(Get("facility.cooldown.seconds"), facilityName, seconds);
             }
 
-            if (minutes > 0 && seconds == 0)
-            {
-                return facilityName + " 재사용까지 " + minutes + "분 남았습니다.";
-            }
-
-            if (minutes > 0)
-            {
-                return facilityName
-                    + " 재사용까지 "
-                    + minutes
-                    + "분 "
-                    + seconds
-                    + "초 남았습니다.";
-            }
-
-            return facilityName + " 재사용까지 " + seconds + "초 남았습니다.";
+            var key = seconds == 0 ? "facility.cooldown.whole_minutes" : "facility.cooldown.minutes_seconds";
+            return string.Format(Get(key), facilityName, minutes, seconds);
         }
 
         public OutpostOperationResult TryCharge()

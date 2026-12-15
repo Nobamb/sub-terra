@@ -537,6 +537,10 @@
     {"key":"hud.facility.check_power_connection","value":"{0} 또는 케이블 연결을 확인하세요."},
     {"key":"hud.facility.core_inactive","value":"{0} 비활성"},
     {"key":"hud.facility.reason_unknown","value":"원인 정보 없음"},
-    {"key":"facility.interaction.power_disconnected","value":"{0} 사용불가, 전력망 미연결\n엘리베이터 또는 {1} 근처에서 전력망 연결이 가능합니다."}
+    {"key":"facility.interaction.power_disconnected","value":"{0} 사용불가, 전력망 미연결\n엘리베이터 또는 {1} 근처에서 전력망 연결이 가능합니다."},
+    {"key":"facility.cooldown.seconds","value":"{0} 재사용까지 {1}초 남았습니다."},
+    {"key":"facility.cooldown.whole_minutes","value":"{0} 재사용까지 {1}분 남았습니다."},
+    {"key":"facility.cooldown.minutes_seconds","value":"{0} 재사용까지 {1}분 {2}초 남았습니다."},
+    {"key":"facility.cooldown.caption","value":"재사용까지 남은 시간"}
   ]
 }

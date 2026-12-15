@@ -60,7 +60,6 @@ namespace SubTerra.App.UI.Outpost
         private const float DigitGap = 9f;
         private const float DigitCenterY = -5f;
         private const float SegmentOffAlpha = 0.08f;
-        private const string Caption = "재사용까지 남은 시간";
 
         // 단색 반투명 배경. 지형이 살짝 비치되 글자가 읽히는 범위(알파 0.84).
         private const float PlateAlpha = 0.84f;
@@ -954,7 +953,7 @@ namespace SubTerra.App.UI.Outpost
                 BuildDigits(readout);
                 var captionText = CreateText(readout, "Caption", new Vector2(0f, -66f), new Vector2(300f, 26f), 18f,
                     ResourceSellUi.TextMuted, TextAlignmentOptions.Center);
-                LocalizedUiText.Bind(captionText, () => Text(Caption, "Cooldown Remaining"));
+                LocalizedUiText.Bind(captionText, () => Get("facility.cooldown.caption"));
 
                 // 0초 섬광: 가장자리 빛 위에 중앙 빛을 겹친다. 글자 위까지 덮는 것은 TV가 꺼지는 순간뿐이다.
                 flashEdge = CreateImage(content, "FlashEdge", Vector2.zero, new Vector2(WindowWidth, WindowHeight),
