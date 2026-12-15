@@ -126,14 +126,10 @@ namespace SubTerra.App.Outpost
             }
 
             var buildingId = runtimeStatus.interactionFacilityBuildingId;
-            var facilityName = buildingId == DataIds.Buildings.ChargerBasic
-                ? "충전기"
-                : buildingId == DataIds.Buildings.ClinicBasic
-                    ? "보건소"
-                : buildingId == DataIds.Buildings.SettlementBasic
-                    ? (ItemDisplayNames.SettlementName)
-                    : string.Empty;
-            if (string.IsNullOrEmpty(facilityName) || runtimeStatus.connectedFacilities == null)
+            if ((buildingId != DataIds.Buildings.ChargerBasic
+                    && buildingId != DataIds.Buildings.ClinicBasic
+                    && buildingId != DataIds.Buildings.SettlementBasic)
+                || runtimeStatus.connectedFacilities == null)
             {
                 return false;
             }
@@ -153,9 +149,9 @@ namespace SubTerra.App.Outpost
                     return false;
                 }
 
-                message = Text(
-                    facilityName + " 사용불가, 전력망 미연결\n엘리베이터 또는 " + ItemDisplayNames.OutpostName + " 근처에서 전력망 연결이 가능합니다.",
-                    $"{ItemDisplayNames.LocalizedBuilding(buildingId)} is offline. Build within power range of an elevator or outpost.");
+                message = string.Format(Get("facility.interaction.power_disconnected"),
+                    ItemDisplayNames.LocalizedBuilding(buildingId),
+                    ItemDisplayNames.LocalizedBuilding(DataIds.Buildings.OutpostCoreBasic));
                 return true;
             }
 
