@@ -541,6 +541,11 @@
     {"key":"facility.cooldown.seconds","value":"{0} 재사용까지 {1}초 남았습니다."},
     {"key":"facility.cooldown.whole_minutes","value":"{0} 재사용까지 {1}분 남았습니다."},
     {"key":"facility.cooldown.minutes_seconds","value":"{0} 재사용까지 {1}분 {2}초 남았습니다."},
-    {"key":"facility.cooldown.caption","value":"재사용까지 남은 시간"}
+    {"key":"facility.cooldown.caption","value":"재사용까지 남은 시간"},
+    {"key":"facility.charge.already_full","value":"이미 완전히 충전되었습니다."},
+    {"key":"facility.charge.success","value":"충전이 완료되었습니다."},
+    {"key":"facility.heal.unavailable","value":"플레이어 체력 상태가 연결되지 않았습니다."},
+    {"key":"facility.heal.success","value":"체력 회복이 완료되었습니다."},
+    {"key":"facility.heal.already_full","value":"이미 체력이 최대입니다."}
   ]
 }

@@ -541,6 +541,11 @@
     {"key":"facility.cooldown.seconds","value":"{0} ready in {1}s."},
     {"key":"facility.cooldown.whole_minutes","value":"{0} ready in {1}m {2}s."},
     {"key":"facility.cooldown.minutes_seconds","value":"{0} ready in {1}m {2}s."},
-    {"key":"facility.cooldown.caption","value":"Cooldown Remaining"}
+    {"key":"facility.cooldown.caption","value":"Cooldown Remaining"},
+    {"key":"facility.charge.already_full","value":"Power is already full."},
+    {"key":"facility.charge.success","value":"Power recharged."},
+    {"key":"facility.heal.unavailable","value":"Player health is unavailable."},
+    {"key":"facility.heal.success","value":"Health restored."},
+    {"key":"facility.heal.already_full","value":"Health is already full."}
   ]
 }

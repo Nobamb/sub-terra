@@ -239,7 +239,7 @@ namespace SubTerra.App.Outpost
                 string.Empty,
                 target - before,
                 0,
-                target == before ? Text("이미 완전히 충전되었습니다.", "Power is already full.") : Text("충전이 완료되었습니다.", "Power recharged."));
+                target == before ? Get("facility.charge.already_full") : Get("facility.charge.success"));
             RaiseSnapshotChanged();
             return Complete(result);
         }
@@ -268,7 +268,7 @@ namespace SubTerra.App.Outpost
                 return Complete(Fail(
                     OutpostOperationStatus.DependencyMissing,
                     OutpostOperationKind.Heal,
-                    Text("플레이어 체력 상태가 연결되지 않았습니다.", "Player health is unavailable.")));
+                    Get("facility.heal.unavailable")));
             }
 
             var restored = healthCommand.RestoreFull();
@@ -278,7 +278,7 @@ namespace SubTerra.App.Outpost
                 string.Empty,
                 0,
                 0,
-                restored ? Text("체력 회복이 완료되었습니다.", "Health restored.") : Text("이미 체력이 최대입니다.", "Health is already full."));
+                restored ? Get("facility.heal.success") : Get("facility.heal.already_full"));
             RaiseSnapshotChanged();
             return Complete(result);
         }
