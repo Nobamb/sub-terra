@@ -35,11 +35,16 @@ namespace SubTerra.Gameplay.Mining
         private bool pointerClaimedByDrone;
         private bool enterMiningSuppressed;
         private float enterGuardUntil;
+        private bool briefingMiningSuppressed;
 
         public void GuardBriefingSubmit()
         {
-            // Absorb a rapid second submit, then wait for release if still held.
+            // The close input belongs to the briefing, not to any mining source.
+            briefingMiningSuppressed = true;
             enterGuardUntil = Time.unscaledTime + 0.35f;
+            startPending = false;
+            miningInputPressedLastFrame = false;
+            lastMiningDirection = Vector2.zero;
             SuppressEnterUntilReleased();
         }
         private bool activeMiningOnLadder;
@@ -120,6 +125,8 @@ namespace SubTerra.Gameplay.Mining
 
         private void Update()
         {
+            if (IsBriefingMiningBlocked()) return;
+
             if (Mouse.current == null || !Mouse.current.leftButton.isPressed)
             {
                 pointerClaimedByPlacement = false;
@@ -415,8 +422,25 @@ namespace SubTerra.Gameplay.Mining
             else animationController.SetMining(true);
         }
 
+        private bool IsBriefingMiningBlocked()
+        {
+            if (!briefingMiningSuppressed) return false;
+            var keyboard = Keyboard.current;
+            if (Time.unscaledTime < enterGuardUntil
+                || (keyboard != null && (keyboard.enterKey.isPressed || keyboard.numpadEnterKey.isPressed
+                    || keyboard.escapeKey.isPressed))
+                || (Mouse.current?.leftButton.isPressed ?? false)
+                || (mineAction?.IsPressed() ?? false)
+                || PlayerKeyboardControls.ReadMiningDirection(ControlPreferences.Scheme) != Vector2.zero)
+                return true;
+
+            briefingMiningSuppressed = false;
+            return false;
+        }
+
         private bool IsMiningInputPressed()
         {
+            if (IsBriefingMiningBlocked()) return false;
             if (PlayerKeyboardControls.ReadMiningDirection(ControlPreferences.Scheme) != Vector2.zero)
                 return true;
             var keyboard = Keyboard.current;

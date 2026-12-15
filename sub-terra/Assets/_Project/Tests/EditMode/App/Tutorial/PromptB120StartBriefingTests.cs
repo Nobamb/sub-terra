@@ -411,6 +411,16 @@ namespace SubTerra.App.Tests.UI
                 Assert.That((bool)Invoke(mining, "IsMiningInputPressed"), Is.False);
                 InputState.Change(keyboard, new KeyboardState(Key.Enter));
                 Assert.That((bool)Invoke(mining, "IsMiningInputPressed"), Is.True);
+
+                InputState.Change(keyboard, new KeyboardState());
+                mining.GuardBriefingSubmit();
+                SetField(mining, "enterGuardUntil", 0f);
+                mouse.MakeCurrent();
+                InputState.Change(mouse, new MouseState().WithButton(MouseButton.Left));
+                Assert.That((bool)Invoke(mining, "IsBriefingMiningBlocked"), Is.True);
+                Assert.That((bool)Invoke(mining, "IsMiningInputPressed"), Is.False);
+                InputState.Change(mouse, new MouseState());
+                Assert.That((bool)Invoke(mining, "IsBriefingMiningBlocked"), Is.False);
             }
             finally
             {

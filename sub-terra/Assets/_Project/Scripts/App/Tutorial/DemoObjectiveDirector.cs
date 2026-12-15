@@ -35,6 +35,10 @@ namespace SubTerra.App.Tutorial
         public int CompletedCount => engine.CompletedCount;
         public bool IsDemoComplete => engine.IsDemoComplete;
         public DemoObjectiveReadModel ReadModel => engine.GetReadModel();
+        public bool HasDismissedStartBriefing => gameState?.Progress?.HasDismissedStartBriefing == true;
+
+        internal bool TryDismissStartBriefing() => CurrentObjectiveId == DemoObjectiveIds.MineBlock
+            && (gameState?.Progress?.TryDismissStartBriefing() ?? false);
 
         public event Action<DemoObjectiveReadModel> ProgressChanged;
 

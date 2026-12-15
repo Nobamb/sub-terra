@@ -198,7 +198,8 @@ namespace SubTerra.App.UI.Tutorial
         private void OnDismissRequested()
         {
             BriefingInputReleased?.Invoke();
-            presenter?.DismissGuidance();
+            if (presenter?.DismissGuidance() == true)
+                runtime?.NotifyAutoSave(AutoSaveReason.StartBriefingDismissed);
         }
 
         private void OnDetailsRequested()

@@ -148,6 +148,7 @@ namespace SubTerra.App.State
     {
         public int CompletedObjectives { get; private set; }
         public bool HasSeenOutpostTutorial { get; private set; }
+        public bool HasDismissedStartBriefing { get; private set; }
         /// <summary>현재 데모 목표 영구 ID. 비어 있으면 복원 시 완료 개수로 폴백한다.</summary>
         public string CurrentObjectiveId { get; private set; }
         public bool IsDemoComplete { get; private set; }
@@ -164,14 +165,23 @@ namespace SubTerra.App.State
             string currentObjectiveId = null,
             bool isDemoComplete = false,
             string pendingQuestRewardId = null,
-            int questRewardSettledCount = 0)
+            int questRewardSettledCount = 0,
+            bool hasDismissedStartBriefing = false)
         {
             CompletedObjectives = completedObjectives < 0 ? 0 : completedObjectives;
             HasSeenOutpostTutorial = hasSeenOutpostTutorial;
+            HasDismissedStartBriefing = hasDismissedStartBriefing;
             CurrentObjectiveId = currentObjectiveId ?? string.Empty;
             IsDemoComplete = isDemoComplete;
             PendingQuestRewardId = pendingQuestRewardId ?? string.Empty;
             QuestRewardSettledCount = questRewardSettledCount < 0 ? 0 : questRewardSettledCount;
+        }
+
+        internal bool TryDismissStartBriefing()
+        {
+            if (HasDismissedStartBriefing) return false;
+            HasDismissedStartBriefing = true;
+            return true;
         }
 
         internal void MarkOutpostTutorialSeen()

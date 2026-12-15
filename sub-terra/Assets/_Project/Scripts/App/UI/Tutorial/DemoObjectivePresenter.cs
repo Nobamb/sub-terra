@@ -294,14 +294,15 @@ namespace SubTerra.App.UI.Tutorial
             }
         }
 
-        public void DismissGuidance()
+        public bool DismissGuidance()
         {
-            if (director == null)
+            if (director == null || !guidanceOpen)
             {
-                return;
+                return false;
             }
 
             var model = director.ReadModel;
+            bool persistDismissal = director.TryDismissStartBriefing();
             guidanceOpen = false;
             dismissedGuidanceObjectiveId = model.ObjectiveId ?? string.Empty;
             view?.SetGuidanceVisible(false);
@@ -313,6 +314,8 @@ namespace SubTerra.App.UI.Tutorial
             {
                 director.NotifyDemoEndAcknowledged();
             }
+
+            return persistDismissal;
         }
 
         public void Refresh()
@@ -543,7 +546,8 @@ namespace SubTerra.App.UI.Tutorial
             }
 
             if (model.ShowsDismissibleGuidance
-                && model.ObjectiveId != dismissedGuidanceObjectiveId)
+                && model.ObjectiveId != dismissedGuidanceObjectiveId
+                && (model.ObjectiveId != DemoObjectiveIds.MineBlock || director?.HasDismissedStartBriefing != true))
             {
                 guidanceOpen = true;
                 view?.SetGuidanceText(model.GuidanceTitle, model.GuidanceBody);
