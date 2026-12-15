@@ -312,7 +312,7 @@ namespace SubTerra.App.Outpost
                 return Complete(Fail(
                     OutpostOperationStatus.InsufficientQuantity,
                     OutpostOperationKind.Deposit,
-                    Text("플레이어 화물이 부족합니다.", "Not enough cargo.")));
+                    Get("storage.result.cargo_short")));
             }
 
             if (storageQuantity > int.MaxValue - transferQuantity)
@@ -320,7 +320,7 @@ namespace SubTerra.App.Outpost
                 return Complete(Fail(
                     OutpostOperationStatus.OverflowRisk,
                     OutpostOperationKind.Deposit,
-                    Text("보관함 수량 한도를 초과합니다.", "Storage quantity limit exceeded.")));
+                    Get("storage.result.storage_limit")));
             }
 
             // 출발지 검증을 모두 마친 뒤 두 상태를 한 경로에서 변경한다.
@@ -330,7 +330,7 @@ namespace SubTerra.App.Outpost
                 return Complete(Fail(
                     OutpostOperationStatus.InsufficientQuantity,
                     OutpostOperationKind.Deposit,
-                    Text("화물 이동에 실패했습니다.", "Could not transfer cargo.")));
+                    Get("storage.result.transfer_failed")));
             }
 
             state.SetStorageQuantity(mineralId, storageQuantity + transferQuantity);
@@ -339,7 +339,7 @@ namespace SubTerra.App.Outpost
                 mineralId,
                 transferQuantity,
                 0,
-                Text($"보관함에 {transferQuantity}개를 옮겼습니다.", $"Deposited {transferQuantity}."));
+                string.Format(Get("storage.result.deposited"), transferQuantity));
             RaiseSnapshotChanged();
             return Complete(result);
         }
@@ -372,7 +372,7 @@ namespace SubTerra.App.Outpost
                 return Complete(Fail(
                     OutpostOperationStatus.InsufficientQuantity,
                     OutpostOperationKind.Withdraw,
-                    Text("보관함 수량이 부족합니다.", "Not enough in storage.")));
+                    Get("storage.result.storage_short")));
             }
 
             var playerQuantity = inventory.State.GetQuantity(mineralId);
@@ -381,7 +381,7 @@ namespace SubTerra.App.Outpost
                 return Complete(Fail(
                     OutpostOperationStatus.OverflowRisk,
                     OutpostOperationKind.Withdraw,
-                    Text("플레이어 화물 수량 한도를 초과합니다.", "Cargo quantity limit exceeded.")));
+                    Get("storage.result.cargo_limit")));
             }
 
             // 화물의 기존 부분 수용 규칙을 사용하고 실제로 받은 양만 보관함에서 차감한다.
@@ -392,7 +392,7 @@ namespace SubTerra.App.Outpost
                 return Complete(Fail(
                     OutpostOperationStatus.CapacityExceeded,
                     OutpostOperationKind.Withdraw,
-                    Text("자원을 꺼낼 화물 공간이 부족합니다.", "Not enough cargo space to withdraw resources.")));
+                    Get("storage.result.no_withdraw_space")));
             }
 
             int accepted = addition.AcceptedQuantity;
@@ -403,8 +403,8 @@ namespace SubTerra.App.Outpost
                 accepted,
                 0,
                 accepted < transferQuantity
-                    ? Text($"화물 공간이 부족해 {accepted}개만 꺼냈습니다.", $"Cargo space limited the withdrawal to {accepted}.")
-                    : Text($"화물로 {accepted}개를 옮겼습니다.", $"Withdrew {accepted}."));
+                    ? string.Format(Get("storage.result.withdrawn_partial"), accepted)
+                    : string.Format(Get("storage.result.withdrawn"), accepted));
             RaiseSnapshotChanged();
             return Complete(result);
         }
@@ -433,7 +433,7 @@ namespace SubTerra.App.Outpost
 
             if (items.Count == 0)
                 return Complete(Fail(OutpostOperationStatus.InsufficientQuantity, kind,
-                    deposit ? Text("보관할 화물이 없습니다.", "No cargo to deposit.") : Text("꺼낼 자원이 없습니다.", "Nothing to withdraw.")));
+                    deposit ? Get("storage.result.no_cargo") : Get("storage.result.empty_storage")));
 
             long requestedTotal = 0;
             foreach (var item in items)
@@ -442,7 +442,7 @@ namespace SubTerra.App.Outpost
                     return Complete(failure);
                 var destination = deposit ? state.GetStorageQuantity(item.Key) : inventory.State.GetQuantity(item.Key);
                 if (deposit && (destination > int.MaxValue - item.Value || requestedTotal > int.MaxValue - item.Value))
-                    return Complete(Fail(OutpostOperationStatus.OverflowRisk, kind, Text("이동 수량 한도를 초과합니다.", "Transfer quantity limit exceeded.")));
+                    return Complete(Fail(OutpostOperationStatus.OverflowRisk, kind, Get("storage.result.transfer_limit")));
                 requestedTotal += item.Value;
             }
 
@@ -453,21 +453,21 @@ namespace SubTerra.App.Outpost
                 items = PlanBalancedWithdrawal(items, out total);
                 if (total == 0)
                     return Complete(Fail(OutpostOperationStatus.CapacityExceeded, kind,
-                        Text("자원을 꺼낼 화물 공간이 부족합니다.", "Not enough cargo space to withdraw resources.")));
+                        Get("storage.result.no_withdraw_space")));
             }
 
             var mutation = deposit ? inventory.TryReduceMany(items) : inventory.TryAddManyExact(items);
             if (mutation.Status != InventoryMutationStatus.Success)
                 return Complete(Fail(deposit ? OutpostOperationStatus.InsufficientQuantity : OutpostOperationStatus.CapacityExceeded,
-                    kind, Text("전체 자원 이동에 실패했습니다.", "Could not transfer all resources.")));
+                    kind, Get("storage.result.transfer_all_failed")));
 
             foreach (var item in items)
                 state.SetStorageQuantity(item.Key, state.GetStorageQuantity(item.Key) + (deposit ? item.Value : -item.Value));
             RaiseSnapshotChanged();
             var partial = !deposit && total < requestedTotal;
             return Complete(new OutpostOperationResult(OutpostOperationStatus.Success, kind, string.Empty, total, 0,
-                deposit ? Text("모든 화물을 보관했습니다.", "All cargo deposited.")
-                    : partial ? Text("화물 공간이 부족해 일부만 꺼냈습니다.", "Cargo space limited the withdrawal.") : Text("보관된 모든 자원을 꺼냈습니다.", "All stored resources withdrawn."),
+                deposit ? Get("storage.result.deposited_all")
+                    : partial ? Get("storage.result.withdrawn_all_partial") : Get("storage.result.withdrawn_all"),
                 partial));
         }
 

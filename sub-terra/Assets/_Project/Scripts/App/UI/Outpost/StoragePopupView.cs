@@ -31,7 +31,6 @@ namespace SubTerra.App.UI.Outpost
         public const string Title = "보관함";
         public const string HintLabel = "보관하거나 꺼낼 자원과 수량을 고르세요.";
         public const string SelectPrompt = "자원을 선택하세요.";
-        public const string PreviewPrompt = "자원을 선택하면\n옮길 수량을 표시합니다.";
         public const string DepositLabel = "선택 수량 보관";
         public const string WithdrawLabel = "선택 수량 꺼내기";
         public const string PlayerEmptyLabel = "화물이 비어 있습니다";
@@ -462,7 +461,7 @@ namespace SubTerra.App.UI.Outpost
             selectionName.text = HasSelection
                 ? Text(selectedDisplayName ?? selectedId, ItemDisplayNames.LocalizedMineral(selectedId))
                 : Text(SelectPrompt, "Choose a resource.");
-            selectionCounts.text = HasSelection ? Text($"보유 {owned} · 보관 {stored}", $"Carried {owned} · Stored {stored}") : string.Empty;
+            selectionCounts.text = HasSelection ? string.Format(Get("storage.selection.counts"), owned, stored) : string.Empty;
         }
 
         public void SetMineralOptions(IReadOnlyList<OutpostMineralOption> options, string selectedMineralId)
@@ -621,13 +620,13 @@ namespace SubTerra.App.UI.Outpost
             var withdraw = HasSelection ? StorageTransferPreview.WithdrawAmount(quantity, selectedId, storage, playerCargo) : 0;
             if (!HasSelection)
             {
-                previewText.text = "<color=#9EC2D1>" + Text(PreviewPrompt, "Choose a resource to preview the transfer.") + "</color>";
+                previewText.text = "<color=#9EC2D1>" + Get("storage.preview.choose_resource") + "</color>";
             }
             else
             {
-                previewText.text = Text($"보관  <b>{deposit}개</b>", $"Deposit  <b>{deposit}</b>") + AllNote(quantity, owned)
-                    + Text($"\n꺼내기  <b>{withdraw}개</b>", $"\nWithdraw  <b>{withdraw}</b>")
-                    + (withdraw < requestedWithdraw ? Text(" (화물 공간 한도)", " (cargo limit)") : AllNote(quantity, stored));
+                previewText.text = string.Format(Get("storage.preview.deposit"), deposit) + AllNote(quantity, owned)
+                    + string.Format(Get("storage.preview.withdraw"), withdraw)
+                    + (withdraw < requestedWithdraw ? Get("storage.preview.cargo_limit") : AllNote(quantity, stored));
             }
 
             depositButton.Button.interactable = !busy && deposit > 0;
@@ -646,7 +645,7 @@ namespace SubTerra.App.UI.Outpost
 
         private static string AllNote(int requested, int available)
         {
-            return requested > available && available > 0 ? Text("  <color=#9EC2D1>(전부)</color>", "  <color=#9EC2D1>(all)</color>") : string.Empty;
+            return requested > available && available > 0 ? Get("storage.preview.all") : string.Empty;
         }
 
         // ---------------- 입력 ----------------
