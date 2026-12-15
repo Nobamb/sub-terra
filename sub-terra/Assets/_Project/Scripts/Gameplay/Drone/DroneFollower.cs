@@ -17,18 +17,25 @@ namespace SubTerra.Gameplay.Drone
 
         private Vector3 velocity;
         private System.Func<bool> inCabin;
-        private int? normalOrder;
-        private const int CabinOrder = 13; // StartElevator doors use 12.
+        private System.Func<bool> cabinFullyClosed;
+        private bool? normalForceRenderingOff;
+        private SpriteRenderer targetRenderer;
+        private const float CabinLateralOffset = -0.34f;
 
-        public void SetCabinCheck(System.Func<bool> check) => inCabin = check;
-
-        private void OnDisable() => RestoreOrder();
-
-        private void RestoreOrder()
+        public void SetCabinCheck(System.Func<bool> check, System.Func<bool> fullyClosed = null)
         {
-            if (normalOrder.HasValue && visualRenderer != null)
-                visualRenderer.sortingOrder = normalOrder.Value;
-            normalOrder = null;
+            RestoreCabinRendering();
+            inCabin = check;
+            cabinFullyClosed = fullyClosed;
+        }
+
+        private void OnDisable() => RestoreCabinRendering();
+
+        private void RestoreCabinRendering()
+        {
+            if (normalForceRenderingOff.HasValue && visualRenderer != null)
+                visualRenderer.forceRenderingOff = normalForceRenderingOff.Value;
+            normalForceRenderingOff = null;
         }
         public Transform Target => target;
 
@@ -47,16 +54,26 @@ namespace SubTerra.Gameplay.Drone
         {
             if (target != null && inCabin?.Invoke() == true)
             {
+                if (targetRenderer == null)
+                    targetRenderer = target.GetComponentInChildren<SpriteRenderer>();
+                Vector3 center = targetRenderer != null && targetRenderer.sprite != null
+                    ? targetRenderer.bounds.center : target.position;
+                Vector3 pivotOffset = Vector3.zero;
                 if (CacheVisualRenderer())
                 {
-                    normalOrder ??= visualRenderer.sortingOrder;
-                    visualRenderer.sortingOrder = CabinOrder;
+                    // Keep the normal sorting order behind the moving shutters.
+                    // At full closure, also hide any pixels outside the shutter mask.
+                    normalForceRenderingOff ??= visualRenderer.forceRenderingOff;
+                    visualRenderer.forceRenderingOff = normalForceRenderingOff.Value || cabinFullyClosed?.Invoke() == true;
+                    if (visualRenderer.sprite != null)
+                        pivotOffset = visualRenderer.bounds.center - transform.position;
                 }
                 velocity = Vector3.zero;
-                transform.position = new Vector3(target.position.x, target.position.y + followOffset.y, transform.position.z);
+                transform.position = new Vector3(center.x + CabinLateralOffset - pivotOffset.x,
+                    center.y - pivotOffset.y, transform.position.z);
                 return;
             }
-            RestoreOrder();
+            RestoreCabinRendering();
             if (target == null) return;
             Vector3 desired = target.position + (Vector3)followOffset;
             // 회피 목표만 바꾼다. 최소 거리를 강제로 맞춰 현재 위치를 반대편으로 순간 이동시키지 않는다.
@@ -78,6 +95,8 @@ namespace SubTerra.Gameplay.Drone
         {
             if (target == nextTarget) return;
             target = nextTarget;
+            targetRenderer = null;
+            RestoreCabinRendering();
             velocity = Vector3.zero;
         }
 

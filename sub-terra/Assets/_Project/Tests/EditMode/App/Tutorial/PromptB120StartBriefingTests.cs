@@ -1,4 +1,6 @@
 using System;
+using System.Reflection;
+using Random = System.Random;
 using NUnit.Framework;
 using SubTerra.App.Tutorial;
 using SubTerra.App.UI;
@@ -6,6 +8,12 @@ using SubTerra.App.UI.Tutorial;
 using SubTerra.Shared.Localization;
 using TMPro;
 using UnityEditor;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+using UnityEngine.UI;
+using SubTerra.App.UI.SurfaceBase;
+using SubTerra.Gameplay.Mining;
 
 namespace SubTerra.App.Tests.UI
 {
@@ -325,6 +333,98 @@ namespace SubTerra.App.Tests.UI
             Assert.That(pause.IsHeld, Is.False);
             Assert.That(scale, Is.EqualTo(1f));
         }
+
+        [Test]
+        public void BriefingKeyboardClose_PulsesWithoutSelectingAndKeepsInputBlockedUntilDismissal()
+        {
+            var root = new GameObject("Briefing", typeof(RectTransform));
+            var content = new GameObject("Content", typeof(RectTransform), typeof(CanvasGroup));
+            content.transform.SetParent(root.transform, false);
+            var dismiss = new GameObject("DismissButton", typeof(RectTransform), typeof(Image), typeof(Button));
+            dismiss.transform.SetParent(content.transform, false);
+            var feedback = dismiss.AddComponent<SurfaceBaseButtonFeedback>();
+            var motion = root.AddComponent<StartBriefingPopupMotion>();
+            SetField(motion, "content", content.GetComponent<CanvasGroup>());
+            try
+            {
+                Invoke(motion, "OnEnable");
+                Assert.That(UiPauseGate.IsInputBlocked, Is.True);
+                Assert.That((bool)Invoke(motion, "RequestKeyboardClose", new object[] { null }), Is.False, "Waiting input must not close.");
+                var lifecycle = (BriefingLifecycle)typeof(StartBriefingPopupMotion)
+                    .GetField("lifecycle", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(motion);
+                lifecycle.TryStartIntro();
+                Assert.That((bool)Invoke(motion, "RequestKeyboardClose", new object[] { null }), Is.False, "Intro input must not close.");
+                Invoke(motion, "FinishIntro");
+                Assert.That(feedback.IsHighlighted, Is.False);
+                feedback.OnPointerEnter(null);
+                Assert.That(feedback.IsHighlighted, Is.True);
+                feedback.OnPointerExit(null);
+                Assert.That(feedback.IsHighlighted, Is.False);
+
+                int closes = 0;
+                Assert.That((bool)Invoke(motion, "RequestKeyboardClose", (Action)(() =>
+                {
+                    Assert.That(UiPauseGate.IsInputBlocked, Is.True);
+                    closes++;
+                })), Is.True);
+                Assert.That(feedback.IsHighlighted, Is.True);
+                Assert.That((bool)Invoke(motion, "RequestKeyboardClose", (Action)(() => closes += 10)), Is.False);
+                Invoke(motion, "Tick", .2f);
+                Assert.That(motion.Phase, Is.EqualTo(BriefingPhase.Closing));
+                Invoke(motion, "CompleteClose");
+                Assert.That(closes, Is.EqualTo(1));
+                Assert.That(feedback.IsHighlighted, Is.False);
+                Assert.That(UiPauseGate.IsInputBlocked, Is.False);
+            }
+            finally
+            {
+                Invoke(motion, "OnDisable");
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void BriefingEnterGuard_AlsoBlocksAnEnterBoundAttackAction()
+        {
+            var host = new GameObject("GuardedMining");
+            var keyboard = InputSystem.AddDevice<Keyboard>();
+            var mouse = InputSystem.AddDevice<Mouse>();
+            try
+            {
+                var actionGuard = typeof(PlayerMiningController).GetMethod("IsGuardedEnterAction",
+                    BindingFlags.Static | BindingFlags.NonPublic);
+                Assert.That(actionGuard, Is.Not.Null);
+                Assert.That(actionGuard.Invoke(null, new object[] { keyboard.enterKey, keyboard, true, true }), Is.True);
+                Assert.That(actionGuard.Invoke(null, new object[] { keyboard.numpadEnterKey, keyboard, true, true }), Is.True);
+                Assert.That(actionGuard.Invoke(null, new object[] { mouse.leftButton, keyboard, true, true }), Is.False);
+                Assert.That(actionGuard.Invoke(null, new object[] { keyboard.enterKey, keyboard, true, false }), Is.False);
+
+                var mining = host.AddComponent<PlayerMiningController>();
+                keyboard.MakeCurrent();
+                mining.GuardBriefingSubmit();
+                InputState.Change(keyboard, new KeyboardState(Key.Enter));
+                Assert.That(keyboard.enterKey.isPressed, Is.True);
+                Assert.That((bool)Invoke(mining, "IsMiningInputPressed"), Is.False);
+
+                SetField(mining, "enterGuardUntil", 0f);
+                InputState.Change(keyboard, new KeyboardState());
+                Assert.That((bool)Invoke(mining, "IsMiningInputPressed"), Is.False);
+                InputState.Change(keyboard, new KeyboardState(Key.Enter));
+                Assert.That((bool)Invoke(mining, "IsMiningInputPressed"), Is.True);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(host);
+                InputSystem.RemoveDevice(mouse);
+                InputSystem.RemoveDevice(keyboard);
+            }
+        }
+
+        private static object Invoke(object target, string method, params object[] args) =>
+            target.GetType().GetMethod(method, BindingFlags.Instance | BindingFlags.NonPublic).Invoke(target, args);
+
+        private static void SetField(object target, string field, object value) =>
+            target.GetType().GetField(field, BindingFlags.Instance | BindingFlags.NonPublic).SetValue(target, value);
 
         private static float Average(float intensity, int samples)
         {

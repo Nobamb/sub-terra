@@ -827,7 +827,7 @@ namespace SubTerra.App.Integration
                     if (elevator.IsRiding) onArrival = true;
                     if (!elevator.IsRiding && (door == null || door.ClosedFraction <= 0f)) onArrival = false;
                     return onArrival;
-                });
+                }, () => door != null && door.ClosedFraction >= 0.999f);
             }
             if (gameplayEventBridge != null)
             {

@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using SubTerra.App.Audio;
+using SubTerra.App.UI.SurfaceBase;
 using SubTerra.Shared.Audio;
 using UnityEngine;
 using UnityEngine.UI;
@@ -74,6 +75,12 @@ namespace SubTerra.App.UI.Tutorial
         private bool captureStarted;
         private bool openGlitchDone;
         private bool holdsPause;
+        private string briefingInputOwner;
+        private bool keyboardClosePending;
+        private float keyboardCloseRemaining;
+        private Action keyboardCloseCallback;
+        private SurfaceBaseButtonFeedback keyboardCloseFeedback;
+        private const float KeyboardFeedbackSeconds = 0.12f;
         private bool pauseOnOpen = true;
         private float introSpeed = 1f;
         private float effectScale = 1f;
@@ -259,6 +266,12 @@ namespace SubTerra.App.UI.Tutorial
             BuildEdgeStates();
             ResetVisuals();
             lifecycle.Begin();
+            // Block gameplay input even while the briefing waits for its first captured frame.
+            if (GetBriefingDismissButton() != null)
+            {
+                briefingInputOwner = PauseOwner + "-input-" + Guid.NewGuid().ToString("N");
+                UiPauseGate.AcquireInput(briefingInputOwner);
+            }
             captureStarted = false;
             openGlitchDone = false;
             phaseTime = 0f;
@@ -276,9 +289,40 @@ namespace SubTerra.App.UI.Tutorial
             pendingOpenSfxAt = -1f;
             nextOpenSfxDelay = 0f;
             StopAllCoroutines();
+            ClearKeyboardClose();
             ReleaseSnapshot();
             ReleasePause();
+            ReleaseBriefingInput();
             ResetVisuals();
+        }
+
+        private Button GetBriefingDismissButton()
+        {
+            return playsBriefingSfx && content != null
+                ? content.transform.Find("DismissButton")?.GetComponent<Button>() : null;
+        }
+
+        internal bool RequestKeyboardClose(Action closed)
+        {
+            if (!IsShown || keyboardClosePending) return false;
+            var dismiss = GetBriefingDismissButton();
+            if (dismiss == null) return RequestClose(closed);
+            if (!dismiss.isActiveAndEnabled || !dismiss.IsInteractable()) return false;
+
+            keyboardCloseFeedback = dismiss.GetComponent<SurfaceBaseButtonFeedback>();
+            keyboardCloseFeedback?.SetKeyboardActive(true);
+            keyboardClosePending = true;
+            keyboardCloseRemaining = KeyboardFeedbackSeconds;
+            keyboardCloseCallback = closed;
+            return true;
+        }
+
+        private void ClearKeyboardClose()
+        {
+            keyboardClosePending = false;
+            keyboardCloseCallback = null;
+            if (keyboardCloseFeedback != null) keyboardCloseFeedback.SetKeyboardActive(false);
+            keyboardCloseFeedback = null;
         }
 
         /// <summary>닫기 연출을 시작한다. Shown 상태에서 한 번만 받아들이고 완료 뒤 콜백을 한 번 호출한다.</summary>
@@ -289,6 +333,8 @@ namespace SubTerra.App.UI.Tutorial
                 return false;
             }
 
+            keyboardClosePending = false;
+            keyboardCloseCallback = null;
             onClosed = closed;
             phaseTime = 0f;
             glitchTimer = 0f;
@@ -343,6 +389,11 @@ namespace SubTerra.App.UI.Tutorial
                 case BriefingPhase.Shown:
                     phaseTime += dt;
                     UpdateFrameEffects(1f, 1f, StartBriefingTimeline.SustainIntensity, dt);
+                    if (keyboardClosePending)
+                    {
+                        keyboardCloseRemaining -= dt;
+                        if (keyboardCloseRemaining <= 0f) RequestClose(keyboardCloseCallback);
+                    }
                     break;
                 case BriefingPhase.Closing:
                     phaseTime += dt;
@@ -494,13 +545,6 @@ namespace SubTerra.App.UI.Tutorial
             ApplyBackdrop(1f);
             ApplySignal(StartBriefingTimeline.IntroDuration);
 
-            // Shared transitions also drive other popups. Only focus the briefing's own button.
-            if (playsBriefingSfx && content != null)
-            {
-                var dismiss = content.transform.Find("DismissButton")?.GetComponent<Button>();
-                if (dismiss != null && dismiss.isActiveAndEnabled && dismiss.IsInteractable())
-                    dismiss.Select();
-            }
         }
 
         private void CompleteClose()
@@ -512,7 +556,6 @@ namespace SubTerra.App.UI.Tutorial
 
             HideScreenGlitch();
             ReleaseSnapshot();
-            ReleasePause();
             var callback = onClosed;
             onClosed = null;
             try
@@ -527,11 +570,24 @@ namespace SubTerra.App.UI.Tutorial
                 Debug.LogError("[SubTerra] Start briefing close callback failed: " + ex);
             }
 
+            // Arm the post-briefing submit guard before passing input back to gameplay.
+            ReleasePause();
+            ReleaseBriefingInput();
+            ClearKeyboardClose();
+
             // 종료 처리가 패널을 끄지 않았더라도 투명한 입력 차단막이 남지 않게 한다.
             if (this != null && gameObject.activeSelf)
             {
                 gameObject.SetActive(false);
             }
+        }
+
+        private void ReleaseBriefingInput()
+        {
+            if (briefingInputOwner == null) return;
+            var owner = briefingInputOwner;
+            briefingInputOwner = null;
+            UiPauseGate.ReleaseInput(owner);
         }
 
         private void ReleasePause()

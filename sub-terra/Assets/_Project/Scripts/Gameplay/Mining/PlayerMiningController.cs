@@ -419,21 +419,22 @@ namespace SubTerra.Gameplay.Mining
         {
             if (PlayerKeyboardControls.ReadMiningDirection(ControlPreferences.Scheme) != Vector2.zero)
                 return true;
-            bool enterHeld = Keyboard.current != null
-                && Keyboard.current.enterKey.isPressed;
+            var keyboard = Keyboard.current;
+            bool enterHeld = keyboard != null && (keyboard.enterKey.isPressed || keyboard.numpadEnterKey.isPressed);
             if (!enterHeld && Time.unscaledTime >= enterGuardUntil)
             {
                 enterMiningSuppressed = false;
             }
 
-            bool enterMining = enterHeld && !enterMiningSuppressed;
+            bool enterMining = keyboard != null && keyboard.enterKey.isPressed && !enterMiningSuppressed;
             if (enterMining)
             {
                 return true;
             }
 
             bool mousePressed = Mouse.current != null && Mouse.current.leftButton.isPressed;
-            bool actionPressed = mineAction != null && mineAction.IsPressed();
+            bool actionPressed = mineAction != null && mineAction.IsPressed()
+                && !IsGuardedEnterAction(mineAction.activeControl, keyboard, enterHeld, enterMiningSuppressed);
             if (!mousePressed && !actionPressed)
             {
                 return false;
@@ -446,6 +447,12 @@ namespace SubTerra.Gameplay.Mining
             }
 
             return true;
+        }
+
+        private static bool IsGuardedEnterAction(InputControl control, Keyboard keyboard, bool enterHeld, bool suppressed)
+        {
+            return suppressed && keyboard != null
+                && (control == keyboard.enterKey || control == keyboard.numpadEnterKey || (control == null && enterHeld));
         }
 
         private static bool IsPointerOverUi()

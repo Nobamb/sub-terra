@@ -1157,14 +1157,16 @@ namespace SubTerra.App.UI.Tutorial
         }
 
         /// <summary>X 단축키용. 시작 브리핑이 떠 있으면 닫기를 요청하고 true를 돌려 다른 팝업을 건드리지 않게 한다.</summary>
-        public bool TryCloseGuidance()
+        public bool TryCloseGuidance(bool keyboardFeedback = false)
         {
             if (guidanceRoot == null || !guidanceRoot.activeInHierarchy)
             {
                 return false;
             }
 
-            OnDismissClicked();
+            var motion = keyboardFeedback ? ResolveGuidanceMotion() : null;
+            if (motion != null) motion.RequestKeyboardClose(RaiseDismissRequested);
+            else OnDismissClicked();
             return true;
         }
 
