@@ -997,6 +997,8 @@
     {"key":"mine.feedback.this_terrain_cannot_be_mined","value":"채굴할 수 없는 지형입니다."},
     {"key":"mine.feedback.unlock_deep_zone_mine_this_resource","value":"심층 구역이 해금되어야 채굴할 수 있는 자원입니다."},
     {"key":"mine.feedback.cannot_mine_here","value":"채굴할 수 없습니다."},
+    {"key":"elevator.prompt.board","value":"E키를 눌러 탑승"},
+    {"key":"elevator.prompt.return","value":"E키를 눌러 귀환"},
     {"key":"elevator.failure.elevator_already_moving","value":"엘리베이터가 이미 이동 중입니다."},
     {"key":"elevator.failure.not_enough_elevator_power_required","value":"엘리베이터 전력이 부족합니다. (필요 전력 {0})"},
     {"key":"elevator.failure.destination_blocked","value":"도착 지점이 막혀 이동할 수 없습니다."},

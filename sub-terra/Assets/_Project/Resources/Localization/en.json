@@ -997,6 +997,8 @@
     {"key":"mine.feedback.this_terrain_cannot_be_mined","value":"This terrain cannot be mined."},
     {"key":"mine.feedback.unlock_deep_zone_mine_this_resource","value":"Unlock the Deep Zone to mine this resource."},
     {"key":"mine.feedback.cannot_mine_here","value":"Cannot mine here."},
+    {"key":"elevator.prompt.board","value":"Press E to Board"},
+    {"key":"elevator.prompt.return","value":"Press E to Return"},
     {"key":"elevator.failure.elevator_already_moving","value":"The elevator is already moving."},
     {"key":"elevator.failure.not_enough_elevator_power_required","value":"Not enough elevator power. ({0} required)"},
     {"key":"elevator.failure.destination_blocked","value":"The destination is blocked."},

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using SubTerra.Gameplay.Player;
+using SubTerra.Shared.Localization;
 using TMPro;
 using UnityEditor;
 using UnityEngine;
@@ -153,7 +154,8 @@ namespace SubTerra.App.Editor
             labelTransform.localScale = Vector3.one;
             label.font = font;
             label.fontSharedMaterial = font.material;
-            label.text = ElevatorPromptResolver.ReturnLabel;
+            LocalizationService.PreviewLanguage(GameLanguageCodes.Korean,
+                () => label.text = ElevatorPromptResolver.GetLabel(ElevatorPromptKind.Return));
             label.fontSize = 2.6f;
             label.enableAutoSizing = true;
             label.fontSizeMin = 1.6f;
