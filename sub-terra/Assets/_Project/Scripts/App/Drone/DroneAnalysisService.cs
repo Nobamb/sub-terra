@@ -478,9 +478,8 @@ namespace SubTerra.App.Drone
             var guidance = string.Empty;
             if (gasWarning)
             {
-                guidance = Text("가스 위험 ", "Gas risk: ") + Format(context.gasRisk)
-                    + Text(". 가스 구역에서 이탈하거나 " + ItemDisplayNames.OutpostName + "를 설치해 안전지대를 확보하세요.",
-                        ". Leave the gas zone or build an outpost to create a safe area.");
+                guidance = string.Format(Get("drone.guidance.gas_warning"), Format(context.gasRisk),
+                    ItemDisplayNames.LocalizedBuilding(DataIds.Buildings.OutpostCoreBasic));
             }
 
             if (structuralWarning)

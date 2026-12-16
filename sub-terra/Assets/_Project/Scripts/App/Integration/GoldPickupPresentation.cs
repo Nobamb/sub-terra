@@ -66,7 +66,7 @@ namespace SubTerra.App.Integration
         public static string FormatBonus(int bonusGold)
         {
             return bonusGold > 0
-                ? string.Format(LocalizationService.Text("추가 골드 +{0} G", "Bonus Gold +{0} G"), bonusGold)
+                ? string.Format(LocalizationService.Get("mine.feedback.bonus_gold_g"), bonusGold)
                 : string.Empty;
         }
 

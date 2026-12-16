@@ -405,7 +405,7 @@ namespace SubTerra.App.Save
         {
             if (runLifecycle == null)
             {
-                reason = "Run 수명주기 서비스가 준비되지 않았습니다.";
+                reason = LocalizationService.Get("expedition.status.lifecycle_unavailable");
                 return false;
             }
 
@@ -1301,18 +1301,13 @@ namespace SubTerra.App.Save
         {
             return failure switch
             {
-                ElevatorTravelFailure.Busy => LocalizationService.Text("엘리베이터가 이미 이동 중입니다.",
-                    "The elevator is already moving."),
+                ElevatorTravelFailure.Busy => LocalizationService.Get("elevator.failure.elevator_already_moving"),
                 ElevatorTravelFailure.InsufficientEnergy =>
-                    string.Format(LocalizationService.Text("엘리베이터 전력이 부족합니다. (필요 전력 {0})",
-                        "Not enough elevator power. ({0} required)"), MineElevatorEnergyCost),
-                ElevatorTravelFailure.BlockedExit => LocalizationService.Text("도착 지점이 막혀 이동할 수 없습니다.",
-                    "The destination is blocked."),
-                ElevatorTravelFailure.SceneLoadFailed => LocalizationService.Text("목적지 Scene 로드에 실패했습니다.",
-                    "Could not load the destination."),
-                ElevatorTravelFailure.InvalidDestination => LocalizationService.Text("엘리베이터 목적지가 올바르지 않습니다.",
-                    "Invalid elevator destination."),
-                _ => LocalizationService.Text("엘리베이터를 이용할 수 없습니다.", "The elevator is unavailable.")
+                    string.Format(LocalizationService.Get("elevator.failure.not_enough_elevator_power_required"), MineElevatorEnergyCost),
+                ElevatorTravelFailure.BlockedExit => LocalizationService.Get("elevator.failure.destination_blocked"),
+                ElevatorTravelFailure.SceneLoadFailed => LocalizationService.Get("elevator.failure.could_not_load_destination"),
+                ElevatorTravelFailure.InvalidDestination => LocalizationService.Get("elevator.failure.invalid_elevator_destination"),
+                _ => LocalizationService.Get("elevator.failure.elevator_unavailable")
             };
         }
 

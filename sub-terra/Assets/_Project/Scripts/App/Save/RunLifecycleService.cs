@@ -1,4 +1,5 @@
 using SubTerra.App.State;
+using SubTerra.Shared.Localization;
 using SubTerra.Shared;
 
 namespace SubTerra.App.Save
@@ -46,13 +47,13 @@ namespace SubTerra.App.Save
         {
             if (!IsComplete())
             {
-                reason = "게임 상태가 준비되지 않았습니다.";
+                reason = LocalizationService.Get("expedition.status.state_unavailable");
                 return false;
             }
 
             if (Phase == RunLifecyclePhase.Active || Phase == RunLifecyclePhase.Returning)
             {
-                reason = "이미 진행 중인 탐사가 있습니다.";
+                reason = LocalizationService.Get("expedition.status.already_exploring");
                 return false;
             }
 
@@ -66,7 +67,7 @@ namespace SubTerra.App.Save
             target = new RunReturnTarget(RunReturnTargetKind.Surface);
             if (!IsComplete() || Phase != RunLifecyclePhase.Active)
             {
-                reason = "진행 중인 탐사가 아니어서 귀환할 수 없습니다.";
+                reason = LocalizationService.Get("expedition.status.return_requires_active_expedition");
                 return false;
             }
 
@@ -81,7 +82,7 @@ namespace SubTerra.App.Save
         {
             if (!IsComplete() || Phase != RunLifecyclePhase.Returning)
             {
-                reason = "완료할 귀환 요청이 없습니다.";
+                reason = LocalizationService.Get("expedition.status.no_pending_return");
                 return false;
             }
 
