@@ -722,6 +722,17 @@
     {"key":"economy.sell.owned_amount","value":"Owned {0}"},
     {"key":"economy.sell.rare_notice","value":"Sell All excludes rare items. Select Engine Fuel individually to sell it."},
     {"key":"economy.sell.rare_bulk_rule","value":"Select Max skips rare items. Enter quantities manually."},
-    {"key":"economy.sell.rare_row_note","value":"Manual quantity only"}
+    {"key":"economy.sell.rare_row_note","value":"Manual quantity only"},
+    {"key":"economy.sell.title","value":"Sell Resources"},
+    {"key":"economy.sell.select_max","value":"Select Max"},
+    {"key":"economy.sell.reset_selection","value":"Reset Selection"},
+    {"key":"economy.sell.sell_button","value":"Sell"},
+    {"key":"economy.sell.sell_button_with_gold","value":"Sell · +{0}"},
+    {"key":"economy.sell.row_max","value":"Max"},
+    {"key":"economy.sell.quantity_total","value":"{0}"},
+    {"key":"economy.sell.bonus_breakdown","value":"Base {0} + Bonus {1}"},
+    {"key":"economy.sell.quantity_caption","value":"To Sell"},
+    {"key":"economy.sell.gold_earned","value":"Gold Earned"},
+    {"key":"economy.sell.projection_caption","value":"Gold After Sale"}
   ]
 }

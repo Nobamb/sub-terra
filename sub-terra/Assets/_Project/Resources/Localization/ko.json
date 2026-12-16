@@ -722,6 +722,17 @@
     {"key":"economy.sell.owned_amount","value":"보유 {0}"},
     {"key":"economy.sell.rare_notice","value":"전체 판매에서 희귀 품목 제외 · 엔진 연료는 개별 선택 판매"},
     {"key":"economy.sell.rare_bulk_rule","value":"희귀 품목은 최대 선택에서 제외 · 직접 수량을 정해 판매"},
-    {"key":"economy.sell.rare_row_note","value":"최대 선택 제외 · 직접 지정"}
+    {"key":"economy.sell.rare_row_note","value":"최대 선택 제외 · 직접 지정"},
+    {"key":"economy.sell.title","value":"자원 판매"},
+    {"key":"economy.sell.select_max","value":"최대 선택"},
+    {"key":"economy.sell.reset_selection","value":"선택 초기화"},
+    {"key":"economy.sell.sell_button","value":"판매"},
+    {"key":"economy.sell.sell_button_with_gold","value":"판매 · +{0}"},
+    {"key":"economy.sell.row_max","value":"최대"},
+    {"key":"economy.sell.quantity_total","value":"{0}개"},
+    {"key":"economy.sell.bonus_breakdown","value":"기본 {0} + 보너스 {1}"},
+    {"key":"economy.sell.quantity_caption","value":"판매 예정"},
+    {"key":"economy.sell.gold_earned","value":"받을 골드"},
+    {"key":"economy.sell.projection_caption","value":"예상 골드"}
   ]
 }
