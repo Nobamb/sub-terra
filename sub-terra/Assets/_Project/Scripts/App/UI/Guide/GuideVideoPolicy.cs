@@ -15,9 +15,9 @@ namespace SubTerra.App.UI.Guide
     }
 
     /// <summary>
-    /// B-217: 기본 조작 11장·핵심 메커니즘 10장·첫 탐사 5단계의 실제 플레이 영상 파일 규칙.
+    /// B-217: 기본 조작 11장·핵심 메커니즘 10장·첫 탐사 5단계, B-225: 시설 카드 10장의 실제 플레이 영상 파일 규칙.
     /// 인트로와 같은 StreamingAssets/Video 폴더를 쓴다. 파일 이름은 <c>guide-ctrl-</c>, <c>guide-mech-</c>,
-    /// <c>guide-first-</c> 뒤에 id를 붙이고, 여자 파일은 끝에 <c>-female</c>을 더한다.
+    /// <c>guide-first-</c>, <c>guide-fac-</c> 뒤에 id를 붙이고, 여자 파일은 끝에 <c>-female</c>을 더한다.
     /// 여자 파일이 없으면 남자 파일로, 남자 파일도 없으면 null(그 카드만 코드 시연)로 넘어간다.
     /// </summary>
     public static class GuideVideoPolicy
@@ -25,6 +25,7 @@ namespace SubTerra.App.UI.Guide
         public const string Prefix = "Video/guide-ctrl-";
         public const string MechanicPrefix = "Video/guide-mech-";
         public const string FirstPrefix = "Video/guide-first-";
+        public const string FacilityPrefix = "Video/guide-fac-";
         public const string FemaleSuffix = "-female";
         public const string Extension = ".mp4";
         /// <summary>카드·자세히 보기 칸 비율(가로:세로 = 8:3).</summary>
@@ -55,6 +56,13 @@ namespace SubTerra.App.UI.Guide
             "first.enter", "first.mine", "first.status", "first.return", "first.sell"
         };
 
+        /// <summary>B-225: 자원·시설 탭 시설 카드 10장의 데모 id(카드 id와 같다). 자원 카드 res.*는 넣지 않는다.</summary>
+        public static readonly string[] FacilityIds =
+        {
+            "fac.storage", "fac.charger", "fac.clinic", "fac.settlement", "fac.core",
+            "fac.ladder", "fac.support", "fac.light", "fac.portal", "fac.elevator"
+        };
+
         public static bool IsVideoDemo(string demoId) => Stem(demoId) != null;
 
         public static string MaleRelativePath(string demoId) => Stem(demoId) + Extension;
@@ -67,6 +75,7 @@ namespace SubTerra.App.UI.Guide
             if (string.IsNullOrEmpty(demoId)) return null;
             if (Array.IndexOf(DemoIds, demoId) >= 0) return Prefix + demoId;
             if (Array.IndexOf(FirstStepIds, demoId) >= 0) return FirstPrefix + demoId.Substring("first.".Length);
+            if (Array.IndexOf(FacilityIds, demoId) >= 0) return FacilityPrefix + demoId.Substring("fac.".Length);
             if (Array.IndexOf(MechanicIds, demoId) >= 0) return MechanicPrefix + (demoId == "structure" ? "oxygen" : demoId);
             return null;
         }
