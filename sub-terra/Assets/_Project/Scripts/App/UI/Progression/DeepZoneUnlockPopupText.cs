@@ -7,28 +7,33 @@ namespace SubTerra.App.UI.Progression
     /// </summary>
     public static class DeepZoneUnlockPopupText
     {
-        private const string KoreanDetail = "리튬 광맥이 잠든 깊은 지층이 열렸습니다";
-        private const string EnglishDetail = "A deep layer rich in lithium is now open.";
-
-        public static string CloseLabel => LocalizationService.Text("닫기", "Close");
+        public static string CloseLabel => LocalizationService.Get("deep_zone.popup.close");
 
         /// <summary>B-154-1: 심층 띠는 리튬만 나온다(MineLayerDistribution 심층 띠).</summary>
-        public static string Detail => LocalizationService.Text(KoreanDetail, EnglishDetail);
+        public static string Detail => LocalizationService.Get("deep_zone.popup.detail");
 
         /// <summary>정적 폰트 아틀라스에 넣어 둘 글자. 숫자는 깊이·레벨 값이 바뀌어도 그릴 수 있게 모두 넣는다.</summary>
-        public const string FontCharacters = "심층 구역 해금 진입 가능 닫기 0123456789~ML.v·" + KoreanDetail;
+        public static string FontCharacters
+        {
+            get
+            {
+                var characters = "심층 구역 해금 진입 가능 닫기 0123456789~ML.v·";
+                LocalizationService.PreviewLanguage(GameLanguageCodes.Korean, () => characters += Detail);
+                return characters;
+            }
+        }
 
         public static string Header(int? level = null) =>
             level.HasValue
-                ? LocalizationService.Text($"심층 구역 Lv.{level.Value} 해금", $"Deep Zone Lv.{level.Value} Unlocked")
-                : LocalizationService.Text("심층 구역 해금", "Deep Zone Unlocked");
+                ? string.Format(LocalizationService.Get("deep_zone.popup.unlocked_level"), level.Value)
+                : LocalizationService.Get("deep_zone.popup.deep_zone_unlocked");
 
         public static string Range(int minDepth, int maxDepth, int? level = null)
         {
             var range = minDepth + "~" + maxDepth + "M";
             return level.HasValue
-                ? LocalizationService.Text($"심층 구역 Lv.{level.Value} · {range}", $"Deep Zone Lv.{level.Value} · {range}")
-                : LocalizationService.Text(range + " 진입 가능", "Depths open: " + range);
+                ? string.Format(LocalizationService.Get("deep_zone.popup.range_level"), level.Value, range)
+                : string.Format(LocalizationService.Get("deep_zone.popup.range"), range);
         }
     }
 }
