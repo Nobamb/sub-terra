@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using SubTerra.Shared.Localization;
 using static SubTerra.Shared.Localization.LocalizationService;
 using UnityEngine;
 
@@ -12,6 +13,7 @@ namespace SubTerra.App.Progression
         [SerializeField] private int minimumDepth;
         [SerializeField] private int maximumDepth;
         [SerializeField] private bool availableInDemo;
+        [SerializeField] private string plannedRequirementKey;
         [SerializeField] private string plannedRequirement;
         [SerializeField] private string plannedRequirementEnglish;
         [Tooltip("업그레이드 창 썸네일. 비어 있으면 레벨별 단색 칸으로 대체한다.")]
@@ -21,9 +23,23 @@ namespace SubTerra.App.Progression
         public int MinimumDepth => minimumDepth;
         public int MaximumDepth => maximumDepth;
         public bool AvailableInDemo => availableInDemo;
-        public string PlannedRequirement => plannedRequirement ?? string.Empty;
-        public string LocalizedPlannedRequirement => string.IsNullOrWhiteSpace(plannedRequirementEnglish)
-            ? PlannedRequirement : Text(PlannedRequirement, plannedRequirementEnglish);
+        public string PlannedRequirement
+        {
+            get
+            {
+                if (string.IsNullOrEmpty(plannedRequirementKey)) return plannedRequirement ?? string.Empty;
+
+                var text = string.Empty;
+                PreviewLanguage(GameLanguageCodes.Korean, () => text = Get(plannedRequirementKey));
+                return text;
+            }
+        }
+
+        public string LocalizedPlannedRequirement => !string.IsNullOrEmpty(plannedRequirementKey)
+            ? Get(plannedRequirementKey)
+            : string.IsNullOrWhiteSpace(plannedRequirementEnglish)
+                ? PlannedRequirement
+                : Text(PlannedRequirement, plannedRequirementEnglish);
         public Sprite Thumbnail => thumbnail;
         public Sprite MineralMask => mineralMask;
 
