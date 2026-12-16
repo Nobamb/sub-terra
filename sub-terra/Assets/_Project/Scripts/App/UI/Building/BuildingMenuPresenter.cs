@@ -113,7 +113,7 @@ namespace SubTerra.App.UI.Building
                 || data == null
                 || data.RuntimePrefab == null)
             {
-                view?.SetStatusMessage(LocalizationService.Text("선택할 수 없는 시설입니다.", "This facility cannot be selected."));
+                view?.SetStatusMessage(LocalizationService.Get("building.menu.selection.unavailable"));
                 return false;
             }
 
@@ -131,7 +131,7 @@ namespace SubTerra.App.UI.Building
 
             if (!placement.BeginPreview(data.Id))
             {
-                view?.SetStatusMessage(LocalizationService.Text("건설 미리보기를 시작할 수 없습니다.", "Could not start the placement preview."));
+                view?.SetStatusMessage(LocalizationService.Get("building.menu.preview.failed"));
                 ClearSelectionState();
                 return false;
             }
@@ -311,29 +311,29 @@ namespace SubTerra.App.UI.Building
             switch (reasonId)
             {
                 case "occupied":
-                    return LocalizationService.Text("다른 시설이나 지형과 겹칩니다. 빈 공간을 선택하세요.", "Overlaps terrain or another facility. Choose an empty space.");
+                    return LocalizationService.Get("building.menu.placement.occupied");
                 case "elevator_space":
-                    return LocalizationService.Text("엘리베이터 이동 공간입니다. 승강로 밖을 선택하세요.", "This is the elevator shaft. Choose a spot outside it.");
+                    return LocalizationService.Get("building.menu.placement.elevator_space");
                 case "missing_ground":
-                    return LocalizationService.Text("시설을 지지할 지면이 없습니다. 바닥 위를 선택하세요.", "This facility needs ground beneath it. Choose a spot above solid ground.");
+                    return LocalizationService.Get("building.menu.placement.missing_ground");
                 case "invalid_definition":
-                    return LocalizationService.Text("시설 데이터가 올바르지 않습니다.", "Facility data is invalid.");
+                    return LocalizationService.Get("building.menu.placement.invalid_definition");
                 case "instantiate_failed":
-                    return LocalizationService.Text("시설 생성에 실패했습니다.", "Could not create the facility.");
+                    return LocalizationService.Get("building.menu.placement.instantiate_failed");
                 case "spend_failed":
-                    return LocalizationService.Text("비용 차감에 실패했습니다.", "Could not deduct the build cost.");
+                    return LocalizationService.Get("building.menu.placement.spend_failed");
                 case "cannot_afford":
                     return BuildingMenuDisplayFormatter.Detail(BuildingAvailabilityDisplayKind.NeedResources, string.Empty);
                 case "wallet_unavailable":
-                    return LocalizationService.Text("건설 자원 상태를 확인할 수 없습니다.", "Could not check available resources.");
+                    return LocalizationService.Get("building.menu.placement.wallet_unavailable");
                 case "no_selection":
-                    return LocalizationService.Text("선택된 시설이 없습니다.", "Select a facility first.");
+                    return LocalizationService.Get("building.menu.placement.no_selection");
                 case "out_of_range":
-                    return LocalizationService.Text("플레이어에게서 너무 먼 위치입니다. 가까이 이동하세요.", "Too far away. Move closer.");
+                    return LocalizationService.Get("building.menu.placement.out_of_range");
                 case "outside_allowed_area":
-                    return LocalizationService.Text("건설이 허용되지 않은 구역입니다. 구역 안을 선택하세요.", "Building is restricted here. Choose a spot in the allowed area.");
+                    return LocalizationService.Get("building.menu.placement.outside_allowed_area");
                 default:
-                    return failed ? LocalizationService.Text("시설 설치에 실패했습니다.", "Could not place the facility.") : string.Empty;
+                    return failed ? LocalizationService.Get("building.menu.placement.failed") : string.Empty;
             }
         }
     }

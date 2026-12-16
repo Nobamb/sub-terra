@@ -19,32 +19,28 @@ namespace SubTerra.App.UI.Building
     {
         public const BuildingCatalogSort DefaultSort = BuildingCatalogSort.Default;
 
-        private static readonly string[] KoreanLabels =
+        private static readonly string[] LabelKeys =
         {
-            "기본 순",
-            "기본 역순",
-            "가나다순",
-            "가나다 역순"
+            "building.menu.sort.default",
+            "building.menu.sort.default_reverse",
+            "building.menu.sort.name_ascending",
+            "building.menu.sort.name_descending",
         };
 
-        private static readonly string[] EnglishLabels =
-        {
-            "Default",
-            "Reverse Default",
-            "A-Z",
-            "Z-A"
-        };
-
-        public static int SortCount => KoreanLabels.Length;
+        public static int SortCount => LabelKeys.Length;
 
         public static IReadOnlyList<string> AllLabels()
         {
-            return LocalizationService.Current == GameLanguage.English ? EnglishLabels : KoreanLabels;
+            var labels = new string[SortCount];
+            for (var i = 0; i < labels.Length; i++)
+                labels[i] = LocalizationService.Get(LabelKeys[i]);
+
+            return labels;
         }
 
         public static string Label(BuildingCatalogSort sort)
         {
-            return AllLabels()[(int)FromIndex((int)sort)];
+            return LocalizationService.Get(LabelKeys[(int)FromIndex((int)sort)]);
         }
 
         public static BuildingCatalogSort FromIndex(int index)
