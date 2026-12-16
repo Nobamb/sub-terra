@@ -747,6 +747,19 @@ namespace SubTerra.App.Tests.UI
                 var fuel = cards.Single(c => c.Def.Id == "res.fuel").Rect.Find("Icon").GetComponent<Image>();
                 Assert.That(gold.sprite, Is.EqualTo(sprites.Get("icon.gold")));
                 Assert.That(fuel.sprite, Is.EqualTo(sprites.Get("item:" + DataIds.RareItems.EngineFuel)));
+                foreach (var card in cards)
+                {
+                    if (card.Def.Kind == GuideCardKind.Facility)
+                    {
+                        Assert.That(card.Stage, Is.Not.Null, card.Def.Id);
+                        Assert.That(card.Stage.Clip.Id, Is.EqualTo(card.Def.DemoId), card.Def.Id);
+                        Assert.That(card.Stage.Video, Is.Not.Null, card.Def.Id);
+                    }
+                    else
+                    {
+                        Assert.That(card.Stage, Is.Null, card.Def.Id);
+                    }
+                }
                 popup.GuideState.SetFilter(GuideFilter.Resources);
                 rig.Advance(0.2f);
                 Assert.That(cards.Count(c => c.gameObject.activeSelf), Is.EqualTo(5));

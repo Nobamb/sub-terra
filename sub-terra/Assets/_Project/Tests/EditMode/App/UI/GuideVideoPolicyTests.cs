@@ -164,6 +164,55 @@ namespace SubTerra.App.Tests.UI
         }
 
         [Test]
+        public void FacilityIds_AreTheTenFacilityCards()
+        {
+            Assert.That(GuideVideoPolicy.FacilityIds.Length, Is.EqualTo(10));
+            foreach (var id in GuideVideoPolicy.FacilityIds)
+            {
+                Assert.That(GuideVideoPolicy.IsVideoDemo(id), Is.True, id);
+                Assert.That(GameGuideCatalog.TryGet(id, out var def), Is.True, id);
+                Assert.That(def.DemoId, Is.EqualTo(id));
+            }
+
+            var facilities = new List<string>();
+            foreach (var def in GameGuideCatalog.ForTab(GuideTabKind.Resources))
+            {
+                if (def.Kind == GuideCardKind.Facility) facilities.Add(def.DemoId);
+            }
+
+            Assert.That(GuideVideoPolicy.FacilityIds, Is.EquivalentTo(facilities));
+            Assert.That(GuideVideoPolicy.IsVideoDemo("res.copper"), Is.False);
+        }
+
+        [Test]
+        public void FileNames_FacilityUsesGuideFacPrefix()
+        {
+            Assert.That(GuideVideoPolicy.MaleRelativePath("fac.storage"), Is.EqualTo("Video/guide-fac-storage.mp4"));
+            Assert.That(GuideVideoPolicy.FemaleRelativePath("fac.storage"), Is.EqualTo("Video/guide-fac-storage-female.mp4"));
+            Assert.That(GuideVideoPolicy.MaleRelativePath("fac.elevator"), Is.EqualTo("Video/guide-fac-elevator.mp4"));
+        }
+
+        [Test]
+        public void Resolve_FacilityFemaleFallsBackToMale()
+        {
+            var path = GuideVideoPolicy.Resolve("fac.light", PlayerGender.Female, Has("Video/guide-fac-light.mp4"), out var fellBack);
+            Assert.That(path, Is.EqualTo("Video/guide-fac-light.mp4"));
+            Assert.That(fellBack, Is.True);
+            Assert.That(GuideVideoPolicy.Resolve("res.copper", PlayerGender.Female, _ => true, out _), Is.Null);
+        }
+
+        [Test]
+        public void StreamingAssets_HasFacilityVideos_FemaleExceptLightAndSupport()
+        {
+            foreach (var id in GuideVideoPolicy.FacilityIds)
+            {
+                Assert.That(GuideVideoPolicy.ExistsInStreamingAssets(GuideVideoPolicy.MaleRelativePath(id)), Is.True, id);
+                if (id == "fac.light" || id == "fac.support") continue;
+                Assert.That(GuideVideoPolicy.ExistsInStreamingAssets(GuideVideoPolicy.FemaleRelativePath(id)), Is.True, id + " female");
+            }
+        }
+
+        [Test]
         public void Disabled_ResolvesNothingEvenWhenFilesExist()
         {
             var was = GuideVideoPolicy.Enabled;
