@@ -72,12 +72,12 @@ namespace SubTerra.App.UI.HUD
             var bar = openRoot != null ? openRoot.Find("PanelShortcutBar") : null;
             if (bar == null) return;
 
-            SetShortcutLabel(bar, "Open0", LocalizationService.Text("시설", "Build") + " [B]");
-            SetShortcutLabel(bar, "Open1", LocalizationService.Text("인벤토리", "Inventory") + " [I]");
-            SetShortcutLabel(bar, "Open2", LocalizationService.Text("업그레이드", "Upgrades") + " [U]");
-            SetShortcutLabel(bar, "Open3", LocalizationService.Text("게임 가이드", "Game Guide") + " [G]");
+            SetShortcutLabel(bar, "Open0", LocalizationService.Get("mine.menu.build") + " [B]");
+            SetShortcutLabel(bar, "Open1", LocalizationService.Get("inventory.ui.inventory") + " [I]");
+            SetShortcutLabel(bar, "Open2", LocalizationService.Get("mine.menu.upgrades") + " [U]");
+            SetShortcutLabel(bar, "Open3", LocalizationService.Get("mine.menu.game_guide") + " [G]");
             SetShortcutLabel(bar, "SettingsShortcut", LocalizationService.Get("main_menu.settings"));
-            SetShortcutLabel(bar, "QuitShortcut", LocalizationService.Text("게임 종료 (O)", "Quit (O)"));
+            SetShortcutLabel(bar, "QuitShortcut", LocalizationService.Get("mine.menu.quit_o"));
         }
 
         private static void SetShortcutLabel(Transform bar, string buttonName, string text)

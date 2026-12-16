@@ -90,9 +90,9 @@ namespace SubTerra.App.UI.SurfaceBase
         {
             if (state == null)
             {
-                view.SetGoals(0, Text("상태 없음", "No status"));
+                view.SetGoals(0, Get("surface.ui.no_status"));
                 view.SetEnergy(0, 0, explorationEnergyCost);
-                view.SetDeepZoneLock(false, Text("상태 없음", "No status"));
+                view.SetDeepZoneLock(false, Get("surface.ui.no_status"));
                 view.SetRecentRun(0, true, "-", "-");
                 return;
             }
@@ -103,8 +103,8 @@ namespace SubTerra.App.UI.SurfaceBase
             var objectiveId = state.Progress.CurrentObjectiveId;
             var objectiveTitle = DemoObjectiveCatalog.TryGet(objectiveId, out var objective) ? objective.Title : objectiveId;
             var goalSummary = string.IsNullOrEmpty(objectiveTitle)
-                ? string.Format(Text("완료 목표 {0}개", "Objectives Completed: {0}"), completed)
-                : string.Format(Text("완료 {0} · 현재 {1}", "Completed {0} · Current: {1}"), completed, objectiveTitle);
+                ? string.Format(Get("surface.ui.objectives_completed"), completed)
+                : string.Format(Get("surface.ui.completed_current"), completed, objectiveTitle);
             view.SetGoals(completed, goalSummary);
 
             ZoneAccessResult access;
@@ -115,7 +115,7 @@ namespace SubTerra.App.UI.SurfaceBase
             }
             else
             {
-                access = new ZoneAccessResult(false, false, Text("진행도 서비스 없음", "Progression unavailable"));
+                access = new ZoneAccessResult(false, false, Get("surface.ui.progression_unavailable"));
             }
 
             view.SetDeepZoneLock(access.IsUnlocked, access.Reason);

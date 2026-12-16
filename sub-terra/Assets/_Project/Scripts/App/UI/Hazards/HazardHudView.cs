@@ -34,7 +34,7 @@ namespace SubTerra.App.UI.Hazards
 
         public void SetGasStatus(HazardStatusReadModel status)
         {
-            ApplyHazard(gasText, gasIcon, LocalizationService.Text("가스", "Gas"), status);
+            ApplyHazard(gasText, gasIcon, LocalizationService.Get("mine.hud.gas"), status);
             if (gasWarningRoot != null)
             {
                 gasWarningRoot.SetActive(status.Severity != HazardSeverity.Safe);
