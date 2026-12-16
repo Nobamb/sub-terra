@@ -716,6 +716,12 @@
     {"key":"economy.sell.failed","value":"Unable to sell."},
     {"key":"economy.sell.partial","value":"Partial sale: {0}/{1} succeeded · +{2}"},
     {"key":"economy.sell.success","value":"Sold {0} kinds · +{1}"},
-    {"key":"economy.sell.gold_limit","value":"Gold limit exceeded."}
+    {"key":"economy.sell.gold_limit","value":"Gold limit exceeded."},
+    {"key":"economy.sell.gold_label","value":"Gold"},
+    {"key":"economy.sell.owned_label","value":"Owned"},
+    {"key":"economy.sell.owned_amount","value":"Owned {0}"},
+    {"key":"economy.sell.rare_notice","value":"Sell All excludes rare items. Select Engine Fuel individually to sell it."},
+    {"key":"economy.sell.rare_bulk_rule","value":"Select Max skips rare items. Enter quantities manually."},
+    {"key":"economy.sell.rare_row_note","value":"Manual quantity only"}
   ]
 }

@@ -716,6 +716,12 @@
     {"key":"economy.sell.failed","value":"판매할 수 없습니다."},
     {"key":"economy.sell.partial","value":"부분 판매: {0}/{1} 성공 · +{2}"},
     {"key":"economy.sell.success","value":"{0}종 판매 · +{1}"},
-    {"key":"economy.sell.gold_limit","value":"골드 한도를 초과합니다."}
+    {"key":"economy.sell.gold_limit","value":"골드 한도를 초과합니다."},
+    {"key":"economy.sell.gold_label","value":"골드"},
+    {"key":"economy.sell.owned_label","value":"보유"},
+    {"key":"economy.sell.owned_amount","value":"보유 {0}"},
+    {"key":"economy.sell.rare_notice","value":"전체 판매에서 희귀 품목 제외 · 엔진 연료는 개별 선택 판매"},
+    {"key":"economy.sell.rare_bulk_rule","value":"희귀 품목은 최대 선택에서 제외 · 직접 수량을 정해 판매"},
+    {"key":"economy.sell.rare_row_note","value":"최대 선택 제외 · 직접 지정"}
   ]
 }

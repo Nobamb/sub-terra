@@ -1285,7 +1285,7 @@ namespace SubTerra.App.UI.Sell
             goldIcon.preserveAspect = true;
             goldLabel = ResourceSellUi.Label(header, "GoldLabel", 0f, 0f, 52f, 48f, font, 20f, FontStyles.Normal,
                 ResourceSellUi.TextMain, TextAlignmentOptions.Center);
-            LocalizedUiText.Bind(goldLabel, () => Text("골드", "Gold"));
+            LocalizedUiText.Bind(goldLabel, () => Get("economy.sell.gold_label"));
             goldValue = ResourceSellUi.Label(header, "GoldValue", 0f, 0f, 120f, 48f, font, 30f, FontStyles.Bold,
                 ResourceSellUi.Gold, TextAlignmentOptions.Right);
             goldValue.overflowMode = TextOverflowModes.Overflow;
@@ -1300,14 +1300,14 @@ namespace SubTerra.App.UI.Sell
             ResourceSellUi.Image(headerStrip, "Strip", ResourceSellArt.ChamferFill(), ResourceSellUi.Strip);
             ResourceSellUi.Image(headerStrip, "StripLine", ResourceSellArt.ChamferOutline(),
                 ResourceSellUi.WithAlpha(ResourceSellUi.Teal, 0.18f));
-            ColumnLabel(headerStrip, "자원", "Resource", ResourceSellRowView.Columns.IconX + 8f, 200f, TextAlignmentOptions.Left);
-            ColumnLabel(headerStrip, "보유", "Owned", ResourceSellRowView.Columns.OwnedX, ResourceSellRowView.Columns.OwnedW,
+            ColumnLabel(headerStrip, "자원", () => Text("자원", "Resource"), ResourceSellRowView.Columns.IconX + 8f, 200f, TextAlignmentOptions.Left);
+            ColumnLabel(headerStrip, "보유", () => Get("economy.sell.owned_label"), ResourceSellRowView.Columns.OwnedX, ResourceSellRowView.Columns.OwnedW,
                 TextAlignmentOptions.Center);
-            ColumnLabel(headerStrip, "개당 가격", "Unit Price", ResourceSellRowView.Columns.PriceX, ResourceSellRowView.Columns.PriceW,
+            ColumnLabel(headerStrip, "개당 가격", () => Text("개당 가격", "Unit Price"), ResourceSellRowView.Columns.PriceX, ResourceSellRowView.Columns.PriceW,
                 TextAlignmentOptions.Center);
-            ColumnLabel(headerStrip, "판매 수량", "Quantity", ResourceSellRowView.Columns.ControlsX, ResourceSellRowView.Columns.ControlsW,
+            ColumnLabel(headerStrip, "판매 수량", () => Text("판매 수량", "Quantity"), ResourceSellRowView.Columns.ControlsX, ResourceSellRowView.Columns.ControlsW,
                 TextAlignmentOptions.Center);
-            ColumnLabel(headerStrip, "받을 골드", "Gold Earned", ResourceSellRowView.Columns.GoldX, ResourceSellRowView.Columns.GoldW,
+            ColumnLabel(headerStrip, "받을 골드", () => Text("받을 골드", "Gold Earned"), ResourceSellRowView.Columns.GoldX, ResourceSellRowView.Columns.GoldW,
                 TextAlignmentOptions.Right);
 
             BuildList(list);
@@ -1337,11 +1337,11 @@ namespace SubTerra.App.UI.Sell
             return rect.gameObject.AddComponent<CanvasGroup>();
         }
 
-        private void ColumnLabel(Transform parent, string text, string english, float x, float w, TextAlignmentOptions alignment)
+        private void ColumnLabel(Transform parent, string name, Func<string> caption, float x, float w, TextAlignmentOptions alignment)
         {
-            var label = ResourceSellUi.Label(parent, "Col_" + text, x, 0f, w, 40f, font, 18f, FontStyles.Normal,
+            var label = ResourceSellUi.Label(parent, "Col_" + name, x, 0f, w, 40f, font, 18f, FontStyles.Normal,
                 ResourceSellUi.TextMuted, alignment);
-            LocalizedUiText.Bind(label, () => Text(text, english));
+            LocalizedUiText.Bind(label, caption);
         }
 
         private void BuildCargo(Transform header)
