@@ -100,7 +100,7 @@ namespace SubTerra.App.UI.Drone
                 case "risk":
                     return Percent(value);
                 case "ratio":
-                    return LocalizationService.Text("무결성 ", "Integrity ") + Percent(value);
+                    return LocalizationService.Get("drone.guidance.integrity_prefix") + Percent(value);
                 case "gold":
                     return Math.Round(value, MidpointRounding.AwayFromZero)
                         .ToString("0", CultureInfo.InvariantCulture) + "G";

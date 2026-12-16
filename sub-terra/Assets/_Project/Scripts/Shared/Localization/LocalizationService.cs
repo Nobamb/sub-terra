@@ -4,8 +4,7 @@ using System.Collections.Generic;
 namespace SubTerra.Shared.Localization
 {
     /// <summary>
-    /// 간단 키-기반 로컬라이제이션.
-    /// 현재 한국어 본문을 채우고, 동일 키에 영어를 추가할 수 있도록 구조를 둔다.
+    /// 언어 파일에서 화면 문구를 조회한다. 선택 언어에 번역이 없으면 영어를 사용한다.
     /// </summary>
     public static class LocalizationService
     {
@@ -13,9 +12,6 @@ namespace SubTerra.Shared.Localization
         private static string previewCode;
         private static Func<IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>>> loadFiles;
         private static IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> languageFiles;
-        private static readonly Dictionary<string, string> Korean = new Dictionary<string, string>(StringComparer.Ordinal);
-        private static readonly Dictionary<string, string> English = new Dictionary<string, string>(StringComparer.Ordinal);
-        private static bool tablesReady;
 
         public static string CurrentCode => previewCode ?? currentCode;
 
@@ -121,19 +117,6 @@ namespace SubTerra.Shared.Localization
                     if (table.ContainsKey(key)) return key;
             }
 
-            EnsureTables();
-            Dictionary<string, string> primary = Current == GameLanguage.English ? English : Korean;
-            if (primary.TryGetValue(key, out string value) && !string.IsNullOrEmpty(value))
-            {
-                return value;
-            }
-
-            // 영어 미번역 키는 한국어로 폴백한다.
-            if (Korean.TryGetValue(key, out value) && !string.IsNullOrEmpty(value))
-            {
-                return value;
-            }
-
             return fallback ?? key;
         }
 
@@ -177,166 +160,6 @@ namespace SubTerra.Shared.Localization
                 : Get("settings.language.ko", "한국어");
         }
 
-        private static void EnsureTables()
-        {
-            if (tablesReady)
-            {
-                return;
-            }
-
-            tablesReady = true;
-
-
-            English["building.support.basic.description"] = "Reduces fall damage to 10% of normal. Stand on the pad and press Up or Down to adjust its height.";
-            English["building.ladder.basic.description"] = "Climb up and down vertical shafts. Places a five-tile section.";
-            English["building.light.basic.description"] = "Lights an underground area when powered.";
-            English["building.charger.basic.description"] = "Recharges your equipment when connected to the power grid.";
-            English["building.clinic.basic.description"] = "Restores you to full health when connected to the power grid.";
-            English["building.storage.basic.description"] = "Deposit and withdraw minerals collected during expeditions.";
-            Add("building.settlement.basic.description", "들고 있는 광물을 판매해 골드를 얻습니다.", "Sell carried minerals for gold.");
-            English["building.outpost_core.basic.description"] = "Powers connected facilities, creates a gas purification zone and serves as a checkpoint.";
-            Add("building.escape_portal.emergency.description",
-                "E로 목적지 선택 창을 엽니다. {0}G와 최대 전력의 {1}%를 내고 엘리베이터나 설치한 전진기지로 이동합니다.",
-                "Press E to choose a destination. Spend {0}G and {1}% of maximum power to travel to the elevator or a built outpost.");
-
-            English["dialogue.drone.cargo.full"] = "Cargo: {cargoWeight}/{maxCargoWeight}. Your cargo is full. Return to base.";
-            English["dialogue.drone.survival.emergency"] = "{reason} Check whether you can take the recommended action: {action}.";
-            English["dialogue.drone.explore"] = "Depth: {depth}. No immediate risk detected. You can continue descending.";
-            English["dialogue.drone.gas.warning"] = "{safetyGuidance}";
-            English["dialogue.drone.lithium"] = "Nearby signal detected: {mineralId}.";
-            English["dialogue.drone.outpost"] = "Nearest base: {nearestBaseDistance}m. Consider building an outpost.";
-            English["dialogue.drone.return"] = "Unsold cargo value: {unsettledCargoValue}. Return to base.";
-            English["dialogue.drone.structural.warning"] = "{safetyGuidance}";
-            English["dialogue.low_power.warning"] = "Power: {currentEnergy}. Estimated return cost: {returnEnergyEstimate}. Recommendation: {action}.";
-
-            Add("minimap.title", "광산 관측", "Mine Survey");
-            Add("minimap.hint.shrink", "[M] 축소", "[M] Shrink");
-            Add("minimap.hint.close", "[M] 닫기", "[M] Close");
-            Add("hud.energy", "전력", "Power");
-            Add("hud.health", "체력", "Health");
-            Add("hud.oxygen", "산소", "Oxygen");
-            Add("hud.oxygen_safe", "산소 위험도 안전", "Oxygen: Safe");
-            Add("hud.oxygen_caution", "산소 위험도 주의", "Oxygen: Caution");
-            Add("hud.oxygen_critical", "산소 위험도 위험", "Oxygen: Critical");
-            Add("hud.cargo", "화물", "Cargo");
-            Add("quest.progress", "진행도", "Progress");
-            Add("quest.mission_hint", "MISSION · 방법 보기", "MISSION · View Details");
-            Add("quest.next_action", "다음 행동: {0}", "Next: {0}");
-            Add("quest.cleared", "클리어", "Cleared");
-            Add("quest.in_progress", "진행 중", "In Progress");
-            Add("quest.incomplete", "미완료", "Incomplete");
-            Add("quest.all_goals", "모든 목표 완료", "All Goals Complete");
-            Add("quest.claim_title", "퀘스트 클리어", "Quest Complete");
-            Add("quest.claim_description", "퀘스트 목표를 달성했습니다.", "You completed the quest objective.");
-            Add("quest.claim_hint", "닫으면 보상이 지급됩니다.", "Close this window to receive your reward.");
-            Add("quest.reward_header", "클리어 보상", "Completion Rewards");
-            Add("quest.reward", "보상", "Reward");
-            Add("quest.reward_none", "없음", "None");
-            Add("quest.reward_gold", "골드", "Gold");
-            English["quest.briefing_title"] = "Survivor Briefing";
-            English["quest.briefing_body"] = "No resources remain on the surface.\n"
-                + "The cultivation facility preserves humanity's genetic information.\n"
-                + "Successful genetic engineering could bring humanity back.\n"
-                + "The resources we need are now underground.\n\n"
-                + "Descend. Mine what you can. Endure, and return alive.";
-            Add("quest.briefing_confirm", "작업 시작", "Begin Work");
-            English["quest.demo_complete_title"] = "All Demo Objectives Complete";
-            English["quest.demo_complete_body"] = "You made it back through the emergency escape portal.";
-            // Korean objective text lives in DemoObjectiveCatalog and remains the fallback.
-            // B-209 새 게임 전 광부 선택 화면.
-            Add("economy.sell.title", "자원 판매", "Sell Resources");
-            Add("economy.sell.owned", "보유 {0}", "Owned {0}");
-            Add("economy.sell.unit_price", "단가 {0}G", "Unit {0}G");
-            Add("economy.sell.preview", "예상 골드 +{0}", "Preview +{0}G");
-            Add("economy.sell.selected", "선택 판매", "Sell Selected");
-            Add("economy.sell.all", "전체 판매 · +{0}G", "Sell All · +{0}G");
-            Add("economy.sell.empty", "판매할 광물이 없습니다. 탐사 후 귀환하세요.", "No minerals to sell. Return from exploration.");
-            Add("economy.sell.denied", "Surface Base에서만 판매할 수 있습니다.", "Sell only at Surface Base.");
-            Add("economy.sell.qty_max", "최대", "Max");
-            Add("economy.sell.partial", "부분 판매: {0}/{1} 성공 · +{2}G", "Partial sell: {0}/{1} ok · +{2}G");
-            Add("economy.sell.all_ok", "{0}종 판매 · +{1}G", "Sold {0} kinds · +{1}G");
-            Add("economy.sell.credits", "골드 {0}", "Credits {0}");
-            Add("mine_reset.button", "새 광산 초기화 ({0}G)", "New Mine ({0}G)");
-            Add("mine_reset.confirm.title", "새 광산 구역", "New Mine Area");
-            Add(
-                "mine_reset.confirm.desc",
-                "기존 광산을 초기화하고 새로운 구역을 생성합니다.",
-                "Resets the current mine and generates a new area.");
-            Add("mine_reset.confirm.cost", "{0:N0} G", "{0:N0} G");
-            Add("mine_reset.confirm.balance", "보유 {0:N0} G → 이용 후 {1:N0} G", "Owned {0:N0} G → After {1:N0} G");
-            Add("mine_reset.confirm.shortage", "보유 {0:N0} G · {1:N0} G 부족", "Owned {0:N0} G · {1:N0} G short");
-            Add("mine_reset.confirm.reset.title", "초기화", "Reset");
-            Add(
-                "mine_reset.confirm.reset.desc",
-                "채굴한 타일 · 지하 시설 · 가스",
-                "Mined tiles · Facilities · Gas");
-            Add("mine_reset.confirm.keep.title", "유지", "Kept");
-            Add(
-                "mine_reset.confirm.keep.desc",
-                "업그레이드 · 심층 해금 · 보유 광물",
-                "Upgrades · Deep access · Minerals");
-            Add("mine_reset.confirm.timer.title", "탐사 시간", "Timer");
-            Add("mine_reset.confirm.timer.desc", "{0}시간으로 다시 시작", "Restarts at {0} hours");
-            Add("mine_reset.confirm.create", "새 광산 생성 · {0:N0} G", "Create New Mine · {0:N0} G");
-            Add("mine_reset.confirm.no", "취소", "Cancel");
-            Add("mine_reset.success", "새 광산이 배치되었습니다. 이용료 {0}G.", "New mine laid out. Fee {0}G.");
-            Add("mine_reset.fail.gold", "골드가 부족합니다. {0}G 필요 (보유 {1}G).", "Not enough gold. Need {0}G (have {1}G).");
-            Add("mine_reset.fail.busy", "지금은 새 광산을 열 수 없습니다.", "Cannot open a new mine right now.");
-            Add("mine_reset.fail.surface", "지상 기지에서만 새 광산을 열 수 있습니다.", "New mines can only be opened at Surface Base.");
-            Add("mine_reset.clock.label", "광산 초기화까지", "Mine Reset In");
-            Add("guide.build.close", "B 또는 ESC로 창을 닫으면 선택이 취소됩니다.",
-                "Press B or Esc to close Build and clear the selection.");
-            Add("guide.upgrade.close", "ESC 또는 오른쪽 위 X 버튼으로 닫습니다.",
-                "Press Esc or use the X button in the upper right.");
-            Add("dialogue.drone.oxygen.warning", "산소가 부족합니다. 위로 올라가거나 긴급 탈출(구출 요청)을 쓰세요.",
-                "Low oxygen. Climb higher or select Request Rescue.");
-            Add("mine_reset.timed.title", "탐사 시간 종료", "Exploration Time Over");
-            Add(
-                "mine_reset.timed.highlight",
-                "새로운 광산 구역이 생성되었습니다.",
-                "A new mine area has been generated.");
-            // {0}은 MineResetService.CycleDurationSeconds에서 계산한 시간 수다.
-            Add(
-                "mine_reset.timed.body.mine",
-                "탐사 시간 {0}시간이 만료되어 지상 기지로 이동했습니다.\n채굴한 타일과 설치한 지하 시설이 초기화되었습니다.",
-                "The {0}-hour exploration time expired and you were moved to Surface Base.\nMined tiles and placed underground facilities were reset.");
-            Add(
-                "mine_reset.timed.body.surface",
-                "탐사 시간 {0}시간이 만료되어 광산이 초기화되었습니다.\n채굴한 타일과 설치한 지하 시설이 초기화되었습니다.",
-                "The {0}-hour exploration time expired and the mine was reset.\nMined tiles and placed underground facilities were reset.");
-            // {0}은 다음 유료 초기화 비용(G)이다.
-            Add(
-                "mine_reset.timed.footer",
-                "다음 유료 초기화 비용: {0:N0} G",
-                "Next paid reset cost: {0:N0} G");
-            Add("mine_reset.timed.ok", "확인", "OK");
-
-            Add("rescue.title", "긴급 구출 요청", "Emergency Rescue");
-            Add("rescue.request", "구출 요청", "Request Rescue");
-            Add("rescue.close", "닫기", "Close");
-            Add("rescue.confirm", "구출을 요청하면 엘리베이터로 이동하며 아래 자원이 차감됩니다.",
-                "Requesting rescue returns you to the elevator and deducts the resources listed below.");
-            Add("rescue.fail.destination", "엘리베이터 위치를 찾지 못했습니다. 잠시 후 다시 시도해 주세요.",
-                "Couldn’t locate the elevator. Please try again shortly.");
-            Add("rescue.fail.cost_changed", "화물 상태가 변경되었습니다. 최신 비용을 다시 확인해 주세요.",
-                "Your cargo has changed. Review the updated rescue cost.");
-            Add("rescue.fail.unavailable", "현재는 긴급 구출을 요청할 수 없습니다.",
-                "Emergency rescue is currently unavailable.");
-            Add("rescue.cost.resource", "자원", "Resource");
-            Add("rescue.cost.deduct", "차감량", "Cost");
-            Add("rescue.cost.before", "현재 보유", "Before");
-            Add("rescue.cost.after", "구출 후 잔량", "After");
-            Add("rescue.cost.gold", "골드", "Gold");
-            Add("rescue.resource.mineral.copper", "구리", "Copper");
-            Add("rescue.resource.mineral.iron", "철", "Iron");
-            Add("rescue.resource.mineral.lithium", "리튬", "Lithium");
-            Add("rescue.cost.free", "보유 골드와 미정산 화물이 없어 무료로 구출됩니다.",
-                "Rescue is free because you have no gold or unsold cargo.");
-            Add("rescue.cost.missing", "비용 정보를 불러올 수 없습니다.", "Couldn’t load the rescue cost.");
-            Add("rescue.cost.mineral_loss", "※ 미정산 광물은 종류별 {0}%가 차감됩니다.",
-                "Rescue deducts {0}% of each unsold mineral type.");
-        }
-
         public static string FormatFrameRateOption(int optionIndex)
         {
             switch (optionIndex)
@@ -362,10 +185,5 @@ namespace SubTerra.Shared.Localization
             }
         }
 
-        private static void Add(string key, string ko, string en)
-        {
-            Korean[key] = ko;
-            English[key] = en;
-        }
     }
 }

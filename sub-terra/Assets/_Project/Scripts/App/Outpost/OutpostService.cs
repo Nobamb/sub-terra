@@ -126,14 +126,10 @@ namespace SubTerra.App.Outpost
             }
 
             var buildingId = runtimeStatus.interactionFacilityBuildingId;
-            var facilityName = buildingId == DataIds.Buildings.ChargerBasic
-                ? "충전기"
-                : buildingId == DataIds.Buildings.ClinicBasic
-                    ? "보건소"
-                : buildingId == DataIds.Buildings.SettlementBasic
-                    ? (ItemDisplayNames.SettlementName)
-                    : string.Empty;
-            if (string.IsNullOrEmpty(facilityName) || runtimeStatus.connectedFacilities == null)
+            if ((buildingId != DataIds.Buildings.ChargerBasic
+                    && buildingId != DataIds.Buildings.ClinicBasic
+                    && buildingId != DataIds.Buildings.SettlementBasic)
+                || runtimeStatus.connectedFacilities == null)
             {
                 return false;
             }
@@ -153,9 +149,9 @@ namespace SubTerra.App.Outpost
                     return false;
                 }
 
-                message = Text(
-                    facilityName + " 사용불가, 전력망 미연결\n엘리베이터 또는 " + ItemDisplayNames.OutpostName + " 근처에서 전력망 연결이 가능합니다.",
-                    $"{ItemDisplayNames.LocalizedBuilding(buildingId)} is offline. Build within power range of an elevator or outpost.");
+                message = string.Format(Get("facility.interaction.power_disconnected"),
+                    ItemDisplayNames.LocalizedBuilding(buildingId),
+                    ItemDisplayNames.LocalizedBuilding(DataIds.Buildings.OutpostCoreBasic));
                 return true;
             }
 
@@ -201,35 +197,18 @@ namespace SubTerra.App.Outpost
 
         public static string FormatFacilityCooldownMessage(string buildingId, double remainingSeconds)
         {
-            var facilityName = buildingId == DataIds.Buildings.ClinicBasic ? "보건소" : "충전기";
+            var facilityName = ItemDisplayNames.LocalizedBuilding(buildingId == DataIds.Buildings.ClinicBasic
+                ? DataIds.Buildings.ClinicBasic : DataIds.Buildings.ChargerBasic);
             var total = Math.Max(1, GetCooldownDisplaySeconds(remainingSeconds));
-
             var minutes = total / 60;
             var seconds = total % 60;
-            if (Current == SubTerra.Shared.Localization.GameLanguage.English)
+            if (minutes == 0)
             {
-                var facility = ItemDisplayNames.LocalizedBuilding(buildingId == DataIds.Buildings.ClinicBasic
-                    ? DataIds.Buildings.ClinicBasic : DataIds.Buildings.ChargerBasic);
-                var duration = minutes == 0 ? $"{seconds}s" : $"{minutes}m {seconds}s";
-                return $"{facility} ready in {duration}.";
+                return string.Format(Get("facility.cooldown.seconds"), facilityName, seconds);
             }
 
-            if (minutes > 0 && seconds == 0)
-            {
-                return facilityName + " 재사용까지 " + minutes + "분 남았습니다.";
-            }
-
-            if (minutes > 0)
-            {
-                return facilityName
-                    + " 재사용까지 "
-                    + minutes
-                    + "분 "
-                    + seconds
-                    + "초 남았습니다.";
-            }
-
-            return facilityName + " 재사용까지 " + seconds + "초 남았습니다.";
+            var key = seconds == 0 ? "facility.cooldown.whole_minutes" : "facility.cooldown.minutes_seconds";
+            return string.Format(Get(key), facilityName, minutes, seconds);
         }
 
         public OutpostOperationResult TryCharge()
@@ -260,7 +239,7 @@ namespace SubTerra.App.Outpost
                 string.Empty,
                 target - before,
                 0,
-                target == before ? Text("이미 완전히 충전되었습니다.", "Power is already full.") : Text("충전이 완료되었습니다.", "Power recharged."));
+                target == before ? Get("facility.charge.already_full") : Get("facility.charge.success"));
             RaiseSnapshotChanged();
             return Complete(result);
         }
@@ -289,7 +268,7 @@ namespace SubTerra.App.Outpost
                 return Complete(Fail(
                     OutpostOperationStatus.DependencyMissing,
                     OutpostOperationKind.Heal,
-                    Text("플레이어 체력 상태가 연결되지 않았습니다.", "Player health is unavailable.")));
+                    Get("facility.heal.unavailable")));
             }
 
             var restored = healthCommand.RestoreFull();
@@ -299,7 +278,7 @@ namespace SubTerra.App.Outpost
                 string.Empty,
                 0,
                 0,
-                restored ? Text("체력 회복이 완료되었습니다.", "Health restored.") : Text("이미 체력이 최대입니다.", "Health is already full."));
+                restored ? Get("facility.heal.success") : Get("facility.heal.already_full"));
             RaiseSnapshotChanged();
             return Complete(result);
         }
@@ -333,7 +312,7 @@ namespace SubTerra.App.Outpost
                 return Complete(Fail(
                     OutpostOperationStatus.InsufficientQuantity,
                     OutpostOperationKind.Deposit,
-                    Text("플레이어 화물이 부족합니다.", "Not enough cargo.")));
+                    Get("storage.result.cargo_short")));
             }
 
             if (storageQuantity > int.MaxValue - transferQuantity)
@@ -341,7 +320,7 @@ namespace SubTerra.App.Outpost
                 return Complete(Fail(
                     OutpostOperationStatus.OverflowRisk,
                     OutpostOperationKind.Deposit,
-                    Text("보관함 수량 한도를 초과합니다.", "Storage quantity limit exceeded.")));
+                    Get("storage.result.storage_limit")));
             }
 
             // 출발지 검증을 모두 마친 뒤 두 상태를 한 경로에서 변경한다.
@@ -351,7 +330,7 @@ namespace SubTerra.App.Outpost
                 return Complete(Fail(
                     OutpostOperationStatus.InsufficientQuantity,
                     OutpostOperationKind.Deposit,
-                    Text("화물 이동에 실패했습니다.", "Could not transfer cargo.")));
+                    Get("storage.result.transfer_failed")));
             }
 
             state.SetStorageQuantity(mineralId, storageQuantity + transferQuantity);
@@ -360,7 +339,7 @@ namespace SubTerra.App.Outpost
                 mineralId,
                 transferQuantity,
                 0,
-                Text($"보관함에 {transferQuantity}개를 옮겼습니다.", $"Deposited {transferQuantity}."));
+                string.Format(Get("storage.result.deposited"), transferQuantity));
             RaiseSnapshotChanged();
             return Complete(result);
         }
@@ -393,7 +372,7 @@ namespace SubTerra.App.Outpost
                 return Complete(Fail(
                     OutpostOperationStatus.InsufficientQuantity,
                     OutpostOperationKind.Withdraw,
-                    Text("보관함 수량이 부족합니다.", "Not enough in storage.")));
+                    Get("storage.result.storage_short")));
             }
 
             var playerQuantity = inventory.State.GetQuantity(mineralId);
@@ -402,7 +381,7 @@ namespace SubTerra.App.Outpost
                 return Complete(Fail(
                     OutpostOperationStatus.OverflowRisk,
                     OutpostOperationKind.Withdraw,
-                    Text("플레이어 화물 수량 한도를 초과합니다.", "Cargo quantity limit exceeded.")));
+                    Get("storage.result.cargo_limit")));
             }
 
             // 화물의 기존 부분 수용 규칙을 사용하고 실제로 받은 양만 보관함에서 차감한다.
@@ -413,7 +392,7 @@ namespace SubTerra.App.Outpost
                 return Complete(Fail(
                     OutpostOperationStatus.CapacityExceeded,
                     OutpostOperationKind.Withdraw,
-                    Text("자원을 꺼낼 화물 공간이 부족합니다.", "Not enough cargo space to withdraw resources.")));
+                    Get("storage.result.no_withdraw_space")));
             }
 
             int accepted = addition.AcceptedQuantity;
@@ -424,8 +403,8 @@ namespace SubTerra.App.Outpost
                 accepted,
                 0,
                 accepted < transferQuantity
-                    ? Text($"화물 공간이 부족해 {accepted}개만 꺼냈습니다.", $"Cargo space limited the withdrawal to {accepted}.")
-                    : Text($"화물로 {accepted}개를 옮겼습니다.", $"Withdrew {accepted}."));
+                    ? string.Format(Get("storage.result.withdrawn_partial"), accepted)
+                    : string.Format(Get("storage.result.withdrawn"), accepted));
             RaiseSnapshotChanged();
             return Complete(result);
         }
@@ -454,7 +433,7 @@ namespace SubTerra.App.Outpost
 
             if (items.Count == 0)
                 return Complete(Fail(OutpostOperationStatus.InsufficientQuantity, kind,
-                    deposit ? Text("보관할 화물이 없습니다.", "No cargo to deposit.") : Text("꺼낼 자원이 없습니다.", "Nothing to withdraw.")));
+                    deposit ? Get("storage.result.no_cargo") : Get("storage.result.empty_storage")));
 
             long requestedTotal = 0;
             foreach (var item in items)
@@ -463,7 +442,7 @@ namespace SubTerra.App.Outpost
                     return Complete(failure);
                 var destination = deposit ? state.GetStorageQuantity(item.Key) : inventory.State.GetQuantity(item.Key);
                 if (deposit && (destination > int.MaxValue - item.Value || requestedTotal > int.MaxValue - item.Value))
-                    return Complete(Fail(OutpostOperationStatus.OverflowRisk, kind, Text("이동 수량 한도를 초과합니다.", "Transfer quantity limit exceeded.")));
+                    return Complete(Fail(OutpostOperationStatus.OverflowRisk, kind, Get("storage.result.transfer_limit")));
                 requestedTotal += item.Value;
             }
 
@@ -474,21 +453,21 @@ namespace SubTerra.App.Outpost
                 items = PlanBalancedWithdrawal(items, out total);
                 if (total == 0)
                     return Complete(Fail(OutpostOperationStatus.CapacityExceeded, kind,
-                        Text("자원을 꺼낼 화물 공간이 부족합니다.", "Not enough cargo space to withdraw resources.")));
+                        Get("storage.result.no_withdraw_space")));
             }
 
             var mutation = deposit ? inventory.TryReduceMany(items) : inventory.TryAddManyExact(items);
             if (mutation.Status != InventoryMutationStatus.Success)
                 return Complete(Fail(deposit ? OutpostOperationStatus.InsufficientQuantity : OutpostOperationStatus.CapacityExceeded,
-                    kind, Text("전체 자원 이동에 실패했습니다.", "Could not transfer all resources.")));
+                    kind, Get("storage.result.transfer_all_failed")));
 
             foreach (var item in items)
                 state.SetStorageQuantity(item.Key, state.GetStorageQuantity(item.Key) + (deposit ? item.Value : -item.Value));
             RaiseSnapshotChanged();
             var partial = !deposit && total < requestedTotal;
             return Complete(new OutpostOperationResult(OutpostOperationStatus.Success, kind, string.Empty, total, 0,
-                deposit ? Text("모든 화물을 보관했습니다.", "All cargo deposited.")
-                    : partial ? Text("화물 공간이 부족해 일부만 꺼냈습니다.", "Cargo space limited the withdrawal.") : Text("보관된 모든 자원을 꺼냈습니다.", "All stored resources withdrawn."),
+                deposit ? Get("storage.result.deposited_all")
+                    : partial ? Get("storage.result.withdrawn_all_partial") : Get("storage.result.withdrawn_all"),
                 partial));
         }
 
@@ -594,7 +573,7 @@ namespace SubTerra.App.Outpost
                 return Complete(Fail(
                     OutpostOperationStatus.InvalidRequest,
                     kind,
-                    Text("희귀 품목은 지상 기지에서 개별 선택 판매하세요.", "Select and sell rare items individually at the surface base.")));
+                    Get("settlement.result.rare_surface_only")));
             }
             if (!TryValidateFacility(DataIds.Buildings.SettlementBasic, kind, out var failure))
             {
@@ -616,7 +595,7 @@ namespace SubTerra.App.Outpost
                 return Complete(Fail(
                     OutpostOperationStatus.InvalidRequest,
                     kind,
-                    Text("정산 ID가 필요합니다.", "A sale ID is required.")));
+                    Get("settlement.result.id_required")));
             }
 
             if (completedSettlementIds.Contains(settlementId))
@@ -624,7 +603,7 @@ namespace SubTerra.App.Outpost
                 return Complete(Fail(
                     OutpostOperationStatus.AlreadyProcessed,
                     kind,
-                    Text("이미 처리된 정산입니다.", "This sale was already processed.")));
+                    Get("settlement.result.already_processed")));
             }
 
             if (inventory.State.GetQuantity(mineralId) < quantity)
@@ -632,7 +611,7 @@ namespace SubTerra.App.Outpost
                 return Complete(Fail(
                     OutpostOperationStatus.InsufficientQuantity,
                     kind,
-                    Text("보유 수량이 부족합니다.", "Not enough in cargo.")));
+                    Get("settlement.result.cargo_short")));
             }
 
             if (info.UnitPrice > 0 && quantity > int.MaxValue / info.UnitPrice)
@@ -640,7 +619,7 @@ namespace SubTerra.App.Outpost
                 return Complete(Fail(
                     OutpostOperationStatus.OverflowRisk,
                     kind,
-                    Text("정산 금액 한도를 초과합니다.", "Sale value limit exceeded.")));
+                    Get("settlement.result.value_limit")));
             }
 
             var goldGain = info.UnitPrice * quantity;
@@ -650,7 +629,7 @@ namespace SubTerra.App.Outpost
                 return Complete(Fail(
                     OutpostOperationStatus.OverflowRisk,
                     kind,
-                    Text("골드 한도를 초과합니다.", "Gold limit exceeded.")));
+                    Get("settlement.result.gold_limit")));
             }
 
             var reduction = inventory.TryReduceMineral(mineralId, quantity);
@@ -659,7 +638,7 @@ namespace SubTerra.App.Outpost
                 return Complete(Fail(
                     OutpostOperationStatus.InsufficientQuantity,
                     kind,
-                    Text("플레이어 화물 정산에 실패했습니다.", "Could not sell the selected cargo.")));
+                    Get("settlement.result.sale_failed")));
             }
 
             gameState.AddGold(goldGain);
@@ -669,7 +648,7 @@ namespace SubTerra.App.Outpost
                 mineralId,
                 quantity,
                 goldGain,
-                Text("정산이 완료되었습니다. +", "Sale completed. +") + EconomyPricing.FormatGoldGain(goldGain, goldBonus));
+                string.Format(Get("settlement.result.success"), EconomyPricing.FormatGoldGain(goldGain, goldBonus)));
             RaiseSnapshotChanged();
             Complete(result);
             AutoSaveRequested?.Invoke(
@@ -697,7 +676,7 @@ namespace SubTerra.App.Outpost
             const OutpostOperationKind kind = OutpostOperationKind.SettlePlayerCargo;
             if (items == null || items.Count == 0)
             {
-                return Complete(Fail(OutpostOperationStatus.InvalidRequest, kind, Text("판매할 자원을 선택하세요.", "Select resources to sell.")));
+                return Complete(Fail(OutpostOperationStatus.InvalidRequest, kind, Get("settlement.result.select_resources")));
             }
 
             for (var i = 0; i < items.Count; i++)
@@ -707,7 +686,7 @@ namespace SubTerra.App.Outpost
                     return Complete(Fail(
                         OutpostOperationStatus.InvalidRequest,
                         kind,
-                        Text("희귀 품목은 지상 기지에서 개별 선택 판매하세요.", "Select and sell rare items individually at the surface base.")));
+                        Get("settlement.result.rare_surface_only")));
                 }
             }
 
@@ -718,12 +697,12 @@ namespace SubTerra.App.Outpost
 
             if (string.IsNullOrEmpty(settlementId))
             {
-                return Complete(Fail(OutpostOperationStatus.InvalidRequest, kind, Text("정산 ID가 필요합니다.", "A sale ID is required.")));
+                return Complete(Fail(OutpostOperationStatus.InvalidRequest, kind, Get("settlement.result.id_required")));
             }
 
             if (completedSettlementIds.Contains(settlementId))
             {
-                return Complete(Fail(OutpostOperationStatus.AlreadyProcessed, kind, Text("이미 처리된 정산입니다.", "This sale was already processed.")));
+                return Complete(Fail(OutpostOperationStatus.AlreadyProcessed, kind, Get("settlement.result.already_processed")));
             }
 
             var merged = new List<KeyValuePair<string, int>>(items.Count);
@@ -750,7 +729,7 @@ namespace SubTerra.App.Outpost
                 }
                 else if (merged[index].Value > int.MaxValue - items[i].Value)
                 {
-                    return Complete(Fail(OutpostOperationStatus.OverflowRisk, kind, Text("정산 수량 한도를 초과합니다.", "Sale quantity limit exceeded.")));
+                    return Complete(Fail(OutpostOperationStatus.OverflowRisk, kind, Get("settlement.result.quantity_limit")));
                 }
                 else
                 {
@@ -765,26 +744,26 @@ namespace SubTerra.App.Outpost
                 catalog.TryGetMineral(merged[i].Key, out var info);
                 if (inventory.State.GetQuantity(merged[i].Key) < merged[i].Value)
                 {
-                    return Complete(Fail(OutpostOperationStatus.InsufficientQuantity, kind, Text("보유 수량이 부족합니다.", "Not enough in cargo.")));
+                    return Complete(Fail(OutpostOperationStatus.InsufficientQuantity, kind, Get("settlement.result.cargo_short")));
                 }
 
                 baseGold += (long)info.UnitPrice * merged[i].Value;
                 if (baseGold > int.MaxValue)
                 {
-                    return Complete(Fail(OutpostOperationStatus.OverflowRisk, kind, Text("정산 금액 한도를 초과합니다.", "Sale value limit exceeded.")));
+                    return Complete(Fail(OutpostOperationStatus.OverflowRisk, kind, Get("settlement.result.value_limit")));
                 }
             }
 
             if (!EconomyPricing.TryAddBonus((int)baseGold, effects?.GetGoldGainBonusPercent() ?? 0,
                 gameState.Player.Gold, out var goldBonus, out var goldGain, out _))
             {
-                return Complete(Fail(OutpostOperationStatus.OverflowRisk, kind, Text("골드 한도를 초과합니다.", "Gold limit exceeded.")));
+                return Complete(Fail(OutpostOperationStatus.OverflowRisk, kind, Get("settlement.result.gold_limit")));
             }
 
             var reduction = inventory.TryReduceMany(merged);
             if (reduction.Status != InventoryMutationStatus.Success)
             {
-                return Complete(Fail(OutpostOperationStatus.InsufficientQuantity, kind, Text("플레이어 화물 정산에 실패했습니다.", "Could not sell the selected cargo.")));
+                return Complete(Fail(OutpostOperationStatus.InsufficientQuantity, kind, Get("settlement.result.sale_failed")));
             }
 
             gameState.AddGold(goldGain);
@@ -794,7 +773,7 @@ namespace SubTerra.App.Outpost
                 merged.Count == 1 ? merged[0].Key : string.Empty,
                 SumQuantities(merged),
                 goldGain,
-                Text("정산이 완료되었습니다. +", "Sale completed. +") + EconomyPricing.FormatGoldGain(goldGain, goldBonus));
+                string.Format(Get("settlement.result.success"), EconomyPricing.FormatGoldGain(goldGain, goldBonus)));
             RaiseSnapshotChanged();
             Complete(result);
             AutoSaveRequested?.Invoke(
@@ -829,7 +808,7 @@ namespace SubTerra.App.Outpost
                 return Complete(Fail(
                     OutpostOperationStatus.InvalidRequest,
                     kind,
-                    Text("정산 ID가 필요합니다.", "A sale ID is required.")));
+                    Get("settlement.result.id_required")));
             }
 
             if (completedSettlementIds.Contains(settlementId))
@@ -837,7 +816,7 @@ namespace SubTerra.App.Outpost
                 return Complete(Fail(
                     OutpostOperationStatus.AlreadyProcessed,
                     kind,
-                    Text("이미 처리된 정산입니다.", "This sale was already processed.")));
+                    Get("settlement.result.already_processed")));
             }
 
             if (!TryBuildSettlement(
@@ -856,7 +835,7 @@ namespace SubTerra.App.Outpost
                 return Complete(Fail(
                     OutpostOperationStatus.OverflowRisk,
                     kind,
-                    Text("골드 한도를 초과합니다.", "Gold limit exceeded.")));
+                    Get("settlement.result.gold_limit")));
             }
 
             if (source == OutpostSettlementSource.PlayerCargo)
@@ -867,7 +846,7 @@ namespace SubTerra.App.Outpost
                     return Complete(Fail(
                         OutpostOperationStatus.InsufficientQuantity,
                         kind,
-                        Text("플레이어 화물 정산에 실패했습니다.", "Could not sell the selected cargo.")));
+                        Get("settlement.result.sale_failed")));
                 }
             }
             else
@@ -881,7 +860,7 @@ namespace SubTerra.App.Outpost
             gameState.AddGold(goldGain);
             completedSettlementIds.Add(settlementId);
             var result = Success(kind, string.Empty, SumQuantities(reductions), goldGain,
-                Text("정산이 완료되었습니다. +", "Sale completed. +") + EconomyPricing.FormatGoldGain(goldGain, goldBonus));
+                string.Format(Get("settlement.result.success"), EconomyPricing.FormatGoldGain(goldGain, goldBonus)));
             RaiseSnapshotChanged();
             Complete(result);
             AutoSaveRequested?.Invoke(
@@ -900,7 +879,7 @@ namespace SubTerra.App.Outpost
                 return Complete(Fail(
                     OutpostOperationStatus.InvalidRequest,
                     OutpostOperationKind.Install,
-                    Text("전진기지 인스턴스 ID가 필요합니다.", "An outpost instance ID is required.")));
+                    Get("outpost.service.outpost_instance_id_required")));
             }
 
             if (state.HasInstalledOutpost(instanceId))
@@ -908,7 +887,7 @@ namespace SubTerra.App.Outpost
                 return Complete(Fail(
                     OutpostOperationStatus.AlreadyProcessed,
                     OutpostOperationKind.Install,
-                    Text("이미 처리된 전진기지입니다.", "This outpost is already registered.")));
+                    Get("outpost.service.this_outpost_already_registered")));
             }
 
             state.RecordInstallation(instanceId, checkpointId, checkpointX, checkpointY);
@@ -926,7 +905,7 @@ namespace SubTerra.App.Outpost
                 string.Empty,
                 1,
                 0,
-                Text("전진기지 체크포인트가 등록되었습니다.", "Outpost checkpoint registered."));
+                Get("outpost.service.outpost_checkpoint_registered"));
             RaiseSnapshotChanged();
             Complete(result);
             AutoSaveRequested?.Invoke(
@@ -963,7 +942,7 @@ namespace SubTerra.App.Outpost
                 failure = Fail(
                     OutpostOperationStatus.DependencyMissing,
                     kind,
-                    Text("필수 서비스가 연결되지 않았습니다.", "Required services are unavailable."));
+                    Get("outpost.service.required_services_unavailable"));
                 return false;
             }
 
@@ -984,7 +963,7 @@ namespace SubTerra.App.Outpost
                 failure = Fail(
                     OutpostOperationStatus.OutpostUnavailable,
                     kind,
-                    runtimeStatus?.inactiveReasonId ?? Text("전진기지를 사용할 수 없습니다.", "This outpost is unavailable."));
+                    runtimeStatus?.inactiveReasonId ?? Get("outpost.service.this_outpost_unavailable"));
                 return false;
             }
 
@@ -1015,7 +994,7 @@ namespace SubTerra.App.Outpost
                             OutpostOperationStatus.FacilityUnavailable,
                             kind,
                             string.IsNullOrEmpty(facility.inactiveReasonId)
-                                ? Text("시설이 비활성 상태입니다.", "This facility is inactive.")
+                                ? Get("outpost.service.this_facility_inactive")
                                 : facility.inactiveReasonId);
                         return false;
                     }
@@ -1030,7 +1009,7 @@ namespace SubTerra.App.Outpost
                     OutpostOperationStatus.OutpostUnavailable,
                     kind,
                     string.IsNullOrEmpty(runtimeStatus.inactiveReasonId)
-                        ? Text("전진기지를 사용할 수 없습니다.", "This outpost is unavailable.")
+                        ? Get("outpost.service.this_outpost_unavailable")
                         : runtimeStatus.inactiveReasonId);
                 return false;
             }
@@ -1038,7 +1017,7 @@ namespace SubTerra.App.Outpost
             failure = Fail(
                 OutpostOperationStatus.FacilityUnavailable,
                 kind,
-                Text("연결된 시설이 없습니다.", "No connected facilities."));
+                Get("outpost.service.no_connected_facilities"));
             return false;
         }
 
@@ -1053,7 +1032,7 @@ namespace SubTerra.App.Outpost
                 failure = Fail(
                     OutpostOperationStatus.FacilityUnavailable,
                     kind,
-                    Text("연결된 시설이 없습니다.", "No connected facilities."));
+                    Get("outpost.service.no_connected_facilities"));
                 return false;
             }
 
@@ -1150,7 +1129,7 @@ namespace SubTerra.App.Outpost
                 failure = Fail(
                     OutpostOperationStatus.InvalidRequest,
                     kind,
-                    Text("광물 ID와 수량을 확인해 주세요.", "Check the selected mineral and quantity."));
+                    Get("outpost.service.check_selected_mineral_quantity"));
                 return false;
             }
 
@@ -1198,7 +1177,7 @@ namespace SubTerra.App.Outpost
                 failure = Fail(
                     OutpostOperationStatus.InsufficientQuantity,
                     kind,
-                    Text("정산할 광물이 없습니다.", "There are no minerals to sell."));
+                    Get("settlement.result.no_minerals"));
                 return false;
             }
 
@@ -1212,7 +1191,7 @@ namespace SubTerra.App.Outpost
                     failure = Fail(
                         OutpostOperationStatus.InvalidRequest,
                         kind,
-                        Text("정산할 수 없는 광물이 있습니다.", "Some minerals cannot be sold here."));
+                        Get("settlement.result.unsellable_minerals"));
                     return false;
                 }
 
@@ -1221,7 +1200,7 @@ namespace SubTerra.App.Outpost
                     failure = Fail(
                         OutpostOperationStatus.OverflowRisk,
                         kind,
-                        Text("정산 금액 한도를 초과합니다.", "Sale value limit exceeded."));
+                        Get("settlement.result.value_limit"));
                     return false;
                 }
 
@@ -1231,7 +1210,7 @@ namespace SubTerra.App.Outpost
                     failure = Fail(
                         OutpostOperationStatus.OverflowRisk,
                         kind,
-                        Text("정산 금액 한도를 초과합니다.", "Sale value limit exceeded."));
+                        Get("settlement.result.value_limit"));
                     return false;
                 }
 

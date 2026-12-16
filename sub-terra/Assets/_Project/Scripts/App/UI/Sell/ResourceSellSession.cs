@@ -46,7 +46,7 @@ namespace SubTerra.App.UI.Sell
     /// </summary>
     public sealed class ResourceSellSession
     {
-        public const string AdjustedMessage = "보유량이 변경되어 판매 수량을 조정했습니다. 확인 후 다시 판매하세요.";
+        public static string AdjustedMessage => Get("economy.sell.stock_adjusted");
 
         private readonly ResourceSellSelection selection = new ResourceSellSelection();
         private IResourceSellBackend backend;
@@ -179,12 +179,12 @@ namespace SubTerra.App.UI.Sell
         {
             if (committing)
             {
-                return new ResourceSellConfirmOutcome(ResourceSellConfirmStatus.Busy, Text("처리 중입니다.", "Processing…"));
+                return new ResourceSellConfirmOutcome(ResourceSellConfirmStatus.Busy, Get("economy.sell_session.processing"));
             }
 
             if (backend == null)
             {
-                return new ResourceSellConfirmOutcome(ResourceSellConfirmStatus.Failed, Text("판매 서비스가 연결되지 않았습니다.", "Sales are unavailable."));
+                return new ResourceSellConfirmOutcome(ResourceSellConfirmStatus.Failed, Get("economy.sell_session.sales_unavailable"));
             }
 
             var displayed = snapshot;
@@ -194,19 +194,19 @@ namespace SubTerra.App.UI.Sell
             if (adjusted)
             {
                 RaiseChanged();
-                return new ResourceSellConfirmOutcome(ResourceSellConfirmStatus.Adjusted, Text(AdjustedMessage, "Stock changed. Review the adjusted quantities and try again."));
+                return new ResourceSellConfirmOutcome(ResourceSellConfirmStatus.Adjusted, AdjustedMessage);
             }
 
             var items = selection.ToItems(snapshot);
             if (items.Count == 0)
             {
-                return new ResourceSellConfirmOutcome(ResourceSellConfirmStatus.Empty, Text("판매할 수량을 선택하세요.", "Choose a quantity to sell."));
+                return new ResourceSellConfirmOutcome(ResourceSellConfirmStatus.Empty, Get("economy.sell_session.choose_quantity_sell"));
             }
 
             var quote = ResourceSellQuote.Compute(snapshot, selection);
             if (quote.Overflow)
             {
-                return new ResourceSellConfirmOutcome(ResourceSellConfirmStatus.Failed, Text("골드 한도를 초과합니다.", "Gold limit exceeded."));
+                return new ResourceSellConfirmOutcome(ResourceSellConfirmStatus.Failed, Get("economy.sell.gold_limit"));
             }
 
             var goldBefore = snapshot.Gold;
@@ -228,7 +228,7 @@ namespace SubTerra.App.UI.Sell
                 RaiseChanged();
                 return new ResourceSellConfirmOutcome(
                     ResourceSellConfirmStatus.Failed,
-                    string.IsNullOrEmpty(result.Message) ? Text("판매에 실패했습니다.", "Sale failed.") : result.Message);
+                    string.IsNullOrEmpty(result.Message) ? Get("economy.sell.sale_failed") : result.Message);
             }
 
             var sold = new List<string>(items.Count);

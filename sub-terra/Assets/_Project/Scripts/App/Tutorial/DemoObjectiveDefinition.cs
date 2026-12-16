@@ -6,8 +6,8 @@ namespace SubTerra.App.Tutorial
     public sealed class DemoObjectiveDefinition
     {
         public string Id { get; }
-        private readonly string guidanceTitle;
-        private readonly string guidanceBody;
+        private readonly string guidanceTitleKey;
+        private readonly string guidanceBodyKey;
         public string Title => LocalizationService.Get(Id + ".title");
         public string Description => LocalizationService.Get(Id + ".description");
         public string NextActionHint => LocalizationService.Get(Id + ".hint");
@@ -15,8 +15,8 @@ namespace SubTerra.App.Tutorial
         public string NextObjectiveId { get; }
         public bool IsTerminal { get; }
         public bool ShowsDismissibleGuidance { get; }
-        public string GuidanceTitle => string.IsNullOrEmpty(guidanceTitle) ? Title : guidanceTitle;
-        public string GuidanceBody => string.IsNullOrEmpty(guidanceBody) ? Description : guidanceBody;
+        public string GuidanceTitle => string.IsNullOrEmpty(guidanceTitleKey) ? Title : LocalizationService.Get(guidanceTitleKey);
+        public string GuidanceBody => string.IsNullOrEmpty(guidanceBodyKey) ? Description : LocalizationService.Get(guidanceBodyKey);
         public QuestReward Reward { get; }
 
         public DemoObjectiveDefinition(
@@ -25,8 +25,8 @@ namespace SubTerra.App.Tutorial
             string nextObjectiveId,
             bool isTerminal = false,
             bool showsDismissibleGuidance = false,
-            string guidanceTitle = "",
-            string guidanceBody = "",
+            string guidanceTitleKey = "",
+            string guidanceBodyKey = "",
             QuestReward reward = default)
         {
             Id = id ?? string.Empty;
@@ -34,8 +34,8 @@ namespace SubTerra.App.Tutorial
             NextObjectiveId = nextObjectiveId ?? string.Empty;
             IsTerminal = isTerminal;
             ShowsDismissibleGuidance = showsDismissibleGuidance;
-            this.guidanceTitle = guidanceTitle;
-            this.guidanceBody = guidanceBody;
+            this.guidanceTitleKey = guidanceTitleKey;
+            this.guidanceBodyKey = guidanceBodyKey;
             Reward = reward;
         }
     }
@@ -65,8 +65,8 @@ namespace SubTerra.App.Tutorial
             bool isTerminal,
             bool isDemoComplete,
             bool showsDismissibleGuidance,
-            string guidanceTitle,
-            string guidanceBody)
+            string guidanceTitleKey,
+            string guidanceBodyKey)
         {
             ObjectiveId = objectiveId ?? string.Empty;
             Title = title ?? string.Empty;
@@ -77,8 +77,8 @@ namespace SubTerra.App.Tutorial
             IsTerminal = isTerminal;
             IsDemoComplete = isDemoComplete;
             ShowsDismissibleGuidance = showsDismissibleGuidance;
-            GuidanceTitle = guidanceTitle ?? string.Empty;
-            GuidanceBody = guidanceBody ?? string.Empty;
+            GuidanceTitle = guidanceTitleKey ?? string.Empty;
+            GuidanceBody = guidanceBodyKey ?? string.Empty;
         }
     }
 

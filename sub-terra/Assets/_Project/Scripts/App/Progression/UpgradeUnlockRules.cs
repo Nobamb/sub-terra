@@ -62,16 +62,16 @@ namespace SubTerra.App.Progression
             if (catalog == null || !catalog.TryGetUpgrade(requirementId, out var requirement)
                 || requirement == null)
             {
-                return LocalizationService.Text("해금 조건 확인 불가", "Requirements unavailable");
+                return LocalizationService.Get("upgrade.outcome.requirements_unavailable");
             }
 
             if (!IsUnlocked(requirement, state))
             {
-                return LocalizationService.Text("상위 업그레이드 해금 필요", "Unlock the preceding upgrade first");
+                return LocalizationService.Get("upgrade.outcome.unlock_preceding_upgrade_first");
             }
 
             var name = ItemDisplayNames.LocalizedUpgrade(requirement.Id, requirement.DisplayName);
-            return string.Format(LocalizationService.Text("{0} Lv.{1} 필요", "Requires {0} Lv.{1}"),
+            return string.Format(LocalizationService.Get("upgrade.outcome.requires_lv_2"),
                 name, data.UnlockRequiredLevel);
         }
 

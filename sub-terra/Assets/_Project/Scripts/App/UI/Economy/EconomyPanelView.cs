@@ -16,7 +16,7 @@ namespace SubTerra.App.UI.Economy
     /// </summary>
     public sealed class EconomyPanelView : MonoBehaviour, IEconomyPanelView
     {
-        public const string RareSellNotice = "전체 판매에서 희귀 품목 제외 · 엔진 연료는 개별 선택 판매";
+        public static string RareSellNotice => LocalizationService.Get("economy.sell.rare_notice");
         [SerializeField] private TMP_Text statusMessageText;
         [SerializeField] private TMP_Text statusDetailText;
         [SerializeField] private CanvasGroup canvasGroup;
@@ -42,6 +42,7 @@ namespace SubTerra.App.UI.Economy
         [SerializeField] private Button sellAllButton;
 
         private readonly List<EconomySellRowView> activeRows = new List<EconomySellRowView>();
+        private string statusDetail;
         private bool busy;
         private bool sellSelectedEnabled;
         private bool sellAllEnabled;
@@ -150,14 +151,18 @@ namespace SubTerra.App.UI.Economy
 
         public void SetStatusDetail(string detail)
         {
-            if (statusDetailText != null)
-            {
-                var notice = LocalizationService.Text(RareSellNotice,
-                    "Sell All excludes rare items. Select Engine Fuel individually to sell it.");
-                statusDetailText.text = string.IsNullOrEmpty(detail)
-                    ? notice
-                    : notice + "\n" + detail;
-            }
+            statusDetail = detail;
+            RefreshLocalizedNotice();
+        }
+
+        internal void RefreshLocalizedNotice()
+        {
+            if (statusDetailText == null) return;
+
+            var notice = RareSellNotice;
+            statusDetailText.text = string.IsNullOrEmpty(statusDetail)
+                ? notice
+                : notice + "\n" + statusDetail;
         }
 
         public void SetBusy(bool isBusy)
@@ -283,7 +288,7 @@ namespace SubTerra.App.UI.Economy
             if (previewText != null)
             {
                 previewText.text = string.IsNullOrEmpty(previewLabel)
-                    ? LocalizationService.Text("예상 골드 +", "Estimated gold +") + previewCredits
+                    ? string.Format(LocalizationService.Get("economy.sell.preview"), previewCredits)
                     : previewLabel;
             }
         }
@@ -292,7 +297,7 @@ namespace SubTerra.App.UI.Economy
         {
             if (creditsLabelText != null)
             {
-                creditsLabelText.text = LocalizationService.Text("골드 ", "Gold ") + credits;
+                creditsLabelText.text = string.Format(LocalizationService.Get("hud.gold_amount"), credits);
             }
         }
 

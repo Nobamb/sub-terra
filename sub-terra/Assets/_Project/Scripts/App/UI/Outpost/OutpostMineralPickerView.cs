@@ -88,7 +88,7 @@ namespace SubTerra.App.UI.Outpost
 
             if (captionText != null && string.IsNullOrEmpty(captionText.text))
             {
-                captionText.text = Text("자원 선택", "Choose a resource");
+                captionText.text = Get("outpost.picker.choose_resource");
             }
         }
 
@@ -189,7 +189,7 @@ namespace SubTerra.App.UI.Outpost
 
             if (string.IsNullOrEmpty(selectedMineralId))
             {
-                captionText.text = Text("자원 선택", "Choose a resource");
+                captionText.text = Get("outpost.picker.choose_resource");
                 return;
             }
 
@@ -223,7 +223,7 @@ namespace SubTerra.App.UI.Outpost
             if (emptyLabel != null)
             {
                 emptyLabel.gameObject.SetActive(count == 0);
-                emptyLabel.text = Text("일치하는 자원이 없습니다.", "No resources match.");
+                emptyLabel.text = Get("outpost.picker.empty_results");
             }
 
             if (count == 0 || optionTemplate == null || optionsContent == null)

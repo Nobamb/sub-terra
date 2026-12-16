@@ -28,14 +28,6 @@ namespace SubTerra.App.UI.Outpost
             Closing = 3
         }
 
-        public const string Title = "보관함";
-        public const string HintLabel = "보관하거나 꺼낼 자원과 수량을 고르세요.";
-        public const string SelectPrompt = "자원을 선택하세요.";
-        public const string PreviewPrompt = "자원을 선택하면\n옮길 수량을 표시합니다.";
-        public const string DepositLabel = "선택 수량 보관";
-        public const string WithdrawLabel = "선택 수량 꺼내기";
-        public const string PlayerEmptyLabel = "화물이 비어 있습니다";
-        public const string StorageEmptyLabel = "보관된 자원이 없습니다";
         public static readonly Vector2 CardSize = new Vector2(1400f, 840f);
         public static readonly int[] QuickQuantities = { 1, 5, 10 };
 
@@ -461,8 +453,8 @@ namespace SubTerra.App.UI.Outpost
             if (selectionName == null) return;
             selectionName.text = HasSelection
                 ? Text(selectedDisplayName ?? selectedId, ItemDisplayNames.LocalizedMineral(selectedId))
-                : Text(SelectPrompt, "Choose a resource.");
-            selectionCounts.text = HasSelection ? Text($"보유 {owned} · 보관 {stored}", $"Carried {owned} · Stored {stored}") : string.Empty;
+                : Get("storage.ui.choose_resource");
+            selectionCounts.text = HasSelection ? string.Format(Get("storage.selection.counts"), owned, stored) : string.Empty;
         }
 
         public void SetMineralOptions(IReadOnlyList<OutpostMineralOption> options, string selectedMineralId)
@@ -621,13 +613,13 @@ namespace SubTerra.App.UI.Outpost
             var withdraw = HasSelection ? StorageTransferPreview.WithdrawAmount(quantity, selectedId, storage, playerCargo) : 0;
             if (!HasSelection)
             {
-                previewText.text = "<color=#9EC2D1>" + Text(PreviewPrompt, "Choose a resource to preview the transfer.") + "</color>";
+                previewText.text = "<color=#9EC2D1>" + Get("storage.preview.choose_resource") + "</color>";
             }
             else
             {
-                previewText.text = Text($"보관  <b>{deposit}개</b>", $"Deposit  <b>{deposit}</b>") + AllNote(quantity, owned)
-                    + Text($"\n꺼내기  <b>{withdraw}개</b>", $"\nWithdraw  <b>{withdraw}</b>")
-                    + (withdraw < requestedWithdraw ? Text(" (화물 공간 한도)", " (cargo limit)") : AllNote(quantity, stored));
+                previewText.text = string.Format(Get("storage.preview.deposit"), deposit) + AllNote(quantity, owned)
+                    + string.Format(Get("storage.preview.withdraw"), withdraw)
+                    + (withdraw < requestedWithdraw ? Get("storage.preview.cargo_limit") : AllNote(quantity, stored));
             }
 
             depositButton.Button.interactable = !busy && deposit > 0;
@@ -646,7 +638,7 @@ namespace SubTerra.App.UI.Outpost
 
         private static string AllNote(int requested, int available)
         {
-            return requested > available && available > 0 ? Text("  <color=#9EC2D1>(전부)</color>", "  <color=#9EC2D1>(all)</color>") : string.Empty;
+            return requested > available && available > 0 ? Get("storage.preview.all") : string.Empty;
         }
 
         // ---------------- 입력 ----------------
@@ -1044,8 +1036,8 @@ namespace SubTerra.App.UI.Outpost
             listGroup = Group(contentRoot, "Lists");
             controlsGroup = Group(contentRoot, "Controls");
             BuildHeader(headerGroup.transform, skin);
-            BuildList(listGroup.transform, playerList, Pad, () => Text("보유 자원", "Carried Resources"), () => Text("화물", "Cargo"), () => Text(PlayerEmptyLabel, "Cargo is empty."), "PlayerCargo");
-            BuildList(listGroup.transform, storageList, RightX, () => Text("보관 자원", "Stored Resources"), () => Text("보관함", "Storage"), () => Text(StorageEmptyLabel, "Storage is empty."), "StorageCargo");
+            BuildList(listGroup.transform, playerList, Pad, () => Get("storage.ui.carried_resources"), () => Get("storage.ui.cargo"), () => Get("storage.ui.empty_cargo"), "PlayerCargo");
+            BuildList(listGroup.transform, storageList, RightX, () => Get("storage.ui.stored_resources"), () => Get("storage.ui.storage"), () => Get("storage.ui.empty_storage"), "StorageCargo");
             BuildControls(controlsGroup.transform);
         }
 
@@ -1061,7 +1053,7 @@ namespace SubTerra.App.UI.Outpost
                 ResourceSellUi.WithAlpha(ResourceSellUi.Teal, 0.9f));
             var title = ResourceSellUi.Label(header, "Title", Pad + 18f, TitleY, 420f, 64f, font, 40f, FontStyles.Bold,
                 TitleColor, TextAlignmentOptions.Left);
-            LocalizedUiText.Bind(title, () => Text(Title, "Storage Chest"));
+            LocalizedUiText.Bind(title, () => Get("building.storage.basic.name"));
             title.characterSpacing = 3f;
             if (skin != null && skin.titleDivider != null)
             {
@@ -1072,7 +1064,7 @@ namespace SubTerra.App.UI.Outpost
 
             var hint = ResourceSellUi.Label(header, "Hint", Pad + 18f, TitleY + 90f, 620f, 30f, font, 20f, FontStyles.Normal,
                 ResourceSellUi.TextMuted, TextAlignmentOptions.Left);
-            LocalizedUiText.Bind(hint, () => Text(HintLabel, "Choose a resource and quantity to deposit or withdraw."));
+            LocalizedUiText.Bind(hint, () => Get("storage.ui.hint"));
 
             closeButton = ResourceSellButton.Create(header, "CloseButton", CardSize.x - Pad - CloseSize, HeaderRowY, CloseSize,
                 CloseSize, font, null, 20f, ResourceSellButton.Variant.Close, ResourceSellArt.Cross(), 22f);
@@ -1087,7 +1079,7 @@ namespace SubTerra.App.UI.Outpost
             icon.enabled = cargoSprite != null;
             var label = ResourceSellUi.Label(header, "CargoLabel", x + 62f, y - 2f, 200f, 26f, font, 17f, FontStyles.Normal,
                 ResourceSellUi.TextMuted, TextAlignmentOptions.Left);
-            LocalizedUiText.Bind(label, () => Text("화물 적재량", "Cargo Load"));
+            LocalizedUiText.Bind(label, () => Get("storage.ui.cargo_load"));
             cargoNumbers = ResourceSellUi.Label(header, "CargoNumbers", x + 230f, y - 2f, CardSize.x - Pad - x - 230f, 26f,
                 font, 17f, FontStyles.Normal, ResourceSellUi.TextMain, TextAlignmentOptions.Right);
             var bar = ResourceSellUi.Place(header, "CargoGauge", x + 62f, y + 30f, CardSize.x - Pad - x - 62f, 18f);
@@ -1117,10 +1109,10 @@ namespace SubTerra.App.UI.Outpost
             var strip = ResourceSellUi.Place(section, "ColumnHeader", 0f, localStrip, StorageCargoRowView.Columns.RowWidth, 34f);
             ResourceSellUi.Image(strip, "Strip", ResourceSellArt.ChamferFill(), ResourceSellUi.Strip);
             ResourceSellUi.Image(strip, "StripLine", ResourceSellArt.ChamferOutline(), ResourceSellUi.WithAlpha(ResourceSellUi.Teal, 0.18f));
-            ColumnLabel(strip, "자원", "Resource", StorageCargoRowView.Columns.IconX + 4f, 200f, TextAlignmentOptions.Left);
-            ColumnLabel(strip, "수량", "Qty", StorageCargoRowView.Columns.QuantityX, StorageCargoRowView.Columns.QuantityW,
+            ColumnLabel(strip, "Col_자원", "storage.ui.column.resource", StorageCargoRowView.Columns.IconX + 4f, 200f, TextAlignmentOptions.Left);
+            ColumnLabel(strip, "Col_수량", "storage.ui.column.quantity", StorageCargoRowView.Columns.QuantityX, StorageCargoRowView.Columns.QuantityW,
                 TextAlignmentOptions.Right);
-            ColumnLabel(strip, "무게", "Weight", StorageCargoRowView.Columns.WeightX, StorageCargoRowView.Columns.WeightW,
+            ColumnLabel(strip, "Col_무게", "storage.ui.column.weight", StorageCargoRowView.Columns.WeightX, StorageCargoRowView.Columns.WeightW,
                 TextAlignmentOptions.Right);
 
             var view = ResourceSellUi.Place(section, "ListView", 0f, localList, ColumnW, ListH);
@@ -1165,11 +1157,11 @@ namespace SubTerra.App.UI.Outpost
             list.Empty.gameObject.SetActive(false);
         }
 
-        private void ColumnLabel(Transform parent, string text, string english, float x, float w, TextAlignmentOptions alignment)
+        private void ColumnLabel(Transform parent, string name, string key, float x, float w, TextAlignmentOptions alignment)
         {
-            var label = ResourceSellUi.Label(parent, "Col_" + text, x, 0f, w, 34f, font, 16f, FontStyles.Normal,
+            var label = ResourceSellUi.Label(parent, name, x, 0f, w, 34f, font, 16f, FontStyles.Normal,
                 ResourceSellUi.TextMuted, alignment);
-            LocalizedUiText.Bind(label, () => Text(text, english));
+            LocalizedUiText.Bind(label, () => Get(key));
         }
 
         private void BuildControls(Transform controls)
@@ -1183,7 +1175,7 @@ namespace SubTerra.App.UI.Outpost
             selectionIcon.enabled = false;
             selectionName = ResourceSellUi.Label(selection, "Name", 62f, 0f, 260f, ControlH, font, 21f, FontStyles.Normal,
                 ResourceSellUi.TextMuted, TextAlignmentOptions.Left);
-            selectionName.text = Text(SelectPrompt, "Choose a resource.");
+            selectionName.text = Get("storage.ui.choose_resource");
             selectionCounts = ResourceSellUi.Label(selection, "Counts", ColumnW - 300f, 0f, 282f, ControlH, font, 19f,
                 FontStyles.Normal, ResourceSellUi.TextMain, TextAlignmentOptions.Right);
 
@@ -1203,7 +1195,7 @@ namespace SubTerra.App.UI.Outpost
             ResourceSellUi.Image(bar, "Line", ResourceSellArt.ChamferOutline(), ResourceSellUi.WithAlpha(ResourceSellUi.Teal, 0.38f));
 
             var x = Pad + 32f;
-            Caption(controls, "QuantityCaption", "수량", "Quantity", x, FooterY + 16f);
+            Caption(controls, "QuantityCaption", "storage.ui.quantity", x, FooterY + 16f);
             const float inputY = FooterY + 52f;
             const float inputH = 56f;
             const float minusW = 44f;
@@ -1232,8 +1224,8 @@ namespace SubTerra.App.UI.Outpost
             }
 
             allQuantityButton = ResourceSellButton.Create(controls, "QuantityAllButton", qx, inputY, 76f, inputH, font,
-                "모두", 21f, ResourceSellButton.Variant.Normal);
-            LocalizedUiText.Bind(allQuantityButton.GetComponentInChildren<TMP_Text>(true), () => Text("모두", "All"));
+                Get("storage.ui.all"), 21f, ResourceSellButton.Variant.Normal);
+            LocalizedUiText.Bind(allQuantityButton.GetComponentInChildren<TMP_Text>(true), () => Get("storage.ui.all"));
             allQuantityButton.Button.onClick.AddListener(SelectAllQuantity);
             UiSfx.Attach(allQuantityButton.Button, SfxId.UiClick, failWhenDisabled: false);
             qx += 84f;
@@ -1241,7 +1233,7 @@ namespace SubTerra.App.UI.Outpost
             var withdrawX = Pad + barWidth - 28f - ActionW;
             var depositX = withdrawX - 16f - ActionW;
             var previewX = qx + 20f;
-            Caption(controls, "PreviewCaption", "옮길 수량", "Transfer Preview", previewX, FooterY + 16f);
+            Caption(controls, "PreviewCaption", "storage.ui.transfer_preview", previewX, FooterY + 16f);
             previewText = ResourceSellUi.Label(controls, "Preview", previewX, inputY - 4f, depositX - 28f - previewX, 64f, font, 20f,
                 FontStyles.Normal, ResourceSellUi.TextMain, TextAlignmentOptions.TopLeft);
             previewText.richText = true;
@@ -1250,22 +1242,22 @@ namespace SubTerra.App.UI.Outpost
 
             var actionY = FooterY + 20f;
             depositButton = ResourceSellButton.Create(controls, "DepositButton", depositX, actionY, ActionW, ActionH, font,
-                DepositLabel, 23f, ResourceSellButton.Variant.Primary, ResourceSellArt.FillDown(), 26f);
+                Get("storage.ui.deposit"), 23f, ResourceSellButton.Variant.Primary, ResourceSellArt.FillDown(), 26f);
             withdrawButton = ResourceSellButton.Create(controls, "WithdrawButton", withdrawX, actionY, ActionW, ActionH, font,
-                WithdrawLabel, 23f, ResourceSellButton.Variant.Primary, StorageBoxArt.LiftUp(), 26f);
-            LocalizedUiText.Bind(depositButton.GetComponentInChildren<TMP_Text>(true), () => Text(DepositLabel, "Deposit"));
-            LocalizedUiText.Bind(withdrawButton.GetComponentInChildren<TMP_Text>(true), () => Text(WithdrawLabel, "Withdraw"));
+                Get("storage.ui.withdraw"), 23f, ResourceSellButton.Variant.Primary, StorageBoxArt.LiftUp(), 26f);
+            LocalizedUiText.Bind(depositButton.GetComponentInChildren<TMP_Text>(true), () => Get("storage.ui.deposit"));
+            LocalizedUiText.Bind(withdrawButton.GetComponentInChildren<TMP_Text>(true), () => Get("storage.ui.withdraw"));
             FitLabel(depositButton);
             FitLabel(withdrawButton);
             depositButton.Button.onClick.AddListener(RequestDeposit);
             withdrawButton.Button.onClick.AddListener(RequestWithdraw);
             var bulkY = actionY + ActionH + 12f;
             depositAllButton = ResourceSellButton.Create(controls, "DepositAllButton", depositX, bulkY, ActionW, ActionH, font,
-                "전체 보관", 23f, ResourceSellButton.Variant.Normal);
+                Get("storage.ui.deposit_all"), 23f, ResourceSellButton.Variant.Normal);
             withdrawAllButton = ResourceSellButton.Create(controls, "WithdrawAllButton", withdrawX, bulkY, ActionW, ActionH, font,
-                "전체 꺼내기", 23f, ResourceSellButton.Variant.Normal);
-            LocalizedUiText.Bind(depositAllButton.GetComponentInChildren<TMP_Text>(true), () => Text("전체 보관", "Deposit All"));
-            LocalizedUiText.Bind(withdrawAllButton.GetComponentInChildren<TMP_Text>(true), () => Text("전체 꺼내기", "Withdraw All"));
+                Get("storage.ui.withdraw_all"), 23f, ResourceSellButton.Variant.Normal);
+            LocalizedUiText.Bind(depositAllButton.GetComponentInChildren<TMP_Text>(true), () => Get("storage.ui.deposit_all"));
+            LocalizedUiText.Bind(withdrawAllButton.GetComponentInChildren<TMP_Text>(true), () => Get("storage.ui.withdraw_all"));
             FitLabel(depositAllButton);
             FitLabel(withdrawAllButton);
             depositAllButton.Button.onClick.AddListener(RequestDepositAll);
@@ -1294,9 +1286,9 @@ namespace SubTerra.App.UI.Outpost
             var pickerObject = rect.gameObject;
             // Awake 전에 참조를 넣어야 기존 Picker 초기화(리스너 연결)가 그대로 돈다.
             pickerObject.SetActive(false);
-            var search = BuildInput(rect, "SearchInput", 0f, 0f, 300f, ControlH, "자원 이름 검색", 19f, TextAlignmentOptions.Left, false);
-            LocalizedUiText.Bind(search.placeholder as TMP_Text, () => Text("자원 이름 검색", "Search resources"));
-            var caption = ResourceSellButton.Create(rect, "CaptionButton", 316f, 0f, ColumnW - 316f, ControlH, font, "자원 선택", 20f,
+            var search = BuildInput(rect, "SearchInput", 0f, 0f, 300f, ControlH, Get("storage.ui.search"), 19f, TextAlignmentOptions.Left, false);
+            LocalizedUiText.Bind(search.placeholder as TMP_Text, () => Get("storage.ui.search"));
+            var caption = ResourceSellButton.Create(rect, "CaptionButton", 316f, 0f, ColumnW - 316f, ControlH, font, Get("outpost.picker.choose_resource"), 20f,
                 ResourceSellButton.Variant.Normal);
             var captionLabel = caption.GetComponentInChildren<TMP_Text>(true);
 
@@ -1328,7 +1320,7 @@ namespace SubTerra.App.UI.Outpost
 
             var empty = ResourceSellUi.Text(ResourceSellUi.Centered(optionsContent, "EmptyLabel", Vector2.zero, new Vector2(0f, 44f)),
                 font, 18f, FontStyles.Normal, ResourceSellUi.TextMuted, TextAlignmentOptions.Center);
-            LocalizedUiText.Bind(empty, () => Text("일치하는 자원이 없습니다.", "No resources match."));
+            LocalizedUiText.Bind(empty, () => Get("outpost.picker.empty_results"));
             var emptyLayout = empty.gameObject.AddComponent<LayoutElement>();
             emptyLayout.minHeight = 44f;
             emptyLayout.preferredHeight = 44f;
@@ -1421,11 +1413,11 @@ namespace SubTerra.App.UI.Outpost
             return input;
         }
 
-        private void Caption(Transform parent, string name, string text, string english, float x, float y)
+        private void Caption(Transform parent, string name, string key, float x, float y)
         {
             var label = ResourceSellUi.Label(parent, name, x, y, 220f, 26f, font, 17f, FontStyles.Normal,
                 ResourceSellUi.TextMuted, TextAlignmentOptions.Left);
-            LocalizedUiText.Bind(label, () => Text(text, english));
+            LocalizedUiText.Bind(label, () => Get(key));
         }
     }
 }

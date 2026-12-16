@@ -146,7 +146,7 @@ namespace SubTerra.App.UI.Sell
             plusTen = ResourceSellButton.Create(rect, "PlusTen", x, by, Columns.PlusTenW, Columns.ButtonH, font, "+10", 20f,
                 ResourceSellButton.Variant.Normal);
             x += Columns.PlusTenW + Columns.Gap;
-            max = ResourceSellButton.Create(rect, "Max", x, by, Columns.MaxW, Columns.ButtonH, font, "최대", 19f,
+            max = ResourceSellButton.Create(rect, "Max", x, by, Columns.MaxW, Columns.ButtonH, font, Get("economy.sell.row_max"), 19f,
                 ResourceSellButton.Variant.Normal);
 
             goldCoin = ResourceSellUi.AddImage(
@@ -161,7 +161,7 @@ namespace SubTerra.App.UI.Sell
             plus.Button.onClick.AddListener(() => Raise(1));
             plusFive.Button.onClick.AddListener(() => Raise(PlusFive));
             plusTen.Button.onClick.AddListener(() => Raise(PlusTen));
-            LocalizedUiText.Bind(max.GetComponentInChildren<TMP_Text>(true), () => Text("최대", "Max"));
+            LocalizedUiText.Bind(max.GetComponentInChildren<TMP_Text>(true), () => Get("economy.sell.row_max"));
             max.Button.onClick.AddListener(() =>
             {
                 if (!string.IsNullOrEmpty(ItemId))

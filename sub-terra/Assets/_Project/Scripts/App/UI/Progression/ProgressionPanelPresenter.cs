@@ -154,7 +154,7 @@ namespace SubTerra.App.UI.Progression
                     ProgressionPurchaseStatus.Busy,
                     selectedUpgradeId,
                     0,
-                    Text("처리 중입니다.", "Working…"),
+                    Get("upgrade.ui.working"),
                     "Presenter re-entry blocked.");
                 ApplyResult(result);
                 return result;
@@ -166,7 +166,7 @@ namespace SubTerra.App.UI.Progression
                     ProgressionPurchaseStatus.DependencyMissing,
                     selectedUpgradeId,
                     0,
-                    Text("진행도 서비스가 없습니다.", "Progression unavailable."),
+                    Get("upgrade.ui.progression_unavailable"),
                     "ProgressionService not bound.");
                 ApplyResult(result);
                 return result;
@@ -191,7 +191,7 @@ namespace SubTerra.App.UI.Progression
         {
             if (service == null)
             {
-                var missing = new ZoneAccessResult(false, false, Text("진행도 서비스가 없습니다.", "Progression unavailable."));
+                var missing = new ZoneAccessResult(false, false, Get("upgrade.ui.progression_unavailable"));
                 view?.SetDeepZoneAccess(missing);
                 return missing;
             }

@@ -155,7 +155,7 @@ namespace SubTerra.App.UI.Tutorial
 
             if (progressCountText != null)
             {
-                progressCountText.text = LocalizationService.Get("quest.progress") + " " + model.CompletedCount + " / " + model.TotalCount;
+                progressCountText.text = string.Format(LocalizationService.Get("quest.progress.summary"), model.CompletedCount, model.TotalCount);
             }
 
             // 기본 카드는 지금 목표만 보여 준다. 체크는 데모 목표를 모두 끝낸 뒤에만 켠다.
@@ -484,7 +484,7 @@ namespace SubTerra.App.UI.Tutorial
             LayoutRewardSlots(reward);
             var panel = detailsRoot != null ? detailsRoot.transform : null;
             var missionHeader = panel?.Find("QuestMissionHeader")?.GetComponent<TMP_Text>();
-            if (missionHeader != null) missionHeader.text = LocalizationService.Text("임무 내용", "Mission Details");
+            if (missionHeader != null) missionHeader.text = LocalizationService.Get("quest.mission_details");
             SetLocalizedLabel(panel, "QuestRewardHeader", "quest.reward_header");
 
             if (detailsStatusIcon != null)
@@ -974,7 +974,7 @@ namespace SubTerra.App.UI.Tutorial
         {
             if (claimProgressText != null)
             {
-                claimProgressText.text = LocalizationService.Get("quest.progress") + "  " + index + " / " + count;
+                claimProgressText.text = string.Format(LocalizationService.Get("quest.progress.claim"), index, count);
             }
         }
 

@@ -133,7 +133,7 @@ namespace SubTerra.App.UI.Guide
         {
             titleText = ResourceSellUi.Label(tabsRect, "Title", 0f, 46f, CardSize.x, 64f, font, 40f, FontStyles.Bold, TitleColor,
                 TextAlignmentOptions.Center);
-            LocalizedUiText.Bind(titleText, () => Text(Title, "SUB-TERRA Game Guide"));
+            LocalizedUiText.Bind(titleText, () => LocalizationService.Get("guide.title"));
             titleText.characterSpacing = 3f;
 
             closeButton = GameGuideButton.Create(tabsRect, "CloseButton", CardSize.x - Pad - 52f, 54f, 52f, 52f, font, string.Empty,

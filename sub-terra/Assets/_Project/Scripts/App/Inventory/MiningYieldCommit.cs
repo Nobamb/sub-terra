@@ -125,10 +125,10 @@ namespace SubTerra.App.Inventory
             int acceptedGold = 0, int acceptedGoldBonus = 0)
         {
             string goldText = acceptedGold > 0
-                ? string.Format(Text("골드 +{0}G", "Gold +{0}G"), acceptedGold)
+                ? string.Format(Get("mine.feedback.gold_g"), acceptedGold)
                 : string.Empty;
             if (acceptedGoldBonus > 0)
-                goldText += string.Format(Text(" (+{0}G 보너스)", " (+{0}G Bonus)"), acceptedGoldBonus);
+                goldText += string.Format(Get("mine.feedback.g_bonus_suffix"), acceptedGoldBonus);
             if (string.IsNullOrEmpty(mineralId) || acceptedBase + acceptedBonus <= 0)
             {
                 return goldText;
@@ -138,7 +138,7 @@ namespace SubTerra.App.Inventory
             var name = ItemDisplayNames.LocalizedMineral(mineralId);
             if (acceptedBonus > 0)
             {
-                return string.Format(Text("{0} +{1} (+{2} 수확)", "{0} +{1} (+{2} extra)"),
+                return string.Format(Get("mine.feedback.extra"),
                     name, acceptedBase, acceptedBonus) + suffix;
             }
 

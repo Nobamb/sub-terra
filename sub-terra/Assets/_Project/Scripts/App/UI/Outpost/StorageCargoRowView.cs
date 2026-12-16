@@ -97,7 +97,7 @@ namespace SubTerra.App.UI.Outpost
         {
             MineralId = line.MineralId;
             nameText.text = Text(line.DisplayName, SubTerra.App.Core.Data.ItemDisplayNames.LocalizedMineral(line.MineralId));
-            quantityText.text = line.Quantity.ToString("N0") + Text("개", string.Empty);
+            quantityText.text = string.Format(Get("storage.ui.row_quantity"), line.Quantity.ToString("N0"));
             weightText.text = StorageTransferPreview.Weight(line.Weight);
             icon.sprite = iconSprite != null ? iconSprite : StorageBoxArt.Gem();
             icon.color = iconSprite != null ? Color.white : ResourceSellUi.Teal;

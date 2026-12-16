@@ -26,19 +26,15 @@ namespace SubTerra.App.UI.Inventory
         public const float MinBodyHeight = 60f;
 
         // 프리팹에는 한국어가 구워져 있어 호버할 때 현재 언어로 다시 넣는다. 한국어는 PromptB68InventoryWeightBuilder와 같아야 한다.
-        public const string HelpTextKorean =
-            "화물 무게 안내\n"
-            + "• 무게가 무거울수록 이동 속도가 감소합니다.\n"
-            + "• 최대 적재량에 도달하면 더 이상 자원을 채굴할 수 없습니다.\n"
-            + "• 적재율에 비례해 점프력이 기본의 75%까지 감소합니다.\n"
-            + "• 적재율에 비례해 낙하 충격이 최대 1.5배까지 증가합니다.";
+        public static string HelpTextKorean => HelpTextFor(GameLanguageCodes.Korean);
+        public static string HelpTextEnglish => HelpTextFor(GameLanguageCodes.English);
 
-        public const string HelpTextEnglish =
-            "Cargo Weight Guide\n"
-            + "• The heavier your cargo, the slower you move.\n"
-            + "• At maximum capacity, you cannot mine more resources.\n"
-            + "• Jump strength drops with cargo load, down to 75% of normal.\n"
-            + "• Fall impact rises with cargo load, up to 1.5x.";
+        private static string HelpTextFor(string languageCode)
+        {
+            var message = string.Empty;
+            LocalizationService.PreviewLanguage(languageCode, () => message = LocalizationService.Get("inventory.ui.weight_help"));
+            return message;
+        }
 
         [SerializeField] private GameObject tooltipRoot;
         [SerializeField] private Graphic iconGlow;
@@ -110,7 +106,7 @@ namespace SubTerra.App.UI.Inventory
 
             if (label != null)
             {
-                label.text = LocalizationService.Text(HelpTextKorean, HelpTextEnglish);
+                label.text = LocalizationService.Get("inventory.ui.weight_help");
             }
         }
 

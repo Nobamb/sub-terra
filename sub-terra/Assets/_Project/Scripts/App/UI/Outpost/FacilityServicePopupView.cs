@@ -24,10 +24,10 @@ namespace SubTerra.App.UI.Outpost
             Exiting = 3
         }
 
-        public const string ClinicTitle = "보건소";
-        public const string ChargerTitle = "충전기";
-        public const string ClinicDescription = "체력을 최대치까지 회복합니다.";
-        public const string ChargerDescription = "전력을 최대치까지 충전합니다.";
+        public static string ClinicTitle => Get("building.clinic.basic.name");
+        public static string ChargerTitle => Get("building.charger.basic.name");
+        public static string ClinicDescription => Get("facility.service.clinic_description");
+        public static string ChargerDescription => Get("facility.service.charger_description");
 
         private const float IntroIconScale = 1.45f;
         private const float EcgHalfWidth = 250f;
@@ -374,14 +374,14 @@ namespace SubTerra.App.UI.Outpost
         {
             if (titleText != null)
             {
-                titleText.text = IsClinic ? Text(ClinicTitle, "Clinic") : Text(ChargerTitle, "Charger");
+                titleText.text = IsClinic ? ClinicTitle : ChargerTitle;
             }
 
             if (descriptionText != null)
             {
                 descriptionText.text = IsClinic
-                    ? Text(ClinicDescription, "Restores you to full health.")
-                    : Text(ChargerDescription, "Refills your power.");
+                    ? ClinicDescription
+                    : ChargerDescription;
             }
 
             lastValueKey = int.MinValue;

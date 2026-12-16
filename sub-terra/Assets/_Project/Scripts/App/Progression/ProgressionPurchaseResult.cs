@@ -65,7 +65,7 @@ namespace SubTerra.App.Progression
                 previousLevel,
                 currentLevel,
                 effectValue,
-                LocalizationService.Text("업그레이드 구매 완료", "Upgrade purchased"),
+                LocalizationService.Get("upgrade.outcome.upgrade_purchased"),
                 string.Empty,
                 newlyUnlocked);
         }

@@ -101,7 +101,7 @@ namespace SubTerra.App.Economy
                 mineralId,
                 quantity,
                 goldGained,
-                userMessage ?? LocalizationService.Text("판매 완료", "Sale completed"),
+                userMessage ?? LocalizationService.Get("economy.service.sale_completed"),
                 null);
         }
 
@@ -116,7 +116,7 @@ namespace SubTerra.App.Economy
                 summaryItemId,
                 totalQuantity,
                 0,
-                userMessage ?? LocalizationService.Text("비용 차감 완료", "Cost deducted"),
+                userMessage ?? LocalizationService.Get("economy.service.cost_deducted"),
                 null);
         }
 
@@ -130,7 +130,7 @@ namespace SubTerra.App.Economy
                 buildingId,
                 1,
                 0,
-                userMessage ?? LocalizationService.Text("제작·설치 완료", "Facility built and placed"),
+                userMessage ?? LocalizationService.Get("economy.service.facility_built_placed"),
                 null);
         }
     }

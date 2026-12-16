@@ -122,7 +122,7 @@ namespace SubTerra.App.Editor.DataValidation
             image.color = new Color(0.035f, 0.05f, 0.075f, 0.98f);
             image.raycastTarget = false;
 
-            const string tooltipText = InventoryWeightTooltip.HelpTextKorean;
+            var tooltipText = InventoryWeightTooltip.HelpTextKorean;
             // B-190 이후 설명 글자는 홀로그램 Body 아래로 옮겨져 있다.
             var descriptionRoot = root.transform.Find("Description");
             if (descriptionRoot == null)

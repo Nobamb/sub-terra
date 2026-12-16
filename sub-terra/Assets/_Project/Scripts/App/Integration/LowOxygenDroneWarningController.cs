@@ -219,11 +219,11 @@ namespace SubTerra.App.Integration
                 && data != null
                 && !string.IsNullOrWhiteSpace(data.Template))
             {
-                return data.Template;
+                return LocalizationService.Get(DataIds.Dialogue.DroneOxygenWarning, data.Template);
             }
 
             // 카탈로그에 템플릿이 없어도 경고는 항상 나온다.
-            return DroneOxygenWarningFx.DefaultText;
+            return LocalizationService.Get(DataIds.Dialogue.DroneOxygenWarning, DroneOxygenWarningFx.DefaultText);
         }
     }
 }

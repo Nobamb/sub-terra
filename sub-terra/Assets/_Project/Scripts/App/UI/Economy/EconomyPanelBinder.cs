@@ -60,6 +60,7 @@ namespace SubTerra.App.UI.Economy
             if (!IsBound) return;
             presenter.RefreshSellList();
             presenter.RefreshCreditsLabel();
+            if (view != null) view.RefreshLocalizedNotice();
         }
 
         private void OnDestroy()

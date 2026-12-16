@@ -174,8 +174,7 @@ namespace SubTerra.App.Drone.Dialogue
         {
             return new DroneDialogueResult(
                 templateId,
-                LocalizationService.Text("현재 상태를 확인하고 안전한 위치에서 다시 분석하세요.",
-                    "Check your status and run the analysis again from a safe spot."),
+                LocalizationService.Get("drone.guidance.check_your_status_run_analysis_again_from_safe"),
                 false,
                 true,
                 isUrgent);

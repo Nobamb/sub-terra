@@ -17,7 +17,7 @@ namespace SubTerra.App.UI.Outpost
         public string LocalizedName => Text(DisplayName, ItemDisplayNames.LocalizedMineral(MineralId));
 
         public string Label =>
-            LocalizedName + Text($"  (보유 {OwnedQuantity} / 보관 {StoredQuantity})", $"  (Carried {OwnedQuantity} / Stored {StoredQuantity})");
+            LocalizedName + string.Format(Get("storage.picker.counts"), OwnedQuantity, StoredQuantity);
 
         public OutpostMineralOption(
             string mineralId,

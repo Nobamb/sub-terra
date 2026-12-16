@@ -42,7 +42,7 @@ namespace SubTerra.App.Progression
                 ProgressionPurchaseStatus.InvalidRequest,
                 string.Empty,
                 0,
-                LocalizationService.Text("구매 내역이 없습니다.", "No purchases yet."),
+                LocalizationService.Get("upgrade.outcome.no_purchases_yet"),
                 "No purchase yet.");
         }
 
@@ -54,7 +54,7 @@ namespace SubTerra.App.Progression
                     ProgressionPurchaseStatus.DependencyMissing,
                     upgradeId,
                     0,
-                    LocalizationService.Text("필수 서비스가 없습니다.", "Required services are unavailable."),
+                    LocalizationService.Get("upgrade.outcome.required_services_unavailable"),
                     "State, catalog, or wallet missing.");
             }
 
@@ -64,7 +64,7 @@ namespace SubTerra.App.Progression
                     ProgressionPurchaseStatus.InvalidRequest,
                     upgradeId,
                     0,
-                    LocalizationService.Text("잘못된 업그레이드입니다.", "Invalid upgrade."),
+                    LocalizationService.Get("upgrade.outcome.invalid_upgrade"),
                     "Empty upgrade id.");
             }
 
@@ -74,7 +74,7 @@ namespace SubTerra.App.Progression
                     ProgressionPurchaseStatus.UpgradeNotFound,
                     upgradeId,
                     state.GetLevel(upgradeId),
-                    LocalizationService.Text("업그레이드를 찾을 수 없습니다.", "Upgrade not found."),
+                    LocalizationService.Get("upgrade.outcome.upgrade_not_found"),
                     "Unknown upgrade id.");
             }
 
@@ -89,7 +89,7 @@ namespace SubTerra.App.Progression
                     ProgressionPurchaseStatus.InvalidDefinition,
                     upgradeId,
                     currentLevel,
-                    LocalizationService.Text("업그레이드 데이터가 올바르지 않습니다.", "Invalid upgrade data."),
+                    LocalizationService.Get("upgrade.outcome.invalid_upgrade_data"),
                     "Invalid maximum level, level count, or restored level.");
             }
 
@@ -111,7 +111,7 @@ namespace SubTerra.App.Progression
                     ProgressionPurchaseStatus.MaximumLevel,
                     upgradeId,
                     currentLevel,
-                    LocalizationService.Text("이미 최대 레벨입니다.", "Already at max level."),
+                    LocalizationService.Get("upgrade.outcome.already_at_max_level"),
                     "Maximum level reached.");
             }
 
@@ -129,7 +129,7 @@ namespace SubTerra.App.Progression
                     ProgressionPurchaseStatus.InvalidDefinition,
                     upgradeId,
                     currentLevel,
-                    LocalizationService.Text("업그레이드 단계 데이터가 올바르지 않습니다.", "Invalid upgrade level data."),
+                    LocalizationService.Get("upgrade.outcome.invalid_upgrade_level_data"),
                     "Missing or invalid next level, effect, or costs.");
             }
 
@@ -141,7 +141,7 @@ namespace SubTerra.App.Progression
                     ProgressionPurchaseStatus.InvalidDefinition,
                     upgradeId,
                     currentLevel,
-                    LocalizationService.Text("업그레이드 비용 데이터가 올바르지 않습니다.", "Invalid upgrade cost data."),
+                    LocalizationService.Get("upgrade.outcome.invalid_upgrade_cost_data"),
                     costDiagnostic);
             }
 
@@ -152,7 +152,7 @@ namespace SubTerra.App.Progression
                     ProgressionPurchaseStatus.InsufficientResources,
                     upgradeId,
                     currentLevel,
-                    LocalizationService.Text("업그레이드 비용이 부족합니다.", "Not enough resources for this upgrade."),
+                    LocalizationService.Get("upgrade.outcome.not_enough_resources_for_this_upgrade"),
                     "Wallet cannot afford normalized costs.");
             }
 
@@ -163,7 +163,7 @@ namespace SubTerra.App.Progression
                     ProgressionPurchaseStatus.SpendFailed,
                     upgradeId,
                     currentLevel,
-                    LocalizationService.Text("업그레이드 비용 차감에 실패했습니다.", "Could not spend resources for this upgrade."),
+                    LocalizationService.Get("upgrade.outcome.could_not_spend_resources_for_this_upgrade"),
                     "Wallet spend failed after affordability check.");
             }
 
@@ -332,13 +332,13 @@ namespace SubTerra.App.Progression
             if (state == null)
             {
                 return new ZoneAccessResult(false, false,
-                    LocalizationService.Text("진행도 상태가 없습니다.", "Progression unavailable."));
+                    LocalizationService.Get("upgrade.outcome.progression_unavailable"));
             }
 
             if (state.IsZoneUnlocked(DataIds.Zones.Deep))
             {
                 return new ZoneAccessResult(true, false,
-                    LocalizationService.Text("심층 구역 잠금 해제됨", "Deep Zone unlocked"));
+                    LocalizationService.Get("upgrade.outcome.deep_zone_unlocked"));
             }
 
             var activeRule = rule ?? DeepZoneUnlockRule.Mvp;
@@ -347,7 +347,7 @@ namespace SubTerra.App.Progression
                 return new ZoneAccessResult(
                     false,
                     false,
-                    string.Format(LocalizationService.Text("목표 완료 {0}개 필요", "Complete {0} objectives"),
+                    string.Format(LocalizationService.Get("upgrade.outcome.complete_objectives"),
                         activeRule.RequiredCompletedObjectives));
             }
 
@@ -366,13 +366,13 @@ namespace SubTerra.App.Progression
                     return new ZoneAccessResult(
                         false,
                         false,
-                        string.Format(LocalizationService.Text("{0} {1}레벨 필요", "Requires {0} Lv. {1}"),
+                        string.Format(LocalizationService.Get("upgrade.outcome.requires_lv"),
                             upgradeName, requirement.RequiredLevel));
                 }
             }
 
             return new ZoneAccessResult(true, false,
-                LocalizationService.Text("심층 구역 잠금 해제 조건 충족", "Deep Zone requirements met"));
+                LocalizationService.Get("upgrade.outcome.deep_zone_requirements_met"));
         }
 
         /// <summary>조건을 만족한 심층 잠금을 영구 상태에 한 번만 기록한다.</summary>
@@ -388,7 +388,7 @@ namespace SubTerra.App.Progression
 
             var didUnlock = state.ApplyZoneUnlock(DataIds.Zones.Deep);
             var result = new ZoneAccessResult(true, didUnlock,
-                LocalizationService.Text("심층 구역 잠금 해제됨", "Deep Zone unlocked"));
+                LocalizationService.Get("upgrade.outcome.deep_zone_unlocked"));
             if (didUnlock)
             {
                 DeepZoneAccessChanged?.Invoke(result);
@@ -443,7 +443,7 @@ namespace SubTerra.App.Progression
             RaiseUpgradeAtLeast(DataIds.Upgrades.GasResistance, 1);
             var didUnlock = state.ApplyZoneUnlock(DataIds.Zones.Deep);
             DeepZoneAccessChanged?.Invoke(
-                new ZoneAccessResult(true, didUnlock, LocalizationService.Text("심층 구역 잠금 해제됨", "Deep Zone unlocked")));
+                new ZoneAccessResult(true, didUnlock, LocalizationService.Get("upgrade.outcome.deep_zone_unlocked")));
         }
 
         private void RaiseUpgradeAtLeast(string upgradeId, int minimumLevel)

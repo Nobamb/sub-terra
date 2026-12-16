@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using SubTerra.Shared.Localization;
 using static SubTerra.Shared.Localization.LocalizationService;
 using UnityEngine;
 
@@ -12,6 +13,7 @@ namespace SubTerra.App.Progression
         [SerializeField] private int minimumDepth;
         [SerializeField] private int maximumDepth;
         [SerializeField] private bool availableInDemo;
+        [SerializeField] private string plannedRequirementKey;
         [SerializeField] private string plannedRequirement;
         [SerializeField] private string plannedRequirementEnglish;
         [Tooltip("업그레이드 창 썸네일. 비어 있으면 레벨별 단색 칸으로 대체한다.")]
@@ -21,9 +23,23 @@ namespace SubTerra.App.Progression
         public int MinimumDepth => minimumDepth;
         public int MaximumDepth => maximumDepth;
         public bool AvailableInDemo => availableInDemo;
-        public string PlannedRequirement => plannedRequirement ?? string.Empty;
-        public string LocalizedPlannedRequirement => string.IsNullOrWhiteSpace(plannedRequirementEnglish)
-            ? PlannedRequirement : Text(PlannedRequirement, plannedRequirementEnglish);
+        public string PlannedRequirement
+        {
+            get
+            {
+                if (string.IsNullOrEmpty(plannedRequirementKey)) return plannedRequirement ?? string.Empty;
+
+                var text = string.Empty;
+                PreviewLanguage(GameLanguageCodes.Korean, () => text = Get(plannedRequirementKey));
+                return text;
+            }
+        }
+
+        public string LocalizedPlannedRequirement => !string.IsNullOrEmpty(plannedRequirementKey)
+            ? Get(plannedRequirementKey)
+            : string.IsNullOrWhiteSpace(plannedRequirementEnglish)
+                ? PlannedRequirement
+                : Text(PlannedRequirement, plannedRequirementEnglish);
         public Sprite Thumbnail => thumbnail;
         public Sprite MineralMask => mineralMask;
 
@@ -58,7 +74,7 @@ namespace SubTerra.App.Progression
         {
             var settings = Resources.Load<DeepZoneDisplaySettings>(ResourcePath);
             return settings != null ? settings.BuildText(access, compact)
-                : Text("심층 구역", "Deep Zone") + " · " + (access.IsUnlocked ? Text("해금됨", "Unlocked") : Text("잠금", "Locked"))
+                : Get("deep_zone.display.deep_zone") + " · " + (access.IsUnlocked ? Get("deep_zone.display.unlocked") : Get("deep_zone.display.locked"))
                     + "\n" + DeepZoneUnlockRule.Mvp.DescribeUpgradeRequirements();
         }
 
@@ -69,8 +85,8 @@ namespace SubTerra.App.Progression
         public string BuildSummary(ZoneAccessResult access)
         {
             var current = UnlockedLevelCount(access);
-            var text = Text("심층 구역 Lv.", "Deep Zone Lv.") + current + "/" + levels.Length;
-            return current == levels.Length && current > 0 ? text + Text(" · 모든 구역 해금", " · All Zones Unlocked") : text;
+            var text = Get("deep_zone.display.deep_zone_lv") + current + "/" + levels.Length;
+            return current == levels.Length && current > 0 ? text + Get("deep_zone.display.all_zones_unlocked_suffix") : text;
         }
 
         /// <summary>썸네일 아래 띠 첫 줄. 예: "Lv.2 · 41~75M (예정)"</summary>
@@ -78,23 +94,23 @@ namespace SubTerra.App.Progression
         {
             var level = levels[index];
             var text = "Lv." + (index + 1) + " · " + Range(level);
-            return level.AvailableInDemo ? text : text + Text(" (예정)", " (Planned)");
+            return level.AvailableInDemo ? text : text + Get("deep_zone.display.planned_suffix");
         }
 
         /// <summary>썸네일 아래 띠 둘째 줄. 해금됨 / Lv.1 실제 조건 / 이후 레벨 예정 조건.</summary>
         public string LevelCondition(int index, bool unlocked)
         {
-            if (unlocked) return Text("해금됨", "Unlocked");
+            if (unlocked) return Get("deep_zone.display.unlocked");
             return index == 0 ? DeepZoneUnlockRule.Mvp.DescribeUpgradeRequirements() : levels[index].LocalizedPlannedRequirement;
         }
 
         public string BuildText(ZoneAccessResult access, bool compact)
         {
             var current = UnlockedLevelCount(access);
-            var text = new StringBuilder(Text("심층 구역 Lv.", "Deep Zone Lv.")).Append(current).Append('/').Append(levels.Length);
-            if (current > 0) text.Append(" · ").Append(Range(levels[0])).Append(Text(" · 해금됨", " · Unlocked"));
-            else text.Append(Text(" · 잠금", " · Locked"));
-            if (current == levels.Length && current > 0) text.Append(Text(" · 모든 구역 해금", " · All Zones Unlocked"));
+            var text = new StringBuilder(Get("deep_zone.display.deep_zone_lv")).Append(current).Append('/').Append(levels.Length);
+            if (current > 0) text.Append(" · ").Append(Range(levels[0])).Append(Get("deep_zone.display.unlocked_suffix"));
+            else text.Append(Get("deep_zone.display.locked_suffix"));
+            if (current == levels.Length && current > 0) text.Append(Get("deep_zone.display.all_zones_unlocked_suffix"));
             if (compact)
             {
                 text.Append('\n');
@@ -102,7 +118,7 @@ namespace SubTerra.App.Progression
                 {
                     if (i > 0) text.Append("  /  ");
                     text.Append("Lv.").Append(i + 1).Append(' ').Append(Range(levels[i]));
-                    if (!levels[i].AvailableInDemo) text.Append(Text(" (예정)", " (Planned)"));
+                    if (!levels[i].AvailableInDemo) text.Append(Get("deep_zone.display.planned_suffix"));
                 }
                 return text.Append('\n').Append(DeepZoneUnlockRule.Mvp.DescribeUpgradeRequirements()).ToString();
             }
@@ -110,10 +126,10 @@ namespace SubTerra.App.Progression
             {
                 var level = levels[i];
                 text.Append("\n\nLv.").Append(i + 1).Append(" · ").Append(Range(level));
-                text.Append(i < current ? Text(" · 해금", " · Unlocked")
-                    : level.AvailableInDemo ? Text(" · 잠금", " · Locked") : Text(" · 예정 (Demo 미지원)", " · Planned (Not in Demo)"));
-                text.Append('\n').Append(i == 0 ? Text("해금 조건: ", "Requires: ") + DeepZoneUnlockRule.Mvp.DescribeUpgradeRequirements()
-                    : Text("예정 조건: ", "Planned Requirements: ") + level.LocalizedPlannedRequirement);
+                text.Append(i < current ? Get("deep_zone.display.unlocked_suffix_2")
+                    : level.AvailableInDemo ? Get("deep_zone.display.locked_suffix") : Get("deep_zone.display.planned_not_in_demo_suffix"));
+                text.Append('\n').Append(i == 0 ? Get("deep_zone.display.requires_prefix") + DeepZoneUnlockRule.Mvp.DescribeUpgradeRequirements()
+                    : Get("deep_zone.display.planned_requirements_prefix") + level.LocalizedPlannedRequirement);
             }
             if (!access.IsUnlocked && !string.IsNullOrEmpty(access.Reason)) text.Append("\n\n").Append(access.Reason);
             return text.ToString();

@@ -13,8 +13,8 @@ namespace SubTerra.Gameplay.Player
     /// <summary>엘리베이터 상태에서 월드 홀로그램 안내 종류와 문구를 결정하는 순수 규칙.</summary>
     public static class ElevatorPromptResolver
     {
-        public const string BoardLabel = "E키를 눌러 탑승";
-        public const string ReturnLabel = "E키를 눌러 귀환";
+        private const string BoardKey = "elevator.prompt.board";
+        private const string ReturnKey = "elevator.prompt.return";
 
         /// <param name="travelInProgress">탑승자가 잠겼거나 Scene 전환이 승인된 상태.</param>
         public static ElevatorPromptKind Resolve(
@@ -43,8 +43,8 @@ namespace SubTerra.Gameplay.Player
         {
             return kind switch
             {
-                ElevatorPromptKind.Board => LocalizationService.Text(BoardLabel, "Press E to Board"),
-                ElevatorPromptKind.Return => LocalizationService.Text(ReturnLabel, "Press E to Return"),
+                ElevatorPromptKind.Board => LocalizationService.Get(BoardKey),
+                ElevatorPromptKind.Return => LocalizationService.Get(ReturnKey),
                 _ => string.Empty
             };
         }

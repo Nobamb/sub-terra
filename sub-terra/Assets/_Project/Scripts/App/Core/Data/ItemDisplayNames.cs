@@ -115,7 +115,7 @@ namespace SubTerra.App.Core.Data
                 name = catalogDisplayName;
 
             if (!DataIds.RareItems.IsRare(itemId)) return name;
-            return name + LocalizationService.Text(" (희귀)", " (Rare)");
+            return name + LocalizationService.Get("inventory.ui.rare_suffix");
         }
 
         public static string Building(string buildingId)
@@ -216,8 +216,7 @@ namespace SubTerra.App.Core.Data
         public static string UpgradeDescription(string upgradeId)
         {
             if (upgradeId == DataIds.Upgrades.CargoGold)
-                return LocalizationService.Text("광물 판매·정산과 골드 블록 채굴로 받는 골드가 늘어납니다. 퀘스트 보상에는 적용되지 않습니다.",
-                    "Earn more gold from sales, settlements and gold blocks. Quest rewards stay the same.");
+                return LocalizationService.Get("upgrade.details.earn_more_gold_from_sales_settlements_gold_blocks");
             if (string.IsNullOrEmpty(upgradeId))
             {
                 return string.Empty;
@@ -226,44 +225,31 @@ namespace SubTerra.App.Core.Data
             switch (upgradeId)
             {
                 case DataIds.Upgrades.DrillSpeed:
-                    return LocalizationService.Text("채굴에 걸리는 시간을 줄여 같은 구간을 더 빠르게 뚫습니다. 레벨이 오를수록 더 희귀한 자원을 채취할 수 있습니다.",
-                        "Mine faster. Higher levels let you extract rarer resources.");
+                    return LocalizationService.Get("upgrade.details.mine_faster_higher_levels_let_you_extract_rarer");
                 case DataIds.Upgrades.DrillEfficiency:
-                    return LocalizationService.Text("채굴 시 소모되는 전력을 줄여 더 오래 탐사할 수 있습니다.",
-                        "Use less power when mining to explore longer.");
+                    return LocalizationService.Get("upgrade.details.use_less_power_when_mining_explore_longer");
                 case DataIds.Upgrades.MaximumEnergy:
-                    return LocalizationService.Text("휴대 가능한 최대 전력량을 늘려 심층 탐사를 안정적으로 유지합니다.",
-                        "Carry more power for deeper expeditions.");
+                    return LocalizationService.Get("upgrade.details.carry_more_power_for_deeper_expeditions");
                 case DataIds.Upgrades.MaximumHealth:
-                    return LocalizationService.Text("최대 체력을 늘려 산소 고갈·가스·낙하 피해를 더 오래 버팁니다.",
-                        "Increase maximum health to survive oxygen depletion, gas and falls longer.");
+                    return LocalizationService.Get("upgrade.details.increase_maximum_health_survive_oxygen_depletion_gas_falls");
                 case DataIds.Upgrades.HealthRegeneration:
-                    return LocalizationService.Text("시간이 지날수록 체력을 자동으로 회복합니다.",
-                        "Recover health automatically over time.");
+                    return LocalizationService.Get("upgrade.details.recover_health_automatically_over_time");
                 case DataIds.Upgrades.MaximumCargo:
-                    return LocalizationService.Text("한 번에 운반할 수 있는 화물 중량 한도를 늘립니다.",
-                        "Increase the maximum cargo weight you can carry.");
+                    return LocalizationService.Get("upgrade.details.increase_maximum_cargo_weight_you_can_carry");
                 case DataIds.Upgrades.CargoYield:
-                    return LocalizationService.Text("구리 칸을 캘 때 추가로 얻는 광물 수입니다. 추가분도 화물 무게에 포함됩니다.",
-                        "Gain extra minerals from copper blocks. They still count toward cargo weight.");
+                    return LocalizationService.Get("upgrade.details.gain_extra_minerals_from_copper_blocks_they_still");
                 case DataIds.Upgrades.DroneScan:
-                    return LocalizationService.Text("Digger-Bot이 주변 광물·위험을 감지하는 범위를 확장합니다.",
-                        "Increase the range at which Digger-Bot detects minerals and hazards.");
+                    return LocalizationService.Get("upgrade.details.increase_range_at_which_digger_bot_detects_minerals");
                 case DataIds.Upgrades.DroneRescue:
-                    return LocalizationService.Text("탐사 실패 시 미정산 화물 손실을 줄이는 구조 보존 성능을 강화합니다.",
-                        "Keep more unsold cargo if an expedition fails.");
+                    return LocalizationService.Get("upgrade.details.keep_more_unsold_cargo_if_expedition_fails");
                 case DataIds.Upgrades.GasResistance:
-                    return LocalizationService.Text("독성 가스 노출 피해와 이동 페널티를 줄여 위험 지대를 견딥니다.",
-                        "Reduce toxic gas damage and its movement penalty.");
+                    return LocalizationService.Get("upgrade.details.reduce_toxic_gas_damage_its_movement_penalty");
                 case DataIds.Upgrades.MaximumOxygen:
-                    return LocalizationService.Text("휴대 가능한 최대 산소량을 늘려 더 깊은 곳까지 오래 머뭅니다.",
-                        "Carry more oxygen to stay longer at greater depths.");
+                    return LocalizationService.Get("upgrade.details.carry_more_oxygen_stay_longer_at_greater_depths");
                 case DataIds.Upgrades.OxygenEfficiency:
-                    return LocalizationService.Text("깊이·행동·화물·가스가 반영된 산소 소모를 일정 비율 줄입니다. 깊을수록 소모는 여전히 커집니다.",
-                        "Reduce oxygen use from depth, activity, cargo and gas. Deeper areas still use more oxygen.");
+                    return LocalizationService.Get("upgrade.details.reduce_oxygen_use_from_depth_activity_cargo_gas");
                 default:
-                    return LocalizationService.Text("장비 성능을 한 단계 강화합니다.",
-                        "Improve equipment performance.");
+                    return LocalizationService.Get("upgrade.details.improve_equipment_performance");
             }
         }
 
@@ -271,7 +257,7 @@ namespace SubTerra.App.Core.Data
         public static string UpgradeUnlockDescription(string upgradeId, int currentLevel)
         {
             return upgradeId == DataIds.Upgrades.DrillSpeed && currentLevel == 0
-                ? LocalizationService.Text("Lv.1 업그레이드 시 철을 채취할 수 있습니다.", "Lv.1 unlocks iron mining.")
+                ? LocalizationService.Get("upgrade.details.lv_1_unlocks_iron_mining")
                 : string.Empty;
         }
 

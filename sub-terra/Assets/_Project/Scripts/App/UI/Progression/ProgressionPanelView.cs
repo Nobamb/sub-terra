@@ -115,7 +115,7 @@ namespace SubTerra.App.UI.Progression
         {
             var root = panelRoot != null ? panelRoot.transform : transform;
             foreach (var label in root.GetComponentsInChildren<TMP_Text>(true))
-                if (label.name == "UpgradeTitle" || label.name == "UpgradeTreeTitle") label.text = Text("업그레이드", "Upgrades");
+                if (label.name == "UpgradeTitle" || label.name == "UpgradeTreeTitle") label.text = Get("upgrade.ui.upgrades");
         }
 
         public void BindPresenter(ProgressionPanelPresenter target)
@@ -207,7 +207,7 @@ namespace SubTerra.App.UI.Progression
 
             if (UpgradeCategoryRules.IsDeepZoneTab(activeCategory))
             {
-                upgradeListText.text = Text("심층 구역 탭", "Deep Zone");
+                upgradeListText.text = Get("upgrade.ui.deep_zone");
                 return;
             }
 
@@ -237,7 +237,7 @@ namespace SubTerra.App.UI.Progression
 
             upgradeListText.text = builder.Length > 0
                 ? builder.ToString()
-                : Text("이 탭에 업그레이드가 없습니다.", "No upgrades in this tab.");
+                : Get("upgrade.ui.no_upgrades_in_this_tab");
         }
 
         private void EnsureUpgradeButtons(IReadOnlyList<UpgradeSnapshot> upgrades)
@@ -366,13 +366,13 @@ namespace SubTerra.App.UI.Progression
                 if (upgrade.UpgradeId == DataIds.Upgrades.CargoGold)
                 {
                     builder.AppendLine().Append(description).AppendLine()
-                        .Append(Text("현재 +", "Current +")).Append(upgrade.CurrentEffectValue.ToString("0")).Append('%');
+                        .Append(Get("upgrade.ui.current_2")).Append(upgrade.CurrentEffectValue.ToString("0")).Append('%');
                     if (upgrade.IsMaximumLevel)
-                        builder.Append(Text(" (2배)", " (double)")).AppendLine().Append(Text("최대 레벨입니다.", "Max level reached."));
+                        builder.Append(Get("upgrade.ui.double_suffix")).AppendLine().Append(Get("upgrade.ui.max_level_reached_2"));
                     else
                     {
-                        builder.Append(Text(" → 다음 +", " → Next +")).Append(upgrade.NextEffectValue.ToString("0")).Append('%')
-                            .AppendLine().Append(Text("필요 재료: ", "Required Materials: "));
+                        builder.Append(Get("upgrade.ui.next_suffix")).Append(upgrade.NextEffectValue.ToString("0")).Append('%')
+                            .AppendLine().Append(Get("upgrade.ui.required_materials_prefix"));
                         for (var i = 0; i < upgrade.NextCosts.Count; i++)
                         {
                             if (i > 0) builder.Append(", ");
@@ -381,7 +381,7 @@ namespace SubTerra.App.UI.Progression
                                 : ItemDisplayNames.LocalizedMineral(cost.ItemId) + " x" + cost.Quantity);
                         }
                         builder.AppendLine().Append(upgrade.CanAffordNextLevel
-                            ? Text("구매 가능", "Available") : Text("자원 부족 (골드·인벤토리 보유량 기준)", "Not enough gold or materials"));
+                            ? Get("upgrade.ui.available") : Get("upgrade.ui.not_enough_gold_or_materials"));
                     }
                 }
                 else if (isMiningYield)
@@ -391,19 +391,19 @@ namespace SubTerra.App.UI.Progression
                 else if (upgrade.IsMaximumLevel)
                 {
                     builder.AppendLine()
-                        .Append(isDroneScan ? Text("현재 반경 ", "Current Range ") : Text("현재 수치 ", "Current Value "))
+                        .Append(isDroneScan ? Get("upgrade.ui.current_range_prefix") : Get("upgrade.ui.current_value_prefix"))
                         .Append(upgrade.CurrentEffectValue.ToString("0.##"))
                         .AppendLine()
                         .Append(description)
                         .AppendLine()
-                        .Append(Text("최대 레벨입니다.", "Max level reached."));
+                        .Append(Get("upgrade.ui.max_level_reached_2"));
                 }
                 else
                 {
                     builder.AppendLine()
-                        .Append(isDroneScan ? Text("현재 반경 ", "Current Range ") : Text("현재 ", "Current "))
+                        .Append(isDroneScan ? Get("upgrade.ui.current_range_prefix") : Get("upgrade.ui.current_prefix"))
                         .Append(upgrade.CurrentEffectValue.ToString("0.##"))
-                        .Append(isDroneScan ? Text("  →  다음 반경 ", "  →  Next Range ") : Text("  →  다음 ", "  →  Next "))
+                        .Append(isDroneScan ? Get("upgrade.ui.next_range_suffix_prefix") : Get("upgrade.ui.next_suffix_prefix"))
                         .Append(upgrade.NextEffectValue.ToString("0.##"));
 
                     if (!isDroneScan)
@@ -426,11 +426,11 @@ namespace SubTerra.App.UI.Progression
                     }
 
                     builder.AppendLine()
-                        .Append(Text("필요 재료: ", "Required Materials: "));
+                        .Append(Get("upgrade.ui.required_materials_prefix"));
 
                     if (upgrade.NextCosts == null || upgrade.NextCosts.Count == 0)
                     {
-                        builder.Append(Text("없음", "None"));
+                        builder.Append(Get("upgrade.ui.none"));
                     }
                     else
                     {
@@ -450,8 +450,8 @@ namespace SubTerra.App.UI.Progression
 
                     builder.AppendLine()
                         .Append(upgrade.CanAffordNextLevel
-                            ? Text("구매 가능", "Available")
-                            : Text("자원 부족 (인벤토리 보유량 기준)", "Not enough materials"));
+                            ? Get("upgrade.ui.available")
+                            : Get("upgrade.ui.not_enough_materials"));
                 }
 
                 detailText.gameObject.SetActive(true);
@@ -476,29 +476,29 @@ namespace SubTerra.App.UI.Progression
             if (upgrade.IsMaximumLevel)
             {
                 builder.AppendLine()
-                    .Append(Text("현재 ", "Current "))
+                    .Append(Get("upgrade.ui.current_prefix"))
                     .Append(FormatMiningYieldLine(upgrade.CurrentMiningYieldBonuses))
                     .AppendLine()
-                    .Append(Text("최대 레벨입니다.", "Max level reached."));
+                    .Append(Get("upgrade.ui.max_level_reached_2"));
                 return;
             }
 
             builder.AppendLine()
-                .Append(Text("현재", "Current"))
+                .Append(Get("upgrade.ui.current"))
                 .AppendLine()
                 .Append(FormatMiningYieldLine(upgrade.CurrentMiningYieldBonuses))
                 .AppendLine()
-                .Append(Text("→ 다음", "→ Next"))
+                .Append(Get("upgrade.ui.next_2"))
                 .AppendLine()
                 .Append(FormatMiningYieldLine(upgrade.NextMiningYieldBonuses))
                 .AppendLine()
-                .Append(Text("같은 타일에서 더 많이 얻지만, 한 번 만재량은 화물 업그레이드가 담당합니다.", "Gain more from the same tile. Cargo upgrades increase carrying capacity."))
+                .Append(Get("upgrade.ui.gain_more_from_same_tile_cargo_upgrades_increase"))
                 .AppendLine()
-                .Append(Text("필요 재료: ", "Required Materials: "));
+                .Append(Get("upgrade.ui.required_materials_prefix"));
 
             if (upgrade.NextCosts == null || upgrade.NextCosts.Count == 0)
             {
-                builder.Append(Text("없음", "None"));
+                builder.Append(Get("upgrade.ui.none"));
             }
             else
             {
@@ -518,8 +518,8 @@ namespace SubTerra.App.UI.Progression
 
             builder.AppendLine()
                 .Append(upgrade.CanAffordNextLevel
-                    ? Text("구매 가능", "Available")
-                    : Text("자원 부족 (인벤토리 보유량 기준)", "Not enough materials"));
+                    ? Get("upgrade.ui.available")
+                    : Get("upgrade.ui.not_enough_materials"));
         }
 
         private static string FormatMiningYieldLine(IReadOnlyList<MineralBonusEntry> bonuses)
@@ -587,8 +587,7 @@ namespace SubTerra.App.UI.Progression
 
         public void ShowDeepZoneUnlockPopup()
         {
-            var fallbackMessage = SubTerra.Shared.Localization.LocalizationService.Text(
-                "심층 구역 잠금이 해제되었습니다", "The deep zone is now open.");
+            var fallbackMessage = SubTerra.Shared.Localization.LocalizationService.Get("upgrade.ui.deep_zone_now_open");
             CreateDeepZoneUnlockPopupIfNeeded();
             EnsureDeepZoneUnlockCloseButton();
             var skinned = deepZoneUnlockPopupMotion != null && deepZoneUnlockPopupSkin != null;
@@ -1068,7 +1067,7 @@ namespace SubTerra.App.UI.Progression
                 }
             }
 
-            return builder.Length > 0 ? builder.ToString() : Text("업그레이드 없음", "No upgrades");
+            return builder.Length > 0 ? builder.ToString() : Get("upgrade.ui.no_upgrades");
         }
 
         private static string BuildDeepZoneDetail(ZoneAccessResult access)

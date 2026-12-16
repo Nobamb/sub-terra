@@ -64,13 +64,13 @@ namespace SubTerra.App.UI.Inventory
             switch (level)
             {
                 case InventoryCargoLevel.Full:
-                    return Text("적재량 가득 참", "Cargo full");
+                    return Get("inventory.ui.cargo_full");
                 case InventoryCargoLevel.NearFull:
-                    return Text("적재 한계 임박", "Nearly full");
+                    return Get("inventory.ui.nearly_full");
                 case InventoryCargoLevel.Normal:
-                    return Text("적재 여유", "Space available");
+                    return Get("inventory.ui.space_available");
                 default:
-                    return Text("비어 있음", "Empty");
+                    return Get("inventory.ui.empty");
             }
         }
 
@@ -85,7 +85,7 @@ namespace SubTerra.App.UI.Inventory
 
             // prompt-B 190: 남은 적재량을 먼저 읽고 상태 문구를 뒤에 붙인다.
             var remaining = max > current ? max - current : 0f;
-            return Text("남은 적재량 ", "Free capacity: ") + HudFormatter.FormatCargoAmount(remaining) + "  ·  " + label;
+            return Get("inventory.ui.free_capacity_prefix") + HudFormatter.FormatCargoAmount(remaining) + "  ·  " + label;
         }
 
         public static string UnsettledAmount(float value)
@@ -105,7 +105,7 @@ namespace SubTerra.App.UI.Inventory
                 quantity = 0;
             }
 
-            return "<b>" + quantity.ToString("#,0", CultureInfo.InvariantCulture) + "</b>" + Text("<size=60%> 개</size>", string.Empty);
+            return string.Format(Get("inventory.ui.row_quantity"), quantity.ToString("#,0", CultureInfo.InvariantCulture));
         }
 
         /// <summary>prompt-B 190: 명세표 개당 무게 열. 열 머리가 단위를 설명하므로 숫자만 둔다.</summary>
@@ -128,7 +128,7 @@ namespace SubTerra.App.UI.Inventory
         public static string LoadedKinds(int kinds)
         {
             kinds = System.Math.Max(0, kinds);
-            return kinds.ToString(CultureInfo.InvariantCulture) + Text("종", kinds == 1 ? " type" : " types");
+            return string.Format(Get(kinds == 1 ? "inventory.ui.kind_singular" : "inventory.ui.kind_plural"), kinds.ToString(CultureInfo.InvariantCulture));
         }
     }
 }

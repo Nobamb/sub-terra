@@ -677,7 +677,7 @@ namespace SubTerra.App.UI.RunFailure
                 18f,
                 TextAlignmentOptions.MidlineLeft);
             cargoHeaderLeftText.fontStyle = FontStyles.Bold;
-            cargoHeaderLeftText.text = LocalizationService.Text("유실 자원 목록", "Lost Resources");
+            cargoHeaderLeftText.text = LocalizationService.Get("run_failure.ui.lost_resources");
             SetStretch(cargoHeaderLeftText.rectTransform, new Vector2(24f, 0f), new Vector2(-240f, 0f));
 
             cargoHeaderRightText = CreateTextElement(
@@ -687,7 +687,7 @@ namespace SubTerra.App.UI.RunFailure
                 18f,
                 TextAlignmentOptions.MidlineRight);
             cargoHeaderRightText.fontStyle = FontStyles.Bold;
-            cargoHeaderRightText.text = LocalizationService.Text("유실 수량", "Quantity Lost");
+            cargoHeaderRightText.text = LocalizationService.Get("run_failure.ui.quantity_lost");
             SetStretch(cargoHeaderRightText.rectTransform, new Vector2(240f, 0f), new Vector2(-24f, 0f));
 
             // 스크롤 뷰포트
@@ -839,7 +839,7 @@ namespace SubTerra.App.UI.RunFailure
                 27f,
                 TextAlignmentOptions.Center);
             confirmButtonText.fontStyle = FontStyles.Bold;
-            confirmButtonText.text = LocalizationService.Text("확인", "Confirm");
+            confirmButtonText.text = LocalizationService.Get("run_failure.ui.confirm");
             confirmButtonText.characterSpacing = 4f;
             SetStretch(confirmButtonText.rectTransform, Vector2.zero, Vector2.zero);
         }
@@ -1043,12 +1043,12 @@ namespace SubTerra.App.UI.RunFailure
 
             if (cargoHeaderLeftText != null)
             {
-                cargoHeaderLeftText.text = LocalizationService.Text("유실 자원 목록", "Lost Resources");
+                cargoHeaderLeftText.text = LocalizationService.Get("run_failure.ui.lost_resources");
             }
 
             if (cargoHeaderRightText != null)
             {
-                cargoHeaderRightText.text = LocalizationService.Text("유실 수량", "Quantity Lost");
+                cargoHeaderRightText.text = LocalizationService.Get("run_failure.ui.quantity_lost");
             }
 
             BuildCargoRows(rescue.lostCargo, revealTimeline.GlitchColor);
@@ -1073,9 +1073,7 @@ namespace SubTerra.App.UI.RunFailure
             revealTimeline = null;
             transitionTimeline = null;
 
-            var fallbackMessage = LocalizationService.Text(
-                "입력과 생존 상태를 복구했습니다. 엘리베이터에서 다시 귀환하세요.",
-                "Controls and vital signs restored. Try returning via the elevator again.");
+            var fallbackMessage = LocalizationService.Get("run_failure.ui.controls_vital_signs_restored_try_returning_via_elevator");
 
             if (windowCanvasGroup != null)
             {
@@ -1090,8 +1088,7 @@ namespace SubTerra.App.UI.RunFailure
 
             if (titleText != null)
             {
-                titleText.text = LocalizationService.Text(
-                    "Scene 전환 실패 — 현장 안전 지점 복귀", "Return Failed — Back at Safe Point");
+                titleText.text = LocalizationService.Get("run_failure.ui.return_failed_back_at_safe_point");
             }
 
             if (subtitleText != null)
@@ -1411,7 +1408,7 @@ namespace SubTerra.App.UI.RunFailure
 
             if (confirmButtonText != null)
             {
-                confirmButtonText.text = LocalizationService.Text("확인", "Confirm");
+                confirmButtonText.text = LocalizationService.Get("run_failure.ui.confirm");
             }
         }
 

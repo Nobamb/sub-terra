@@ -137,7 +137,7 @@ namespace SubTerra.App.UI.Outpost
 
         public static string TotalsText(StorageCargoTotals totals)
         {
-            return Text($"{totals.Kinds}종 · {totals.Quantity}개", $"{totals.Kinds} types · {totals.Quantity} items")
+            return string.Format(Get("storage.list.totals"), totals.Kinds, totals.Quantity)
                 + " · " + Weight(totals.Weight);
         }
 

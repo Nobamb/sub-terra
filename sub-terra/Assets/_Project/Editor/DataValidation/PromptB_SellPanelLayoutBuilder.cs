@@ -3,6 +3,7 @@ using System.Linq;
 using System.Text;
 using SubTerra.App.UI.Economy;
 using SubTerra.App.UI.Progression;
+using SubTerra.Shared.Localization;
 using TMPro;
 using UnityEditor;
 using UnityEngine;
@@ -424,7 +425,9 @@ namespace SubTerra.App.Editor.DataValidation
             var sellAll = EnsureButton(card, "SellAllButton", new Vector2(150f, -91f), new Vector2(220f, 42f), "전체 판매");
 
             var ecoStatus = EnsureTmp(card, "EcoStatus", new Vector2(0f, -145f), new Vector2(680f, 30f), 15f, string.Empty);
-            var ecoDetail = EnsureTmp(card, "EcoDetail", new Vector2(0f, -181f), new Vector2(680f, 34f), 13f, EconomyPanelView.RareSellNotice);
+            var rareNotice = string.Empty;
+            LocalizationService.PreviewLanguage(GameLanguageCodes.Korean, () => rareNotice = EconomyPanelView.RareSellNotice);
+            var ecoDetail = EnsureTmp(card, "EcoDetail", new Vector2(0f, -181f), new Vector2(680f, 34f), 13f, rareNotice);
             ecoStatus.alignment = TextAlignmentOptions.Center;
             ecoDetail.alignment = TextAlignmentOptions.Center;
             ecoStatus.textWrappingMode = TextWrappingModes.Normal;

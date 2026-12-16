@@ -293,9 +293,8 @@ namespace SubTerra.App.UI.Building
                 selectionText.text = UsesBuildingMode
                     ? string.Empty
                     : UsesStructuredLayout
-                        ? LocalizationService.Text("왼쪽 목록에서 설치할 시설을 선택하세요.\n용도, 필요 자원과 설치 조건이 여기에 표시됩니다.",
-                            "Choose a facility on the left to see its purpose, costs and placement conditions.")
-                        : LocalizationService.Text("시설을 선택하세요.", "Choose a facility.");
+                        ? LocalizationService.Get("building.menu.selection.hint")
+                        : LocalizationService.Get("building.menu.selection.choose");
             }
 
             if (selectedIcon != null)
@@ -380,8 +379,8 @@ namespace SubTerra.App.UI.Building
             }
 
             var prefix = availability.CanAfford
-                ? LocalizationService.Text("⚠ 위치 확인", "⚠ Check Placement")
-                : LocalizationService.Text("X 자원 부족", "X Not Enough Resources");
+                ? LocalizationService.Get("building.menu.badge.check_placement")
+                : LocalizationService.Get("building.menu.badge.need_resources");
             availabilityText.text = string.IsNullOrEmpty(availability.Message)
                 ? prefix
                 : prefix + "\n" + availability.Message;
@@ -1148,21 +1147,19 @@ namespace SubTerra.App.UI.Building
         {
             if (!UsesBuildingMode) return;
 
-            var title = LocalizationService.Text("시설 목록", "Facilities");
+            var title = LocalizationService.Get("building.menu.catalog.title");
             SetCatalogLabel(listPage, "Title", title + " <color=#6B8C99><size=70%>· "
                 + (catalogRows?.Length ?? 0) + "</size></color>");
             SetCatalogLabel(detailPage, "BackButton/Label", "< " + title);
-            SetCatalogLabel(detailPage, "DetailTitle", LocalizationService.Text("시설 상세", "Facility Details"));
-            SetCatalogLabel(detailPage, "FunctionLabel", LocalizationService.Text("기능", "Function"));
-            var costCaption = LocalizationService.Text(
-                "건설 비용 <color=#6B8C99>· 보유 / 필요</color>",
-                "Build Cost <color=#6B8C99>· Owned / Required</color>");
+            SetCatalogLabel(detailPage, "DetailTitle", LocalizationService.Get("building.menu.catalog.details"));
+            SetCatalogLabel(detailPage, "FunctionLabel", LocalizationService.Get("building.menu.catalog.function"));
+            var costCaption = LocalizationService.Get("building.menu.catalog.cost_caption");
             SetCatalogLabel(costSection, "CostLabel", costCaption);
             SetCatalogLabel(detailPage, "DetailBody/CostLabel", costCaption);
             if (emptyResult != null && emptyResult.TryGetComponent<TMP_Text>(out var emptyLabel))
-                emptyLabel.text = LocalizationService.Text("맞는 시설이 없습니다.", "No facilities match.");
+                emptyLabel.text = LocalizationService.Get("building.menu.catalog.empty");
             if (searchField != null && searchField.placeholder is TMP_Text placeholder)
-                placeholder.text = LocalizationService.Text("시설명 검색", "Search facilities");
+                placeholder.text = LocalizationService.Get("building.menu.catalog.search");
 
             RefreshSortLabels();
         }
@@ -1337,7 +1334,7 @@ namespace SubTerra.App.UI.Building
                 var condition = BuildingMenuDisplayFormatter.OperatingCondition(item.BuildingId);
                 detailPageCondition.text = string.IsNullOrEmpty(condition)
                     ? string.Empty
-                    : LocalizationService.Text("설치 조건 · ", "Placement Condition · ") + condition;
+                    : string.Format(LocalizationService.Get("building.menu.catalog.condition"), condition);
                 SetActive(detailPageCondition.gameObject, !string.IsNullOrEmpty(condition));
             }
 
@@ -1519,7 +1516,7 @@ namespace SubTerra.App.UI.Building
             builder
                 .Append(item.Description)
                 .AppendLine()
-                .Append(LocalizationService.Text("비용: ", "Cost: "));
+                .Append(LocalizationService.Get("building.menu.cost.caption"));
 
             for (var i = 0; i < item.Costs.Count; i++)
             {

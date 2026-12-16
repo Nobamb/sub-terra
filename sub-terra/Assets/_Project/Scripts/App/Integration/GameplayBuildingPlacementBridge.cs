@@ -88,9 +88,8 @@ namespace SubTerra.App.Integration
             CancelPreview(false);
             pickingMoveTarget = true;
             BuildingPlacementActivity.Begin();
-            MoveStatusChanged?.Invoke(Text(
-                $"옮길 조명·{ItemDisplayNames.SettlementName}·충전기·보관함·보건소를 클릭하세요. 우클릭 취소",
-                $"Click a Light, {ItemDisplayNames.LocalizedBuilding(DataIds.Buildings.SettlementBasic)}, Charger, Storage Chest, or Clinic to move. Right-click to cancel"));
+            MoveStatusChanged?.Invoke(string.Format(Get("building.move.choose_facility"),
+                ItemDisplayNames.LocalizedBuilding(DataIds.Buildings.SettlementBasic)));
         }
 
         public event Action<BuildingPlacementResultDto> PlacementChanged;
@@ -122,9 +121,7 @@ namespace SubTerra.App.Integration
             HideMoveHoverHint();
             ResetPublishedState();
             var size = placementSystem.Selection.Footprint;
-            MoveStatusChanged?.Invoke(Text(
-                $"{size.x}×{size.y} 빈 공간에 좌클릭해 배치하세요. 무료 이동 · 우클릭 취소",
-                $"Left-click an empty {size.x}×{size.y} space to place. Free move · Right-click to cancel"));
+            MoveStatusChanged?.Invoke(string.Format(Get("building.move.place_in_empty_space"), size.x, size.y));
             return true;
         }
 
@@ -199,7 +196,7 @@ namespace SubTerra.App.Integration
                 moveHoverHint.Rect.localScale = Vector3.one * 0.008f;
             }
             // 언어가 바뀐 뒤에도 갱신되도록 매번 지정한다(같은 문자열이면 SetLabel이 바로 반환).
-            moveHoverHint.SetLabel(Text("우클릭 · 이동", "Right-click · Move"));
+            moveHoverHint.SetLabel(Get("building.move.right_click_move"));
             anchor.y -= 0.08f + FacilityNameTagVisual.Height * 0.008f;
             anchor.z = 0f;
             moveHoverHint.Rect.position = anchor;
@@ -254,7 +251,8 @@ namespace SubTerra.App.Integration
                     var cursor = Mouse.current.position.ReadValue();
                     var point = camera.ScreenToWorldPoint(new Vector3(cursor.x, cursor.y, -camera.transform.position.z));
                     if (!TryBeginMoveFromWorld(point))
-                        MoveStatusChanged?.Invoke($"설치·복원한 조명·{ItemDisplayNames.SettlementName}·충전기·보관함·보건소만 옮길 수 있습니다.");
+                        MoveStatusChanged?.Invoke(string.Format(Get("building.move.supported_facilities"),
+                            ItemDisplayNames.LocalizedBuilding(DataIds.Buildings.SettlementBasic)));
                 }
                 return;
             }
@@ -306,7 +304,7 @@ namespace SubTerra.App.Integration
             {
                 if (lastReason != reason || lastState != state)
                     MoveStatusChanged?.Invoke(locationValid
-                        ? Text("이동 가능 · 클릭 확정 · 우클릭 취소", "Can move · Click to confirm · Right-click to cancel")
+                        ? Get("building.move.can_move_click_confirm_right_click_cancel")
                         : MoveFailureMessage(failure));
                 lastReason = reason;
                 lastState = state;
@@ -489,7 +487,7 @@ namespace SubTerra.App.Integration
                     buildingId = cancelledId
                 });
             }
-            if (hadMove) MoveStatusChanged?.Invoke("시설 이동을 취소했습니다. 원래 위치를 유지합니다.");
+            if (hadMove) MoveStatusChanged?.Invoke(Get("building.move.cancelled"));
             if (playSfx && wasCarrying)
             {
                 SfxPlayer.Play(MoveCancelSfx, 1f, MoveHoloVolume);
@@ -536,7 +534,7 @@ namespace SubTerra.App.Integration
             // B-168: 옮겨 놓아도 설치와 같은 규칙으로 낸다.
             SfxPlayer.Play(BuildingPlacementSfx.ResolvePlaced(result.BuildingId));
             ClearRuntimeSelection();
-            MoveStatusChanged?.Invoke("시설을 옮겼습니다. 위치와 설치 영역이 다음 저장에 반영됩니다.");
+            MoveStatusChanged?.Invoke(Get("building.move.completed"));
         }
 
         private string MoveFailureMessage(BuildingPlacementFailure failure)
@@ -545,22 +543,12 @@ namespace SubTerra.App.Integration
                 ? placementSystem.Selection.Footprint : Vector2Int.one;
             switch (failure)
             {
-                case BuildingPlacementFailure.Occupied: return Text(
-                    $"지형 또는 다른 시설과 겹쳐 이동할 수 없습니다. {size.x}×{size.y} 빈 공간이 필요합니다.",
-                    $"Overlaps terrain or another facility. An empty {size.x}×{size.y} space is required.");
-                case BuildingPlacementFailure.ElevatorSpace: return Text(
-                    "엘리베이터 이동 공간입니다. 승강로 밖으로 옮기세요.",
-                    "This is the elevator's travel space. Move it outside the shaft.");
-                case BuildingPlacementFailure.MissingGround: return Text(
-                    "시설 아래에 지면이 필요합니다. 바닥 위를 선택하세요.",
-                    "The facility needs ground beneath it. Choose a spot on the floor.");
-                case BuildingPlacementFailure.OutOfRange: return Text(
-                    "너무 멉니다. 가까이 이동한 뒤 배치하세요.",
-                    "Too far away. Move closer, then place it.");
-                case BuildingPlacementFailure.OutsideAllowedArea: return Text(
-                    "맵 바깥입니다. 맵 안쪽을 선택하세요.",
-                    "Outside the map. Choose a spot inside the map.");
-                default: return Text("이 위치에는 시설을 옮길 수 없습니다.", "This facility can't be moved here.");
+                case BuildingPlacementFailure.Occupied: return string.Format(Get("building.move.occupied"), size.x, size.y);
+                case BuildingPlacementFailure.ElevatorSpace: return Get("building.move.this_elevator_s_travel_space_move_it_outside");
+                case BuildingPlacementFailure.MissingGround: return Get("building.move.facility_needs_ground_beneath_it_choose_spot_on");
+                case BuildingPlacementFailure.OutOfRange: return Get("building.move.too_far_away_move_closer_then_place_it");
+                case BuildingPlacementFailure.OutsideAllowedArea: return Get("building.move.outside_map_choose_spot_inside_map");
+                default: return Get("building.move.this_facility_can_t_be_moved_here");
             }
         }
 

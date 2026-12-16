@@ -19,29 +19,29 @@ namespace SubTerra.App.Progression
             switch (upgradeId)
             {
                 case DataIds.Upgrades.DrillSpeed:
-                    return Text("채굴 속도", "Mining Speed");
+                    return Get("upgrade.effects.mining_speed");
                 case DataIds.Upgrades.DrillEfficiency:
-                    return Text("채굴 전력 소모", "Mining Power Use");
+                    return Get("upgrade.effects.mining_power_use");
                 case DataIds.Upgrades.MaximumEnergy:
-                    return Text("최대 전력", "Max Power");
+                    return Get("upgrade.effects.max_power");
                 case DataIds.Upgrades.MaximumHealth:
-                    return Text("최대 체력", "Max Health");
+                    return Get("upgrade.effects.max_health");
                 case DataIds.Upgrades.HealthRegeneration:
-                    return Text("체력 재생", "Health Regeneration");
+                    return Get("upgrade.effects.health_regeneration");
                 case DataIds.Upgrades.MaximumCargo:
-                    return Text("최대 화물 중량", "Cargo Capacity");
+                    return Get("upgrade.effects.cargo_capacity");
                 case DataIds.Upgrades.CargoGold:
-                    return Text("골드 획득", "Gold Yield");
+                    return Get("upgrade.effects.gold_yield");
                 case DataIds.Upgrades.DroneScan:
-                    return Text("드론 스캔 반경", "Drone Scan Range");
+                    return Get("upgrade.effects.drone_scan_range");
                 case DataIds.Upgrades.DroneRescue:
-                    return Text("구조 시 화물 보존", "Rescue Cargo Retention");
+                    return Get("upgrade.effects.rescue_cargo_retention");
                 case DataIds.Upgrades.GasResistance:
-                    return Text("가스 피해", "Gas Damage");
+                    return Get("upgrade.effects.gas_damage");
                 case DataIds.Upgrades.MaximumOxygen:
-                    return Text("최대 산소", "Max Oxygen");
+                    return Get("upgrade.effects.max_oxygen");
                 case DataIds.Upgrades.OxygenEfficiency:
-                    return Text("산소 소모", "Oxygen Use");
+                    return Get("upgrade.effects.oxygen_use");
                 default:
                     return ItemDisplayNames.Upgrade(upgradeId);
             }
@@ -53,7 +53,7 @@ namespace SubTerra.App.Progression
             // 레벨 0은 "+0%"/"-0%" 대신 읽기 쉬운 문구로 보여 준다.
             if (value <= 0f)
             {
-                return upgradeId == DataIds.Upgrades.DrillSpeed ? Text("기본", "Base") : Text("없음", "None");
+                return upgradeId == DataIds.Upgrades.DrillSpeed ? Get("upgrade.effects.base") : Get("upgrade.effects.none");
             }
 
             switch (upgradeId)
@@ -72,11 +72,11 @@ namespace SubTerra.App.Progression
                 case DataIds.Upgrades.MaximumOxygen:
                     return "+" + Number(value);
                 case DataIds.Upgrades.HealthRegeneration:
-                    return "+" + Number(value) + Text("/초", "/s");
+                    return "+" + Number(value) + Get("upgrade.effects.s");
                 case DataIds.Upgrades.MaximumCargo:
                     return "+" + Number(value) + "kg";
                 case DataIds.Upgrades.DroneScan:
-                    return Number(value) + Text("칸", " tiles");
+                    return Number(value) + Get("upgrade.effects.tiles_suffix");
                 default:
                     return Number(value);
             }

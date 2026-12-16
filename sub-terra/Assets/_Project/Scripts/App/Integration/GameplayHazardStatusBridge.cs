@@ -1,5 +1,4 @@
 using System;
-using SubTerra.App.Core.Data;
 using SubTerra.App.State;
 using SubTerra.App.UI.Hazards;
 using SubTerra.Gameplay.Hazards;
@@ -35,10 +34,10 @@ namespace SubTerra.App.Integration
 
         private const string NoPowerNetworkInfo = "power_network_unknown";
         private const string CheckPowerConnection = "check_power_connection";
-        private const string NoPowerNetworkInfoKorean = "전력망 정보 없음";
 
         private GameState gameState;
         private string powerReasonId = NoPowerNetworkInfo;
+        private PowerStatusReadModel? powerStatus;
         private Vector3Int lastStructuralCell;
         private bool hasStructuralCell;
         private bool hasStructuralStatus;
@@ -50,8 +49,8 @@ namespace SubTerra.App.Integration
             new(HazardSeverity.Safe, "안전", string.Empty);
         public HazardStatusReadModel GasStatus { get; private set; } =
             new(HazardSeverity.Safe, "안전", string.Empty);
-        public PowerStatusReadModel PowerStatus { get; private set; } =
-            new(false, 0, 0, 0, NoPowerNetworkInfoKorean);
+        public PowerStatusReadModel PowerStatus =>
+            powerStatus ?? new PowerStatusReadModel(false, 0, 0, 0, FormatReason(NoPowerNetworkInfo));
 
         public event Action<HazardStatusReadModel> StructuralStatusChanged;
         public event Action<HazardStatusReadModel> GasStatusChanged;
@@ -274,7 +273,7 @@ namespace SubTerra.App.Integration
                     ? HazardSeverity.Caution
                     : HazardSeverity.Safe;
             var duration = exposure.IsExposed
-                ? string.Format(Text("잔여 {0:0.0}초", "Remaining {0:0.0}s"),
+                ? string.Format(Get("hud.gas_detail.remaining"),
                     Mathf.Max(0f, exposure.RemainingDuration))
                 : string.Empty;
             GasStatus = new HazardStatusReadModel(
@@ -293,10 +292,9 @@ namespace SubTerra.App.Integration
                     ? HazardSeverity.Caution
                     : HazardSeverity.Safe;
             var value = effect.IsSheltered
-                ? Text("전진기지 정화 보호", "Protected by Outpost purification")
+                ? Get("hud.gas_detail.sheltered")
                 : effect.IsExposed
-                    ? string.Format(Text("노출 {0:0.0}초 · 한계 {1:0.0}초",
-                        "Exposure {0:0.0}s · Limit {1:0.0}s"), effect.CumulativeExposure, effect.FailureThreshold)
+                    ? string.Format(Get("hud.gas_detail.exposure"), effect.CumulativeExposure, effect.FailureThreshold)
                     : string.Empty;
             GasStatus = new HazardStatusReadModel(
                 severity,
@@ -310,9 +308,9 @@ namespace SubTerra.App.Integration
         {
             return severity switch
             {
-                HazardSeverity.Safe => Text("안전", "Safe"),
-                HazardSeverity.Caution => Text("주의", "Caution"),
-                _ => Text("위험", "Danger")
+                HazardSeverity.Safe => Get("hud.gas_detail.safe"),
+                HazardSeverity.Caution => Get("hud.gas_detail.caution"),
+                _ => Get("hud.gas_detail.danger")
             };
         }
 
@@ -331,10 +329,11 @@ namespace SubTerra.App.Integration
         private void SetPowerStatus(bool connected, float supply, float demand, int activeFacilityCount, string reasonId)
         {
             powerReasonId = reasonId;
-            PowerStatus = new PowerStatusReadModel(
+            var status = new PowerStatusReadModel(
                 connected, supply, demand, activeFacilityCount,
                 connected ? string.Empty : FormatReason(reasonId));
-            PowerStatusChanged?.Invoke(PowerStatus);
+            powerStatus = status;
+            PowerStatusChanged?.Invoke(status);
         }
 
         private void RefreshFacilityLanguage()
@@ -409,22 +408,22 @@ namespace SubTerra.App.Integration
             switch (reasonId)
             {
                 case NoPowerNetworkInfo:
-                    return LocalizationService.Text(NoPowerNetworkInfoKorean, "No power network information");
+                    return LocalizationService.Get("hud.facility.power_network_unknown");
                 case CheckPowerConnection:
-                    return LocalizationService.Text(
-                        ItemDisplayNames.OutpostName + " 또는 케이블 연결을 확인하세요.",
-                        "Check the Outpost or cable connections.");
+                    return string.Format(LocalizationService.Get("hud.facility.check_power_connection"),
+                        LocalizationService.Get("building.outpost_core.basic.name"));
                 case "power_disconnected":
-                    return LocalizationService.Text("전력망 미연결", "Disconnected from the power grid");
+                    return LocalizationService.Get("hud.facility.power_disconnected");
                 case "insufficient_power":
-                    return LocalizationService.Text("전력 부족", "Insufficient power");
+                    return LocalizationService.Get("hud.facility.insufficient_power");
                 case "out_of_range":
-                    return LocalizationService.Text("상호작용 거리 밖", "Out of interaction range");
+                    return LocalizationService.Get("hud.facility.out_of_range");
                 case "core_inactive":
-                    return LocalizationService.Text(ItemDisplayNames.OutpostName + " 비활성", "Outpost inactive");
+                    return string.Format(LocalizationService.Get("hud.facility.core_inactive"),
+                        LocalizationService.Get("building.outpost_core.basic.name"));
                 default:
                     return string.IsNullOrEmpty(reasonId)
-                        ? LocalizationService.Text("원인 정보 없음", "Reason unknown")
+                        ? LocalizationService.Get("hud.facility.reason_unknown")
                         : reasonId;
             }
         }

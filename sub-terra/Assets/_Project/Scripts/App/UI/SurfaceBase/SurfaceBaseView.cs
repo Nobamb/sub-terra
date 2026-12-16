@@ -62,8 +62,8 @@ namespace SubTerra.App.UI.SurfaceBase
 
         public void SetResources(float cargo, int gold)
         {
-            if (cargoText != null) cargoText.text = LocalizationService.Text("화물 ", "Cargo ") + cargo.ToString("0.##");
-            if (goldText != null) goldText.text = LocalizationService.Text("골드 ", "Gold ") + "<color=#FFE66B>" + gold + "G</color>";
+            if (cargoText != null) cargoText.text = string.Format(LocalizationService.Get("surface.ui.cargo_amount"), cargo.ToString("0.##"));
+            if (goldText != null) goldText.text = string.Format(LocalizationService.Get("surface.ui.gold_amount"), "<color=#FFE66B>" + gold + "G</color>");
         }
 
         /// <summary>업그레이드 버튼과 U 키에서 쓰는 열기 경로. 자물쇠가 부서지며 창이 펼쳐진다.</summary>
@@ -351,14 +351,14 @@ namespace SubTerra.App.UI.SurfaceBase
             if (content == null) return;
 
             var title = content.Find("Title")?.GetComponent<TMP_Text>();
-            if (title != null) title.text = LocalizationService.Text("지상 기지", "Surface Base");
+            if (title != null) title.text = LocalizationService.Get("surface.ui.surface_base");
             var secondaryTitle = content.Find("EnglishTitle");
             if (secondaryTitle != null) secondaryTitle.gameObject.SetActive(LocalizationService.Current != GameLanguage.English);
-            SetButtonLabel(exploreButton, LocalizationService.Text("지하 탐사 시작", "Explore Mine"));
+            SetButtonLabel(exploreButton, LocalizationService.Get("surface.ui.explore_mine"));
             SetButtonLabel(quitButton, LocalizationService.Get("main_menu.quit"));
-            SetButtonLabel(upgradeButton, LocalizationService.Text("업그레이드", "Upgrades"));
-            SetButtonLabel(inventoryButton, LocalizationService.Text("인벤토리", "Inventory"));
-            SetButtonLabel(content.Find("QuestButton")?.GetComponent<Button>(), LocalizationService.Text("퀘스트", "Quests"));
+            SetButtonLabel(upgradeButton, LocalizationService.Get("surface.ui.upgrades"));
+            SetButtonLabel(inventoryButton, LocalizationService.Get("surface.ui.inventory"));
+            SetButtonLabel(content.Find("QuestButton")?.GetComponent<Button>(), LocalizationService.Get("surface.ui.quests"));
             SetButtonLabel(content.Find("OpenSellButton")?.GetComponent<Button>(), LocalizationService.Get("economy.sell.title"));
         }
 
@@ -367,7 +367,7 @@ namespace SubTerra.App.UI.SurfaceBase
             if (goalsText != null)
             {
                 goalsText.text = summary ?? string.Format(
-                    LocalizationService.Text("목표 {0}", "Objectives {0}"), completedObjectives);
+                    LocalizationService.Get("surface.ui.objectives"), completedObjectives);
             }
         }
 
@@ -376,8 +376,8 @@ namespace SubTerra.App.UI.SurfaceBase
             if (deepZoneText != null)
             {
                 deepZoneText.text = unlocked
-                    ? LocalizationService.Text("심층 구역: 해금", "Deep Zone: Unlocked")
-                    : LocalizationService.Text("심층 잠금: ", "Deep Zone Locked: ") + (reason ?? string.Empty);
+                    ? LocalizationService.Get("surface.ui.deep_zone_unlocked")
+                    : string.Format(LocalizationService.Get("surface.ui.deep_zone_locked_detail"), reason ?? string.Empty);
             }
         }
 
@@ -392,9 +392,7 @@ namespace SubTerra.App.UI.SurfaceBase
             var safeMax = Mathf.Max(0, max);
             var safeCost = Mathf.Max(0, explorationCost);
             var afterDeparture = Mathf.Max(0, safeCurrent - safeCost);
-            energyText.text = string.Format(LocalizationService.Text(
-                "전력 {0} / {1}  ·  지하행 {2} 소모  ·  도착 예상 {3}",
-                "Power {0} / {1}  ·  Descent costs {2}  ·  Arrival {3}"),
+            energyText.text = string.Format(LocalizationService.Get("surface.ui.power_descent_costs_arrival"),
                 safeCurrent, safeMax, safeCost, afterDeparture);
         }
 
@@ -402,9 +400,7 @@ namespace SubTerra.App.UI.SurfaceBase
         {
             if (recentRunText != null)
             {
-                recentRunText.text = string.Format(LocalizationService.Text(
-                    "최근 탐사 깊이 {0} / {1} / 구조 {2} / 가스 {3}",
-                    "Last Depth {0} / {1} / Structure {2} / Gas {3}"), depth, RiskLabel(isSafe), structural, gas);
+                recentRunText.text = string.Format(LocalizationService.Get("surface.ui.last_depth_structure_gas"), depth, RiskLabel(isSafe), structural, gas);
             }
         }
 
@@ -415,15 +411,13 @@ namespace SubTerra.App.UI.SurfaceBase
                 return;
             }
 
-            recentRunText.text = string.Format(LocalizationService.Text(
-                "귀환 결과 · 최고 깊이 {0} / 화물 {1:0.##} / 판매 예상 {2:0.##} / {3} / 구조 {4} / 가스 {5}",
-                "Return · Max Depth {0} / Cargo {1:0.##} / Est. Sale {2:0.##} / {3} / Structure {4} / Gas {5}"),
+            recentRunText.text = string.Format(LocalizationService.Get("surface.ui.return_max_depth_cargo_est_sale_structure_gas"),
                 result.MaximumDepth, result.CargoWeight, result.UnsettledValue, RiskLabel(result.IsSafe),
                 result.StructuralRisk, result.GasExposure);
         }
 
         private static string RiskLabel(bool safe) =>
-            safe ? LocalizationService.Text("안전", "Safe") : LocalizationService.Text("위험", "Danger");
+            safe ? LocalizationService.Get("surface.ui.safe") : LocalizationService.Get("surface.ui.danger");
 
         public void SetExplorationBusy(bool busy)
         {

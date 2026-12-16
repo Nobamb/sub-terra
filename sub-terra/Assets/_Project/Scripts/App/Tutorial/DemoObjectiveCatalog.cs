@@ -6,18 +6,11 @@ namespace SubTerra.App.Tutorial
     /// <summary>prompt-B 60/86에서 지정한 데모 퀘스트 18개의 문구와 순서.</summary>
     public static class DemoObjectiveCatalog
     {
-        public const string IntroductionGuidanceTitle = "생존자 브리핑";
-        public const string DemoCompleteTitle = "모든 데모 목표 완료";
-        public const string DemoCompleteDescription =
-            "긴급 탈출 포탈을 통한 귀환까지 완료했습니다.";
-        public const string IntroductionGuidanceBody =
-            "지상에는 더 이상 자원이 남지 않았습니다.\n"
-            + "배양시설에는 인류의 유전 정보가 보존되어 있습니다.\n"
-            + "유전자 개량에 성공하면, 인류를 다시 태어나게 할 수 있습니다.\n"
-            + "시설을 가동할 자원은 이제 땅 아래에 있습니다.\n"
-            + "\n"
-            + "내려가십시오. 캐고, 버티고, 살아서 돌아오십시오.";
-        public const string IntroductionGuidanceConfirmLabel = "작업 시작";
+        public static string IntroductionGuidanceTitle => LocalizationService.Get("quest.briefing_title");
+        public static string DemoCompleteTitle => LocalizationService.Get("quest.demo_complete_title");
+        public static string DemoCompleteDescription => LocalizationService.Get("quest.demo_complete_body");
+        public static string IntroductionGuidanceBody => LocalizationService.Get("quest.briefing_body");
+        public static string IntroductionGuidanceConfirmLabel => LocalizationService.Get("quest.briefing_confirm");
 
         private static readonly Dictionary<string, DemoObjectiveDefinition> ById;
         private static readonly DemoObjectiveDefinition[] OrderedDefinitions;
@@ -32,8 +25,8 @@ namespace SubTerra.App.Tutorial
                     DemoObjectiveIds.MineCopper,
                     R(copper: 3),
                     true,
-                    IntroductionGuidanceTitle,
-                    IntroductionGuidanceBody),
+                    "quest.briefing_title",
+                    "quest.briefing_body"),
                 Define(DemoObjectiveIds.MineCopper, DemoProgressSignal.CopperMined, DemoObjectiveIds.UpgradeDrillSpeed, R(copper: 3, gold: 50)),
                 Define(DemoObjectiveIds.UpgradeDrillSpeed, DemoProgressSignal.DrillSpeedUpgraded, DemoObjectiveIds.TravelToSurface, R(copper: 5, iron: 1, gold: 40)),
                 Define(DemoObjectiveIds.TravelToSurface, DemoProgressSignal.SurfaceReachedByElevator, DemoObjectiveIds.ReturnToMine, R(gold: 100)),
@@ -127,10 +120,10 @@ namespace SubTerra.App.Tutorial
             // 마지막 퀘스트 완료 뒤에도 같은 영구 ID를 유지하므로, 완료 전 작업 문구를
             // 그대로 내보내면 실제 State가 완료됐어도 HUD에서는 미완료처럼 보인다.
             var title = isDemoComplete
-                ? LocalizationService.Get("quest.demo_complete_title", DemoCompleteTitle)
+                ? DemoCompleteTitle
                 : definition.Title;
             var description = isDemoComplete
-                ? LocalizationService.Get("quest.demo_complete_body", DemoCompleteDescription)
+                ? DemoCompleteDescription
                 : definition.Description;
             var nextActionHint = isDemoComplete ? string.Empty : definition.NextActionHint;
 
@@ -144,10 +137,8 @@ namespace SubTerra.App.Tutorial
                 definition.IsTerminal,
                 isDemoComplete,
                 definition.ShowsDismissibleGuidance,
-                definition.ShowsDismissibleGuidance
-                    ? LocalizationService.Get("quest.briefing_title", definition.GuidanceTitle) : definition.GuidanceTitle,
-                definition.ShowsDismissibleGuidance
-                    ? LocalizationService.Get("quest.briefing_body", definition.GuidanceBody) : definition.GuidanceBody);
+                definition.GuidanceTitle,
+                definition.GuidanceBody);
         }
 
         private static QuestReward R(int copper = 0, int iron = 0, int lithium = 0, int gold = 0)
@@ -161,16 +152,16 @@ namespace SubTerra.App.Tutorial
             string nextId,
             QuestReward reward,
             bool guidance = false,
-            string guidanceTitle = "",
-            string guidanceBody = "")
+            string guidanceTitleKey = "",
+            string guidanceBodyKey = "")
         {
             return new DemoObjectiveDefinition(
                 id,
                 signal,
                 nextId,
                 showsDismissibleGuidance: guidance,
-                guidanceTitle: guidanceTitle,
-                guidanceBody: guidanceBody,
+                guidanceTitleKey: guidanceTitleKey,
+                guidanceBodyKey: guidanceBodyKey,
                 reward: reward);
         }
     }

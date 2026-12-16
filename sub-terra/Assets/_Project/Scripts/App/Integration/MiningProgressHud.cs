@@ -124,7 +124,7 @@ namespace SubTerra.App.Integration
             switch (state.Phase)
             {
                 case MiningPhase.Mining:
-                    var miningLabel = SubTerra.Shared.Localization.LocalizationService.Text("채굴", "Mining");
+                    var miningLabel = SubTerra.Shared.Localization.LocalizationService.Get("mine.feedback.mining");
                     messages.SetProgress(
                         ProgressKey,
                         $"{miningLabel} {Mathf.RoundToInt(state.Progress * 100f)}%",
@@ -167,16 +167,13 @@ namespace SubTerra.App.Integration
 
             return reason switch
             {
-                MiningFailureReason.DrillLevelTooLow => Text("드릴 레벨이 부족합니다. 지상에서 업그레이드하세요.",
-                    "Drill level too low. Upgrade at the surface."),
-                MiningFailureReason.InsufficientEnergy => Text("채굴 전력이 부족합니다.", "Not enough power to mine."),
-                MiningFailureReason.InventoryFull => Text("화물이 가득 찼습니다. 귀환해 화물을 비우세요.",
-                    "Cargo is full. Return to unload."),
-                MiningFailureReason.OutOfRange => Text("채굴 범위를 벗어났습니다.", "Out of mining range."),
-                MiningFailureReason.NotMineable => Text("채굴할 수 없는 지형입니다.", "This terrain cannot be mined."),
-                MiningFailureReason.DeepZoneLocked => Text("심층 구역이 해금되어야 채굴할 수 있는 자원입니다.",
-                    "Unlock the Deep Zone to mine this resource."),
-                _ => Text("채굴할 수 없습니다.", "Cannot mine here.")
+                MiningFailureReason.DrillLevelTooLow => Get("mine.feedback.drill_level_too_low_upgrade_at_surface"),
+                MiningFailureReason.InsufficientEnergy => Get("mine.feedback.not_enough_power_mine"),
+                MiningFailureReason.InventoryFull => Get("mine.feedback.cargo_full_return_unload"),
+                MiningFailureReason.OutOfRange => Get("mine.feedback.out_mining_range"),
+                MiningFailureReason.NotMineable => Get("mine.feedback.this_terrain_cannot_be_mined"),
+                MiningFailureReason.DeepZoneLocked => Get("mine.feedback.unlock_deep_zone_mine_this_resource"),
+                _ => Get("mine.feedback.cannot_mine_here")
             };
         }
     }

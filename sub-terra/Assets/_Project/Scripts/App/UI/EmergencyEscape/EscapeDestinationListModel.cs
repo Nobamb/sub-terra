@@ -28,9 +28,9 @@ namespace SubTerra.App.UI.EmergencyEscape
     /// </summary>
     public sealed class EscapeDestinationListModel
     {
-        public const string GoldShortReason = "골드 부족";
-        public const string EnergyShortReason = "전력 부족";
-        public const string UnavailableReason = "이용 불가";
+        public static string GoldShortReason => Get("escape.destination.gold_short");
+        public static string EnergyShortReason => Get("escape.destination.power_short");
+        public static string UnavailableReason => Get("escape.destination.unavailable");
 
         private readonly List<EscapeDestinationRow> rows = new List<EscapeDestinationRow>();
 
@@ -59,12 +59,12 @@ namespace SubTerra.App.UI.EmergencyEscape
         public static string DisplayNameFor(EmergencyEscapeDestinationOption option)
         {
             if (option.Kind == EmergencyEscapeDestination.Elevator)
-                return Text(option.DisplayName, "Elevator");
+                return Current == SubTerra.Shared.Localization.GameLanguage.Korean ? option.DisplayName : Get("escape.destination.elevator");
 
             const string prefix = ItemDisplayNames.OutpostName + " ";
             return Current == SubTerra.Shared.Localization.GameLanguage.English
                 && option.DisplayName.StartsWith(prefix, StringComparison.Ordinal)
-                ? "Outpost " + option.DisplayName.Substring(prefix.Length)
+                ? string.Format(Get("escape.destination.numbered_outpost"), option.DisplayName.Substring(prefix.Length))
                 : option.DisplayName;
         }
 
@@ -75,11 +75,11 @@ namespace SubTerra.App.UI.EmergencyEscape
                 case EmergencyEscapePaymentFailure.None:
                     return string.Empty;
                 case EmergencyEscapePaymentFailure.InsufficientGold:
-                    return Text(GoldShortReason, "Not enough gold");
+                    return GoldShortReason;
                 case EmergencyEscapePaymentFailure.InsufficientEnergy:
-                    return Text(EnergyShortReason, "Not enough power");
+                    return EnergyShortReason;
                 default:
-                    return Text(UnavailableReason, "Unavailable");
+                    return UnavailableReason;
             }
         }
 

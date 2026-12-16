@@ -45,7 +45,7 @@ namespace SubTerra.App.Economy
                 var busyResult = EconomyTransactionResult.Fail(
                     EconomyTransactionStatus.Busy,
                     EconomyTransactionKind.Craft,
-                    LocalizationService.Text("처리 중입니다.", "A transaction is in progress."),
+                    LocalizationService.Get("economy.transaction.busy"),
                     "Re-entrant craft rejected.");
                 LastResult = busyResult;
                 // Busy는 상태 변경 없음. 결과 이벤트만 알려 UI가 무시 메시지를 띄울 수 있게 한다.
@@ -75,7 +75,7 @@ namespace SubTerra.App.Economy
                     EconomyTransactionResult.Fail(
                         EconomyTransactionStatus.DependencyMissing,
                         EconomyTransactionKind.Craft,
-                        LocalizationService.Text("지갑 서비스가 없습니다.", "The resource wallet is unavailable."),
+                        LocalizationService.Get("economy.craft.resource_wallet_unavailable"),
                         "IResourceWallet missing."));
             }
 
@@ -85,7 +85,7 @@ namespace SubTerra.App.Economy
                     EconomyTransactionResult.Fail(
                         EconomyTransactionStatus.DependencyMissing,
                         EconomyTransactionKind.Craft,
-                        LocalizationService.Text("배치 시스템이 없습니다.", "The placement system is unavailable."),
+                        LocalizationService.Get("economy.craft.placement_system_unavailable"),
                         "IBuildingPlacementGate missing."));
             }
 
@@ -95,7 +95,7 @@ namespace SubTerra.App.Economy
                     EconomyTransactionResult.Fail(
                         EconomyTransactionStatus.InvalidRequest,
                         EconomyTransactionKind.Craft,
-                        LocalizationService.Text("잘못된 시설입니다.", "Invalid facility."),
+                        LocalizationService.Get("economy.craft.invalid_facility"),
                         "Empty building id."));
             }
 
@@ -105,7 +105,7 @@ namespace SubTerra.App.Economy
                     EconomyTransactionResult.Fail(
                         EconomyTransactionStatus.InvalidRequest,
                         EconomyTransactionKind.Craft,
-                        LocalizationService.Text("비용 데이터가 없습니다.", "Build cost data is missing."),
+                        LocalizationService.Get("economy.craft.build_cost_data_missing"),
                         "Costs null."));
             }
 
@@ -116,7 +116,7 @@ namespace SubTerra.App.Economy
                     EconomyTransactionResult.Fail(
                         EconomyTransactionStatus.InsufficientResources,
                         EconomyTransactionKind.Craft,
-                        LocalizationService.Text("자원이 부족합니다.", "Not enough resources."),
+                        LocalizationService.Get("economy.craft.not_enough_resources"),
                         "CanAfford=false before placement."));
             }
 
@@ -127,7 +127,7 @@ namespace SubTerra.App.Economy
                     EconomyTransactionResult.Fail(
                         EconomyTransactionStatus.PlacementFailed,
                         EconomyTransactionKind.Craft,
-                        LocalizationService.Text("설치에 실패했습니다.", "Could not place the facility."),
+                        LocalizationService.Get("economy.craft.could_not_place_facility"),
                         "Placement gate returned false."));
             }
 
@@ -142,7 +142,7 @@ namespace SubTerra.App.Economy
                     EconomyTransactionResult.Fail(
                         EconomyTransactionStatus.SpendFailed,
                         EconomyTransactionKind.Craft,
-                        LocalizationService.Text("비용 차감에 실패했습니다.", "Could not deduct the build cost."),
+                        LocalizationService.Get("building.menu.placement.spend_failed"),
                         "TrySpend failed after placement."));
             }
 

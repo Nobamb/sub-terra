@@ -268,10 +268,10 @@ namespace SubTerra.App.UI.Progression
 
         public void Render(IReadOnlyList<UpgradeSnapshot> upgrades)
         {
-            SetText(effectGroup?.transform.Find("CurrentCaption")?.GetComponent<TMP_Text>(), Text("현재", "Current"));
-            SetText(effectNextCaption?.GetComponent<TMP_Text>(), Text("다음", "Next"));
-            SetText(costGroup?.transform.Find("CostTitle")?.GetComponent<TMP_Text>(), Text("필요 재료", "Required Materials"));
-            SetText(maxBadge?.transform.Find("Label")?.GetComponent<TMP_Text>(), Text("최대 레벨 달성", "Max Level Reached"));
+            SetText(effectGroup?.transform.Find("CurrentCaption")?.GetComponent<TMP_Text>(), Get("upgrade.ui.current"));
+            SetText(effectNextCaption?.GetComponent<TMP_Text>(), Get("upgrade.ui.next"));
+            SetText(costGroup?.transform.Find("CostTitle")?.GetComponent<TMP_Text>(), Get("upgrade.ui.required_materials"));
+            SetText(maxBadge?.transform.Find("Label")?.GetComponent<TMP_Text>(), Get("upgrade.ui.max_level_reached"));
             snapshots.Clear();
             if (upgrades != null)
             {
@@ -534,11 +534,11 @@ namespace SubTerra.App.UI.Progression
             SetActive(detailQuestion, true);
             SetText(detailName, "???");
             SetText(detailLevel, string.Empty);
-            SetText(detailDescription, Text("아직 해금되지 않은 업그레이드입니다.", "This upgrade is locked."));
+            SetText(detailDescription, Get("upgrade.ui.this_upgrade_locked"));
             SetActive(effectGroup, false);
             SetActive(costGroup, false);
             SetActive(maxBadge, false);
-            SetText(statusText, Text("잠금", "Locked"));
+            SetText(statusText, Get("upgrade.ui.locked"));
             SetColor(statusText, UpgradeTreeTween.TextDim);
             SetText(hintText, upgrade.LockedReason);
             SetPurchaseVisible(false);
@@ -580,12 +580,12 @@ namespace SubTerra.App.UI.Progression
 
             if (upgrade.CanAffordNextLevel)
             {
-                SetText(statusText, Text("구매 가능", "Available"));
+                SetText(statusText, Get("upgrade.ui.available"));
                 SetColor(statusText, UpgradeTreeTween.Cyan);
             }
             else
             {
-                SetText(statusText, Text("재료 부족", "Need Materials"));
+                SetText(statusText, Get("upgrade.ui.need_materials"));
                 SetColor(statusText, UpgradeTreeTween.Warning);
             }
 
@@ -593,7 +593,7 @@ namespace SubTerra.App.UI.Progression
             SetPurchaseVisible(true);
             if (purchaseLabel != null)
             {
-                purchaseLabel.text = upgrade.CanAffordNextLevel ? Text("업그레이드", "Upgrade") : Text("재료 부족", "Need Materials");
+                purchaseLabel.text = upgrade.CanAffordNextLevel ? Get("upgrade.ui.upgrade") : Get("upgrade.ui.need_materials");
             }
 
             if (purchaseGroup != null)
@@ -621,7 +621,7 @@ namespace SubTerra.App.UI.Progression
                         builder.Append(" · ");
                     }
 
-                    builder.AppendFormat(Text("{0} {1} 부족", "{0}: {1} short"), ItemName(shortage.ItemId), shortage.Quantity);
+                    builder.AppendFormat(Get("upgrade.ui.short"), ItemName(shortage.ItemId), shortage.Quantity);
                 }
             }
 
@@ -634,7 +634,7 @@ namespace SubTerra.App.UI.Progression
                     builder.Append('\n');
                 }
 
-                builder.AppendFormat(Text("Lv.{0} 달성 시 주변 업그레이드 {1}개 해금", "Lv.{0} unlocks adjacent upgrades ({1})"),
+                builder.AppendFormat(Get("upgrade.ui.lv_unlocks_adjacent_upgrades"),
                     upgrade.CurrentLevel + 1, opens);
             }
 
@@ -664,7 +664,7 @@ namespace SubTerra.App.UI.Progression
             var maxed = upgrade.IsMaximumLevel;
             if (upgrade.UpgradeId == DataIds.Upgrades.CargoYield)
             {
-                SetText(effectName, Text("채굴 추가 획득", "Bonus Mining Yield"));
+                SetText(effectName, Get("upgrade.ui.bonus_mining_yield"));
                 SetText(effectCurrent, FormatYield(upgrade.CurrentMiningYieldBonuses));
                 SetText(effectNext, maxed ? string.Empty : FormatYield(upgrade.NextMiningYieldBonuses));
             }
@@ -706,7 +706,7 @@ namespace SubTerra.App.UI.Progression
                 }
             }
 
-            return builder.Length > 0 ? builder.ToString() : Text("없음", "None");
+            return builder.Length > 0 ? builder.ToString() : Get("upgrade.ui.none");
         }
 
         private void BuildCost(UpgradeSnapshot upgrade)
@@ -730,7 +730,7 @@ namespace SubTerra.App.UI.Progression
                 {
                     builder.Append("<color=#FF6B52>")
                         .Append(ItemName(cost.ItemId)).Append(" ×").Append(cost.Quantity)
-                        .AppendFormat(Text("  ({0} 부족)", "  ({0} short)"), missing).Append("</color>");
+                        .AppendFormat(Get("upgrade.ui.short_suffix"), missing).Append("</color>");
                 }
                 else
                 {
@@ -738,7 +738,7 @@ namespace SubTerra.App.UI.Progression
                 }
             }
 
-            costText.text = builder.Length > 0 ? builder.ToString() : Text("없음", "None");
+            costText.text = builder.Length > 0 ? builder.ToString() : Get("upgrade.ui.none");
             costText.color = UpgradeTreeTween.TextMain;
         }
 
@@ -757,7 +757,7 @@ namespace SubTerra.App.UI.Progression
 
         private static string ItemName(string itemId)
         {
-            return itemId == DataIds.Currency.Gold ? Text("골드", "Gold") : ItemDisplayNames.LocalizedMineral(itemId);
+            return itemId == DataIds.Currency.Gold ? Get("upgrade.ui.gold") : ItemDisplayNames.LocalizedMineral(itemId);
         }
 
         private void SetPurchaseVisible(bool visible)

@@ -59,7 +59,7 @@ namespace SubTerra.App.UI.Economy
 
             if (ownedText != null)
             {
-                ownedText.text = LocalizationService.Text("보유 ", "Owned ") + row.OwnedQuantity;
+                ownedText.text = string.Format(LocalizationService.Get("economy.sell.owned_amount"), row.OwnedQuantity);
             }
 
             if (unitPriceText != null)

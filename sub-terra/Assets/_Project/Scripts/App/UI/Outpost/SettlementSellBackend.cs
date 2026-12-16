@@ -15,10 +15,6 @@ namespace SubTerra.App.UI.Outpost
     /// </summary>
     public sealed class SettlementSellBackend : IResourceSellBackend
     {
-        public const string HintText = (ItemDisplayNames.SettlementName + " · 화물의 자원을 선택하고 수량을 정해 골드로 판매하세요.");
-        public const string BulkNotice = ("희귀 품목은 " + ItemDisplayNames.SettlementName + "에서 판매할 수 없습니다 · 지상 판매창 이용");
-        public const string RareNote = "정산 불가 · 지상에서 판매";
-
         private OutpostPanelPresenter presenter;
         private OutpostService service;
         private Func<string, Sprite> iconResolver;
@@ -40,8 +36,8 @@ namespace SubTerra.App.UI.Outpost
 
         public event Action Changed;
 
-        public string Hint => Text(HintText, "Settlement Terminal · Select resources and quantities to sell for gold.");
-        public string BulkRuleNotice => Text(BulkNotice, "Sell rare items at the surface base.");
+        public string Hint => Get("settlement.sell.hint");
+        public string BulkRuleNotice => Get("settlement.sell.rare_bulk_rule");
 
         public void SetIconResolver(Func<string, Sprite> resolver)
         {
@@ -78,7 +74,7 @@ namespace SubTerra.App.UI.Outpost
                     iconResolver != null ? iconResolver(stack.MineralId) : null,
                     canSell: !rare,
                     inBulk: !rare,
-                    note: rare ? Text(RareNote, "Sell at the surface") : string.Empty));
+                    note: rare ? Get("settlement.sell.rare_row_note") : string.Empty));
             }
 
             return new ResourceSellSnapshot(
@@ -94,7 +90,7 @@ namespace SubTerra.App.UI.Outpost
         {
             if (presenter == null)
             {
-                return new ResourceSellCommitResult(false, 0, Text("전진기지 서비스가 연결되지 않았습니다.", "Outpost services are unavailable."));
+                return new ResourceSellCommitResult(false, 0, Get("settlement.sell.service_disconnected"));
             }
 
             var result = presenter.RequestSellBatch(items);

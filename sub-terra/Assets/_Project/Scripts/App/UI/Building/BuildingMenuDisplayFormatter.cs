@@ -29,7 +29,7 @@ namespace SubTerra.App.UI.Building
         public const string MissingColorHex = "#FF7A6B";
         public const string EnoughColorHex = "#8FF5C8";
 
-        private static string NoCost => LocalizationService.Text("비용 없음", "No Cost");
+        private static string NoCost => LocalizationService.Get("building.menu.cost.none");
 
         public static BuildingAvailabilityDisplayKind Classify(BuildingAvailabilityReadModel availability)
         {
@@ -68,13 +68,13 @@ namespace SubTerra.App.UI.Building
             switch (kind)
             {
                 case BuildingAvailabilityDisplayKind.Ready:
-                    return LocalizationService.Text("설치 가능", "Ready to Place");
+                    return LocalizationService.Get("building.menu.availability.ready");
                 case BuildingAvailabilityDisplayKind.NeedResources:
-                    return LocalizationService.Text("자원 부족", "Not Enough Resources");
+                    return LocalizationService.Get("building.menu.availability.need_resources");
                 case BuildingAvailabilityDisplayKind.CheckPlacement:
-                    return LocalizationService.Text("설치 위치 확인", "Check Placement");
+                    return LocalizationService.Get("building.menu.availability.check_placement");
                 default:
-                    return LocalizationService.Text("시설 미선택", "No Facility Selected");
+                    return LocalizationService.Get("building.menu.availability.no_selection");
             }
         }
 
@@ -92,11 +92,11 @@ namespace SubTerra.App.UI.Building
                 case BuildingAvailabilityDisplayKind.Ready:
                     return string.Empty;
                 case BuildingAvailabilityDisplayKind.NeedResources:
-                    return LocalizationService.Text("자원이 부족합니다.", "You need more resources.");
+                    return LocalizationService.Get("building.menu.availability.need_resources_detail");
                 case BuildingAvailabilityDisplayKind.CheckPlacement:
-                    return LocalizationService.Text("설치 가능한 위치로 커서를 옮기세요.", "Move the cursor to a valid tile.");
+                    return LocalizationService.Get("building.menu.availability.check_placement_detail");
                 default:
-                    return LocalizationService.Text("시설을 고르면 설치 상태를 확인합니다.", "Choose a facility to check placement.");
+                    return LocalizationService.Get("building.menu.availability.no_selection_detail");
             }
         }
 
@@ -112,7 +112,7 @@ namespace SubTerra.App.UI.Building
         public static string OperatingCondition(string buildingId)
         {
             return RequiresOutpostArea(buildingId)
-                ? LocalizationService.Text(ItemDisplayNames.OutpostName + " 범위 내", "Within Outpost Range")
+                ? LocalizationService.Get("building.menu.placement.outpost_range")
                 : string.Empty;
         }
 
@@ -253,7 +253,6 @@ namespace SubTerra.App.UI.Building
                 return string.Empty;
             }
 
-            var english = LocalizationService.Current == GameLanguage.English;
             var shortages = new List<string>();
             for (var i = 0; i < costs.Count; i++)
             {
@@ -265,21 +264,26 @@ namespace SubTerra.App.UI.Building
 
                 var name = ItemDisplayNames.LocalizedMineral(cost.ItemId);
                 var missing = cost.Required - cost.Owned;
-                shortages.Add(english ? $"{missing} more {name}" : $"{name} {missing}개");
+                shortages.Add(string.Format(LocalizationService.Get("building.menu.shortage.item"), name, missing));
             }
 
             if (shortages.Count == 0) return string.Empty;
-            if (!english) return string.Join(", ", shortages) + "가 더 필요합니다.";
-            if (shortages.Count == 1) return "Need " + shortages[0] + ".";
 
-            var last = shortages[shortages.Count - 1];
-            shortages.RemoveAt(shortages.Count - 1);
-            return "Need " + string.Join(", ", shortages) + " and " + last + ".";
+            var summary = shortages[0];
+            if (shortages.Count > 1)
+            {
+                var last = shortages[shortages.Count - 1];
+                shortages.RemoveAt(shortages.Count - 1);
+                summary = string.Format(LocalizationService.Get("building.menu.shortage.list"),
+                    string.Join(", ", shortages), last);
+            }
+
+            return string.Format(LocalizationService.Get("building.menu.shortage.detail"), summary);
         }
 
         public static string EntryStateLabel(IReadOnlyList<BuildingCostReadModel> costs)
         {
-            return HasAllCosts(costs) ? ReadyGlyph : LocalizationService.Text("부족", "Short");
+            return HasAllCosts(costs) ? ReadyGlyph : LocalizationService.Get("building.menu.cost.short");
         }
 
         /// <summary>B-188: 비용 행 가운데 칸. `보유 / 필요` 순서이며 부족할 때만 보유 수량을 경고색으로 쓴다.</summary>
@@ -295,8 +299,8 @@ namespace SubTerra.App.UI.Building
         public static string CostState(BuildingCostReadModel cost)
         {
             return cost.IsEnough
-                ? LocalizationService.Text("충분", "Enough")
-                : (cost.Required - cost.Owned) + LocalizationService.Text(" 부족", " short");
+                ? LocalizationService.Get("building.menu.cost.enough")
+                : string.Format(LocalizationService.Get("building.menu.cost.missing_amount"), cost.Required - cost.Owned);
         }
 
         /// <summary>B-188: 전체 목록 한 칸의 비용 비교. `철 3 / 5  2 부족`을 자원마다 한 줄씩 쓴다.</summary>

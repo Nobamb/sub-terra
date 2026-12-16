@@ -26,11 +26,6 @@ namespace SubTerra.App.UI.Sell
             Closing = 3
         }
 
-        public const string Title = "자원 판매";
-        public const string EmptyLabel = "판매할 자원이 없습니다";
-        public const string SelectAllLabel = "최대 선택";
-        public const string ResetLabel = "선택 초기화";
-        public const string SellLabel = "판매";
         public static readonly Vector2 CardSize = new Vector2(1400f, 840f);
 
         // 좌우 여백. 프레임 모서리 장식(약 120x130, 안쪽 대각선은 모서리에서 약 100 이내)과 겹치지 않는 값이다.
@@ -634,16 +629,17 @@ namespace SubTerra.App.UI.Sell
 
             ApplyCargo(quote, snapshot);
 
-            totalQuantityText.text = ResourceSellUi.Number(quote.TotalQuantity) + Text("개", string.Empty);
+            totalQuantityText.text = string.Format(Get("economy.sell.quantity_total"), ResourceSellUi.Number(quote.TotalQuantity));
             totalGoldText.text = "+" + ResourceSellUi.GoldText(quote.TotalGold);
             bonusText.text = quote.BonusGold > 0
-                ? Text("기본 ", "Base ") + ResourceSellUi.GoldText(quote.BaseGold) + Text(" + 보너스 ", " + Bonus ") + ResourceSellUi.GoldText(quote.BonusGold)
+                ? string.Format(Get("economy.sell.bonus_breakdown"),
+                    ResourceSellUi.GoldText(quote.BaseGold), ResourceSellUi.GoldText(quote.BonusGold))
                 : string.Empty;
             projectionText.text = "<color=#E6F7FF>" + ResourceSellUi.Number(snapshot.Gold) + "</color>  →  <color=#FFCC4D>"
                 + ResourceSellUi.GoldText(quote.GoldAfter) + "</color>";
             sellLabel.text = quote.TotalGold > 0 || quote.TotalQuantity > 0
-                ? Text(SellLabel, "Sell") + " · +" + ResourceSellUi.GoldText(quote.TotalGold)
-                : Text(SellLabel, "Sell");
+                ? string.Format(Get("economy.sell.sell_button_with_gold"), ResourceSellUi.GoldText(quote.TotalGold))
+                : Get("economy.sell.sell_button");
 
             sellButton.Button.interactable = interactable && quote.CanSell;
             selectAllButton.Button.interactable = interactable && session.HasBulkTargets;
@@ -1267,7 +1263,7 @@ namespace SubTerra.App.UI.Sell
                 ResourceSellUi.WithAlpha(ResourceSellUi.Teal, 0.9f));
             var title = ResourceSellUi.Label(header, "Title", Pad + 18f, TitleY, 420f, 64f, font, 40f, FontStyles.Bold,
                 TitleColor, TextAlignmentOptions.Left);
-            LocalizedUiText.Bind(title, () => Text(Title, "Sell Resources"));
+            LocalizedUiText.Bind(title, () => Get("economy.sell.title"));
             title.characterSpacing = 3f;
             if (skin != null && skin.titleDivider != null)
             {
@@ -1285,7 +1281,7 @@ namespace SubTerra.App.UI.Sell
             goldIcon.preserveAspect = true;
             goldLabel = ResourceSellUi.Label(header, "GoldLabel", 0f, 0f, 52f, 48f, font, 20f, FontStyles.Normal,
                 ResourceSellUi.TextMain, TextAlignmentOptions.Center);
-            LocalizedUiText.Bind(goldLabel, () => Text("골드", "Gold"));
+            LocalizedUiText.Bind(goldLabel, () => Get("economy.sell.gold_label"));
             goldValue = ResourceSellUi.Label(header, "GoldValue", 0f, 0f, 120f, 48f, font, 30f, FontStyles.Bold,
                 ResourceSellUi.Gold, TextAlignmentOptions.Right);
             goldValue.overflowMode = TextOverflowModes.Overflow;
@@ -1300,25 +1296,25 @@ namespace SubTerra.App.UI.Sell
             ResourceSellUi.Image(headerStrip, "Strip", ResourceSellArt.ChamferFill(), ResourceSellUi.Strip);
             ResourceSellUi.Image(headerStrip, "StripLine", ResourceSellArt.ChamferOutline(),
                 ResourceSellUi.WithAlpha(ResourceSellUi.Teal, 0.18f));
-            ColumnLabel(headerStrip, "자원", "Resource", ResourceSellRowView.Columns.IconX + 8f, 200f, TextAlignmentOptions.Left);
-            ColumnLabel(headerStrip, "보유", "Owned", ResourceSellRowView.Columns.OwnedX, ResourceSellRowView.Columns.OwnedW,
+            ColumnLabel(headerStrip, "자원", () => Get("economy.sell.resource_column"), ResourceSellRowView.Columns.IconX + 8f, 200f, TextAlignmentOptions.Left);
+            ColumnLabel(headerStrip, "보유", () => Get("economy.sell.owned_label"), ResourceSellRowView.Columns.OwnedX, ResourceSellRowView.Columns.OwnedW,
                 TextAlignmentOptions.Center);
-            ColumnLabel(headerStrip, "개당 가격", "Unit Price", ResourceSellRowView.Columns.PriceX, ResourceSellRowView.Columns.PriceW,
+            ColumnLabel(headerStrip, "개당 가격", () => Get("economy.sell.unit_price_column"), ResourceSellRowView.Columns.PriceX, ResourceSellRowView.Columns.PriceW,
                 TextAlignmentOptions.Center);
-            ColumnLabel(headerStrip, "판매 수량", "Quantity", ResourceSellRowView.Columns.ControlsX, ResourceSellRowView.Columns.ControlsW,
+            ColumnLabel(headerStrip, "판매 수량", () => Get("economy.sell.quantity_column"), ResourceSellRowView.Columns.ControlsX, ResourceSellRowView.Columns.ControlsW,
                 TextAlignmentOptions.Center);
-            ColumnLabel(headerStrip, "받을 골드", "Gold Earned", ResourceSellRowView.Columns.GoldX, ResourceSellRowView.Columns.GoldW,
+            ColumnLabel(headerStrip, "받을 골드", () => Get("economy.sell.gold_earned"), ResourceSellRowView.Columns.GoldX, ResourceSellRowView.Columns.GoldW,
                 TextAlignmentOptions.Right);
 
             BuildList(list);
 
             // 보조 버튼·규칙 안내·결과 문구.
             selectAllButton = ResourceSellButton.Create(footer, "SelectAllButton", Pad, ToolsY, 200f, 50f, font,
-                SelectAllLabel, 20f, ResourceSellButton.Variant.Normal, ResourceSellArt.FillDown(), 20f);
+                Get("economy.sell.select_max"), 20f, ResourceSellButton.Variant.Normal, ResourceSellArt.FillDown(), 20f);
             resetButton = ResourceSellButton.Create(footer, "ResetButton", Pad + 216f, ToolsY, 214f, 50f, font,
-                ResetLabel, 20f, ResourceSellButton.Variant.Normal, ResourceSellArt.ResetArc(), 20f);
-            LocalizedUiText.Bind(selectAllButton.GetComponentInChildren<TMP_Text>(true), () => Text(SelectAllLabel, "Select Max"));
-            LocalizedUiText.Bind(resetButton.GetComponentInChildren<TMP_Text>(true), () => Text(ResetLabel, "Reset Selection"));
+                Get("economy.sell.reset_selection"), 20f, ResourceSellButton.Variant.Normal, ResourceSellArt.ResetArc(), 20f);
+            LocalizedUiText.Bind(selectAllButton.GetComponentInChildren<TMP_Text>(true), () => Get("economy.sell.select_max"));
+            LocalizedUiText.Bind(resetButton.GetComponentInChildren<TMP_Text>(true), () => Get("economy.sell.reset_selection"));
             selectAllButton.Button.onClick.AddListener(OnSelectAll);
             resetButton.Button.onClick.AddListener(OnReset);
             UiSfx.Attach(selectAllButton.Button, SfxId.UiClick, failWhenDisabled: false);
@@ -1337,11 +1333,11 @@ namespace SubTerra.App.UI.Sell
             return rect.gameObject.AddComponent<CanvasGroup>();
         }
 
-        private void ColumnLabel(Transform parent, string text, string english, float x, float w, TextAlignmentOptions alignment)
+        private void ColumnLabel(Transform parent, string name, Func<string> caption, float x, float w, TextAlignmentOptions alignment)
         {
-            var label = ResourceSellUi.Label(parent, "Col_" + text, x, 0f, w, 40f, font, 18f, FontStyles.Normal,
+            var label = ResourceSellUi.Label(parent, "Col_" + name, x, 0f, w, 40f, font, 18f, FontStyles.Normal,
                 ResourceSellUi.TextMuted, alignment);
-            LocalizedUiText.Bind(label, () => Text(text, english));
+            LocalizedUiText.Bind(label, caption);
         }
 
         private void BuildCargo(Transform header)
@@ -1354,7 +1350,7 @@ namespace SubTerra.App.UI.Sell
             icon.enabled = cargoSprite != null;
             var label = ResourceSellUi.Label(header, "CargoLabel", x + 62f, y - 2f, 200f, 26f, font, 17f, FontStyles.Normal,
                 ResourceSellUi.TextMuted, TextAlignmentOptions.Left);
-            LocalizedUiText.Bind(label, () => Text("화물 적재량", "Cargo Load"));
+            LocalizedUiText.Bind(label, () => Get("economy.sell.cargo_load"));
             cargoNumbers = ResourceSellUi.Label(header, "CargoNumbers", x + 230f, y - 2f, CardSize.x - Pad - x - 230f, 26f,
                 font, 17f, FontStyles.Normal, ResourceSellUi.TextMain, TextAlignmentOptions.Right);
 
@@ -1427,7 +1423,7 @@ namespace SubTerra.App.UI.Sell
 
             emptyText = ResourceSellUi.Label(list, "Empty", Pad, ListY, width, ListH, font, 24f, FontStyles.Normal,
                 ResourceSellUi.TextMuted, TextAlignmentOptions.Center);
-            LocalizedUiText.Bind(emptyText, () => Text(EmptyLabel, "No resources to sell."));
+            LocalizedUiText.Bind(emptyText, () => Get("economy.sell.empty_list"));
             emptyText.gameObject.SetActive(false);
         }
 
@@ -1444,7 +1440,7 @@ namespace SubTerra.App.UI.Sell
             var sellX = Pad + barWidth - 28f - SellButtonW;
             var x = Pad + gap;
 
-            Caption(footer, "QuantityCaption", "판매 예정", "To Sell", x, top + 16f);
+            Caption(footer, "QuantityCaption", "economy.sell.quantity_caption", x, top + 16f);
             var cube = ResourceSellUi.AddImage(ResourceSellUi.Place(footer, "QuantityIcon", x, top + 54f, 34f, 34f),
                 cargoSprite, cargoSprite != null ? Color.white : Color.clear);
             cube.preserveAspect = true;
@@ -1454,7 +1450,7 @@ namespace SubTerra.App.UI.Sell
             Divider(footer, x, top);
             x += 2f + gap;
 
-            Caption(footer, "GoldCaption", "받을 골드", "Gold Earned", x, top + 16f);
+            Caption(footer, "GoldCaption", "economy.sell.gold_earned", x, top + 16f);
             summaryGlow = ResourceSellUi.AddImage(ResourceSellUi.Place(footer, "GoldGlow", x - 50f, top - 4f, 340f, SummaryH + 8f),
                 ResourceSellArt.Soft(), Color.clear);
             var coin = ResourceSellUi.AddImage(ResourceSellUi.Place(footer, "GoldCoin", x, top + 52f, 38f, 38f),
@@ -1469,7 +1465,7 @@ namespace SubTerra.App.UI.Sell
             Divider(footer, x, top);
             x += 2f + gap;
 
-            Caption(footer, "ProjectionCaption", "예상 골드", "Gold After Sale", x, top + 16f);
+            Caption(footer, "ProjectionCaption", "economy.sell.projection_caption", x, top + 16f);
             var projectionWidth = sellX - 40f - x;
             projectionText = ResourceSellUi.Label(footer, "Projection", x, top + 50f, projectionWidth, 44f, font, 26f,
                 FontStyles.Bold, Color.white, TextAlignmentOptions.Left);
@@ -1479,7 +1475,7 @@ namespace SubTerra.App.UI.Sell
             projectionText.fontSizeMax = 26f;
 
             sellButton = ResourceSellButton.Create(footer, "SellButton", sellX, top + (SummaryH - SellButtonH) * 0.5f,
-                SellButtonW, SellButtonH, font, SellLabel, 28f, ResourceSellButton.Variant.Primary, goldSprite, 34f, false);
+                SellButtonW, SellButtonH, font, Get("economy.sell.sell_button"), 28f, ResourceSellButton.Variant.Primary, goldSprite, 34f, false);
             // 금화 아이콘은 원래 색을 유지한다(호버 시 글자만 남색으로 바뀜).
             sellLabel = sellButton.GetComponentInChildren<TMP_Text>(true);
             if (sellLabel != null)
@@ -1494,11 +1490,11 @@ namespace SubTerra.App.UI.Sell
             UiSfx.Attach(sellButton.Button, SfxId.None);
         }
 
-        private void Caption(Transform parent, string name, string text, string english, float x, float y)
+        private void Caption(Transform parent, string name, string key, float x, float y)
         {
             var label = ResourceSellUi.Label(parent, name, x, y, 220f, 26f, font, 17f, FontStyles.Normal,
                 ResourceSellUi.TextMuted, TextAlignmentOptions.Left);
-            LocalizedUiText.Bind(label, () => Text(text, english));
+            LocalizedUiText.Bind(label, () => Get(key));
         }
 
         private static void Divider(Transform parent, float x, float top)

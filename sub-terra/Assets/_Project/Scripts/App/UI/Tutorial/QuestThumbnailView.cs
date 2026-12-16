@@ -28,7 +28,7 @@ namespace SubTerra.App.UI.Tutorial
         private void Awake()
         {
             LocalizedUiText.Bind(placeholderText,
-                () => LocalizationService.Text("장면 준비 중", "Preparing scene"));
+                () => LocalizationService.Get("quest.thumbnail_preparing"));
         }
 
         public void Show(string objectiveId, bool isCurrent)
