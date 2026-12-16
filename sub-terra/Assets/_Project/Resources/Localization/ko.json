@@ -1004,6 +1004,20 @@
     {"key":"elevator.failure.invalid_elevator_destination","value":"엘리베이터 목적지가 올바르지 않습니다."},
     {"key":"elevator.failure.elevator_unavailable","value":"엘리베이터를 이용할 수 없습니다."},
     {"key":"drone.guidance.check_your_status_run_analysis_again_from_safe","value":"현재 상태를 확인하고 안전한 위치에서 다시 분석하세요."},
-    {"key":"drone.guidance.integrity_prefix","value":"무결성 "}
+    {"key":"drone.guidance.integrity_prefix","value":"무결성 "},
+    {"key":"facility.service.clinic_description","value":"체력을 최대치까지 회복합니다."},
+    {"key":"facility.service.charger_description","value":"전력을 최대치까지 충전합니다."},
+    {"key":"escape.destination.gold_short","value":"골드 부족"},
+    {"key":"escape.destination.power_short","value":"전력 부족"},
+    {"key":"escape.destination.unavailable","value":"이용 불가"},
+    {"key":"escape.destination.elevator","value":"엘리베이터"},
+    {"key":"escape.destination.numbered_outpost","value":"전진기지 {0}"},
+    {"key":"escape.result.arrived_outpost","value":"전진기지로 긴급 이동했습니다."},
+    {"key":"escape.result.arrived_elevator","value":"엘리베이터로 긴급 이동했습니다."},
+    {"key":"hud.structure.caution","value":"구조 주의"},
+    {"key":"hud.structure.critical","value":"구조 위험"},
+    {"key":"hud.structure.safe","value":"구조 안전"},
+    {"key":"hud.facility.none","value":"시설 선택 없음"},
+    {"key":"hud.facility.selection","value":"시설 {0}"}
   ]
 }

@@ -121,12 +121,12 @@ namespace SubTerra.App.UI.HUD
             switch (level)
             {
                 case StructuralRiskLevel.Caution:
-                    return "구조 " + LabelCaution;
+                    return LocalizationService.Get("hud.structure.caution");
                 case StructuralRiskLevel.Critical:
                 case StructuralRiskLevel.Imminent:
-                    return "구조 " + LabelCritical;
+                    return LocalizationService.Get("hud.structure.critical");
                 default:
-                    return "구조 " + LabelSafe;
+                    return LocalizationService.Get("hud.structure.safe");
             }
         }
 
@@ -147,15 +147,15 @@ namespace SubTerra.App.UI.HUD
         {
             if (!selection.HasSelection)
             {
-                return "시설 " + DefaultBuildingNone;
+                return LocalizationService.Get("hud.facility.none");
             }
 
             if (!string.IsNullOrEmpty(selection.DisplayName))
             {
-                return "시설 " + selection.DisplayName;
+                return string.Format(LocalizationService.Get("hud.facility.selection"), selection.DisplayName);
             }
 
-            return "시설 " + selection.BuildingId;
+            return string.Format(LocalizationService.Get("hud.facility.selection"), selection.BuildingId);
         }
 
         public static string FormatBuildingSelection(string buildingId, string displayName)

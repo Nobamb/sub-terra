@@ -1,4 +1,5 @@
 using System;
+using SubTerra.Shared.Localization;
 using System.Collections;
 using System.Collections.Generic;
 using SubTerra.App.Core;
@@ -246,8 +247,8 @@ namespace SubTerra.App.Integration
             // 창 닫기(웜홀 빨려듦) 연출은 그대로 둔다. 암전은 창이 다 닫힌 뒤에 시작한다.
             panelBinder?.Close();
             reason = kind == EmergencyEscapeDestination.OutpostCore
-                ? (ItemDisplayNames.OutpostName + "로 긴급 이동했습니다.")
-                : "엘리베이터로 긴급 이동했습니다.";
+                ? LocalizationService.Get("escape.result.arrived_outpost")
+                : LocalizationService.Get("escape.result.arrived_elevator");
             BeginWarp(targetPosition);
             return true;
         }

@@ -1004,6 +1004,20 @@
     {"key":"elevator.failure.invalid_elevator_destination","value":"Invalid elevator destination."},
     {"key":"elevator.failure.elevator_unavailable","value":"The elevator is unavailable."},
     {"key":"drone.guidance.check_your_status_run_analysis_again_from_safe","value":"Check your status and run the analysis again from a safe spot."},
-    {"key":"drone.guidance.integrity_prefix","value":"Integrity "}
+    {"key":"drone.guidance.integrity_prefix","value":"Integrity "},
+    {"key":"facility.service.clinic_description","value":"Restores you to full health."},
+    {"key":"facility.service.charger_description","value":"Refills your power."},
+    {"key":"escape.destination.gold_short","value":"Not enough gold"},
+    {"key":"escape.destination.power_short","value":"Not enough power"},
+    {"key":"escape.destination.unavailable","value":"Unavailable"},
+    {"key":"escape.destination.elevator","value":"Elevator"},
+    {"key":"escape.destination.numbered_outpost","value":"Outpost {0}"},
+    {"key":"escape.result.arrived_outpost","value":"Emergency travel to the outpost complete."},
+    {"key":"escape.result.arrived_elevator","value":"Emergency travel to the elevator complete."},
+    {"key":"hud.structure.caution","value":"Structure Caution"},
+    {"key":"hud.structure.critical","value":"Structure Danger"},
+    {"key":"hud.structure.safe","value":"Structure Safe"},
+    {"key":"hud.facility.none","value":"Facility None Selected"},
+    {"key":"hud.facility.selection","value":"Facility {0}"}
   ]
 }

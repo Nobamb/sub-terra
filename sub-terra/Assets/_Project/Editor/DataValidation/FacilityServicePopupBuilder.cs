@@ -1,4 +1,5 @@
 using SubTerra.App.UI;
+using SubTerra.Shared.Localization;
 using SubTerra.App.UI.Outpost;
 using TMPro;
 using UnityEditor;
@@ -116,11 +117,11 @@ namespace SubTerra.App.Editor.DataValidation
             contentGroup.alpha = 1f;
             var title = AddText(content, "Title", font, new Vector2(0f, 54f), new Vector2(400f, 40f), 36f, TitleColor);
             title.fontStyle = FontStyles.Bold;
-            title.text = FacilityServicePopupView.ClinicTitle;
+            LocalizationService.PreviewLanguage(GameLanguageCodes.Korean, () => title.text = FacilityServicePopupView.ClinicTitle);
             var divider = NewRect("Divider", content, new Vector2(0f, 28f), new Vector2(320f, 2f));
             AddImage(divider, null, new Color(0.3f, 0.9f, 1f, 0.35f), false);
             var description = AddText(content, "Description", font, new Vector2(0f, -4f), new Vector2(480f, 30f), 22f, DescriptionColor);
-            description.text = FacilityServicePopupView.ClinicDescription;
+            LocalizationService.PreviewLanguage(GameLanguageCodes.Korean, () => description.text = FacilityServicePopupView.ClinicDescription);
             var healthGauge = BuildGauge(content, "HealthGauge", "hp");
             var energyGauge = BuildGauge(content, "EnergyGauge", "energy");
             var value = AddText(content, "ValueText", font, new Vector2(0f, -108f), new Vector2(480f, 32f), 26f, Color.white);
