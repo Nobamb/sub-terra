@@ -879,7 +879,7 @@ namespace SubTerra.App.Outpost
                 return Complete(Fail(
                     OutpostOperationStatus.InvalidRequest,
                     OutpostOperationKind.Install,
-                    Text("전진기지 인스턴스 ID가 필요합니다.", "An outpost instance ID is required.")));
+                    Get("outpost.service.outpost_instance_id_required")));
             }
 
             if (state.HasInstalledOutpost(instanceId))
@@ -887,7 +887,7 @@ namespace SubTerra.App.Outpost
                 return Complete(Fail(
                     OutpostOperationStatus.AlreadyProcessed,
                     OutpostOperationKind.Install,
-                    Text("이미 처리된 전진기지입니다.", "This outpost is already registered.")));
+                    Get("outpost.service.this_outpost_already_registered")));
             }
 
             state.RecordInstallation(instanceId, checkpointId, checkpointX, checkpointY);
@@ -905,7 +905,7 @@ namespace SubTerra.App.Outpost
                 string.Empty,
                 1,
                 0,
-                Text("전진기지 체크포인트가 등록되었습니다.", "Outpost checkpoint registered."));
+                Get("outpost.service.outpost_checkpoint_registered"));
             RaiseSnapshotChanged();
             Complete(result);
             AutoSaveRequested?.Invoke(
@@ -942,7 +942,7 @@ namespace SubTerra.App.Outpost
                 failure = Fail(
                     OutpostOperationStatus.DependencyMissing,
                     kind,
-                    Text("필수 서비스가 연결되지 않았습니다.", "Required services are unavailable."));
+                    Get("outpost.service.required_services_unavailable"));
                 return false;
             }
 
@@ -963,7 +963,7 @@ namespace SubTerra.App.Outpost
                 failure = Fail(
                     OutpostOperationStatus.OutpostUnavailable,
                     kind,
-                    runtimeStatus?.inactiveReasonId ?? Text("전진기지를 사용할 수 없습니다.", "This outpost is unavailable."));
+                    runtimeStatus?.inactiveReasonId ?? Get("outpost.service.this_outpost_unavailable"));
                 return false;
             }
 
@@ -994,7 +994,7 @@ namespace SubTerra.App.Outpost
                             OutpostOperationStatus.FacilityUnavailable,
                             kind,
                             string.IsNullOrEmpty(facility.inactiveReasonId)
-                                ? Text("시설이 비활성 상태입니다.", "This facility is inactive.")
+                                ? Get("outpost.service.this_facility_inactive")
                                 : facility.inactiveReasonId);
                         return false;
                     }
@@ -1009,7 +1009,7 @@ namespace SubTerra.App.Outpost
                     OutpostOperationStatus.OutpostUnavailable,
                     kind,
                     string.IsNullOrEmpty(runtimeStatus.inactiveReasonId)
-                        ? Text("전진기지를 사용할 수 없습니다.", "This outpost is unavailable.")
+                        ? Get("outpost.service.this_outpost_unavailable")
                         : runtimeStatus.inactiveReasonId);
                 return false;
             }
@@ -1017,7 +1017,7 @@ namespace SubTerra.App.Outpost
             failure = Fail(
                 OutpostOperationStatus.FacilityUnavailable,
                 kind,
-                Text("연결된 시설이 없습니다.", "No connected facilities."));
+                Get("outpost.service.no_connected_facilities"));
             return false;
         }
 
@@ -1032,7 +1032,7 @@ namespace SubTerra.App.Outpost
                 failure = Fail(
                     OutpostOperationStatus.FacilityUnavailable,
                     kind,
-                    Text("연결된 시설이 없습니다.", "No connected facilities."));
+                    Get("outpost.service.no_connected_facilities"));
                 return false;
             }
 
@@ -1129,7 +1129,7 @@ namespace SubTerra.App.Outpost
                 failure = Fail(
                     OutpostOperationStatus.InvalidRequest,
                     kind,
-                    Text("광물 ID와 수량을 확인해 주세요.", "Check the selected mineral and quantity."));
+                    Get("outpost.service.check_selected_mineral_quantity"));
                 return false;
             }
 

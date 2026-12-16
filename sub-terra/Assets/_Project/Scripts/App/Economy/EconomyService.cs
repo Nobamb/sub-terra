@@ -63,7 +63,7 @@ namespace SubTerra.App.Economy
                 return CompleteFail(
                     EconomyTransactionStatus.DependencyMissing,
                     EconomyTransactionKind.Sell,
-                    LocalizationService.Text("필수 서비스가 없습니다.", "Required services are unavailable."),
+                    LocalizationService.Get("economy.service.required_services_unavailable"),
                     "Inventory, catalog, or GameState missing.");
             }
 
@@ -71,7 +71,7 @@ namespace SubTerra.App.Economy
             if (sellGate != null && !sellGate.IsSellAllowed)
             {
                 var deny = string.IsNullOrEmpty(sellGate.DenyReason)
-                    ? LocalizationService.Text("Surface Base에서만 판매할 수 있습니다.", "You can only sell at the Surface Base.")
+                    ? LocalizationService.Get("economy.service.you_can_only_sell_at_surface_base")
                     : sellGate.DenyReason;
                 return CompleteFail(
                     EconomyTransactionStatus.InvalidRequest,
@@ -85,7 +85,7 @@ namespace SubTerra.App.Economy
                 return CompleteFail(
                     EconomyTransactionStatus.InvalidRequest,
                     EconomyTransactionKind.Sell,
-                    LocalizationService.Text("잘못된 광물입니다.", "Invalid mineral."),
+                    LocalizationService.Get("economy.service.invalid_mineral"),
                     "Empty mineral id.");
             }
 
@@ -94,7 +94,7 @@ namespace SubTerra.App.Economy
                 return CompleteFail(
                     EconomyTransactionStatus.InvalidRequest,
                     EconomyTransactionKind.Sell,
-                    LocalizationService.Text("판매 수량은 1 이상이어야 합니다.", "Choose at least one item to sell."),
+                    LocalizationService.Get("economy.service.choose_at_least_one_item_sell"),
                     "Quantity must be positive.");
             }
 
@@ -104,7 +104,7 @@ namespace SubTerra.App.Economy
                 return CompleteFail(
                     EconomyTransactionStatus.InvalidRequest,
                     EconomyTransactionKind.Sell,
-                    LocalizationService.Text("알 수 없는 광물입니다.", "Unknown mineral."),
+                    LocalizationService.Get("economy.service.unknown_mineral"),
                     "Unknown mineral id.");
             }
 
@@ -113,7 +113,7 @@ namespace SubTerra.App.Economy
                 return CompleteFail(
                     EconomyTransactionStatus.InvalidRequest,
                     EconomyTransactionKind.Sell,
-                    LocalizationService.Text("판매할 수 없는 광물입니다.", "This mineral cannot be sold."),
+                    LocalizationService.Get("economy.service.this_mineral_cannot_be_sold"),
                     "Negative unit price.");
             }
 
@@ -123,7 +123,7 @@ namespace SubTerra.App.Economy
                 return CompleteFail(
                     EconomyTransactionStatus.InsufficientResources,
                     EconomyTransactionKind.Sell,
-                    LocalizationService.Text("보유 수량이 부족합니다.", "You do not have enough to sell."),
+                    LocalizationService.Get("economy.service.you_do_not_have_enough_sell"),
                     "Owned=" + owned + " need=" + quantity);
             }
 
@@ -134,7 +134,7 @@ namespace SubTerra.App.Economy
                 return CompleteFail(
                     EconomyTransactionStatus.GoldOverflow,
                     EconomyTransactionKind.Sell,
-                    LocalizationService.Text("골드 한도를 초과합니다.", "Gold limit exceeded."),
+                    LocalizationService.Get("economy.sell.gold_limit"),
                     goldDiag);
             }
 
@@ -157,14 +157,14 @@ namespace SubTerra.App.Economy
                 return CompleteFail(
                     EconomyTransactionStatus.SpendFailed,
                     EconomyTransactionKind.Sell,
-                    LocalizationService.Text("판매에 실패했습니다.", "Sale failed."),
+                    LocalizationService.Get("economy.sell.sale_failed"),
                     "Reduce failed after pre-check: " + reduce.Status);
             }
 
             gameState.AddGold(goldGain);
 
             var result = EconomyTransactionResult.OkSell(mineralId, quantity, goldGain,
-                goldBonus > 0 ? LocalizationService.Text("판매 완료  ", "Sale completed  ") + EconomyPricing.FormatGoldGain(goldGain, goldBonus) : null);
+                goldBonus > 0 ? string.Format(LocalizationService.Get("economy.sell.completed_with_bonus"), EconomyPricing.FormatGoldGain(goldGain, goldBonus)) : null);
             LastResult = result;
             TransactionCompleted?.Invoke(result);
             // 성공 시 자동 저장 요청 1회.
@@ -185,14 +185,14 @@ namespace SubTerra.App.Economy
                 return CompleteFail(
                     EconomyTransactionStatus.DependencyMissing,
                     EconomyTransactionKind.Sell,
-                    LocalizationService.Text("필수 서비스가 없습니다.", "Required services are unavailable."),
+                    LocalizationService.Get("economy.service.required_services_unavailable"),
                     "Inventory, catalog, or GameState missing.");
             }
 
             if (sellGate != null && !sellGate.IsSellAllowed)
             {
                 var deny = string.IsNullOrEmpty(sellGate.DenyReason)
-                    ? LocalizationService.Text("Surface Base에서만 판매할 수 있습니다.", "You can only sell at the Surface Base.")
+                    ? LocalizationService.Get("economy.service.you_can_only_sell_at_surface_base")
                     : sellGate.DenyReason;
                 return CompleteFail(
                     EconomyTransactionStatus.InvalidRequest,
@@ -206,7 +206,7 @@ namespace SubTerra.App.Economy
                 return CompleteFail(
                     EconomyTransactionStatus.InvalidRequest,
                     EconomyTransactionKind.Sell,
-                    LocalizationService.Text("판매할 자원을 선택하세요.", "Select resources to sell."),
+                    LocalizationService.Get("economy.service.select_resources_sell"),
                     "Empty sell list.");
             }
 
@@ -221,7 +221,7 @@ namespace SubTerra.App.Economy
                     return CompleteFail(
                         EconomyTransactionStatus.InvalidRequest,
                         EconomyTransactionKind.Sell,
-                    LocalizationService.Text("판매 수량은 1 이상이어야 합니다.", "Choose at least one item to sell."),
+                    LocalizationService.Get("economy.service.choose_at_least_one_item_sell"),
                         "Invalid id or quantity in batch.");
                 }
 
@@ -238,7 +238,7 @@ namespace SubTerra.App.Economy
                         return CompleteFail(
                             EconomyTransactionStatus.InvalidRequest,
                             EconomyTransactionKind.Sell,
-                        LocalizationService.Text("판매 수량이 너무 큽니다.", "The sale quantity is too large."),
+                        LocalizationService.Get("economy.service.sale_quantity_too_large"),
                             "Batch quantity overflow.");
                     }
 
@@ -267,7 +267,7 @@ namespace SubTerra.App.Economy
                     return CompleteFail(
                         EconomyTransactionStatus.InvalidRequest,
                         EconomyTransactionKind.Sell,
-                            LocalizationService.Text("판매할 수 없는 광물이 있습니다.", "Some minerals cannot be sold."),
+                            LocalizationService.Get("economy.service.some_minerals_cannot_be_sold"),
                         "Unknown or unsellable id=" + id);
                 }
 
@@ -277,7 +277,7 @@ namespace SubTerra.App.Economy
                     return CompleteFail(
                         EconomyTransactionStatus.InsufficientResources,
                         EconomyTransactionKind.Sell,
-                        LocalizationService.Text("보유 수량이 부족합니다.", "You do not have enough to sell."),
+                        LocalizationService.Get("economy.service.you_do_not_have_enough_sell"),
                         "id=" + id + " owned=" + owned + " need=" + quantity);
                 }
 
@@ -286,7 +286,7 @@ namespace SubTerra.App.Economy
                     return CompleteFail(
                         EconomyTransactionStatus.GoldOverflow,
                         EconomyTransactionKind.Sell,
-                        LocalizationService.Text("골드 한도를 초과합니다.", "Gold limit exceeded."),
+                        LocalizationService.Get("economy.sell.gold_limit"),
                         lineDiag);
                 }
 
@@ -301,7 +301,7 @@ namespace SubTerra.App.Economy
                 return CompleteFail(
                     EconomyTransactionStatus.GoldOverflow,
                     EconomyTransactionKind.Sell,
-                        LocalizationService.Text("골드 한도를 초과합니다.", "Gold limit exceeded."),
+                        LocalizationService.Get("economy.sell.gold_limit"),
                     "Gold balance overflow.");
             }
 
@@ -312,7 +312,7 @@ namespace SubTerra.App.Economy
                 return CompleteFail(
                     EconomyTransactionStatus.SpendFailed,
                     EconomyTransactionKind.Sell,
-                    LocalizationService.Text("판매에 실패했습니다.", "Sale failed."),
+                    LocalizationService.Get("economy.sell.sale_failed"),
                     "TryReduceMany failed after pre-check: " + reduce.Status);
             }
 
@@ -321,7 +321,7 @@ namespace SubTerra.App.Economy
 
             var primaryId = merged.Count == 1 ? merged[0].Key : string.Empty;
             var result = EconomyTransactionResult.OkSell(primaryId, totalQuantity, goldGain,
-                merged.Count + LocalizationService.Text("종 판매 완료  +", " kinds sold  +") + EconomyPricing.FormatGoldGain(goldGain, (int)bonusTotal));
+                string.Format(LocalizationService.Get("economy.sell.batch_completed"), merged.Count, EconomyPricing.FormatGoldGain(goldGain, (int)bonusTotal)));
             LastResult = result;
             TransactionCompleted?.Invoke(result);
             AutoSaveRequested?.Invoke(
@@ -373,7 +373,7 @@ namespace SubTerra.App.Economy
             {
                 // 무료: 차감은 없지만 성공 거래로 취급해 자동 저장 훅은 1회 연다.
                 var free = EconomyTransactionResult.OkSpend(string.Empty, 0,
-                    LocalizationService.Text("비용 없음", "No cost"));
+                    LocalizationService.Get("economy.service.no_cost"));
                 LastResult = free;
                 TransactionCompleted?.Invoke(free);
                 AutoSaveRequested?.Invoke(
@@ -400,7 +400,7 @@ namespace SubTerra.App.Economy
                 var spendFail = EconomyTransactionResult.Fail(
                     EconomyTransactionStatus.SpendFailed,
                     EconomyTransactionKind.Spend,
-                    LocalizationService.Text("자원 차감에 실패했습니다.", "Could not deduct resources."),
+                    LocalizationService.Get("economy.service.could_not_deduct_resources"),
                     "TryReduceMany failed: " + reduce.Status + " " + diagnostic);
                 LastResult = spendFail;
                 TransactionCompleted?.Invoke(spendFail);
@@ -435,7 +435,7 @@ namespace SubTerra.App.Economy
                 return EconomyTransactionResult.Fail(
                     EconomyTransactionStatus.DependencyMissing,
                     EconomyTransactionKind.Spend,
-                    LocalizationService.Text("필수 서비스가 없습니다.", "Required services are unavailable."),
+                    LocalizationService.Get("economy.service.required_services_unavailable"),
                     "Inventory or catalog missing.");
             }
 
@@ -444,7 +444,7 @@ namespace SubTerra.App.Economy
                 return EconomyTransactionResult.Fail(
                     EconomyTransactionStatus.InvalidRequest,
                     EconomyTransactionKind.Spend,
-                    LocalizationService.Text("비용 데이터가 올바르지 않습니다.", "Invalid cost data."),
+                    LocalizationService.Get("economy.service.invalid_cost_data"),
                     diagnostic);
             }
 
@@ -456,7 +456,7 @@ namespace SubTerra.App.Economy
                 {
                     return EconomyTransactionResult.Fail(EconomyTransactionStatus.DependencyMissing,
                         EconomyTransactionKind.Spend,
-                        LocalizationService.Text("골드 지갑이 없습니다.", "The gold wallet is unavailable."));
+                        LocalizationService.Get("economy.service.gold_wallet_unavailable"));
                 }
                 if (entry.ItemId != DataIds.Currency.Gold && !catalog.TryGetMineral(entry.ItemId, out _))
                 {
@@ -464,7 +464,7 @@ namespace SubTerra.App.Economy
                     return EconomyTransactionResult.Fail(
                         EconomyTransactionStatus.InvalidRequest,
                         EconomyTransactionKind.Spend,
-                        LocalizationService.Text("알 수 없는 비용 항목입니다.", "Unknown cost item."),
+                        LocalizationService.Get("economy.service.unknown_cost_item"),
                         diagnostic);
                 }
 
@@ -477,7 +477,7 @@ namespace SubTerra.App.Economy
                     return EconomyTransactionResult.Fail(
                         EconomyTransactionStatus.InsufficientResources,
                         EconomyTransactionKind.Spend,
-                        LocalizationService.Text("자원이 부족합니다.", "Not enough resources."),
+                        LocalizationService.Get("economy.service.not_enough_resources"),
                         diagnostic);
                 }
             }

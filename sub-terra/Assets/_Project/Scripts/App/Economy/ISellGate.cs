@@ -26,6 +26,6 @@ namespace SubTerra.App.Economy
 
         public string DenyReason => IsSellAllowed
             ? string.Empty
-            : LocalizationService.Text("Surface Base에서만 판매할 수 있습니다.", "You can only sell at the Surface Base.");
+            : LocalizationService.Get("economy.service.you_can_only_sell_at_surface_base");
     }
 }

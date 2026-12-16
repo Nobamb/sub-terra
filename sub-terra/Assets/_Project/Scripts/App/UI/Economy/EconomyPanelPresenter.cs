@@ -538,7 +538,7 @@ namespace SubTerra.App.UI.Economy
                 var missing = EconomyTransactionResult.Fail(
                     EconomyTransactionStatus.DependencyMissing,
                     EconomyTransactionKind.Craft,
-                    LocalizationService.Text("제작 서비스가 없습니다.", "Crafting is unavailable."),
+                    LocalizationService.Get("economy.craft.crafting_unavailable"),
                     "CraftingService not bound.");
                 ApplyResultToView(missing);
                 return missing;
