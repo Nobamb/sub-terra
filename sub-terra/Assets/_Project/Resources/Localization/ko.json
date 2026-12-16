@@ -902,6 +902,27 @@
     {"key":"deep_zone.display.unlocked_suffix_2","value":" · 해금"},
     {"key":"deep_zone.display.planned_not_in_demo_suffix","value":" · 예정 (Demo 미지원)"},
     {"key":"deep_zone.display.requires_prefix","value":"해금 조건: "},
-    {"key":"deep_zone.display.planned_requirements_prefix","value":"예정 조건: "}
+    {"key":"deep_zone.display.planned_requirements_prefix","value":"예정 조건: "},
+    {"key":"escape.ui.connecting","value":"> 긴급 탈출 포탈 접속 중..."},
+    {"key":"escape.ui.connected","value":"> 연결되었습니다"},
+    {"key":"escape.ui.cctv_standby","value":"CCTV 대기"},
+    {"key":"escape.ui.travel_cost","value":"비용: {0}G + 전력 {1}"},
+    {"key":"run_failure.ui.cargo_preservation","value":"드론 구조: 화물 {0}% 보존"},
+    {"key":"escape.ui.destination","value":"이동 목적지"},
+    {"key":"escape.ui.travel","value":"이동"},
+    {"key":"escape.ui.escape_route_unavailable","value":"긴급 탈출 경로가 준비되지 않았습니다."},
+    {"key":"escape.ui.no_destinations_available","value":"이동할 목적지가 없습니다."},
+    {"key":"run_failure.ui.no_resources_lost","value":"잃은 자원 없음"},
+    {"key":"run_failure.ui.gas_poisoning","value":"가스 중독"},
+    {"key":"run_failure.ui.health_depleted","value":"체력 소진"},
+    {"key":"run_failure.ui.toxic_gas_levels_triggered_emergency_rescue","value":"유독 가스 농도 임계치 초과로 긴급 구조 시퀀스가 가동되었습니다."},
+    {"key":"run_failure.ui.fall_damaged_life_support_triggered_emergency_evacuation","value":"추락 충격으로 생명 유지 장치가 손상되어 긴급 이송되었습니다."},
+    {"key":"run_failure.ui.low_oxygen_triggered_emergency_evacuation","value":"산소 부족으로 긴급 이송되었습니다."},
+    {"key":"run_failure.ui.life_support_reached_its_limit_rescue_drone_was","value":"생명 유지 한계 도달로 긴급 구조 드론이 출동했습니다."},
+    {"key":"run_failure.ui.lost_resources","value":"유실 자원 목록"},
+    {"key":"run_failure.ui.quantity_lost","value":"유실 수량"},
+    {"key":"run_failure.ui.confirm","value":"확인"},
+    {"key":"run_failure.ui.controls_vital_signs_restored_try_returning_via_elevator","value":"입력과 생존 상태를 복구했습니다. 엘리베이터에서 다시 귀환하세요."},
+    {"key":"run_failure.ui.return_failed_back_at_safe_point","value":"Scene 전환 실패 — 현장 안전 지점 복귀"}
   ]
 }

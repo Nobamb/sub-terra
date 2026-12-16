@@ -255,14 +255,14 @@ namespace SubTerra.App.UI.EmergencyEscape
 
             if (port == null)
             {
-                view?.SetResult(Text("긴급 탈출 경로가 준비되지 않았습니다.", "The escape route is unavailable."), true);
+                view?.SetResult(Get("escape.ui.escape_route_unavailable"), true);
                 SfxPlayer.Play(SfxId.UiCancelFail);
                 return;
             }
 
             if (options == null || options.Count == 0)
             {
-                view?.SetResult(Text("이동할 목적지가 없습니다.", "No destinations are available."), true);
+                view?.SetResult(Get("escape.ui.no_destinations_available"), true);
                 SfxPlayer.Play(SfxId.UiCancelFail);
                 return;
             }

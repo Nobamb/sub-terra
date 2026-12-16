@@ -16,9 +16,6 @@ namespace SubTerra.App.UI.EmergencyEscape
     /// </summary>
     public sealed class EmergencyEscapePanelView : MonoBehaviour, IEmergencyEscapePanelView
     {
-        public const string TerminalLine1 = "> 긴급 탈출 포탈 접속 중...";
-        public const string TerminalLine2 = "> 연결되었습니다";
-        public const string CctvOfflineLabel = "CCTV 대기";
         /// <summary>다른 팝업(32,100~)·광산 초기화 시계(32,000)보다 앞, 설정 창(32,760)보다는 뒤.</summary>
         public const int SortingOrder = 32_600;
         private static readonly Color RecRed = new Color(1f, 0.22f, 0.2f, 1f);
@@ -128,16 +125,16 @@ namespace SubTerra.App.UI.EmergencyEscape
                 switch (label.text)
                 {
                     case "긴급 탈출 포탈":
-                        LocalizedUiText.Bind(label, () => Text("긴급 탈출 포탈", "Emergency Escape Portal"));
+                        LocalizedUiText.Bind(label, () => Get("building.escape_portal.emergency.name"));
                         break;
                     case "이동 목적지":
-                        LocalizedUiText.Bind(label, () => Text("이동 목적지", "Destination"));
+                        LocalizedUiText.Bind(label, () => Get("escape.ui.destination"));
                         break;
                 }
             }
 
             var confirmLabel = confirmButton != null ? confirmButton.GetComponentInChildren<TMP_Text>(true) : null;
-            LocalizedUiText.Bind(confirmLabel, () => Text("이동", "Travel"));
+            LocalizedUiText.Bind(confirmLabel, () => Get("escape.ui.travel"));
         }
 
         private void OnDisable()
@@ -519,7 +516,7 @@ namespace SubTerra.App.UI.EmergencyEscape
         {
             if (costText != null)
             {
-                costText.text = Text($"비용: {gold}G + 전력 {energy}", $"Cost: {gold}G + {energy} power");
+                costText.text = string.Format(Get("escape.ui.travel_cost"), gold, energy);
             }
         }
 
@@ -552,7 +549,7 @@ namespace SubTerra.App.UI.EmergencyEscape
 
             if (!Application.isPlaying || video == null)
             {
-                SetCctvStatus(Text(CctvOfflineLabel, "CCTV Standby"));
+                SetCctvStatus(Get("escape.ui.cctv_standby"));
                 return;
             }
 
@@ -565,7 +562,7 @@ namespace SubTerra.App.UI.EmergencyEscape
             ResizeRig();
             if (rig.Texture == null)
             {
-                SetCctvStatus(Text(CctvOfflineLabel, "CCTV Standby"));
+                SetCctvStatus(Get("escape.ui.cctv_standby"));
                 return;
             }
 
@@ -703,8 +700,8 @@ namespace SubTerra.App.UI.EmergencyEscape
 
         private void ApplyTerminal(float line1, float line2)
         {
-            ApplyTypedLine(terminalLine1, Text(TerminalLine1, "> Connecting to the escape portal..."), line1);
-            ApplyTypedLine(terminalLine2, Text(TerminalLine2, "> Connected"), line2);
+            ApplyTypedLine(terminalLine1, Get("escape.ui.connecting"), line1);
+            ApplyTypedLine(terminalLine2, Get("escape.ui.connected"), line2);
         }
 
         private static void ApplyTypedLine(TMP_Text target, string full, float progress)

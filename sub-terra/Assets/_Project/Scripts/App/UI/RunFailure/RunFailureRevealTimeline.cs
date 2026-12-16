@@ -131,7 +131,7 @@ namespace SubTerra.App.UI.RunFailure
     /// </summary>
     public sealed class RunFailureRevealTimeline
     {
-        public static string EmptyCargoMessage => LocalizationService.Text("잃은 자원 없음", "No resources lost");
+        public static string EmptyCargoMessage => LocalizationService.Get("run_failure.ui.no_resources_lost");
         public const float StepSeconds = 1f / 30f;
 
         private const float IdleSlotSeconds = 0.4f;
@@ -477,8 +477,8 @@ namespace SubTerra.App.UI.RunFailure
         public static string ResolveCauseTitle(RunFailureCause cause)
         {
             return cause == RunFailureCause.GasExposure
-                ? LocalizationService.Text("가스 중독", "Gas Poisoning")
-                : LocalizationService.Text("체력 소진", "Health Depleted");
+                ? LocalizationService.Get("run_failure.ui.gas_poisoning")
+                : LocalizationService.Get("run_failure.ui.health_depleted");
         }
 
         public static string ResolveCauseSubtitle(RunFailureCause cause)
@@ -486,26 +486,20 @@ namespace SubTerra.App.UI.RunFailure
             switch (cause)
             {
                 case RunFailureCause.GasExposure:
-                    return LocalizationService.Text(
-                        "유독 가스 농도 임계치 초과로 긴급 구조 시퀀스가 가동되었습니다.",
-                        "Toxic gas levels triggered an emergency rescue.");
+                    return LocalizationService.Get("run_failure.ui.toxic_gas_levels_triggered_emergency_rescue");
                 case RunFailureCause.Fall:
-                    return LocalizationService.Text(
-                        "추락 충격으로 생명 유지 장치가 손상되어 긴급 이송되었습니다.",
-                        "A fall damaged life support and triggered an emergency evacuation.");
+                    return LocalizationService.Get("run_failure.ui.fall_damaged_life_support_triggered_emergency_evacuation");
                 case RunFailureCause.OxygenDepleted:
-                    return LocalizationService.Text("산소 부족으로 긴급 이송되었습니다.", "Low oxygen triggered an emergency evacuation.");
+                    return LocalizationService.Get("run_failure.ui.low_oxygen_triggered_emergency_evacuation");
                 default:
-                    return LocalizationService.Text(
-                        "생명 유지 한계 도달로 긴급 구조 드론이 출동했습니다.",
-                        "Life support reached its limit and a rescue drone was dispatched.");
+                    return LocalizationService.Get("run_failure.ui.life_support_reached_its_limit_rescue_drone_was");
             }
         }
 
         public static string FormatPreservationLine(float preservationRatio)
         {
             var percent = Mathf.RoundToInt(Mathf.Clamp01(preservationRatio) * 100f);
-            return LocalizationService.Text($"드론 구조: 화물 {percent}% 보존", $"Drone rescue: {percent}% of cargo saved");
+            return string.Format(LocalizationService.Get("run_failure.ui.cargo_preservation"), percent);
         }
 
         private static float Bell(float value, float center, float radius)

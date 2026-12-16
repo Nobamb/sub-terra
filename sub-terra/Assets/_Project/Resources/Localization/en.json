@@ -902,6 +902,27 @@
     {"key":"deep_zone.display.unlocked_suffix_2","value":" · Unlocked"},
     {"key":"deep_zone.display.planned_not_in_demo_suffix","value":" · Planned (Not in Demo)"},
     {"key":"deep_zone.display.requires_prefix","value":"Requires: "},
-    {"key":"deep_zone.display.planned_requirements_prefix","value":"Planned Requirements: "}
+    {"key":"deep_zone.display.planned_requirements_prefix","value":"Planned Requirements: "},
+    {"key":"escape.ui.connecting","value":"> Connecting to the escape portal..."},
+    {"key":"escape.ui.connected","value":"> Connected"},
+    {"key":"escape.ui.cctv_standby","value":"CCTV Standby"},
+    {"key":"escape.ui.travel_cost","value":"Cost: {0}G + {1} power"},
+    {"key":"run_failure.ui.cargo_preservation","value":"Drone rescue: {0}% of cargo saved"},
+    {"key":"escape.ui.destination","value":"Destination"},
+    {"key":"escape.ui.travel","value":"Travel"},
+    {"key":"escape.ui.escape_route_unavailable","value":"The escape route is unavailable."},
+    {"key":"escape.ui.no_destinations_available","value":"No destinations are available."},
+    {"key":"run_failure.ui.no_resources_lost","value":"No resources lost"},
+    {"key":"run_failure.ui.gas_poisoning","value":"Gas Poisoning"},
+    {"key":"run_failure.ui.health_depleted","value":"Health Depleted"},
+    {"key":"run_failure.ui.toxic_gas_levels_triggered_emergency_rescue","value":"Toxic gas levels triggered an emergency rescue."},
+    {"key":"run_failure.ui.fall_damaged_life_support_triggered_emergency_evacuation","value":"A fall damaged life support and triggered an emergency evacuation."},
+    {"key":"run_failure.ui.low_oxygen_triggered_emergency_evacuation","value":"Low oxygen triggered an emergency evacuation."},
+    {"key":"run_failure.ui.life_support_reached_its_limit_rescue_drone_was","value":"Life support reached its limit and a rescue drone was dispatched."},
+    {"key":"run_failure.ui.lost_resources","value":"Lost Resources"},
+    {"key":"run_failure.ui.quantity_lost","value":"Quantity Lost"},
+    {"key":"run_failure.ui.confirm","value":"Confirm"},
+    {"key":"run_failure.ui.controls_vital_signs_restored_try_returning_via_elevator","value":"Controls and vital signs restored. Try returning via the elevator again."},
+    {"key":"run_failure.ui.return_failed_back_at_safe_point","value":"Return Failed — Back at Safe Point"}
   ]
 }
