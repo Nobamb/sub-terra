@@ -738,6 +738,12 @@
     {"key":"economy.sell.unit_price_column","value":"개당 가격"},
     {"key":"economy.sell.quantity_column","value":"판매 수량"},
     {"key":"economy.sell.cargo_load","value":"화물 적재량"},
-    {"key":"economy.sell.empty_list","value":"판매할 자원이 없습니다"}
+    {"key":"economy.sell.empty_list","value":"판매할 자원이 없습니다"},
+    {"key":"economy.sell.surface_hint","value":"보유한 자원을 선택하고 수량을 정해 골드로 판매하세요."},
+    {"key":"economy.sell.service_disconnected","value":"판매 서비스가 연결되지 않았습니다."},
+    {"key":"settlement.sell.hint","value":"자원 정산기 · 화물의 자원을 선택하고 수량을 정해 골드로 판매하세요."},
+    {"key":"settlement.sell.rare_bulk_rule","value":"희귀 품목은 자원 정산기에서 판매할 수 없습니다 · 지상 판매창 이용"},
+    {"key":"settlement.sell.rare_row_note","value":"정산 불가 · 지상에서 판매"},
+    {"key":"settlement.sell.service_disconnected","value":"전진기지 서비스가 연결되지 않았습니다."}
   ]
 }

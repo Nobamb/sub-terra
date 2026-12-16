@@ -16,7 +16,7 @@ namespace SubTerra.App.UI.Economy
     /// </summary>
     public sealed class SurfaceSellBackend : IResourceSellBackend
     {
-        public const string HintText = "보유한 자원을 선택하고 수량을 정해 골드로 판매하세요.";
+        public static string HintText => Get("economy.sell.surface_hint");
 
         private EconomyPanelPresenter presenter;
         private EconomyService economy;
@@ -49,7 +49,7 @@ namespace SubTerra.App.UI.Economy
 
         public event Action Changed;
 
-        public string Hint => Text(HintText, "Choose resources and quantities to sell for gold.");
+        public string Hint => HintText;
         public string BulkRuleNotice => Get("economy.sell.rare_bulk_rule");
 
         public ResourceSellSnapshot Read(bool fresh)
@@ -96,7 +96,7 @@ namespace SubTerra.App.UI.Economy
         {
             if (presenter == null)
             {
-                return new ResourceSellCommitResult(false, 0, Text("판매 서비스가 연결되지 않았습니다.", "Selling is unavailable."));
+                return new ResourceSellCommitResult(false, 0, Get("economy.sell.service_disconnected"));
             }
 
             var result = presenter.RequestSellBatch(items);

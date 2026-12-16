@@ -738,6 +738,12 @@
     {"key":"economy.sell.unit_price_column","value":"Unit Price"},
     {"key":"economy.sell.quantity_column","value":"Quantity"},
     {"key":"economy.sell.cargo_load","value":"Cargo Load"},
-    {"key":"economy.sell.empty_list","value":"No resources to sell."}
+    {"key":"economy.sell.empty_list","value":"No resources to sell."},
+    {"key":"economy.sell.surface_hint","value":"Choose resources and quantities to sell for gold."},
+    {"key":"economy.sell.service_disconnected","value":"Selling is unavailable."},
+    {"key":"settlement.sell.hint","value":"Settlement Terminal · Select resources and quantities to sell for gold."},
+    {"key":"settlement.sell.rare_bulk_rule","value":"Sell rare items at the surface base."},
+    {"key":"settlement.sell.rare_row_note","value":"Sell at the surface"},
+    {"key":"settlement.sell.service_disconnected","value":"Outpost services are unavailable."}
   ]
 }
