@@ -12,6 +12,7 @@ using SubTerra.App.UI.HUD;
 using SubTerra.Gameplay.Building;
 using SubTerra.Gameplay.Mining;
 using SubTerra.Gameplay.Player;
+using SubTerra.Shared.Localization;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -288,9 +289,9 @@ namespace SubTerra.App.Tests.PlayMode
             Assert.That(environment.Save.ActiveSlot, Is.Zero);
         }
 
-        /// <summary>B-188 E: 건설 대상을 고른 채로 지형 블록을 누르면 채굴, 빈 땅을 누르면 설치.</summary>
+        /// <summary>B-226: 시설 배치 중 지형 클릭은 겹침 안내, 설치 가능한 빈 칸 클릭은 설치.</summary>
         [UnityTest]
-        public IEnumerator BuildingMode_ClickOnTerrainMinesAndEmptyGroundPlaces()
+        public IEnumerator BuildingMode_ClickOnTerrainRejectsPlacementAndEmptyGroundPlaces()
         {
             environment = new UiTestEnvironment();
             yield return environment.LoadIntegration();
@@ -308,10 +309,12 @@ namespace SubTerra.App.Tests.PlayMode
             Assert.That(bridge != null && placement != null && mining != null && player != null, Is.True);
             var railButton = Entry(view.transform, DataIds.Buildings.SupportBasic).GetComponent<Button>();
             yield return ClickCenter(environment.Mouse, railButton);
-            Assert.That(placement.Selection, Is.Not.Null);
+            var selection = placement.Selection;
+            Assert.That(selection, Is.Not.Null);
             yield return new WaitForSecondsRealtime(0.4f);
             var card = (RectTransform)Find(view.transform, "Card");
             var status = (RectTransform)Find(view.transform, "StatusChip");
+            var statusText = Find(view.transform, "StatusText").GetComponent<TMP_Text>();
             view.SetStatusMessage("검증용 설치 상태");
             Canvas.ForceUpdateCanvases();
             Assert.That(card.gameObject.activeInHierarchy && status.gameObject.activeInHierarchy, Is.True);
@@ -322,21 +325,25 @@ namespace SubTerra.App.Tests.PlayMode
             var cameraFollow = camera.GetComponent<PlayerCameraFollow>();
             bool wasFollowing = cameraFollow != null && cameraFollow.enabled;
 
-            // 플레이어 옆·아래의 지형을 정보 카드 아래에 오도록 카메라를 맞춘다.
+            // 입구의 승강로 제외 구역을 벗어나, 배치와 채굴을 모두 검증할 수 있는 위치에서 시작한다.
             var terrain = mining.ForegroundTilemap;
+            Assert.That(placement.TryFindBestPlacementCell(1f, out var entryCell, out var entryFailure),
+                Is.True, entryFailure.ToString());
+            player.GetComponent<Rigidbody2D>().position = terrain.GetCellCenterWorld(entryCell);
             var playerCell = terrain.WorldToCell(player.Position);
             var playerMining = player.GetComponent<PlayerMiningController>();
             var resolver = Object.FindAnyObjectByType<MiningTileResolver>();
             Assert.That(resolver.TryFindTileById("tile.rock.normal", out var rock), Is.True);
-            var candidates = new[] { Vector3Int.right, Vector3Int.left, Vector3Int.up }
-                .Select(offset => playerCell + offset);
+            var candidates = new BoundsInt(playerCell - new Vector3Int(2, 2, 0), new Vector3Int(5, 5, 1));
             Vector3Int? blockCell = null;
-            foreach (var candidate in candidates)
+            foreach (var candidate in candidates.allPositionsWithin)
             {
-                // 입구 바닥은 보호되어 있으므로, 빈 인접 칸에 테스트용 일반 암석을 둔다.
+                if (candidate == playerCell) continue;
+                // 빈 인접 칸에는 테스트용 일반 암석을 둔다.
                 bool wasEmpty = !terrain.HasTile(candidate);
                 if (wasEmpty) terrain.SetTile(candidate, rock);
-                if (playerMining.CanPrioritizePointerMining(terrain.GetCellCenterWorld(candidate)))
+                if (playerMining.CanPrioritizePointerMining(terrain.GetCellCenterWorld(candidate))
+                    && !placement.CanPlaceAt(candidate, out var failure) && failure == BuildingPlacementFailure.Occupied)
                 {
                     blockCell = candidate;
                     break;
@@ -344,7 +351,12 @@ namespace SubTerra.App.Tests.PlayMode
 
                 if (wasEmpty) terrain.SetTile(candidate, null);
             }
-            Assert.That(blockCell.HasValue, Is.True, "플레이어 옆에 실제로 캘 수 있는 블록이 없습니다.");
+            Assert.That(blockCell.HasValue, Is.True, "채굴 가능하고 시설 배치와 겹치는 인접 블록이 없습니다.");
+            var originalTile = terrain.GetTile(blockCell.Value);
+            var copperBefore = inventory.State.GetQuantity(DataIds.Minerals.Copper);
+            var playerState = GameBootstrapper.Instance.State.Player;
+            var goldBefore = playerState.Gold;
+            var previousLanguage = LocalizationService.Current;
             var rejected = 0;
             var placed = 0;
             void OnRejected(BuildingPlacementResult _) => rejected++;
@@ -380,27 +392,35 @@ namespace SubTerra.App.Tests.PlayMode
             mining.ProgressChanged += OnMining;
             try
             {
+                LocalizationService.SetLanguage(GameLanguage.Korean);
                 var mouse = environment.Mouse;
                 yield return UiTestWait.FocusGameView();
                 if (!mouse.enabled) InputSystem.EnableDevice(mouse);
                 mouse.MakeCurrent();
                 if (cameraFollow != null) cameraFollow.enabled = false;
                 var blockScreen = AlignWorldToPanel(terrain.GetCellCenterWorld(blockCell.Value), card);
-                Assert.That(IsOverUi(blockScreen), Is.False, "시설 카드가 채굴 클릭을 받았습니다.");
+                Assert.That(IsOverUi(blockScreen), Is.False, "시설 카드가 배치 클릭을 가렸습니다.");
                 InputSystem.QueueStateEvent(mouse, new MouseState { position = blockScreen });
                 yield return null;
                 InputSystem.QueueStateEvent(mouse, new MouseState { position = blockScreen, buttons = 1 });
                 yield return UiTestWait.Until(() => mouse.leftButton.isPressed, "mouse down terrain", 2f, "input");
-                Assert.That(bridge.OwnsPointerInput, Is.False, "지형 블록 위 누르기는 설치가 아니라 채굴이 가져간다.");
-                // 보호 칸의 실패 알림과 구분해 누르고 있는 동안 실제 채굴이 진행되는지 확인한다.
-                yield return UiTestWait.Until(() => miningAttempts > 0, "mining attempt on terrain", 3f);
-                Assert.That(miningAttempts, Is.GreaterThan(0), "terrain click did not reach mining: cell=" + blockCell
-                    + " failure=" + mining.LastFailure + " owns=" + bridge.OwnsPointerInput);
-                Assert.That(rejected, Is.Zero, "지형 클릭이 설치 실패(겹침)로 처리되면 안 된다.");
-                Assert.That(placement.Selection, Is.Not.Null, "채굴해도 건설 대상은 유지된다.");
+                Assert.That(bridge.OwnsPointerInput, Is.True);
+                yield return UiTestWait.Until(() => rejected > 0, "placement rejection on terrain", 2f);
+                Assert.That(rejected, Is.EqualTo(1));
+                Assert.That(statusText.text, Is.EqualTo("다른 시설이나 지형과 겹칩니다. 빈 공간을 선택하세요."));
+                Assert.That(status.gameObject.activeInHierarchy, Is.True);
+                Assert.That(miningAttempts, Is.Zero, "지형 클릭을 누르고 있는 동안 채굴이 시작됐습니다.");
                 InputSystem.QueueStateEvent(mouse, new MouseState { position = blockScreen });
                 yield return UiTestWait.Until(() => !mouse.leftButton.isPressed, "mouse up terrain", 2f, "input");
                 yield return null;
+                Assert.That(miningAttempts, Is.Zero, "지형 클릭을 뗀 뒤 채굴이 시작됐습니다.");
+                Assert.That(mining.Progress, Is.Zero);
+                Assert.That(terrain.GetTile(blockCell.Value), Is.SameAs(originalTile));
+                Assert.That(placement.Selection, Is.SameAs(selection));
+                Assert.That(bridge.HasActivePreview, Is.True);
+                Assert.That(placed, Is.Zero);
+                Assert.That(inventory.State.GetQuantity(DataIds.Minerals.Copper), Is.EqualTo(copperBefore));
+                Assert.That(playerState.Gold, Is.EqualTo(goldBefore));
 
                 // 설치 가능한 빈 땅: 같은 좌클릭이 설치로 간다.
                 Assert.That(placement.TryFindBestPlacementCell(1f, out var cell, out var failure), Is.True, failure.ToString());
@@ -412,11 +432,10 @@ namespace SubTerra.App.Tests.PlayMode
                 yield return null;
                 yield return null;
                 InputSystem.QueueStateEvent(mouse, new MouseState { position = groundScreen, buttons = 1 });
-                yield return UiTestWait.Until(() => placed > 0 || rejected > 0, "placement on empty ground", 2f);
+                yield return UiTestWait.Until(() => placed > 0 || rejected > 1, "placement on empty ground", 2f);
                 Assert.That(placed, Is.EqualTo(1), "빈 땅 클릭은 기존 설치 판정으로 설치한다.");
                 InputSystem.QueueStateEvent(mouse, new MouseState { position = groundScreen });
                 yield return null;
-                if (!terrain.HasTile(blockCell.Value)) terrain.SetTile(blockCell.Value, rock);
                 yield return ClickControlWithoutWorldInput((RectTransform)railButton.transform, mouse);
                 yield return ClickControlWithoutWorldInput((RectTransform)view.ExpandButton.transform, mouse);
                 yield return new WaitForSecondsRealtime(TerminalWindowOpenMotion.Duration + 0.05f);
@@ -427,6 +446,7 @@ namespace SubTerra.App.Tests.PlayMode
             }
             finally
             {
+                LocalizationService.SetLanguage(previousLanguage);
                 camera.transform.position = cameraPosition;
                 if (cameraFollow != null) cameraFollow.enabled = wasFollowing;
                 placement.PlacementRejected -= OnRejected;
