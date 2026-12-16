@@ -733,6 +733,11 @@
     {"key":"economy.sell.bonus_breakdown","value":"Base {0} + Bonus {1}"},
     {"key":"economy.sell.quantity_caption","value":"To Sell"},
     {"key":"economy.sell.gold_earned","value":"Gold Earned"},
-    {"key":"economy.sell.projection_caption","value":"Gold After Sale"}
+    {"key":"economy.sell.projection_caption","value":"Gold After Sale"},
+    {"key":"economy.sell.resource_column","value":"Resource"},
+    {"key":"economy.sell.unit_price_column","value":"Unit Price"},
+    {"key":"economy.sell.quantity_column","value":"Quantity"},
+    {"key":"economy.sell.cargo_load","value":"Cargo Load"},
+    {"key":"economy.sell.empty_list","value":"No resources to sell."}
   ]
 }

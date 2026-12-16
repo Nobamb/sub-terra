@@ -733,6 +733,11 @@
     {"key":"economy.sell.bonus_breakdown","value":"기본 {0} + 보너스 {1}"},
     {"key":"economy.sell.quantity_caption","value":"판매 예정"},
     {"key":"economy.sell.gold_earned","value":"받을 골드"},
-    {"key":"economy.sell.projection_caption","value":"예상 골드"}
+    {"key":"economy.sell.projection_caption","value":"예상 골드"},
+    {"key":"economy.sell.resource_column","value":"자원"},
+    {"key":"economy.sell.unit_price_column","value":"개당 가격"},
+    {"key":"economy.sell.quantity_column","value":"판매 수량"},
+    {"key":"economy.sell.cargo_load","value":"화물 적재량"},
+    {"key":"economy.sell.empty_list","value":"판매할 자원이 없습니다"}
   ]
 }

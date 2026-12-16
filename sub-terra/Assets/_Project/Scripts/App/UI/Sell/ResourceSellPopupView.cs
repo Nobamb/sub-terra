@@ -26,7 +26,6 @@ namespace SubTerra.App.UI.Sell
             Closing = 3
         }
 
-        public const string EmptyLabel = "판매할 자원이 없습니다";
         public static readonly Vector2 CardSize = new Vector2(1400f, 840f);
 
         // 좌우 여백. 프레임 모서리 장식(약 120x130, 안쪽 대각선은 모서리에서 약 100 이내)과 겹치지 않는 값이다.
@@ -1297,12 +1296,12 @@ namespace SubTerra.App.UI.Sell
             ResourceSellUi.Image(headerStrip, "Strip", ResourceSellArt.ChamferFill(), ResourceSellUi.Strip);
             ResourceSellUi.Image(headerStrip, "StripLine", ResourceSellArt.ChamferOutline(),
                 ResourceSellUi.WithAlpha(ResourceSellUi.Teal, 0.18f));
-            ColumnLabel(headerStrip, "자원", () => Text("자원", "Resource"), ResourceSellRowView.Columns.IconX + 8f, 200f, TextAlignmentOptions.Left);
+            ColumnLabel(headerStrip, "자원", () => Get("economy.sell.resource_column"), ResourceSellRowView.Columns.IconX + 8f, 200f, TextAlignmentOptions.Left);
             ColumnLabel(headerStrip, "보유", () => Get("economy.sell.owned_label"), ResourceSellRowView.Columns.OwnedX, ResourceSellRowView.Columns.OwnedW,
                 TextAlignmentOptions.Center);
-            ColumnLabel(headerStrip, "개당 가격", () => Text("개당 가격", "Unit Price"), ResourceSellRowView.Columns.PriceX, ResourceSellRowView.Columns.PriceW,
+            ColumnLabel(headerStrip, "개당 가격", () => Get("economy.sell.unit_price_column"), ResourceSellRowView.Columns.PriceX, ResourceSellRowView.Columns.PriceW,
                 TextAlignmentOptions.Center);
-            ColumnLabel(headerStrip, "판매 수량", () => Text("판매 수량", "Quantity"), ResourceSellRowView.Columns.ControlsX, ResourceSellRowView.Columns.ControlsW,
+            ColumnLabel(headerStrip, "판매 수량", () => Get("economy.sell.quantity_column"), ResourceSellRowView.Columns.ControlsX, ResourceSellRowView.Columns.ControlsW,
                 TextAlignmentOptions.Center);
             ColumnLabel(headerStrip, "받을 골드", () => Get("economy.sell.gold_earned"), ResourceSellRowView.Columns.GoldX, ResourceSellRowView.Columns.GoldW,
                 TextAlignmentOptions.Right);
@@ -1351,7 +1350,7 @@ namespace SubTerra.App.UI.Sell
             icon.enabled = cargoSprite != null;
             var label = ResourceSellUi.Label(header, "CargoLabel", x + 62f, y - 2f, 200f, 26f, font, 17f, FontStyles.Normal,
                 ResourceSellUi.TextMuted, TextAlignmentOptions.Left);
-            LocalizedUiText.Bind(label, () => Text("화물 적재량", "Cargo Load"));
+            LocalizedUiText.Bind(label, () => Get("economy.sell.cargo_load"));
             cargoNumbers = ResourceSellUi.Label(header, "CargoNumbers", x + 230f, y - 2f, CardSize.x - Pad - x - 230f, 26f,
                 font, 17f, FontStyles.Normal, ResourceSellUi.TextMain, TextAlignmentOptions.Right);
 
@@ -1424,7 +1423,7 @@ namespace SubTerra.App.UI.Sell
 
             emptyText = ResourceSellUi.Label(list, "Empty", Pad, ListY, width, ListH, font, 24f, FontStyles.Normal,
                 ResourceSellUi.TextMuted, TextAlignmentOptions.Center);
-            LocalizedUiText.Bind(emptyText, () => Text(EmptyLabel, "No resources to sell."));
+            LocalizedUiText.Bind(emptyText, () => Get("economy.sell.empty_list"));
             emptyText.gameObject.SetActive(false);
         }
 
