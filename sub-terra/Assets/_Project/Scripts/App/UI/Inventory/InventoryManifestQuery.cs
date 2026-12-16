@@ -24,32 +24,20 @@ namespace SubTerra.App.UI.Inventory
     public static class InventoryManifestQuery
     {
         public const InventoryManifestSort DefaultSort = InventoryManifestSort.RarityAscending;
-        public const string EmptyCargoText = "적재된 자원이 없습니다";
-        public const string NoSearchResultText = "검색 결과가 없습니다";
-        public const string SearchPlaceholder = "자원 이름 검색";
+        public static string EmptyCargoText => LocalizationService.Get("inventory.ui.empty_cargo");
+        public static string NoSearchResultText => LocalizationService.Get("inventory.ui.no_search_results");
+        public static string SearchPlaceholder => LocalizationService.Get("inventory.ui.search_placeholder");
 
-        private static readonly string[] Labels =
+        private static readonly string[] LabelKeys =
         {
-            "수량 많은 순",
-            "수량 적은 순",
-            "무게 무거운 순",
-            "무게 가벼운 순",
-            "희귀도순",
-            "희귀도 역순",
-            "가나다순",
-            "가나다 역순"
-        };
-
-        private static readonly string[] EnglishLabels =
-        {
-            "Quantity ↓",
-            "Quantity ↑",
-            "Weight ↓",
-            "Weight ↑",
-            "Rarity ↑",
-            "Rarity ↓",
-            "A–Z",
-            "Z–A"
+            "inventory.sort.quantity_descending",
+            "inventory.sort.quantity_ascending",
+            "inventory.sort.weight_descending",
+            "inventory.sort.weight_ascending",
+            "inventory.sort.rarity_ascending",
+            "inventory.sort.rarity_descending",
+            "inventory.sort.name_ascending",
+            "inventory.sort.name_descending",
         };
 
         // 아이템 데이터에 희귀도 필드가 없어 현재 적재 자원 순서를 여기 둔다(#117: 새 종류 추가 없음).
@@ -64,23 +52,27 @@ namespace SubTerra.App.UI.Inventory
         private const int RareItemRank = 100;
         private const string InitialConsonants = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
 
-        public static int SortCount => Labels.Length;
+        public static int SortCount => LabelKeys.Length;
 
         public static string Label(InventoryManifestSort sort)
         {
             var index = (int)sort;
-            var labels = LocalizationService.Current == GameLanguage.English ? EnglishLabels : Labels;
-            return labels[index >= 0 && index < labels.Length ? index : (int)DefaultSort];
+            return LocalizationService.Get(LabelKeys[index >= 0 && index < LabelKeys.Length ? index : (int)DefaultSort]);
         }
 
         public static IReadOnlyList<string> AllLabels()
         {
-            return Labels;
+            var labels = new string[SortCount];
+            LocalizationService.PreviewLanguage(GameLanguageCodes.Korean, () =>
+            {
+                for (var i = 0; i < labels.Length; i++) labels[i] = LocalizationService.Get(LabelKeys[i]);
+            });
+            return labels;
         }
 
         public static InventoryManifestSort FromIndex(int index)
         {
-            return index >= 0 && index < Labels.Length ? (InventoryManifestSort)index : DefaultSort;
+            return index >= 0 && index < LabelKeys.Length ? (InventoryManifestSort)index : DefaultSort;
         }
 
         /// <summary>낮을수록 흔하다. 구리 &lt; 철 &lt; 리튬, 희귀 품목(엔진 연료)은 광물보다 높다.</summary>

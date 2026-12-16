@@ -245,8 +245,8 @@ namespace SubTerra.App.UI.Inventory
             {
                 // 실린 자원이 없으면 검색어와 상관없이 빈 적재 안내만 둔다.
                 emptyHintText.text = loaded == 0
-                    ? Text(InventoryManifestQuery.EmptyCargoText, "No cargo loaded")
-                    : Text(InventoryManifestQuery.NoSearchResultText, "No search results");
+                    ? InventoryManifestQuery.EmptyCargoText
+                    : InventoryManifestQuery.NoSearchResultText;
                 emptyHintText.gameObject.SetActive(shown == 0);
             }
 
@@ -259,18 +259,18 @@ namespace SubTerra.App.UI.Inventory
         private void RefreshLanguage()
         {
             var root = panelRoot != null ? panelRoot.transform : null;
-            SetNamedLabel(root, "Title", Text("인벤토리", "Inventory"));
-            SetNamedLabel(root, "CargoCard/CargoLabel", Text("적재 현황", "Cargo"));
-            SetNamedLabel(root, "ValueCard/ValueLabel", Text("미정산 가치", "Unsold Value"));
-            SetNamedLabel(root, "ListSectionLabel", Text("적재 내역", "Manifest"));
+            SetNamedLabel(root, "Title", Get("inventory.ui.inventory"));
+            SetNamedLabel(root, "CargoCard/CargoLabel", Get("inventory.ui.cargo"));
+            SetNamedLabel(root, "ValueCard/ValueLabel", Get("inventory.ui.unsold_value"));
+            SetNamedLabel(root, "ListSectionLabel", Get("inventory.ui.manifest"));
             var columns = columnHeaderRoot != null ? columnHeaderRoot.transform : null;
-            SetNamedLabel(columns, "ColResource", Text("자원", "Resource"));
-            SetNamedLabel(columns, "ColUnitWeight", Text("개당 무게", "Unit Wt."));
-            SetNamedLabel(columns, "ColQuantity", Text("수량", "Qty."));
-            SetNamedLabel(columns, "ColLineWeight", Text("이 줄 무게", "Row Wt."));
+            SetNamedLabel(columns, "ColResource", Get("inventory.ui.resource"));
+            SetNamedLabel(columns, "ColUnitWeight", Get("inventory.ui.unit_wt"));
+            SetNamedLabel(columns, "ColQuantity", Get("inventory.ui.qty"));
+            SetNamedLabel(columns, "ColLineWeight", Get("inventory.ui.row_wt"));
 
             if (searchField != null && searchField.placeholder is TMP_Text placeholder)
-                placeholder.text = Text(InventoryManifestQuery.SearchPlaceholder, "Search resources");
+                placeholder.text = InventoryManifestQuery.SearchPlaceholder;
 
             if (sortDropdown != null)
             {

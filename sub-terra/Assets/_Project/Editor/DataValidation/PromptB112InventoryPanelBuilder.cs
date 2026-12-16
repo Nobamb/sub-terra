@@ -69,7 +69,7 @@ namespace SubTerra.App.Editor.DataValidation
         public const float LineWeightWidth = 104f;
         public const float NameWidth = UnitWeightRight - UnitWeightWidth - NameX - 10f;
 
-        public const string EmptyHintText = InventoryManifestQuery.EmptyCargoText;
+        public static string EmptyHintText => InventoryManifestQuery.EmptyCargoText;
         private const string TriangleArrowPath = "Assets/_Project/Art/UI/MainMenu/UI_Triangle_Arrow.png";
 
         // 창 프레임: 컨셉(B-190-concept.png)·설정창 프레임과 같은 네온 이중 테두리 + 바깥 글로우 + 거친 안쪽 질감.
