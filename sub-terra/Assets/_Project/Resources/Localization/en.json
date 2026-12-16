@@ -707,6 +707,15 @@
     {"key":"building.menu.sort.default","value":"Default"},
     {"key":"building.menu.sort.default_reverse","value":"Reverse Default"},
     {"key":"building.menu.sort.name_ascending","value":"A-Z"},
-    {"key":"building.menu.sort.name_descending","value":"Z-A"}
+    {"key":"building.menu.sort.name_descending","value":"Z-A"},
+    {"key":"economy.sell.preview","value":"Estimated gold +{0}"},
+    {"key":"economy.sell.preview_with_bonus","value":"Estimated gold {0}"},
+    {"key":"economy.sell.empty","value":"No minerals to sell. Return after an expedition."},
+    {"key":"economy.transaction.busy","value":"A transaction is in progress."},
+    {"key":"economy.sell.unavailable","value":"Selling is unavailable."},
+    {"key":"economy.sell.failed","value":"Unable to sell."},
+    {"key":"economy.sell.partial","value":"Partial sale: {0}/{1} succeeded · +{2}"},
+    {"key":"economy.sell.success","value":"Sold {0} kinds · +{1}"},
+    {"key":"economy.sell.gold_limit","value":"Gold limit exceeded."}
   ]
 }

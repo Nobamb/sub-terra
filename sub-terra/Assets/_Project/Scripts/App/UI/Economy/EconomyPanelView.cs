@@ -283,7 +283,7 @@ namespace SubTerra.App.UI.Economy
             if (previewText != null)
             {
                 previewText.text = string.IsNullOrEmpty(previewLabel)
-                    ? LocalizationService.Text("예상 골드 +", "Estimated gold +") + previewCredits
+                    ? string.Format(LocalizationService.Get("economy.sell.preview"), previewCredits)
                     : previewLabel;
             }
         }

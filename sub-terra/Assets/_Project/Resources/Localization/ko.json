@@ -707,6 +707,15 @@
     {"key":"building.menu.sort.default","value":"기본 순"},
     {"key":"building.menu.sort.default_reverse","value":"기본 역순"},
     {"key":"building.menu.sort.name_ascending","value":"가나다순"},
-    {"key":"building.menu.sort.name_descending","value":"가나다 역순"}
+    {"key":"building.menu.sort.name_descending","value":"가나다 역순"},
+    {"key":"economy.sell.preview","value":"예상 골드 +{0}"},
+    {"key":"economy.sell.preview_with_bonus","value":"예상 골드 {0}"},
+    {"key":"economy.sell.empty","value":"판매할 광물이 없습니다. 탐사 후 귀환하세요."},
+    {"key":"economy.transaction.busy","value":"처리 중입니다."},
+    {"key":"economy.sell.unavailable","value":"경제 서비스가 없습니다."},
+    {"key":"economy.sell.failed","value":"판매할 수 없습니다."},
+    {"key":"economy.sell.partial","value":"부분 판매: {0}/{1} 성공 · +{2}"},
+    {"key":"economy.sell.success","value":"{0}종 판매 · +{1}"},
+    {"key":"economy.sell.gold_limit","value":"골드 한도를 초과합니다."}
   ]
 }

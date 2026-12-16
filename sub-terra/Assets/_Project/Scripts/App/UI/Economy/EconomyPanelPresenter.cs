@@ -34,9 +34,8 @@ namespace SubTerra.App.UI.Economy
         private int sellQuantity = 1;
         private int selectedOwned;
         private int selectedUnitPrice;
-        private static string ZeroGoldPreview => LocalizationService.Text("예상 골드 +0", "Estimated gold +0");
-        private static string NoMineralsToSell => LocalizationService.Text(
-            "판매할 광물이 없습니다. 탐사 후 귀환하세요.", "No minerals to sell. Return after an expedition.");
+        private static string ZeroGoldPreview => string.Format(LocalizationService.Get("economy.sell.preview"), 0);
+        private static string NoMineralsToSell => LocalizationService.Get("economy.sell.empty");
 
         public EconomyPanelPresenter(IEconomyPanelView view)
         {
@@ -318,7 +317,7 @@ namespace SubTerra.App.UI.Economy
                 var busyResult = EconomyTransactionResult.Fail(
                     EconomyTransactionStatus.Busy,
                     EconomyTransactionKind.Sell,
-                    LocalizationService.Text("처리 중입니다.", "A transaction is in progress."),
+                    LocalizationService.Get("economy.transaction.busy"),
                     "Presenter re-entry blocked.");
                 ApplyResultToView(busyResult);
                 return;
@@ -329,7 +328,7 @@ namespace SubTerra.App.UI.Economy
                 var missing = EconomyTransactionResult.Fail(
                     EconomyTransactionStatus.DependencyMissing,
                     EconomyTransactionKind.Sell,
-                    LocalizationService.Text("경제 서비스가 없습니다.", "Selling is unavailable."),
+                    LocalizationService.Get("economy.sell.unavailable"),
                     "EconomyService not bound.");
                 ApplyResultToView(missing);
                 return;
@@ -411,17 +410,19 @@ namespace SubTerra.App.UI.Economy
 
             if (successKinds == 0)
             {
-                view?.SetStatusMessage(LocalizationService.Text("판매할 수 없습니다.", "Unable to sell."));
+                view?.SetStatusMessage(LocalizationService.Get("economy.sell.failed"));
                 view?.SetStatusDetail(lastFailDetail ?? string.Empty);
             }
             else if (successKinds < attempted)
             {
-                view?.SetStatusMessage(LocalizationService.Text($"부분 판매: {successKinds}/{attempted} 성공 · +", $"Partial sale: {successKinds}/{attempted} succeeded · +") + EconomyPricing.FormatGoldGain(goldTotal, bonusTotal));
+                view?.SetStatusMessage(string.Format(LocalizationService.Get("economy.sell.partial"),
+                    successKinds, attempted, EconomyPricing.FormatGoldGain(goldTotal, bonusTotal)));
                 view?.SetStatusDetail(string.Empty);
             }
             else
             {
-                view?.SetStatusMessage(LocalizationService.Text($"{successKinds}종 판매 · +", $"Sold {successKinds} kinds · +") + EconomyPricing.FormatGoldGain(goldTotal, bonusTotal));
+                view?.SetStatusMessage(string.Format(LocalizationService.Get("economy.sell.success"),
+                    successKinds, EconomyPricing.FormatGoldGain(goldTotal, bonusTotal)));
                 view?.SetStatusDetail(string.Empty);
             }
         }
@@ -436,7 +437,7 @@ namespace SubTerra.App.UI.Economy
                 var busyResult = EconomyTransactionResult.Fail(
                     EconomyTransactionStatus.Busy,
                     EconomyTransactionKind.Sell,
-                    LocalizationService.Text("처리 중입니다.", "A transaction is in progress."),
+                    LocalizationService.Get("economy.transaction.busy"),
                     "Presenter re-entry blocked.");
                 ApplyResultToView(busyResult);
                 return busyResult;
@@ -447,7 +448,7 @@ namespace SubTerra.App.UI.Economy
                 var missing = EconomyTransactionResult.Fail(
                     EconomyTransactionStatus.DependencyMissing,
                     EconomyTransactionKind.Sell,
-                    LocalizationService.Text("경제 서비스가 없습니다.", "Selling is unavailable."),
+                    LocalizationService.Get("economy.sell.unavailable"),
                     "EconomyService not bound.");
                 ApplyResultToView(missing);
                 return missing;
@@ -477,7 +478,7 @@ namespace SubTerra.App.UI.Economy
                 var busyResult = EconomyTransactionResult.Fail(
                     EconomyTransactionStatus.Busy,
                     EconomyTransactionKind.Sell,
-                    LocalizationService.Text("처리 중입니다.", "A transaction is in progress."),
+                    LocalizationService.Get("economy.transaction.busy"),
                     "Presenter re-entry blocked.");
                 ApplyResultToView(busyResult);
                 return busyResult;
@@ -488,7 +489,7 @@ namespace SubTerra.App.UI.Economy
                 var missing = EconomyTransactionResult.Fail(
                     EconomyTransactionStatus.DependencyMissing,
                     EconomyTransactionKind.Sell,
-                    LocalizationService.Text("경제 서비스가 없습니다.", "Selling is unavailable."),
+                    LocalizationService.Get("economy.sell.unavailable"),
                     "EconomyService not bound.");
                 ApplyResultToView(missing);
                 return missing;
@@ -526,7 +527,7 @@ namespace SubTerra.App.UI.Economy
                 var busyResult = EconomyTransactionResult.Fail(
                     EconomyTransactionStatus.Busy,
                     EconomyTransactionKind.Craft,
-                    LocalizationService.Text("처리 중입니다.", "A transaction is in progress."),
+                    LocalizationService.Get("economy.transaction.busy"),
                     "Presenter re-entry blocked.");
                 ApplyResultToView(busyResult);
                 return busyResult;
@@ -652,12 +653,12 @@ namespace SubTerra.App.UI.Economy
             if (!EconomyPricing.TryAddBonus(gain, economy?.GoldGainBonusPercent ?? 0,
                 gameState.Player.Gold, out var bonus, out var total, out _))
             {
-                view.SetPreviewCredits(0, LocalizationService.Text("골드 한도를 초과합니다.", "Gold limit exceeded."));
+                view.SetPreviewCredits(0, LocalizationService.Get("economy.sell.gold_limit"));
                 return;
             }
             view.SetPreviewCredits(total, bonus > 0
-                ? LocalizationService.Text("예상 골드 ", "Estimated gold ") + EconomyPricing.FormatGoldGain(total, bonus)
-                : LocalizationService.Text("예상 골드 +", "Estimated gold +") + total);
+                ? string.Format(LocalizationService.Get("economy.sell.preview_with_bonus"), EconomyPricing.FormatGoldGain(total, bonus))
+                : string.Format(LocalizationService.Get("economy.sell.preview"), total));
         }
 
         private int ResolveUnitPrice(string mineralId, InventorySnapshot snapshot)
