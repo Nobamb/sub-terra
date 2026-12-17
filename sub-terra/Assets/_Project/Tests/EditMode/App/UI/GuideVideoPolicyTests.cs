@@ -1,12 +1,13 @@
 using System.Collections.Generic;
 using NUnit.Framework;
+using SubTerra.App.UI.ControlTerminal;
 using SubTerra.App.UI.Guide;
 using SubTerra.Shared;
 using UnityEngine;
 
 namespace SubTerra.App.Tests.UI
 {
-    /// <summary>B-217: 가이드 조작 카드 영상 파일 규칙·폴백·8:3 맞춤 계산. 영상 파일 없이 순수 계산만 검증한다.</summary>
+    /// <summary>가이드와 조작 단말 영상의 파일 규칙, 폴백, 화면 비율을 검증한다.</summary>
     public sealed class GuideVideoPolicyTests
     {
         private static System.Func<string, bool> Has(params string[] files)
@@ -20,6 +21,41 @@ namespace SubTerra.App.Tests.UI
         {
             Assert.That(GuideVideoPolicy.MaleRelativePath("move"), Is.EqualTo("Video/guide-ctrl-move.mp4"));
             Assert.That(GuideVideoPolicy.FemaleRelativePath("move"), Is.EqualTo("Video/guide-ctrl-move-female.mp4"));
+        }
+
+        [TestCase(ControlKeyFunction.MoveLeft, "move-left")]
+        [TestCase(ControlKeyFunction.MoveRight, "move-right")]
+        [TestCase(ControlKeyFunction.MoveUp, "ladder-up")]
+        [TestCase(ControlKeyFunction.MoveDown, "ladder-down")]
+        [TestCase(ControlKeyFunction.Jump, "jump")]
+        [TestCase(ControlKeyFunction.MineLeft, "mine-left")]
+        [TestCase(ControlKeyFunction.MineRight, "mine-right")]
+        [TestCase(ControlKeyFunction.MineUp, "mine-up")]
+        [TestCase(ControlKeyFunction.MineDown, "mine-down")]
+        [TestCase(ControlKeyFunction.MineFacing, "mine-facing")]
+        [TestCase(ControlKeyFunction.MineMouse, "mine-mouse")]
+        public void TerminalFiles_FollowControlFunction(ControlKeyFunction function, string fileName)
+        {
+            var id = ControlTerminalDemoClips.Get(function).Id;
+            var male = $"Video/controls-{fileName}.mp4";
+            var female = $"Video/controls-{fileName}-female.mp4";
+            Assert.That(GuideVideoPolicy.MaleRelativePath(id), Is.EqualTo(male));
+            Assert.That(GuideVideoPolicy.FemaleRelativePath(id), Is.EqualTo(female));
+            Assert.That(GuideVideoPolicy.ExistsInStreamingAssets(male), Is.True, male);
+            Assert.That(GuideVideoPolicy.ExistsInStreamingAssets(female), Is.True, female);
+        }
+
+        [Test]
+        public void Resolve_TerminalUsesFemaleThenMaleThenCodeDemo()
+        {
+            const string id = "terminal.Jump";
+            const string male = "Video/controls-jump.mp4";
+            const string female = "Video/controls-jump-female.mp4";
+            Assert.That(GuideVideoPolicy.Resolve(id, PlayerGender.Female, Has(male, female), out var fellBack), Is.EqualTo(female));
+            Assert.That(fellBack, Is.False);
+            Assert.That(GuideVideoPolicy.Resolve(id, PlayerGender.Female, Has(male), out fellBack), Is.EqualTo(male));
+            Assert.That(fellBack, Is.True);
+            Assert.That(GuideVideoPolicy.Resolve(id, PlayerGender.Female, Has(), out _), Is.Null);
         }
 
         [Test]

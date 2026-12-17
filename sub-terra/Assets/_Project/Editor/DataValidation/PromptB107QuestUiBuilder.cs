@@ -498,7 +498,7 @@ namespace SubTerra.App.Editor.DataValidation
             var serialized = new SerializedObject(slot);
             serialized.FindProperty("nameText").objectReferenceValue = nameText;
             serialized.FindProperty("amountText").objectReferenceValue = amount;
-            serialized.FindProperty("mineralLabel").stringValue = label;
+            serialized.FindProperty("mineralLabel").stringValue = nameText.text;
             serialized.ApplyModifiedPropertiesWithoutUndo();
             return slot;
         }
