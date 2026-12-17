@@ -7,7 +7,6 @@ using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 namespace SubTerra.App.Editor.DataValidation
@@ -176,38 +175,17 @@ namespace SubTerra.App.Editor.DataValidation
             if (EditorApplication.isPlaying) throw new InvalidOperationException("Stop Play Mode first.");
             SetupTextureImporters();
 
-            foreach (string path in new[] { MainPrefab, SurfacePrefab })
-            {
-                var prefab = PrefabUtility.LoadPrefabContents(path);
-                try
-                {
-                    Apply(prefab.GetComponent<MainMenuView>() as Component ?? prefab.GetComponent<SurfaceBaseView>());
-                    PrefabUtility.SaveAsPrefabAsset(prefab, path);
-                }
-                finally { PrefabUtility.UnloadPrefabContents(prefab); }
-            }
-
-            var previous = SceneManager.GetActiveScene();
-            var scene = SceneManager.GetSceneByPath(ScenePath);
-            bool opened = !scene.isLoaded;
-            if (!opened && scene.isDirty) throw new InvalidOperationException("Save existing Integration scene edits before running the builder.");
-            if (opened) scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Additive);
+            var path = SharedSettingsPanelPrefabBuilder.PrefabPath;
+            var prefab = PrefabUtility.LoadPrefabContents(path);
             try
             {
-                var view = scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<SurfaceBaseView>(true))
-                    .Single(v => v.name == "UndergroundSettings");
-                Apply(view);
-                EditorSceneManager.MarkSceneDirty(scene);
-                EditorSceneManager.SaveScene(scene);
+                Apply((RectTransform)prefab.transform);
+                PrefabUtility.SaveAsPrefabAsset(prefab, path);
             }
             finally
             {
-                if (opened) EditorSceneManager.CloseScene(scene, true);
-                if (previous.IsValid() && previous.isLoaded) SceneManager.SetActiveScene(previous);
-                if (!SceneManager.GetActiveScene().IsValid() || !SceneManager.GetActiveScene().isLoaded)
-                    EditorSceneManager.OpenScene("Assets/_Project/Scenes/App/MainMenu.unity", OpenSceneMode.Single);
+                PrefabUtility.UnloadPrefabContents(prefab);
             }
-            Debug.Log("[PromptB104] Settings menu updated in two prefabs and UndergroundSettings only.");
         }
 
         private static void SetupTextureImporters()
@@ -267,10 +245,8 @@ namespace SubTerra.App.Editor.DataValidation
             if (dirty) importer.SaveAndReimport();
         }
 
-        private static void Apply(Component view)
+        private static void Apply(RectTransform root)
         {
-            var serialized = new SerializedObject(view);
-            var root = ((GameObject)serialized.FindProperty("settingsRoot").objectReferenceValue).GetComponent<RectTransform>();
             root.GetComponent<Image>().color = new Color(0, 0, 0, 0.55f);
             var card = (RectTransform)root.Find("SettingsCard");
             Place(card, 0, -50, CardSize.x, CardSize.y);
@@ -296,14 +272,14 @@ namespace SubTerra.App.Editor.DataValidation
             };
             foreach (var heading in headings) heading.color = Cyan;
             var caption = Text(card, "VolumeCaption", "마스터 음량", -252, 210, 260, 34, 22, font);
-            var volume = Reference<TMP_Text>(serialized, "masterVolumeLabel");
+            var volume = Find(root, "MasterVolumeLabel").GetComponent<TMP_Text>();
             Move(volume.transform, card, 354, 210, 60, 34);
             StyleText(volume, 21, TextAlignmentOptions.Right);
             volume.text = "50%";
             volume.color = Cyan;
 
             // 슬라이더: 필 영역만 캡슐형 그라데이션 글로우(SettingsVolumeFillGlowBuilder).
-            var slider = Reference<Slider>(serialized, "masterVolumeSlider");
+            var slider = Find(root, "MasterVolume").GetComponent<Slider>();
             Move(slider.transform, card, 113, 210, 362, 30);
             var track = slider.transform.Find("Background").GetComponent<Image>();
             Stretch(track.rectTransform, 0, 11, 0, 11);
@@ -325,20 +301,20 @@ namespace SubTerra.App.Editor.DataValidation
             var handleOutline = handle.GetComponent<Outline>();
             if (handleOutline != null) UnityEngine.Object.DestroyImmediate(handleOutline);
 
-            Label(serialized, "resolutionLabel", card, -252, 86);
-            Label(serialized, "frameRateLabel", card, -252, 35);
-            Label(serialized, "languageLabel", card, -252, -144);
-            Dropdown(Reference<TMP_Dropdown>(serialized, "resolutionDropdown"), card, 86);
-            Dropdown(Reference<TMP_Dropdown>(serialized, "frameRateDropdown"), card, 35);
-            Dropdown(Reference<TMP_Dropdown>(serialized, "languageDropdown"), card, -144);
+            Label(Find(root, "ResolutionLabel").GetComponent<TMP_Text>(), card, -252, 86);
+            Label(Find(root, "FrameRateLabel").GetComponent<TMP_Text>(), card, -252, 35);
+            Label(Find(root, "LanguageLabel").GetComponent<TMP_Text>(), card, -252, -144);
+            Dropdown(Find(root, "ResolutionDropdown").GetComponent<TMP_Dropdown>(), card, 86);
+            Dropdown(Find(root, "FrameRateDropdown").GetComponent<TMP_Dropdown>(), card, 35);
+            Dropdown(Find(root, "LanguageDropdown").GetComponent<TMP_Dropdown>(), card, -144);
 
             // 토글: 컨셉 on 스프라이트 + 회색 off 스프라이트, 원은 별도 핸들로 이동
             var group = Find(root, "ReduceMotionGroup");
             Move(group, card, 0, -17, 760, 36);
-            var motionLabel = Reference<TMP_Text>(serialized, "reduceMotionLabel");
+            var motionLabel = group.Find("Label").GetComponent<TMP_Text>();
             Move(motionLabel.transform, group, -252, 0, 260, 34);
             StyleText(motionLabel, 22, TextAlignmentOptions.MidlineLeft);
-            var toggle = Reference<Toggle>(serialized, "reduceMotionToggle");
+            var toggle = Find(root, "ReduceMotion").GetComponent<Toggle>();
             Move(toggle.transform, group, 347, 0, SwitchWidth, SwitchHeight);
             toggle.transition = Selectable.Transition.None;
 
@@ -380,11 +356,11 @@ namespace SubTerra.App.Editor.DataValidation
 
             SkinSpriteButton(Button(card, "ChangeControls", "키 조작 변경", 129, -231, 520, 61, font),
                 ButtonWideOffPath, ButtonWideOnPath, 520, 61);
-            SkinSpriteButton(Reference<Button>(serialized, "settingsDefaultsButton"), card, -300, -348, 218, 56,
+            SkinSpriteButton(Find(root, "SettingsDefaults").GetComponent<Button>(), card, -300, -348, 218, 56,
                 ButtonOffPath, ButtonOnPath);
-            SkinSpriteButton(Reference<Button>(serialized, "settingsCancelButton"), card, 30, -348, 234, 56,
+            SkinSpriteButton(Find(root, "SettingsCancel").GetComponent<Button>(), card, 30, -348, 234, 56,
                 ButtonOffPath, ButtonOnPath);
-            SkinSpriteButton(Reference<Button>(serialized, "settingsApplyButton"), card, 300, -348, 234, 56,
+            SkinSpriteButton(Find(root, "SettingsApply").GetComponent<Button>(), card, 300, -348, 234, 56,
                 ButtonOffPath, ButtonOnPath);
             var close = CloseButton(card, font);
 
@@ -398,7 +374,7 @@ namespace SubTerra.App.Editor.DataValidation
             var skinData = new SerializedObject(skin);
             Set(skinData, "card", card);
             Set(skinData, "closeButton", close);
-            Set(skinData, "cancelButton", Reference<Button>(serialized, "settingsCancelButton"));
+            Set(skinData, "cancelButton", Find(root, "SettingsCancel").GetComponent<Button>());
             Set(skinData, "reduceMotion", toggle);
             Set(skinData, "switchHandle", knob);
             Set(skinData, "switchTrack", switchTrack);
@@ -410,9 +386,9 @@ namespace SubTerra.App.Editor.DataValidation
             if (shadowProp != null) shadowProp.objectReferenceValue = null;
             var footer = skinData.FindProperty("footerButtons");
             footer.arraySize = 3;
-            footer.GetArrayElementAtIndex(0).objectReferenceValue = Reference<Button>(serialized, "settingsDefaultsButton");
-            footer.GetArrayElementAtIndex(1).objectReferenceValue = Reference<Button>(serialized, "settingsCancelButton");
-            footer.GetArrayElementAtIndex(2).objectReferenceValue = Reference<Button>(serialized, "settingsApplyButton");
+            footer.GetArrayElementAtIndex(0).objectReferenceValue = Find(root, "SettingsDefaults").GetComponent<Button>();
+            footer.GetArrayElementAtIndex(1).objectReferenceValue = Find(root, "SettingsCancel").GetComponent<Button>();
+            footer.GetArrayElementAtIndex(2).objectReferenceValue = Find(root, "SettingsApply").GetComponent<Button>();
             Set(skinData, "volumeCaption", caption);
             skinData.FindProperty("particleSprite").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Sprite>(ParticleDotPath);
             skinData.FindProperty("switchOnX").floatValue = SwitchOnX;
@@ -424,9 +400,8 @@ namespace SubTerra.App.Editor.DataValidation
             // B-150부터 메인 메뉴 이어하기/새 게임/설정/종료 버튼은 PromptB150MainMenuBuilder가 지상 기지 스타일로 만든다.
         }
 
-        private static void Label(SerializedObject view, string field, RectTransform card, float x, float y)
+        private static void Label(TMP_Text text, RectTransform card, float x, float y)
         {
-            var text = Reference<TMP_Text>(view, field);
             Move(text.transform, card, x, y, 260, 34);
             StyleText(text, 22, TextAlignmentOptions.MidlineLeft);
         }
@@ -665,7 +640,6 @@ namespace SubTerra.App.Editor.DataValidation
 
         private static Transform Find(Transform root, string name) => root.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == name);
         private static T Get<T>(GameObject obj) where T : Component => obj.GetComponent<T>() ?? obj.AddComponent<T>();
-        private static T Reference<T>(SerializedObject view, string field) where T : UnityEngine.Object => (T)view.FindProperty(field).objectReferenceValue;
         private static void Set(SerializedObject obj, string field, UnityEngine.Object value) => obj.FindProperty(field).objectReferenceValue = value;
     }
 }

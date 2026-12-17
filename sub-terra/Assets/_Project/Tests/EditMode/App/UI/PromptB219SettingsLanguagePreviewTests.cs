@@ -97,6 +97,72 @@ namespace SubTerra.App.Tests.UI
             });
         }
 
+        [TestCase(MainPrefab)]
+        [TestCase(SurfacePrefab)]
+        [TestCase("Assets/_Project/Scenes/App/Mine_Demo_Integration.unity")]
+        public void SettingsHost_DirectlyReferencesSharedPanel(string path)
+        {
+            Assert.That(AssetDatabase.GetDependencies(path, false),
+                Does.Contain("Assets/_Project/Prefabs/UI/SharedSettingsPanel.prefab"), path);
+        }
+
+        [TestCase(MainPrefab, SurfacePrefab)]
+        [TestCase(SurfacePrefab, MainPrefab)]
+        public void AppliedSettings_RoundTripAcrossViewsAndSurviveCancelledPreview(string from, string to)
+        {
+            LocalizationService.PreviewLanguage(GameLanguageCodes.Korean, () =>
+            {
+                var session = new SettingsSession();
+                var source = Spawn(from, out var sourceView);
+                try
+                {
+                    var values = SettingsValues.CreateDefaults();
+                    values.MasterVolume = 0.7f;
+                    values.ReduceMotion = true;
+                    values.Controls = SubTerra.Shared.ControlScheme.WasdMove;
+                    SetDraft(sourceView, values);
+                    var card = Card(source);
+                    Dropdown(card, "ResolutionDropdown").value = ResolutionPresets.IndexFor(false, 1280, 720);
+                    Dropdown(card, "FrameRateDropdown").value = FrameRatePresets.ToIndex(FrameRateMode.Fps60);
+                    Dropdown(card, "LanguageDropdown").value = LanguageOptionLabels.ToIndex(GameLanguageCodes.English);
+                    session.Draft.CopyFrom(ReadDraft(sourceView));
+                    session.Apply();
+                }
+                finally
+                {
+                    Object.DestroyImmediate(source);
+                }
+
+                var target = Spawn(to, out var targetView);
+                try
+                {
+                    SetDraft(targetView, session.Applied);
+                    var card = Card(target);
+                    AssertLabels(card, English, "다른 화면에서 열기");
+                    Dropdown(card, "LanguageDropdown").value = LanguageOptionLabels.ToIndex(GameLanguageCodes.Korean);
+                    AssertLabels(card, Korean, "한국어 미리보기");
+                    session.Draft.CopyFrom(ReadDraft(targetView));
+                    Assert.That(session.Draft.LanguageCode, Is.EqualTo(GameLanguageCodes.Korean));
+                    session.Cancel();
+                    SetDraft(targetView, session.Draft);
+                    AssertLabels(card, English, "취소 후 적용 언어 복원");
+                    var restored = ReadDraft(targetView);
+                    Assert.That(restored.LanguageCode, Is.EqualTo(GameLanguageCodes.English));
+                    Assert.That(restored.ResolutionAutomatic, Is.False);
+                    Assert.That(restored.ResolutionWidth, Is.EqualTo(1280));
+                    Assert.That(restored.ResolutionHeight, Is.EqualTo(720));
+                    Assert.That(restored.FrameRate, Is.EqualTo(FrameRateMode.Fps60));
+                    Assert.That(restored.MasterVolume, Is.EqualTo(0.7f).Within(0.001f));
+                    Assert.That(restored.ReduceMotion, Is.True);
+                    Assert.That(restored.Controls, Is.EqualTo(SubTerra.Shared.ControlScheme.WasdMove));
+                }
+                finally
+                {
+                    Object.DestroyImmediate(target);
+                }
+            });
+        }
+
         [Test]
         public void SurfaceApply_RefreshesOpenSettingsWindow()
         {
@@ -191,6 +257,11 @@ namespace SubTerra.App.Tests.UI
         {
             var draft = SettingsValues.CreateDefaults();
             draft.LanguageCode = languageCode;
+            SetDraft(view, draft);
+        }
+
+        private static void SetDraft(Component view, SettingsValues draft)
+        {
             if (view is MainMenuView main) main.SetSettingsDraft(draft);
             else ((SurfaceBaseView)view).SetSettingsDraft(draft);
         }

@@ -365,6 +365,7 @@ namespace SubTerra.App.UI.ControlTerminal
             stageFrame.anchorMin = stageFrame.anchorMax = stageFrame.pivot = new Vector2(0.5f, 0.5f);
             stageFrame.sizeDelta = size;
             stage = GameGuideStageView.Create(stageFrame, "Stage", 0f, 0f, size.x, size.y, font, sprites);
+            stage.EnableVideo(GuideVideoMode.Loop);
             stageGroup = stage.gameObject.AddComponent<CanvasGroup>();
             stageGroup.blocksRaycasts = false;
             stageGroup.interactable = false;
