@@ -19,6 +19,13 @@ namespace SubTerra.App.UI.Sell
     {
         public ResourceSellConfirmStatus Status { get; }
         public string Message { get; }
+        internal string MessageKey { get; private set; }
+
+        internal static ResourceSellConfirmOutcome Localized(ResourceSellConfirmStatus status, string key)
+        {
+            return new ResourceSellConfirmOutcome(status, Get(key)) { MessageKey = key };
+        }
+
         public IReadOnlyList<string> SoldItemIds { get; }
         public int GoldBefore { get; }
         public int GoldAfter { get; }
@@ -46,7 +53,8 @@ namespace SubTerra.App.UI.Sell
     /// </summary>
     public sealed class ResourceSellSession
     {
-        public static string AdjustedMessage => Get("economy.sell.stock_adjusted");
+        private const string AdjustedKey = "economy.sell.stock_adjusted";
+        public static string AdjustedMessage => Get(AdjustedKey);
 
         private readonly ResourceSellSelection selection = new ResourceSellSelection();
         private IResourceSellBackend backend;
@@ -179,12 +187,12 @@ namespace SubTerra.App.UI.Sell
         {
             if (committing)
             {
-                return new ResourceSellConfirmOutcome(ResourceSellConfirmStatus.Busy, Get("economy.sell_session.processing"));
+                return ResourceSellConfirmOutcome.Localized(ResourceSellConfirmStatus.Busy, "economy.sell_session.processing");
             }
 
             if (backend == null)
             {
-                return new ResourceSellConfirmOutcome(ResourceSellConfirmStatus.Failed, Get("economy.sell_session.sales_unavailable"));
+                return ResourceSellConfirmOutcome.Localized(ResourceSellConfirmStatus.Failed, "economy.sell_session.sales_unavailable");
             }
 
             var displayed = snapshot;
@@ -194,19 +202,19 @@ namespace SubTerra.App.UI.Sell
             if (adjusted)
             {
                 RaiseChanged();
-                return new ResourceSellConfirmOutcome(ResourceSellConfirmStatus.Adjusted, AdjustedMessage);
+                return ResourceSellConfirmOutcome.Localized(ResourceSellConfirmStatus.Adjusted, AdjustedKey);
             }
 
             var items = selection.ToItems(snapshot);
             if (items.Count == 0)
             {
-                return new ResourceSellConfirmOutcome(ResourceSellConfirmStatus.Empty, Get("economy.sell_session.choose_quantity_sell"));
+                return ResourceSellConfirmOutcome.Localized(ResourceSellConfirmStatus.Empty, "economy.sell_session.choose_quantity_sell");
             }
 
             var quote = ResourceSellQuote.Compute(snapshot, selection);
             if (quote.Overflow)
             {
-                return new ResourceSellConfirmOutcome(ResourceSellConfirmStatus.Failed, Get("economy.sell.gold_limit"));
+                return ResourceSellConfirmOutcome.Localized(ResourceSellConfirmStatus.Failed, "economy.sell.gold_limit");
             }
 
             var goldBefore = snapshot.Gold;
@@ -226,9 +234,9 @@ namespace SubTerra.App.UI.Sell
             {
                 selection.Reconcile(snapshot);
                 RaiseChanged();
-                return new ResourceSellConfirmOutcome(
-                    ResourceSellConfirmStatus.Failed,
-                    string.IsNullOrEmpty(result.Message) ? Get("economy.sell.sale_failed") : result.Message);
+                return string.IsNullOrEmpty(result.Message)
+                    ? ResourceSellConfirmOutcome.Localized(ResourceSellConfirmStatus.Failed, "economy.sell.sale_failed")
+                    : new ResourceSellConfirmOutcome(ResourceSellConfirmStatus.Failed, result.Message);
             }
 
             var sold = new List<string>(items.Count);
