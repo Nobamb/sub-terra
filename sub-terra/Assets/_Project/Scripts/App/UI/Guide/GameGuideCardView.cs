@@ -12,7 +12,7 @@ using UnityEngine.UI;
 namespace SubTerra.App.UI.Guide
 {
     /// <summary>
-    /// 목록 카드 한 장. 조작·메커니즘 카드(제목·정지 썸네일·키 또는 요약)와 자원·시설 카드(아이콘 또는 썸네일·이름·분류·요약)가
+    /// 목록 카드 한 장. 조작·메커니즘 카드(제목·정지 썸네일·키 또는 요약)와 자원·시설 카드(아이콘·이름·분류·요약)가
     /// 같은 컴포넌트를 쓴다. 선택은 청록 테두리와 면 색 차이로 구분한다.
     /// </summary>
     public sealed class GameGuideCardView : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
@@ -156,7 +156,7 @@ namespace SubTerra.App.UI.Guide
             }
             else
             {
-                BuildIcon(view, rect, def, font, sprites);
+                BuildIcon(rect, def, font, sprites);
             }
 
             view.Apply(true);
@@ -258,24 +258,14 @@ namespace SubTerra.App.UI.Guide
             }
         }
 
-        private static void BuildIcon(GameGuideCardView view, RectTransform rect, GuideCardDef def, TMP_FontAsset font,
+        private static void BuildIcon(RectTransform rect, GuideCardDef def, TMP_FontAsset font,
             IGuideSprites sprites)
         {
             var english = Current == GameLanguage.English;
-            if (def.Kind == GuideCardKind.Facility && GuideDemoLibrary.TryGet(def.DemoId, out var clip))
-            {
-                view.Stage = GameGuideStageView.Create(rect, "Thumb", 8f, 32f, 92f, 48f, font, sprites);
-                view.Stage.EnableVideo(GuideVideoMode.Thumbnail);
-                view.Stage.Bind(clip, false);
-                view.Stage.ShowThumb();
-            }
-            else
-            {
-                var iconRect = ResourceSellUi.Place(rect, "Icon", 12f, 16f, 80f, 80f);
-                var icon = ResourceSellUi.AddImage(iconRect, sprites != null ? sprites.Get(IconKeyFor(def)) : null, Color.white);
-                icon.preserveAspect = true;
-                icon.enabled = icon.sprite != null;
-            }
+            var iconRect = ResourceSellUi.Place(rect, "Icon", 12f, 16f, 80f, 80f);
+            var icon = ResourceSellUi.AddImage(iconRect, sprites != null ? sprites.Get(IconKeyFor(def)) : null, Color.white);
+            icon.preserveAspect = true;
+            icon.enabled = icon.sprite != null;
 
             // 영어 제목 두 줄에 필요한 높이를 확보하되 한글 카드 위치와 3열 그리드는 유지한다.
             var name = ResourceSellUi.Label(rect, "Name", english ? 100f : 104f, english ? 1f : 10f,

@@ -747,18 +747,23 @@ namespace SubTerra.App.Tests.UI
                 var fuel = cards.Single(c => c.Def.Id == "res.fuel").Rect.Find("Icon").GetComponent<Image>();
                 Assert.That(gold.sprite, Is.EqualTo(sprites.Get("icon.gold")));
                 Assert.That(fuel.sprite, Is.EqualTo(sprites.Get("item:" + DataIds.RareItems.EngineFuel)));
+                Assert.That(cards.Count(c => c.Def.Kind == GuideCardKind.Facility), Is.EqualTo(10));
                 foreach (var card in cards)
                 {
-                    if (card.Def.Kind == GuideCardKind.Facility)
+                    Assert.That(card.Stage, Is.Null, card.Def.Id);
+                    if (card.Def.Kind != GuideCardKind.Facility)
                     {
-                        Assert.That(card.Stage, Is.Not.Null, card.Def.Id);
-                        Assert.That(card.Stage.Clip.Id, Is.EqualTo(card.Def.DemoId), card.Def.Id);
-                        Assert.That(card.Stage.Video, Is.Not.Null, card.Def.Id);
+                        continue;
                     }
-                    else
-                    {
-                        Assert.That(card.Stage, Is.Null, card.Def.Id);
-                    }
+
+                    var iconRect = card.Rect.Find("Icon") as RectTransform;
+                    Assert.That(iconRect, Is.Not.Null, card.Def.Id);
+                    var icon = iconRect.GetComponent<Image>();
+                    Assert.That(icon, Is.Not.Null, card.Def.Id);
+                    Assert.That(icon.sprite, Is.Not.Null, card.Def.Id);
+                    Assert.That(icon.enabled, Is.True, card.Def.Id);
+                    Assert.That(icon.preserveAspect, Is.True, card.Def.Id);
+                    Assert.That(iconRect.sizeDelta, Is.EqualTo(new Vector2(80f, 80f)), card.Def.Id);
                 }
                 popup.GuideState.SetFilter(GuideFilter.Resources);
                 rig.Advance(0.2f);
