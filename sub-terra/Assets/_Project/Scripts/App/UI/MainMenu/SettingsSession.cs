@@ -503,4 +503,74 @@ namespace SubTerra.App.UI.MainMenu
             draft.CopyFrom(SettingsValues.CreateDefaults());
         }
     }
+
+    /// <summary>Editable control values shared by the title and in-game settings views.</summary>
+    internal sealed class SettingsControlDraft
+    {
+        public bool ResolutionAutomatic { get; private set; } = true;
+        public int ResolutionWidth { get; private set; } = 1920;
+        public int ResolutionHeight { get; private set; } = 1080;
+        public string LanguageCode { get; private set; } = GameLanguageCodes.Korean;
+        public FrameRateMode FrameRate { get; private set; } = FrameRateMode.Auto;
+
+        public void Load(SettingsValues values)
+        {
+            ResolutionAutomatic = values.ResolutionAutomatic;
+            ResolutionWidth = values.ResolutionWidth > 0 ? values.ResolutionWidth : 1920;
+            ResolutionHeight = values.ResolutionHeight > 0 ? values.ResolutionHeight : 1080;
+            LanguageCode = LocalizationService.NormalizeLanguageCode(values.LanguageCode);
+            FrameRate = values.FrameRate;
+        }
+
+        public void SetResolutionIndex(int index)
+        {
+            if (ResolutionPresets.IsAutomaticIndex(index))
+            {
+                ResolutionAutomatic = true;
+                return;
+            }
+
+            var preset = ResolutionPresets.Get(index);
+            ResolutionAutomatic = false;
+            ResolutionWidth = preset.width;
+            ResolutionHeight = preset.height;
+        }
+
+        public void CycleResolution(int delta)
+        {
+            var next = ResolutionPresets.Cycle(ResolutionAutomatic, ResolutionWidth, ResolutionHeight, delta);
+            ResolutionAutomatic = next.automatic;
+            if (!next.automatic)
+            {
+                ResolutionWidth = next.width;
+                ResolutionHeight = next.height;
+            }
+        }
+
+        public void SetLanguageIndex(int index) => LanguageCode = LanguageOptionLabels.FromIndex(index);
+        public void CycleLanguage() => LanguageCode = LanguageOptionLabels.NextCode(LanguageCode);
+        public void SetFrameRateIndex(int index) => FrameRate = FrameRatePresets.FromIndex(index);
+
+        public SettingsValues Read(SettingsValues fallback, float? masterVolume, float? bgmVolume, float? sfxVolume,
+            bool? reduceMotion, bool? showDroneSpeechBubbles, int? resolutionIndex, int? languageIndex, int? frameRateIndex)
+        {
+            var result = fallback?.Clone() ?? SettingsValues.CreateDefaults();
+            result.MasterVolume = masterVolume ?? result.MasterVolume;
+            result.BgmVolume = bgmVolume ?? result.BgmVolume;
+            result.SfxVolume = sfxVolume ?? result.SfxVolume;
+            result.ReduceMotion = reduceMotion ?? result.ReduceMotion;
+            result.ShowDroneSpeechBubbles = showDroneSpeechBubbles ?? result.ShowDroneSpeechBubbles;
+
+            if (resolutionIndex.HasValue) SetResolutionIndex(resolutionIndex.Value);
+            if (languageIndex.HasValue) SetLanguageIndex(languageIndex.Value);
+            if (frameRateIndex.HasValue) SetFrameRateIndex(frameRateIndex.Value);
+
+            result.ResolutionAutomatic = ResolutionAutomatic;
+            result.ResolutionWidth = ResolutionWidth;
+            result.ResolutionHeight = ResolutionHeight;
+            result.LanguageCode = LanguageCode;
+            result.FrameRate = FrameRate;
+            return result;
+        }
+    }
 }

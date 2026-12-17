@@ -5,30 +5,21 @@ using UnityEngine.UI;
 
 namespace SubTerra.App.Editor.DataValidation
 {
-    /// <summary>
-    /// Applies only the Surface Base settings-modal layout.
-    /// This intentionally does not open scenes or modify other UI prefabs.
-    /// </summary>
+    /// <summary>Applies the layout to the shared settings panel.</summary>
     public static class SurfaceBaseSettingsModalLayoutBuilder
     {
-        private const string SurfaceBasePrefabPath =
-            "Assets/_Project/Prefabs/UI/SurfaceBasePanel.prefab";
-        private const string MainMenuPrefabPath =
-            "Assets/_Project/Prefabs/UI/MainMenuPanel.prefab";
-
         private const float CardWidth = 680f;
         private const float CardHeight = 800f;
         private const float DropdownHeight = 36f;
         // Three option rows. Longer lists remain scrollable instead of covering other rows.
         private const float DropdownPopupHeight = 84f;
 
-        [MenuItem("SubTerra/UI/Build Surface Base Settings Modal Layout")]
+        [MenuItem("SubTerra/UI/Build Shared Settings Modal Layout")]
         public static void BuildFromMenu()
         {
             Debug.Log("[SubTerra] " + BuildSurfaceBase());
         }
 
-        [MenuItem("SubTerra/UI/Build Settings Modal Layout (Main + Surface Base)")]
         public static void BuildAllFromMenu()
         {
             Debug.Log("[SubTerra] " + BuildAll());
@@ -36,13 +27,12 @@ namespace SubTerra.App.Editor.DataValidation
 
         public static string BuildSurfaceBase()
         {
-            return BuildPrefab(SurfaceBasePrefabPath, "Surface Base");
+            return BuildPrefab(SharedSettingsPanelPrefabBuilder.PrefabPath, "Shared");
         }
 
         public static string BuildAll()
         {
-            return BuildPrefab(SurfaceBasePrefabPath, "Surface Base") + "\n" +
-                   BuildPrefab(MainMenuPrefabPath, "Main Menu");
+            return BuildSurfaceBase();
         }
 
         private static string BuildPrefab(string prefabPath, string label)
@@ -55,7 +45,7 @@ namespace SubTerra.App.Editor.DataValidation
             var root = PrefabUtility.LoadPrefabContents(prefabPath);
             try
             {
-                var settingsPanel = FindChild(root.transform, "SettingsPanel") as RectTransform;
+                var settingsPanel = root.transform as RectTransform;
                 if (settingsPanel == null)
                 {
                     return "SKIP: " + label + " SettingsPanel missing";
