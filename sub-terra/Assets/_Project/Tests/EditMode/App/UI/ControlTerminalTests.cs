@@ -668,7 +668,16 @@ namespace SubTerra.App.Tests.UI
                 Assert.That(GuideDemoLibrary.TryGet("mine", out clip), Is.True);
             else clip = ControlTerminalDemoClips.Get(function);
             var stage = CreatePanel(out _).Terminal.Stage;
-            stage.Bind(clip, false);
+            var wasVideoEnabled = GuideVideoPolicy.Enabled;
+            GuideVideoPolicy.Enabled = false;
+            try
+            {
+                stage.Bind(clip, false);
+            }
+            finally
+            {
+                GuideVideoPolicy.Enabled = wasVideoEnabled;
+            }
             var mining = clip.Layers.Find(layer => layer.FrameKeys != null && layer.IdleKey == "player.idle");
             var image = stage.transform.Find("World/L" + clip.Layers.IndexOf(mining) + "_player.idle").GetComponent<Image>();
             var skin = Resources.Load<GameGuideSkin>(GameGuideSkin.ResourcePath);
