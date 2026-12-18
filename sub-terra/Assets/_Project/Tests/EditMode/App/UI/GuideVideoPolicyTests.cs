@@ -228,6 +228,18 @@ namespace SubTerra.App.Tests.UI
             Assert.That(GuideVideoPolicy.MaleRelativePath("fac.elevator"), Is.EqualTo("Video/guide-fac-elevator.mp4"));
         }
 
+        [TestCase("support")]
+        [TestCase("light")]
+        public void Resolve_FacilityUsesSelectedGender(string name)
+        {
+            string male = $"Video/guide-fac-{name}.mp4";
+            string female = $"Video/guide-fac-{name}-female.mp4";
+            var exists = Has(male, female);
+            Assert.That(GuideVideoPolicy.Resolve("fac." + name, PlayerGender.Female, exists, out var fallback), Is.EqualTo(female));
+            Assert.That(fallback, Is.False);
+            Assert.That(GuideVideoPolicy.Resolve("fac." + name, PlayerGender.Male, exists, out _), Is.EqualTo(male));
+        }
+
         [Test]
         public void Resolve_FacilityFemaleFallsBackToMale()
         {
@@ -238,12 +250,11 @@ namespace SubTerra.App.Tests.UI
         }
 
         [Test]
-        public void StreamingAssets_HasFacilityVideos_FemaleExceptLightAndSupport()
+        public void StreamingAssets_HasFacilityVideos_ForBothGenders()
         {
             foreach (var id in GuideVideoPolicy.FacilityIds)
             {
                 Assert.That(GuideVideoPolicy.ExistsInStreamingAssets(GuideVideoPolicy.MaleRelativePath(id)), Is.True, id);
-                if (id == "fac.light" || id == "fac.support") continue;
                 Assert.That(GuideVideoPolicy.ExistsInStreamingAssets(GuideVideoPolicy.FemaleRelativePath(id)), Is.True, id + " female");
             }
         }
