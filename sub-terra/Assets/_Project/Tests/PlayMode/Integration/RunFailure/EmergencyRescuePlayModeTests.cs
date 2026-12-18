@@ -52,6 +52,29 @@ namespace SubTerra.App.Tests.PlayMode
         // ---------- 표시 흐름 ----------
 
         [UnityTest]
+        public IEnumerator ElevatorRide_HidesRequestUntilTravelIsCancelled()
+        {
+            yield return Load();
+            Prepare(600, 12, 20);
+            var oxygen = Object.FindAnyObjectByType<SubTerra.Gameplay.Player.PlayerSurvivalController>();
+            oxygen.RestoreOxygen(1f);
+            Assert.That(view.IsChipVisible, Is.True);
+            var station = Object.FindAnyObjectByType<SubTerra.Gameplay.Player.ElevatorController>();
+            Assert.That(station.RequestTravel(), Is.True);
+            Assert.That(station.IsRiding, Is.True);
+            controller.OpenPanel();
+            Assert.That(view.IsChipVisible, Is.False);
+            Assert.That(view.IsPopupVisible, Is.False);
+
+            // 이동 확정 전 역을 비활성화하면 호출이 취소된다.
+            station.enabled = false;
+            Assert.That(station.IsRiding, Is.False);
+            Assert.That(view.IsChipVisible, Is.True);
+            controller.OpenPanel();
+            Assert.That(view.IsPopupVisible, Is.True);
+        }
+
+        [UnityTest]
         public IEnumerator Flow_EnergyZeroShowsChipWithoutOpeningOrPausing()
         {
             yield return Load();

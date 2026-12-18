@@ -395,7 +395,8 @@ namespace SubTerra.App.Integration
                         bootstrap.State,
                         playerMovement != null ? playerMovement.transform : null,
                         hudBinder,
-                        runFailureController != null ? runFailureController.SurvivalController : null);
+                        runFailureController != null ? runFailureController.SurvivalController : null,
+                        Resolve<ElevatorController>(null));
                 });
 
             // B-213: 구출 표식 갱신과 섞지 않고 산소 부족 드론 경고만 따로 구독한다.

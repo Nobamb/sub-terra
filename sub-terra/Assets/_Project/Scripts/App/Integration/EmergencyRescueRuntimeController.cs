@@ -42,6 +42,7 @@ namespace SubTerra.App.Integration
         private Transform elevatorCenter;
         private EmergencyRescuePanelView view;
         private PlayerSurvivalController survivalController;
+        private ElevatorController elevator;
         private bool rescueCompleted;
         // 닫는 연출 도중 재열기 입력이 들어오면 닫기가 끝난 직후 같은 팝업을 다시 연다.
         private bool pendingReopen;
@@ -56,7 +57,8 @@ namespace SubTerra.App.Integration
         /// <summary>팝업이 화면에 있음(등장·열림·닫는 중). Esc 닫기 경로가 이 값을 본다.</summary>
         public bool IsPanelOpen => view != null && view.IsPopupVisible;
         public bool IsChipVisible => view != null && view.IsChipVisible;
-        public bool IsRescueAvailable => service != null && service.IsAvailable && !rescueCompleted;
+        public bool IsRescueAvailable => service != null && service.IsAvailable && !rescueCompleted && !IsRiding;
+        private bool IsRiding => elevator != null && elevator.IsRiding;
 
         private void Update()
         {
@@ -78,13 +80,16 @@ namespace SubTerra.App.Integration
             GameState state,
             Transform player,
             HudBinder hud,
-            PlayerSurvivalController survival = null)
+            PlayerSurvivalController survival = null,
+            ElevatorController station = null)
         {
             Unbind();
             runtime = saveRuntime;
             gameState = state;
             playerTransform = player;
             survivalController = survival;
+            elevator = station;
+            if (elevator != null) elevator.StateChanged += OnElevatorStateChanged;
             service = runtime != null && runtime.InventoryService != null && GameState.IsComplete(state)
                 ? new EmergencyRescueService(state, runtime.InventoryService,
                     () => survivalController != null && survivalController.OxygenRisk == OxygenRiskLevel.Critical)
@@ -115,6 +120,8 @@ namespace SubTerra.App.Integration
             {
                 gameState.EnergyChanged -= OnEnergyChanged;
             }
+            if (elevator != null) elevator.StateChanged -= OnElevatorStateChanged;
+            elevator = null;
             if (survivalController != null) survivalController.OxygenRiskChanged -= OnOxygenRiskChanged;
 
             if (view != null)
@@ -206,11 +213,21 @@ namespace SubTerra.App.Integration
 
         private void OnOxygenRiskChanged(OxygenRiskLevel _) => RefreshRescueAvailability();
 
+        private void OnElevatorStateChanged(SubTerra.Shared.ElevatorTravelState _) => RefreshRescueAvailability();
+
         private void RefreshRescueAvailability()
         {
             if (service == null || !service.IsAvailable)
             {
                 ResetEpisode();
+                return;
+            }
+
+            // 탑승 중에는 요청 UI만 숨긴다. 구출 비용과 위급 상태는 유지한다.
+            if (IsRiding)
+            {
+                pendingReopen = false;
+                HideAll();
                 return;
             }
 
