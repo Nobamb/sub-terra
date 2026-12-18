@@ -124,6 +124,7 @@ namespace SubTerra.App.UI.Sell
         private ResourceSellButton resetButton;
         private TMP_Text noticeText;
         private TMP_Text statusText;
+        private string statusKey;
         private TMP_Text totalQuantityText;
         private TMP_Text totalGoldText;
         private TMP_Text bonusText;
@@ -452,6 +453,11 @@ namespace SubTerra.App.UI.Sell
 
         private void RefreshLanguage()
         {
+            if (statusText != null && !string.IsNullOrEmpty(statusKey))
+            {
+                statusText.text = Get(statusKey);
+            }
+
             session?.Refresh();
             Render();
         }
@@ -557,20 +563,20 @@ namespace SubTerra.App.UI.Sell
             switch (outcome.Status)
             {
                 case ResourceSellConfirmStatus.Sold:
-                    SetStatus(outcome.Message, ResourceSellUi.Ok);
+                    SetStatus(outcome.Message, ResourceSellUi.Ok, outcome.MessageKey);
                     SfxPlayer.Play(SfxId.SellConfirm);
                     StartSaleEffect(outcome);
                     break;
                 case ResourceSellConfirmStatus.Adjusted:
-                    SetStatus(outcome.Message, ResourceSellUi.Gold);
+                    SetStatus(outcome.Message, ResourceSellUi.Gold, outcome.MessageKey);
                     SfxPlayer.Play(SfxId.UiCancelFail);
                     break;
                 case ResourceSellConfirmStatus.Failed:
-                    SetStatus(outcome.Message, ResourceSellUi.Error);
+                    SetStatus(outcome.Message, ResourceSellUi.Error, outcome.MessageKey);
                     SfxPlayer.Play(SfxId.UiCancelFail);
                     break;
                 case ResourceSellConfirmStatus.Empty:
-                    SetStatus(outcome.Message, ResourceSellUi.TextMuted);
+                    SetStatus(outcome.Message, ResourceSellUi.TextMuted, outcome.MessageKey);
                     SfxPlayer.Play(SfxId.UiCancelFail);
                     break;
             }
@@ -702,13 +708,14 @@ namespace SubTerra.App.UI.Sell
             SetGoldDisplay(goldTarget);
         }
 
-        private void SetStatus(string message, Color color)
+        private void SetStatus(string message, Color color, string key = null)
         {
             if (statusText == null)
             {
                 return;
             }
 
+            statusKey = key;
             statusText.text = message ?? string.Empty;
             statusText.color = color;
         }

@@ -676,6 +676,44 @@ namespace SubTerra.App.Tests.UI
         }
 
         [Test]
+        public void Popup_LanguageChange_RelocalizesStockWarningWithoutTrading()
+        {
+            var backend = new FakeBackend().With(Copper, 10, 250);
+            var popup = OpenPopup(backend);
+
+            // EditMode does not invoke the popup's runtime OnEnable subscription.
+            var refresh = typeof(ResourceSellPopupView).GetMethod("RefreshLanguage",
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            Assert.That(refresh, Is.Not.Null);
+            var onLanguageChanged = (System.Action)refresh.CreateDelegate(typeof(System.Action), popup);
+            LocalizationService.LanguageChanged += onLanguageChanged;
+            try
+            {
+                popup.Session.Adjust(Copper, 8);
+                backend.SetOwned(Copper, 5, raise: false);
+                Assert.That(popup.RequestSell().Status, Is.EqualTo(ResourceSellConfirmStatus.Adjusted));
+                var korean = popup.StatusString;
+                Assert.That(korean, Is.EqualTo(ResourceSellSession.AdjustedMessage));
+
+                LocalizationService.SetLanguage(GameLanguage.English);
+                Assert.That(popup.StatusString, Is.Not.EqualTo(korean));
+                Assert.That(popup.StatusString, Is.EqualTo(ResourceSellSession.AdjustedMessage));
+                Assert.That(popup.TotalQuantityString, Is.EqualTo("5"));
+                Assert.That(popup.SellLabelString, Is.EqualTo("Sell · +1,250G"));
+
+                LocalizationService.SetLanguage(GameLanguage.Korean);
+                Assert.That(popup.StatusString, Is.EqualTo(korean));
+                Assert.That(popup.TotalQuantityString, Is.EqualTo("5개"));
+                Assert.That(popup.SellLabelString, Is.EqualTo("판매 · +1,250G"));
+                Assert.That(backend.Commits, Is.Zero);
+            }
+            finally
+            {
+                LocalizationService.LanguageChanged -= onLanguageChanged;
+            }
+        }
+
+        [Test]
         public void Popup_FailedSale_PlaysNoEffect()
         {
             var backend = new FakeBackend { FailCommit = true }.With(Copper, 5, 10);
