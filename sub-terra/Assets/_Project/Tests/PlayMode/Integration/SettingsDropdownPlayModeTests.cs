@@ -27,6 +27,49 @@ namespace SubTerra.App.Tests.PlayMode
             yield return VerifyDropdowns("Assets/_Project/Prefabs/UI/SurfaceBasePanel.prefab");
         }
 
+        [UnityTest]
+        public IEnumerator MineSettings_CloseDropdownBeforeControlScheme()
+        {
+            using (var env = new UiTestEnvironment())
+            {
+                yield return env.LoadIntegration();
+                var menu = Object.FindAnyObjectByType<SubTerra.App.Integration.UndergroundMenuController>();
+                menu.OpenSettings();
+                yield return new WaitForSecondsRealtime(0.4f);
+                Assert.That(menu.IsSettingsOpen, Is.True);
+                var controls = Object.FindAnyObjectByType<ControlSchemePanel>();
+                Assert.That(controls, Is.Not.Null);
+                var dropdowns = controls.GetComponentsInChildren<TMP_Dropdown>();
+                Assert.That(dropdowns.Length, Is.GreaterThanOrEqualTo(3));
+                yield return CheckControls(controls, dropdowns);
+                menu.CloseSettings();
+            }
+        }
+
+        private static IEnumerator CheckControls(ControlSchemePanel controls, params TMP_Dropdown[] dropdowns)
+        {
+            foreach (var dropdown in dropdowns)
+            {
+                if (!dropdown.IsExpanded) dropdown.Show();
+                yield return null;
+                Assert.That(dropdown.IsExpanded, Is.True);
+                int selected = dropdown.value;
+                controls.Open();
+                Assert.That(controls.IsOpen, Is.True);
+                Assert.That(dropdown.IsExpanded, Is.False);
+                yield return null;
+                Assert.That(dropdown.transform.Find("Dropdown List"), Is.Null);
+                controls.Close(false);
+                yield return new WaitForSecondsRealtime(0.6f);
+                Assert.That(dropdown.value, Is.EqualTo(selected));
+                Assert.That(dropdown.IsExpanded, Is.False);
+                dropdown.Show();
+                Assert.That(dropdown.IsExpanded, Is.True);
+                dropdown.Hide();
+                yield return new WaitForSecondsRealtime(0.2f);
+            }
+        }
+
         private static IEnumerator VerifyDropdowns(string path)
         {
 #if UNITY_EDITOR
@@ -76,6 +119,10 @@ namespace SubTerra.App.Tests.PlayMode
                 Assert.That(frame.IsExpanded, Is.True);
                 Assert.That(frame.transform.Find("Dropdown List").GetComponent<Canvas>().sortingOrder,
                     Is.GreaterThan(modalCanvas.sortingOrder));
+
+                var controls = ControlSchemePanel.Attach(settings.gameObject);
+                var language = card.Find("LanguageDropdown").GetComponent<TMP_Dropdown>();
+                yield return CheckControls(controls, frame, language, resolution);
 
                 if (main != null) main.SetSettingsVisible(false);
                 else surface.SetSettingsVisible(false);
