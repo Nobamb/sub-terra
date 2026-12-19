@@ -108,6 +108,13 @@ namespace SubTerra.App.UI.MainMenu
         public void Open()
         {
             if (overlay == null) return;
+            // Hide()는 페이드 동안 목록 입력을 남긴다. TMP의 OnDisable로 목록과 차단막을 함께 해제한다.
+            foreach (var dropdown in GetComponentsInChildren<TMP_Dropdown>())
+            {
+                if (!dropdown.isActiveAndEnabled || !dropdown.IsExpanded) continue;
+                dropdown.enabled = false;
+                dropdown.enabled = true;
+            }
             isOpen = true;
             terminal.ResetImmediate();
             overlay.SetActive(true);
