@@ -3,6 +3,7 @@ using NUnit.Framework;
 using SubTerra.App.State;
 using SubTerra.App.Tutorial;
 using SubTerra.App.UI;
+using SubTerra.App.UI.QuitConfirm;
 using SubTerra.App.UI.SurfaceBase;
 using SubTerra.App.UI.Tutorial;
 using TMPro;
@@ -80,10 +81,17 @@ namespace SubTerra.App.Tests.UI
                 Assert.That(UiPauseGate.IsHeld, Is.False, "검사 시작 시 UI 일시정지가 없어야 한다.");
                 typeof(SurfaceBaseBinder).GetMethod("Update", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(binder, null);
                 Assert.That(message.text, Is.EqualTo("저장 중입니다. 잠시 후 다시 시도하세요."));
+                var flow = QuitConfirmFlow.Instance;
+                Assert.That(flow, Is.Not.Null);
+                Assert.That(flow.Popup.IsVisible, Is.False);
+                Assert.That(flow.Sequence.SaveCount, Is.Zero);
+                Assert.That(flow.Sequence.ShutdownCount, Is.Zero);
+                Assert.That(UiPauseGate.IsHeld, Is.False);
             }
             finally
             {
                 Object.DestroyImmediate(host);
+                QuitConfirmFlow.DestroyForTests();
                 Object.DestroyImmediate(runtimeRoot);
                 instanceProperty.SetValue(null, previousRuntime);
                 UnityEngine.InputSystem.InputSystem.RemoveDevice(keyboard);

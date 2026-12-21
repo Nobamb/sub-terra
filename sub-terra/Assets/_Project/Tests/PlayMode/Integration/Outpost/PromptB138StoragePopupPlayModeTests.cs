@@ -97,6 +97,15 @@ namespace SubTerra.App.Tests.PlayMode
                 Assert.That(popup.Quantity, Is.EqualTo(130));
                 Assert.That(popup.PreviewString, Does.Contain("85개"));
                 Assert.That(popup.PreviewString, Does.Contain("화물 공간 한도"));
+                // 창을 닫지 않고 적재 한도가 바뀌어도 선택 수량과 미리보기가 일치해야 한다.
+                inventory.SetMaximumCapacity(0f);
+                Assert.That(popup.WithdrawButton.Button.interactable, Is.False);
+                inventory.SetMaximumCapacity(60f);
+                Assert.That(popup.Quantity, Is.EqualTo(130));
+                Assert.That(popup.PreviewString, Does.Contain("꺼내기  <b>30개</b>"));
+                Assert.That(popup.WithdrawButton.Button.interactable, Is.True);
+                inventory.SetMaximumCapacity(170f);
+                Assert.That(popup.PreviewString, Does.Contain("꺼내기  <b>85개</b>"));
                 int completed = 0;
                 service.OperationCompleted += _ => completed++;
                 popup.SetBusy(true);
