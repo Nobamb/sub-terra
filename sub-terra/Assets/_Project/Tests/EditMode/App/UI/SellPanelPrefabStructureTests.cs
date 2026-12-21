@@ -105,6 +105,22 @@ namespace SubTerra.App.Tests.UI
         }
 
         [Test]
+        public void EconomySellRowPrefab_IconIsBoundAndDoesNotBlockSelection()
+        {
+            var row = AssetDatabase.LoadAssetAtPath<GameObject>(PromptB_SellPanelLayoutBuilder.SellRowPrefabPath);
+            Assert.That(row, Is.Not.Null);
+            var icon = row.transform.Find("Icon");
+            Assert.That(icon, Is.Not.Null);
+            var image = icon.GetComponent<Image>();
+            Assert.That(image, Is.Not.Null);
+            Assert.That(image.raycastTarget, Is.False);
+            var view = row.GetComponent<SubTerra.App.UI.Economy.EconomySellRowView>();
+            Assert.That(view, Is.Not.Null);
+            using var serialized = new SerializedObject(view);
+            Assert.That(serialized.FindProperty("iconImage").objectReferenceValue, Is.EqualTo(image));
+        }
+
+        [Test]
         public void EconomySellRowPrefab_ExistsWithRowView()
         {
             var text = PrefabText("EconomySellRow.prefab");
