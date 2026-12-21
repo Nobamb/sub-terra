@@ -122,7 +122,6 @@ namespace SubTerra.App.Editor.DataValidation
             foreach (var name in new[] { "GoalsText", "EnergyText", "DeepZoneText", "RecentRunText" })
                 content.Find(name).gameObject.SetActive(false);
             var message = content.Find("MessageText").GetComponent<TMP_Text>();
-            Place(message.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, -375f), new Vector2(1000f, 44f));
             TextStyle(message, 22f, TextAlignmentOptions.Center);
 
             BuildUpgradeModal(content, font, out var modal, out var close);
@@ -209,6 +208,7 @@ namespace SubTerra.App.Editor.DataValidation
 
             var reset = content.Find("ResetMineButton").GetComponent<UnityEngine.UI.Button>();
             Place((RectTransform)reset.transform, new Vector2(0.5f, 0.5f), new Vector2(0f, -415f), new Vector2(530f, 112f));
+            PlaceMessage(content);
             var resetIcon = Image(reset.transform, "Icon", Sprite(ArtPath + "Icons/icon-reset.png"));
             StyleButton(reset, ArtPath + "mine-init-button.png", ArtPath + "mine-init-button.png", new Vector2(530f, 177f),
                 resetIcon, bright: true, glowColor: new Color(0.5f, 1f, 0.6f), spin: true);
@@ -469,6 +469,13 @@ namespace SubTerra.App.Editor.DataValidation
             var go = new GameObject(name, typeof(RectTransform));
             go.transform.SetParent(parent, false);
             return (RectTransform)go.transform;
+        }
+
+        private static void PlaceMessage(Transform content)
+        {
+            // 초기화 버튼 하단(-471)과 화면 하단(-540) 사이의 안내 영역.
+            Place((RectTransform)content.Find("MessageText"), new Vector2(0.5f, 0.5f),
+                new Vector2(0f, -505f), new Vector2(1000f, 44f));
         }
 
         private static void Place(RectTransform rect, Vector2 anchor, Vector2 position, Vector2 size, Vector2? pivot = null)
