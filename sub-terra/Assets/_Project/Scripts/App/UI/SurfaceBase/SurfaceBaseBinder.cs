@@ -599,6 +599,8 @@ namespace SubTerra.App.UI.SurfaceBase
                 MineResetService.GetFeeGold(GameBootstrapper.Instance?.State));
         }
 
+        private string pendingQuitMessage;
+
         private void OnQuitClicked()
         {
             var runtime = SaveRuntimeController.Instance;
@@ -608,7 +610,20 @@ namespace SubTerra.App.UI.SurfaceBase
             }
 
             // B-170: 바로 끄지 않고 종료 확인 창을 띄운다. 설정 창이 열려 있으면 무시한다.
-            QuitConfirmFlow.Request(true, null, settings != null && settings.IsOpen);
+            var result = QuitConfirmFlow.Request(true, null, settings != null && settings.IsOpen);
+            if (result == QuitRequestResult.DeferredWhileSaving)
+            {
+                pendingQuitMessage = LocalizationService.Get("main_menu.quit_blocked");
+                view.SetMessage(pendingQuitMessage);
+            }
+            else if (result == QuitRequestResult.Shown && pendingQuitMessage != null)
+            {
+                if (view.CurrentMessage == pendingQuitMessage)
+                {
+                    view.SetMessage(string.Empty);
+                }
+                pendingQuitMessage = null;
+            }
         }
 
         /// <summary>

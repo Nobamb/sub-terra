@@ -429,6 +429,8 @@ namespace SubTerra.App.UI.SurfaceBase
             }
         }
 
+        internal string CurrentMessage => messageText != null ? messageText.text : string.Empty;
+
         public void SetMessage(string message)
         {
             if (messageText != null)

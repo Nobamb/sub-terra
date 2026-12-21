@@ -44,6 +44,7 @@ namespace SubTerra.App.UI.Outpost
             if (service != null)
             {
                 service.SnapshotChanged += Render;
+                service.PlayerCargoChanged += OnPlayerCargoChanged;
                 service.OperationCompleted += OnOperationCompleted;
             }
 
@@ -57,6 +58,7 @@ namespace SubTerra.App.UI.Outpost
             if (service != null)
             {
                 service.SnapshotChanged -= Render;
+                service.PlayerCargoChanged -= OnPlayerCargoChanged;
                 service.OperationCompleted -= OnOperationCompleted;
                 service = null;
             }
@@ -299,6 +301,18 @@ namespace SubTerra.App.UI.Outpost
                 busy = false;
                 view?.SetBusy(false);
             }
+        }
+
+        private void OnPlayerCargoChanged(InventorySnapshot cargo)
+        {
+            // 보관·꺼내기 중 수량 변경은 거래 완료 후 SnapshotChanged에서 한 번에 반영한다.
+            if (!interactionPanelRequested || activeMode != OutpostPanelMode.Storage ||
+                latestSnapshot?.PlayerCargo?.MaxCapacity == cargo.MaxCapacity)
+            {
+                return;
+            }
+
+            Render(service.GetSnapshot());
         }
 
         private void Render(OutpostSnapshot snapshot)

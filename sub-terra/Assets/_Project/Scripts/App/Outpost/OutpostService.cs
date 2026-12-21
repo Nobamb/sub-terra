@@ -53,6 +53,13 @@ namespace SubTerra.App.Outpost
             IsFacilityInteraction && runtimeStatus.isSettlementNearOutpostCore;
 
         public event Action<OutpostSnapshot> SnapshotChanged;
+
+        // 전진기지 밖에서 바뀐 적재 한도도 구독자가 바인딩된 동안만 전달한다.
+        internal event Action<InventorySnapshot> PlayerCargoChanged
+        {
+            add { if (inventory != null) inventory.InventoryChanged += value; }
+            remove { if (inventory != null) inventory.InventoryChanged -= value; }
+        }
         public event Action<OutpostOperationResult> OperationCompleted;
         public event Action<OutpostAutoSaveRequest> AutoSaveRequested;
         public event Action TutorialRequested;
