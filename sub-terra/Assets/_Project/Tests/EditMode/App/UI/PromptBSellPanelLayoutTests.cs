@@ -46,11 +46,22 @@ namespace SubTerra.App.Tests.UI
             var upgrade = content.Find("UpgradeButton") as RectTransform;
             var reset = content.Find("ResetMineButton") as RectTransform;
             var message = content.Find("MessageText") as RectTransform;
-            AssertBelowWithGap(explore, sell, 16f);
+            var quest = content.Find("QuestButton") as RectTransform;
+            var inventory = content.Find("InventoryButton") as RectTransform;
+            AssertBelowWithGap(explore, quest, 16f);
+            AssertBelowWithGap(explore, upgrade, 16f);
+            AssertBelowWithGap(quest, sell, 16f);
+            AssertBelowWithGap(upgrade, inventory, 16f);
+            AssertBelowWithGap(inventory, reset, 16f);
             AssertBelowWithGap(sell, reset, 16f);
             AssertBelowWithGap(reset, message, 6f);
+            Assert.That(message.anchoredPosition.y + message.rect.yMin, Is.GreaterThanOrEqualTo(-540f),
+                "안내 문구가 1080p 기준 화면 하단을 벗어나면 안 된다.");
             Assert.That(sell.anchoredPosition.x, Is.EqualTo(-upgrade.anchoredPosition.x));
-            Assert.That(sell.anchoredPosition.y, Is.EqualTo(upgrade.anchoredPosition.y));
+            Assert.That(quest.anchoredPosition.y, Is.EqualTo(upgrade.anchoredPosition.y));
+            Assert.That(sell.anchoredPosition.y, Is.EqualTo(inventory.anchoredPosition.y));
+            Assert.That(quest.anchoredPosition.x, Is.EqualTo(sell.anchoredPosition.x));
+            Assert.That(inventory.anchoredPosition.x, Is.EqualTo(upgrade.anchoredPosition.x));
             Assert.That(content.Find("UpgradeModal").gameObject.activeSelf, Is.False);
         }
 

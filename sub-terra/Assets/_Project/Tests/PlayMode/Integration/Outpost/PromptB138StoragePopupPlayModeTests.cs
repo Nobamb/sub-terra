@@ -329,23 +329,36 @@ namespace SubTerra.App.Tests.PlayMode
             Assert.That(scene.Service.State.GetStorageQuantity(Copper), Is.EqualTo(13));
             Assert.That(popup.DepositButton.Button.interactable, Is.False, "보유 0이면 보관 버튼 비활성");
 
-            // 무게 한도: 실패하고 값은 그대로.
+            // #240: 화물 한도를 바꾼 뒤 보관함을 다시 열어 새 화물 스냅샷으로 검사한다.
+            scene.Binder.Presenter.ToggleInteractionPanel();
+            yield return UiTestWait.Until(() => !popup.IsVisible, "storage closed");
             inventory.SetMaximumCapacity(inventory.CurrentWeight + 5f);
+            scene.Binder.Presenter.ToggleInteractionPanel();
+            yield return UiTestWait.Until(() => popup.State == StoragePopupView.PopupState.Open, "storage reopened");
+            scene.Binder.SelectMineral(Copper);
             yield return ClickCenter(popup.QuickButtons[2].Button);
+            Assert.That(popup.PreviewString, Does.Contain("꺼내기  <b>3개</b>").And.Contain("화물 공간 한도"));
             yield return ClickCenter(popup.WithdrawButton.Button);
-            Assert.That(results[results.Count - 1].Status, Is.EqualTo(OutpostOperationStatus.CapacityExceeded));
-            Assert.That(scene.Service.State.GetStorageQuantity(Copper), Is.EqualTo(13));
-            Assert.That(inventory.State.GetQuantity(Copper), Is.Zero);
-            Assert.That(popup.StatusString, Does.Contain("한도"));
+            Assert.That(results[results.Count - 1].Status, Is.EqualTo(OutpostOperationStatus.Success));
+            Assert.That(scene.Service.State.GetStorageQuantity(Copper), Is.EqualTo(10));
+            Assert.That(inventory.State.GetQuantity(Copper), Is.EqualTo(3));
+            Assert.That(popup.StatusString, Does.Contain("3개만"));
+
+            // 한 개도 들어가지 않으면 UI와 서비스 모두 추가 이동을 막는다.
+            yield return ClickCenter(popup.QuickButtons[0].Button);
+            Assert.That(popup.WithdrawButton.Button.interactable, Is.False);
+            Assert.That(scene.Service.TryWithdraw(Copper, 1).Status, Is.EqualTo(OutpostOperationStatus.CapacityExceeded));
+            Assert.That(scene.Service.State.GetStorageQuantity(Copper), Is.EqualTo(10));
+            Assert.That(inventory.State.GetQuantity(Copper), Is.EqualTo(3));
             yield return Capture("after-transfers-1920x1080");
-            inventory.SetMaximumCapacity(120f);
 
             // 비활성 버튼은 호버해도 밝아지지 않는다.
-            var disabled = popup.DepositButton;
+            var disabled = popup.WithdrawButton;
             disabled.OnPointerEnter(null);
             disabled.Step(0.5f);
             Assert.That(disabled.HoverLevel, Is.Zero);
             disabled.OnPointerExit(null);
+            inventory.SetMaximumCapacity(120f);
         }
 
         [UnityTest]
