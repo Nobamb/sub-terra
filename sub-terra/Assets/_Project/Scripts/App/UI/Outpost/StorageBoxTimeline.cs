@@ -177,7 +177,9 @@ namespace SubTerra.App.UI.Outpost
         {
             var start = PopStartTime(index);
             var landing = FlyEndTime(index);
-            if (t < start || t >= landing + LandFadeDuration)
+            var fadeEnd = landing + LandFadeDuration;
+            // Mono can compare a rounded argument against a slightly higher intermediate sum.
+            if (t < start || t >= fadeEnd || Mathf.Approximately(t, fadeEnd))
             {
                 return 0f;
             }
