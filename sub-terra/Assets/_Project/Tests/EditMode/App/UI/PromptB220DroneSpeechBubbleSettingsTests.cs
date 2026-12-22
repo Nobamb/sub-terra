@@ -166,27 +166,32 @@ namespace SubTerra.App.Tests.UI
 
         [TestCase(MainPrefab)]
         [TestCase(SurfacePrefab)]
-        public void CardArt_ThreeStackedPiecesCoverTheGrownCardWithoutGaps(string path)
+        public void CardArt_StackedPiecesCoverTheGrownCardWithoutGaps(string path)
         {
             var instance = Spawn(path, out _);
             Invoke(Skin(instance), "OnEnable");
             var card = Card(instance);
             var top = (RectTransform)card.Find(SettingsAudioRows.StretchedArtName);
             var insert = (RectTransform)card.Find(SettingsDisplayRows.InsertArtName);
+            // B-228 튜토리얼 안내 줄이 한 줄 더 늘어 가운데 조각이 둘이다.
+            var tutorial = (RectTransform)card.Find(SettingsDisplayRows.TutorialInsertArtName);
             var bottom = (RectTransform)card.Find(SettingsDisplayRows.BottomArtName);
             Assert.That(top.GetSiblingIndex(), Is.EqualTo(0));
             Assert.That(insert.GetSiblingIndex(), Is.EqualTo(1));
-            Assert.That(bottom.GetSiblingIndex(), Is.EqualTo(2));
+            Assert.That(tutorial.GetSiblingIndex(), Is.EqualTo(2));
+            Assert.That(bottom.GetSiblingIndex(), Is.EqualTo(3));
             Assert.That(top.GetComponent<Image>().type, Is.EqualTo(Image.Type.Sliced));
 
             var topRect = CardRect(card, top);
             var insertRect = CardRect(card, insert);
+            var tutorialRect = CardRect(card, tutorial);
             var bottomRect = CardRect(card, bottom);
             Assert.That(topRect.yMax, Is.EqualTo(card.rect.yMax).Within(0.01f));
             Assert.That(insertRect.yMax, Is.EqualTo(topRect.yMin).Within(0.01f));
-            Assert.That(bottomRect.yMax, Is.EqualTo(insertRect.yMin).Within(0.01f));
+            Assert.That(tutorialRect.yMax, Is.EqualTo(insertRect.yMin).Within(0.01f));
+            Assert.That(bottomRect.yMax, Is.EqualTo(tutorialRect.yMin).Within(0.01f));
             Assert.That(bottomRect.yMin, Is.EqualTo(card.rect.yMin).Within(0.5f));
-            Assert.That(insertRect.height, Is.EqualTo(SettingsDisplayRows.CardHeightGrowth).Within(0.01f));
+            Assert.That(insertRect.height + tutorialRect.height, Is.EqualTo(SettingsDisplayRows.CardHeightGrowth).Within(0.01f));
 
             // 끼운 조각이 연출 감소 줄과 새 줄 사이(구분선 자리)에서 시작해 새 줄을 감싼다.
             var reduce = CardRect(card, (RectTransform)card.Find(SettingsDisplayRows.SourceGroupName));

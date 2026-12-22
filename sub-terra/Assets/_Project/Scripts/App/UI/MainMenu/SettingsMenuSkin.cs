@@ -371,8 +371,13 @@ namespace SubTerra.App.UI.MainMenu
             switches.Clear();
             AddSwitch(reduceMotion, switchHandle, switchTrack, switchOnImage, switchGlow);
             if (displayRows == null || !displayRows.IsAlive) return;
-            // 복제한 줄은 연출 감소와 같은 자식 이름을 쓴다(PromptB104SettingsMenuBuilder).
-            var toggle = displayRows.Toggle;
+            AddClonedSwitch(displayRows.Toggle);
+            AddClonedSwitch(displayRows.TutorialToggle);
+        }
+
+        // 복제한 줄은 연출 감소와 같은 자식 이름을 쓴다(PromptB104SettingsMenuBuilder).
+        private void AddClonedSwitch(Toggle toggle)
+        {
             var track = toggle.targetGraphic as Image;
             var glow = toggle.transform.Find("SwitchGlow");
             var on = track != null ? track.transform.Find("SwitchOn") : null;
@@ -499,7 +504,7 @@ namespace SubTerra.App.UI.MainMenu
             return audioRows;
         }
 
-        /// <summary>B-220 디스플레이 칸의 드론 말풍선 줄을 한 번만 만든다. 오디오 줄을 먼저 만든다.</summary>
+        /// <summary>B-220·B-228 디스플레이 칸의 드론 말풍선·튜토리얼 안내 줄을 한 번만 만든다. 오디오 줄을 먼저 만든다.</summary>
         public SettingsDisplayRows EnsureDisplayRows()
         {
             if (displayRows != null && displayRows.IsAlive) return displayRows;
@@ -511,7 +516,7 @@ namespace SubTerra.App.UI.MainMenu
             }
             catch (Exception exception)
             {
-                Debug.LogWarning("[SettingsMenuSkin] 드론 말풍선 줄 생성 실패: " + exception.Message);
+                Debug.LogWarning("[SettingsMenuSkin] 디스플레이 추가 줄 생성 실패: " + exception.Message);
             }
 
             return displayRows;
