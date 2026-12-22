@@ -3,6 +3,8 @@ on:
   pull_request:
     paths:
       - 'sub-terra/Assets/_Project/Resources/Localization/*.json'
+      - 'sub-terra/Assets/_Project/Scripts/**/*.cs'
+      - 'tools/LocalizationSource/**'
       - 'tools/check-localization.mjs'
       - '.github/workflows/localization.yml'
   workflow_dispatch:
@@ -20,5 +22,30 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /tools/check-localization.mjs
+            /tools/LocalizationSource/
+            /sub-terra/Assets/_Project/Scripts/**/*.cs
             /sub-terra/Assets/_Project/Resources/Localization/*.json
       - run: node tools/check-localization.mjs
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Get the PR base for existing warnings
+        if: github.event_name == 'pull_request'
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: .localization-base
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /sub-terra/Assets/_Project/Scripts/**/*.cs
+            /sub-terra/Assets/_Project/Resources/Localization/*.json
+      - name: Check C# strings and key references
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            dotnet run --project tools/LocalizationSource -- . .localization-base
+          else
+            dotnet run --project tools/LocalizationSource -- .
+          fi
+      - name: Run source checker regression cases
+        run: node tools/LocalizationSource/test.mjs
