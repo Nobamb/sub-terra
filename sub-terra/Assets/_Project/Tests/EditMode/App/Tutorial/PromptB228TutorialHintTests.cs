@@ -233,6 +233,14 @@ namespace SubTerra.App.Tests.Tutorial
         }
 
         [Test]
+        public void Pointer_StrokeGoesForwardAndComesBack()
+        {
+            Assert.That(TutorialHintOverlay.PointerStroke(0f), Is.EqualTo(0f).Within(0.001f));
+            Assert.That(TutorialHintOverlay.PointerStroke(0.6f), Is.EqualTo(1f).Within(0.001f));
+            Assert.That(TutorialHintOverlay.PointerStroke(1.2f), Is.EqualTo(0f).Within(0.001f));
+        }
+
+        [Test]
         public void Sorting_SitsBetweenHudAndPopups()
         {
             Assert.That(UiLayerPriority.TutorialSpotlight, Is.GreaterThan(UiLayerPriority.Hud)

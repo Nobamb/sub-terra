@@ -28,6 +28,11 @@ namespace SubTerra.App.UI.Tutorial
         private const float PanelGap = 16f;
         private const float EdgeMargin = 28f;
 
+        private const float PointerWidth = 104f;
+        private const float PointerLength = 130f;
+        private const float PointerPeriod = 1.2f;
+        private const float PointerStretch = 0.12f;
+
         private static readonly Color DimColor = new Color(0.01f, 0.03f, 0.06f, 1f);
         private static readonly Color PanelColor = new Color(0.02f, 0.08f, 0.12f, 0.94f);
         private static readonly Color CapTextColor = new Color(0.92f, 1f, 1f, 1f);
@@ -47,6 +52,7 @@ namespace SubTerra.App.UI.Tutorial
         private RectTransform panel;
         private RectTransform content;
         private RectTransform pointer;
+        private readonly Image[] pointerLayers = new Image[TutorialHintArt.ArrowLayers];
         private TMP_FontAsset font;
         private ControlScheme shownScheme;
         private bool contentDirty = true;
@@ -70,6 +76,10 @@ namespace SubTerra.App.UI.Tutorial
         public static float Pulse(float low, float high) => AccessibilityPreferences.ReduceMotion
             ? high
             : Mathf.Lerp(low, high, 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 4f));
+
+        /// <summary>표식이 가리키는 방향으로 늘어났다가 원래 길이로 돌아오는 값(0~1).</summary>
+        public static float PointerStroke(float time) =>
+            0.5f - 0.5f * Mathf.Cos(time / PointerPeriod * Mathf.PI * 2f);
 
         private void OnEnable() => LocalizationService.LanguageChanged += MarkDirty;
         private void OnDisable() => LocalizationService.LanguageChanged -= MarkDirty;
@@ -173,8 +183,16 @@ namespace SubTerra.App.UI.Tutorial
             panel = back.rectTransform;
             var edge = Picture(panel, "Edge", TutorialHintArt.Frame(), EmergencyRescueUi.WithAlpha(EmergencyRescueUi.TealDeep, 0.7f));
             EmergencyRescueUi.Stretch(edge.rectTransform);
-            pointer = Picture(root, "Pointer", EmergencyRescueArt.Arrow(), EmergencyRescueUi.Teal).rectTransform;
-            pointer.sizeDelta = new Vector2(30f, 40f);
+            pointer = new GameObject("Pointer", typeof(RectTransform)).GetComponent<RectTransform>();
+            pointer.SetParent(root, false);
+            pointer.anchorMin = pointer.anchorMax = Vector2.zero;
+            pointer.sizeDelta = new Vector2(PointerWidth, PointerLength);
+            for (var i = 0; i < pointerLayers.Length; i++)
+            {
+                pointerLayers[i] = Picture(pointer, "Layer" + i, TutorialHintArt.Arrow(i), EmergencyRescueUi.Teal);
+                EmergencyRescueUi.Stretch(pointerLayers[i].rectTransform);
+            }
+
             canvas.enabled = false;
         }
 
@@ -286,11 +304,33 @@ namespace SubTerra.App.UI.Tutorial
             direction.Normalize();
             // 화면 테두리의 HUD를 덮지 않도록 가운데 타원 위에 둔다.
             var at = screen.center + new Vector2(direction.x * screen.width * 0.27f, direction.y * screen.height * 0.27f);
-            pointer.anchoredPosition = at;
+            var still = AccessibilityPreferences.ReduceMotion;
+            var stroke = still ? 0f : PointerStroke(Time.unscaledTime);
+            // 폭은 그대로 두고 꼬리를 고정한 채 머리 쪽으로만 늘인다.
+            var stretch = PointerStretch * stroke;
+            pointer.anchoredPosition = at + direction * (PointerLength * stretch * 0.5f);
+            pointer.localScale = new Vector3(1f, 1f + stretch, 1f);
+            AnimatePointerLayers(still);
             pointer.localRotation = Quaternion.Euler(0f, 0f, Vector2.SignedAngle(Vector2.up, direction));
             if (!panel.gameObject.activeSelf) return;
             var below = direction.y <= 0.3f ? 1f : -1f;
-            panel.anchoredPosition = Clamp(at + new Vector2(0f, below * (half.y + 34f)), half, screen);
+            // 가장 길게 늘어난 상태의 표식에도 키 안내가 가리지 않게 띄운다.
+            var reach = Mathf.Abs(direction.y) * PointerLength * (0.5f + PointerStretch)
+                + Mathf.Abs(direction.x) * PointerWidth * 0.5f;
+            panel.anchoredPosition = Clamp(at + new Vector2(0f, below * (half.y + reach + 8f)), half, screen);
+        }
+
+        // 꼬리에서 머리 쪽으로 빛이 차례로 흐른다. 머리는 항상 가장 밝다.
+        private void AnimatePointerLayers(bool still)
+        {
+            var last = pointerLayers.Length - 1;
+            for (var i = 0; i <= last; i++)
+            {
+                var wave = still ? 1f
+                    : 0.5f + 0.5f * Mathf.Cos((Time.unscaledTime / PointerPeriod - i * 0.22f) * Mathf.PI * 2f);
+                var alpha = i == last ? 1f : Mathf.Lerp(0.6f, 0.9f, wave);
+                pointerLayers[i].color = EmergencyRescueUi.WithAlpha(EmergencyRescueUi.Teal, alpha);
+            }
         }
 
         private static Vector2 Clamp(Vector2 center, Vector2 half, Rect screen) => new Vector2(

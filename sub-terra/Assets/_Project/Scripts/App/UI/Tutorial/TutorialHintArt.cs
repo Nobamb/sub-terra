@@ -37,6 +37,79 @@ namespace SubTerra.App.UI.Tutorial
             return panel;
         }
 
+        /// <summary>방향 표식의 겹 수. 0번이 꼬리, 마지막이 머리다.</summary>
+        public const int ArrowLayers = 3;
+        private const int ArrowWidth = 128;
+        private const int ArrowLength = 160;
+        private const int ArrowScale = 2;
+        private const float ArrowGlow = 7f;
+        private static readonly Sprite[] arrows = new Sprite[ArrowLayers];
+
+        /// <summary>위를 향한 SF 겹화살표의 한 겹. 모든 겹은 크기가 같아 그대로 포개면 된다.</summary>
+        public static Sprite Arrow(int layer)
+        {
+            if (arrows[layer] != null) return arrows[layer];
+            int width = ArrowWidth * ArrowScale, height = ArrowLength * ArrowScale;
+            var texture = new Texture2D(width, height, TextureFormat.RGBA32, false)
+            {
+                wrapMode = TextureWrapMode.Clamp,
+                hideFlags = HideFlags.HideAndDontSave
+            };
+            var shapes = layer == 0
+                ? new[] { Chevron(58f, 32f, 4f), Chevron(76f, 42f, 5f) }
+                : layer == 1 ? new[] { Chevron(108f, 48f, 20f) } : new[] { Chevron(150f, 52f, 30f) };
+            var pixels = new Color32[width * height];
+            for (var y = 0; y < height; y++)
+            {
+                for (var x = 0; x < width; x++)
+                {
+                    var point = new Vector2((x + 0.5f) / ArrowScale - ArrowWidth * 0.5f, (y + 0.5f) / ArrowScale);
+                    var alpha = 0f;
+                    foreach (var shape in shapes)
+                    {
+                        var d = PolygonDistance(point, shape);
+                        // 가운데 겹만 속이 빈 테두리로 그린다.
+                        if (layer == 1) d = Mathf.Abs(d + 1.5f) - 1.5f;
+                        var body = Mathf.Clamp01(0.5f - d * ArrowScale);
+                        var glow = Mathf.Pow(Mathf.Clamp01(1f - d / ArrowGlow), 2f) * 0.45f;
+                        alpha = Mathf.Max(alpha, Mathf.Max(body, glow));
+                    }
+
+                    pixels[y * width + x] = new Color32(255, 255, 255, (byte)(255f * alpha));
+                }
+            }
+
+            texture.SetPixels32(pixels);
+            texture.Apply(false, true);
+            var sprite = Sprite.Create(texture, new Rect(0f, 0f, width, height), new Vector2(0.5f, 0.5f), 100f);
+            sprite.name = "TutorialArrow" + layer;
+            sprite.hideFlags = HideFlags.HideAndDontSave;
+            arrows[layer] = sprite;
+            return sprite;
+        }
+
+        // 끝이 tip에 있고 45도로 뻗어 날개 끝이 평평하게 잘린 꺾쇠.
+        private static Vector2[] Chevron(float tip, float half, float thickness) => new[]
+        {
+            new Vector2(0f, tip), new Vector2(half, tip - half), new Vector2(half, tip - half - thickness),
+            new Vector2(0f, tip - thickness), new Vector2(-half, tip - half - thickness), new Vector2(-half, tip - half)
+        };
+
+        private static float PolygonDistance(Vector2 point, Vector2[] polygon)
+        {
+            var best = float.MaxValue;
+            var inside = false;
+            for (int i = 0, j = polygon.Length - 1; i < polygon.Length; j = i++)
+            {
+                Vector2 a = polygon[j], b = polygon[i], edge = b - a, toPoint = point - a;
+                var t = Mathf.Clamp01(Vector2.Dot(toPoint, edge) / edge.sqrMagnitude);
+                best = Mathf.Min(best, (toPoint - edge * t).sqrMagnitude);
+                if (a.y > point.y != b.y > point.y && point.x < a.x + edge.x * (point.y - a.y) / edge.y) inside = !inside;
+            }
+
+            return inside ? -Mathf.Sqrt(best) : Mathf.Sqrt(best);
+        }
+
         /// <summary>긴급 구출과 같은 홀로그램 키캡을 글자 폭에 맞춰 늘릴 수 있게 자른 그림.</summary>
         public static Sprite Keycap()
         {
