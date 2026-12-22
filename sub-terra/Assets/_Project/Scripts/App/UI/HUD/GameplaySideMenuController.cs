@@ -52,6 +52,18 @@ namespace SubTerra.App.UI.HUD
             Toggle();
         }
 
+        public const string BuildButtonName = "Open0";
+        public const string UpgradeButtonName = "Open2";
+
+        /// <summary>B-228 메뉴가 열려 있으면 해당 버튼, 접혀 있으면 메뉴를 펴는 버튼 자리를 준다. 전환 중에는 null.</summary>
+        public RectTransform FindHintTarget(string buttonName)
+        {
+            if (IsTransitioning) return null;
+            var root = IsOpen ? openRoot : closedRoot;
+            if (root == null || !root.gameObject.activeInHierarchy) return null;
+            return root.Find(IsOpen ? "PanelShortcutBar/" + buttonName : "MenuToggleButton") as RectTransform;
+        }
+
         private static bool IsTypingInField()
         {
             var selected = EventSystem.current;

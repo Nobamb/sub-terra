@@ -14,9 +14,9 @@ namespace SubTerra.App.Tutorial
     /// </summary>
     public sealed class DemoObjectiveDirector
     {
-        private const int MinimumLightDepth = 10;
-        private const int GasCoreRange = 5;
-        private const int FacilityCoreRange = 10;
+        public const int MinimumLightDepth = 10;
+        public const int GasCoreRange = 5;
+        public const int FacilityCoreRange = 10;
 
         private readonly DemoObjectiveTransitionEngine engine = new();
         private GameState gameState;
@@ -36,6 +36,25 @@ namespace SubTerra.App.Tutorial
         public bool IsDemoComplete => engine.IsDemoComplete;
         public DemoObjectiveReadModel ReadModel => engine.GetReadModel();
         public bool HasDismissedStartBriefing => gameState?.Progress?.HasDismissedStartBriefing == true;
+
+        /// <summary>B-228 안내용: 진행 중인 퀘스트가 인정하는 시설이 이미 놓였는지. 완료 판정과 같은 값을 읽기만 한다.</summary>
+        public bool IsQuestFacilityPlaced => CurrentObjectiveId switch
+        {
+            DemoObjectiveIds.StoreMineral => storagePlaced,
+            DemoObjectiveIds.ChargeNearOutpost => chargerPlacedNearCore,
+            DemoObjectiveIds.HealNearOutpost => clinicPlacedNearCore,
+            DemoObjectiveIds.PurifyGasWithOutpost => hasTrackedOutpostCore,
+            _ => false
+        };
+
+        public bool IsQuestGasReleased => CurrentObjectiveId == DemoObjectiveIds.PurifyGasWithOutpost && gasActivatedNearCore;
+
+        public bool TryGetTrackedOutpostCore(out int x, out int y)
+        {
+            x = outpostCoreX;
+            y = outpostCoreY;
+            return hasTrackedOutpostCore;
+        }
 
         internal bool TryDismissStartBriefing() => CurrentObjectiveId == DemoObjectiveIds.MineBlock
             && (gameState?.Progress?.TryDismissStartBriefing() ?? false);

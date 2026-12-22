@@ -174,6 +174,39 @@ namespace SubTerra.App.UI.Building
             }
         }
 
+        /// <summary>
+        /// B-228 튜토리얼이 짓기를 요구하는 시설의 레일 버튼·목록 줄에 빛과 테두리를 덧그린다. 빈 ID면 모두 끈다.
+        /// 선택 표시(selectedHighlight)는 건드리지 않는다.
+        /// </summary>
+        public void SetTutorialHighlight(string buildingId)
+        {
+            foreach (var entry in entries)
+                if (entry != null) TutorialButtonGlow.Set(entry.transform, IsTutorialTarget(entry.BuildingId, buildingId));
+            foreach (var row in catalogRows)
+                if (row != null) TutorialButtonGlow.Set(row.transform, IsTutorialTarget(row.BuildingId, buildingId));
+        }
+
+        /// <summary>B-228 지금 화면에 보이는 해당 시설의 레일 버튼과 목록 줄을 모은다.</summary>
+        public void CollectTutorialTargets(string buildingId, List<RectTransform> results)
+        {
+            results.Clear();
+            if (IsClosing()) return;
+            foreach (var entry in entries)
+                if (entry != null && entry.gameObject.activeInHierarchy && IsTutorialTarget(entry.BuildingId, buildingId))
+                    results.Add((RectTransform)entry.transform);
+            if (navigation.Page != BuildingModePage.List || catalogScroll == null) return;
+            var viewport = catalogScroll.viewport != null ? catalogScroll.viewport : (RectTransform)catalogScroll.transform;
+            foreach (var row in catalogRows)
+            {
+                if (row == null || !row.gameObject.activeInHierarchy || !IsTutorialTarget(row.BuildingId, buildingId)) continue;
+                var center = viewport.InverseTransformPoint(row.transform.TransformPoint(((RectTransform)row.transform).rect.center));
+                if (viewport.rect.Contains(center)) results.Add((RectTransform)row.transform);
+            }
+        }
+
+        private static bool IsTutorialTarget(string buildingId, string target) =>
+            !string.IsNullOrEmpty(target) && buildingId == target;
+
         public void SetBuildingList(IReadOnlyList<BuildingMenuItemReadModel> items)
         {
             cachedItems.Clear();

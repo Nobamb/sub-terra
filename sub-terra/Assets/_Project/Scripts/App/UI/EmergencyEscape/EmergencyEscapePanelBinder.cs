@@ -50,6 +50,7 @@ namespace SubTerra.App.UI.EmergencyEscape
         public bool IsPanelHidden => view == null
             || view.State == EmergencyEscapePanelView.PlayState.Hidden;
 
+        public EmergencyEscapePanelView View => view;
         public bool IsTopWindow(Canvas canvas) => view != null
             && PopupWindowSorting.Contains(canvas, view.PanelRoot);
 

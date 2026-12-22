@@ -57,15 +57,15 @@ namespace SubTerra.App.Tests.Progression
         }
 
         [Test]
-        public void ShippedTree_ChainsOxygenUnderMaximumEnergyInCapacityTab()
+        public void ShippedTree_ChainsOxygenUnderGasResistanceInCapacityTab()
         {
             var catalog = AssetDatabase.LoadAssetAtPath<GameDataCatalog>(CatalogPath);
             Assert.That(catalog.TryGetUpgrade(DataIds.Upgrades.MaximumOxygen, out var maximum), Is.True);
             Assert.That(catalog.TryGetUpgrade(DataIds.Upgrades.OxygenEfficiency, out var efficiency), Is.True);
 
-            Assert.That(maximum.TreeParentId, Is.EqualTo(DataIds.Upgrades.MaximumEnergy));
+            Assert.That(maximum.TreeParentId, Is.EqualTo(DataIds.Upgrades.GasResistance));
             Assert.That(maximum.UnlockRequiredLevel, Is.EqualTo(1));
-            Assert.That(efficiency.TreeParentId, Is.EqualTo(DataIds.Upgrades.MaximumOxygen));
+            Assert.That(efficiency.TreeParentId, Is.EqualTo(DataIds.Upgrades.GasResistance));
             Assert.That(efficiency.UnlockRequiredLevel, Is.EqualTo(1));
 
             Assert.That(UpgradeCategoryRules.Resolve(DataIds.Upgrades.MaximumOxygen), Is.EqualTo(UpgradeCategory.Capacity));

@@ -26,6 +26,7 @@ namespace SubTerra.App.UI.SurfaceBase
         [SerializeField] private TMP_Text recentRunText;
         [SerializeField] private TMP_Text messageText;
         [SerializeField] private Button exploreButton;
+        public Button ExploreButton => exploreButton;
         [SerializeField] private Button settingsButton;
         [SerializeField] private Button quitButton;
         [SerializeField] private TMP_Text cargoText;
@@ -740,6 +741,7 @@ namespace SubTerra.App.UI.SurfaceBase
             if (displayRows != null)
             {
                 displayRows.Toggle.SetIsOnWithoutNotify(values.ShowDroneSpeechBubbles);
+                displayRows.TutorialToggle.SetIsOnWithoutNotify(values.ShowTutorialHints);
             }
 
             SettingsControlPresentation.SyncDropdowns(settingsDraft, resolutionDropdown, languageDropdown, frameRateDropdown);
@@ -774,6 +776,7 @@ namespace SubTerra.App.UI.SurfaceBase
                 audioRows?.Sfx.Slider.value,
                 reduceMotionToggle != null ? reduceMotionToggle.isOn : (bool?)null,
                 displayRows?.Toggle.isOn,
+                displayRows?.TutorialToggle.isOn,
                 resolutionDropdown != null ? resolutionDropdown.value : (int?)null,
                 languageDropdown != null ? languageDropdown.value : (int?)null,
                 frameRateDropdown != null ? frameRateDropdown.value : (int?)null);
