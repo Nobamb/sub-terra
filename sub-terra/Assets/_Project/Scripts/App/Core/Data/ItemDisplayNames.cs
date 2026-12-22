@@ -11,6 +11,9 @@ namespace SubTerra.App.Core.Data
         public const string SettlementName = "자원 정산기";
         public const string OutpostName = "전진기지";
 
+        public static string LocalizedMineral(string itemId, string koreanDisplayName) =>
+            LocalizationService.Text(koreanDisplayName, LocalizedMineral(itemId));
+
         public static string LocalizedMineral(string itemId)
         {
             return itemId switch

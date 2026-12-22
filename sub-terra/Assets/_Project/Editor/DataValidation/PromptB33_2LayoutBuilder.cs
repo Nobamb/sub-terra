@@ -687,7 +687,7 @@ namespace SubTerra.App.Editor.DataValidation
                 var resTmp = resLabelTf.GetComponent<TMP_Text>();
                 if (resTmp != null)
                 {
-                    resTmp.text = LocalizationService.Get("settings.resolution", "해상도");
+                    resTmp.text = LocalizationService.ResolutionLabel;
                     EditorUtility.SetDirty(resTmp);
                 }
             }
