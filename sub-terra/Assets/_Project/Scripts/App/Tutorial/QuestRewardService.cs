@@ -183,7 +183,7 @@ namespace SubTerra.App.Tutorial
                 {
                     if (owned[j].MineralId == ids[i])
                     {
-                        row = owned[j];
+                        row = new QuestDumpRow(row.MineralId, row.DisplayName, owned[j].Quantity, owned[j].UnitWeight);
                         break;
                     }
                 }

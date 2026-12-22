@@ -521,6 +521,31 @@ namespace SubTerra.App.Tests.Tutorial
             Assert.That(definition.Reward.Gold, Is.EqualTo(gold), id);
         }
 
+        [Test]
+        public void DumpRows_UseCurrentLanguageForOwnedAndEmptyMinerals()
+        {
+            var env = CreateEnv(10f);
+            env.Inventory.TryAddMineral(DataIds.Minerals.Copper, 2);
+
+            void CheckRows(string language, string copper, string iron)
+            {
+                LocalizationService.PreviewLanguage(language, () =>
+                {
+                    var rows = env.Rewards.GetDumpRowsForDisplay();
+                    Assert.That(rows[0].DisplayName, Is.EqualTo(copper));
+                    Assert.That(rows[0].Quantity, Is.EqualTo(2));
+                    Assert.That(rows[0].UnitWeight, Is.EqualTo(1.5f));
+                    Assert.That(rows[1].DisplayName, Is.EqualTo(iron));
+                    Assert.That(rows[1].Quantity, Is.Zero);
+                    Assert.That(rows[1].UnitWeight, Is.EqualTo(2f));
+                });
+            }
+
+            CheckRows(GameLanguageCodes.Korean, "구리", "철");
+            CheckRows(GameLanguageCodes.English, "Copper", "Iron");
+            CheckRows(GameLanguageCodes.Korean, "구리", "철");
+        }
+
         private static Env CreateEnv(float maxCapacity)
         {
             var state = GameState.CreateNew();
