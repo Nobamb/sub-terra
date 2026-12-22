@@ -83,6 +83,9 @@ function load(language) {
             entries.set(key, null);
             continue;
         }
+        if (language === 'en' && /\p{Script=Hangul}/u.test(entry.value)) {
+            errors.push(location + ': Hangul in English translation for ' + key);
+        }
         entries.set(key, signature(entry.value, file + ' ' + key));
     }
     return entries;
