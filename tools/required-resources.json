@@ -1,0 +1,30 @@
+{
+  ".unity": [
+    "Scenes/Bootstrap/Bootstrap", "Scenes/App/MainMenu", "Scenes/App/SurfaceBase",
+    "Scenes/App/Mine_Demo_Integration"
+  ],
+  ".prefab": [
+    "Prefabs/Gameplay/Player/Player", "Prefabs/UI/MainMenuPanel", "Prefabs/UI/SurfaceBasePanel",
+    "Prefabs/UI/SharedSettingsPanel", "Prefabs/UI/HUDCanvas", "Prefabs/UI/BasicHUD",
+    "Prefabs/UI/BuildingMenu", "Prefabs/UI/InventoryPanel", "Prefabs/UI/GameGuidePanel",
+    "Prefabs/UI/OutpostPanel", "Prefabs/UI/EmergencyEscapePanel", "Prefabs/UI/DroneDialoguePanel"
+  ],
+  ".asset": [
+    "Data/Catalog/GameDataCatalog", "Resources/SfxLibrary", "Resources/DeepZoneDisplaySettings",
+    "Resources/MineBackdropSettings", "Resources/UI/GameGuideSkin", "Resources/UI/GameplayCursorSkin",
+    "Resources/UI/CargoFullPopupSkin", "Resources/UI/DeepZoneUnlockPopupSkin",
+    "Resources/UI/MineResetTimedPopupSkin", "Resources/UI/ResourceSellSkin",
+    "Fonts/NotoSansKR-Regular_SDF", "Fonts/SeoulAlrimTTF-Heavy_SDF", "Fonts/StartBriefingNotoSansKR_SDF"
+  ],
+  ".json": ["Resources/Localization/ko", "Resources/Localization/en"],
+  ".shader": [
+    "Resources/DeepZoneThumbnailUI", "Resources/DepthDarknessOverlayUI", "Resources/GasVisionOverlayUI",
+    "Resources/GasVisionVeil", "Resources/LightHalo", "Resources/MineBackdrop",
+    "Resources/MineRoundedCorners", "Resources/MinerHologramUI", "Resources/MinerSelectGlitchUI"
+  ],
+  ".png": [
+    "Resources/Facilities/ChargerGrounded", "Resources/Facilities/PortalInactive",
+    "Resources/Facilities/StorageGrounded", "Resources/UI/RunFailure/gas-death-popup",
+    "Resources/UI/RunFailure/impact-death-popup"
+  ]
+}
