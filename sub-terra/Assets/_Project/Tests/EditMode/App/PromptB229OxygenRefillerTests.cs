@@ -263,6 +263,15 @@ namespace SubTerra.App.Tests
             Assert.That(GameGuideFontGlyphBuilder.FindMissingStoredGlyphs(GameGuideFontGlyphBuilder.LoadGuideFont(), text), Is.Empty);
         }
 
+        /// <summary>언어 파일에 있는 한국어 글자가 모두 UI 글꼴에 저장돼 있어야 빈칸이 생기지 않는다.</summary>
+        [Test]
+        public void KoreanLanguageFile_HangulIsAllStoredInTheUiFont()
+        {
+            var json = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/_Project/Resources/Localization/ko.json").text;
+            var hangul = new string(json.Where(c => c >= '가' && c <= '힣').Distinct().ToArray());
+            Assert.That(GameGuideFontGlyphBuilder.FindMissingStoredGlyphs(GameGuideFontGlyphBuilder.LoadGuideFont(), hangul), Is.Empty);
+        }
+
         private static void AssertBetween(List<string> ids)
         {
             var index = ids.IndexOf(Id);
