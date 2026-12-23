@@ -271,7 +271,7 @@ namespace SubTerra.App.Drone
                         Array.Empty<DroneReason>()));
             }
 
-            var tokens = new Dictionary<string, string>
+            Dictionary<string, string> EmergencyTokens() => new Dictionary<string, string>
             {
                 ["action"] = FormatAction(DroneAction.ReturnToBase),
                 ["reason"] = reason.Message
@@ -279,7 +279,7 @@ namespace SubTerra.App.Drone
             return new DroneAnalysisResult(
                 recommendation,
                 candidates,
-                new DroneDialogueRequest(DataIds.Dialogue.DroneEmergency, true, tokens),
+                new DroneDialogueRequest(DataIds.Dialogue.DroneEmergency, EmergencyTokens, true),
                 true);
         }
 
@@ -392,17 +392,7 @@ namespace SubTerra.App.Drone
                 templateId = DataIds.Dialogue.DroneExplore;
             }
 
-            var tokens = new Dictionary<string, string>
-            {
-                ["action"] = FormatAction(recommendation.Action),
-                ["reason"] = recommendation.Reasons.Count > 0
-                    ? recommendation.Reasons[0].Message
-                    : string.Empty,
-                ["safetyGuidance"] = CreateSafetyGuidance(
-                    context,
-                    structuralWarning,
-                    gasWarning)
-            };
+            var tokens = new Dictionary<string, string>();
 
             if (context.currentEnergy >= 0)
             {
@@ -467,18 +457,27 @@ namespace SubTerra.App.Drone
                 tokens["mineralId"] = DataIds.Minerals.Lithium;
             }
 
-            return new DroneDialogueRequest(templateId, urgent, tokens);
+            // Snapshot the measurements, but resolve language-dependent tokens at display time.
+            var gasRisk = context.gasRisk;
+            return new DroneDialogueRequest(templateId, () => new Dictionary<string, string>(tokens)
+            {
+                ["action"] = FormatAction(recommendation.Action),
+                ["reason"] = recommendation.Reasons.Count > 0
+                    ? recommendation.Reasons[0].Message
+                    : string.Empty,
+                ["safetyGuidance"] = CreateSafetyGuidance(gasRisk, structuralWarning, gasWarning)
+            }, urgent);
         }
 
         private static string CreateSafetyGuidance(
-            DroneContextDto context,
+            float gasRisk,
             bool structuralWarning,
             bool gasWarning)
         {
             var guidance = string.Empty;
             if (gasWarning)
             {
-                guidance = string.Format(Get("drone.guidance.gas_warning"), Format(context.gasRisk),
+                guidance = string.Format(Get("drone.guidance.gas_warning"), Format(gasRisk),
                     ItemDisplayNames.LocalizedBuilding(DataIds.Buildings.OutpostCoreBasic));
             }
 
