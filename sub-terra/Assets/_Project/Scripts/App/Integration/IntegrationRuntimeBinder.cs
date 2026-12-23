@@ -320,7 +320,10 @@ namespace SubTerra.App.Integration
                         healthCommand: runFailureController != null
                             ? runFailureController.SurvivalController
                             : null,
-                        effects: runtime.Progression?.Effects);
+                        effects: runtime.Progression?.Effects,
+                        oxygenCommand: runFailureController != null
+                            ? runFailureController.SurvivalController
+                            : null);
                     outpostBridge.BindTo(outpostService);
                     runtime.BindAutoSaveEvents(
                         runtime.Economy,

@@ -20,6 +20,10 @@ namespace SubTerra.Gameplay.Building
         private const string ChargerIconResource = "Facilities/ChargerIdleIconSheet";
         private const string ClinicIconResource = "Facilities/ClinicIdleIconSheet";
         private const string StorageOpenResource = "Facilities/StorageOpenSheet";
+        private const string OxygenMistResource = "Facilities/OxygenRefillerMistSheet";
+        private static Texture2D oxygenMistSheet;
+        private static bool oxygenMistLoaded;
+        private static readonly Sprite[] oxygenMistCells = new Sprite[FacilityIdleAnchors.OxygenMistFrames];
         private static Texture2D chargerIconSheet, clinicIconSheet, storageOpenSheet;
         private static bool chargerIconLoaded, clinicIconLoaded, storageOpenLoaded;
         private static readonly Sprite[] chargerIconCells = new Sprite[FacilityIdleAnchors.IconFillFrames];
@@ -41,6 +45,9 @@ namespace SubTerra.Gameplay.Building
             Array.Clear(clinicIconCells, 0, clinicIconCells.Length);
             Array.Clear(storageOpenCells, 0, storageOpenCells.Length);
             storageOpenSource = null;
+            oxygenMistSheet = null;
+            oxygenMistLoaded = false;
+            Array.Clear(oxygenMistCells, 0, oxygenMistCells.Length);
         }
 
         /// <summary>지름 1 월드 단위 정사각형(흰색).</summary>
@@ -122,6 +129,10 @@ namespace SubTerra.Gameplay.Building
         /// <summary>회복창 하트 차오름 프레임(0 빈 껍데기 … 24 원래 아이콘). 가로 1 월드 단위.</summary>
         public static Sprite ClinicIcon(int frame) => IconCell(ClinicIconResource, ref clinicIconSheet, ref clinicIconLoaded, clinicIconCells, frame);
 
+        /// <summary>산소보충기 안개 프레임. 가로 1 월드 단위, 시트가 없으면 null.</summary>
+        public static Sprite OxygenMist(int frame) => SheetCell(OxygenMistResource, ref oxygenMistSheet, ref oxygenMistLoaded, oxygenMistCells, frame,
+            FacilityIdleAnchors.OxygenMistColumns, FacilityIdleAnchors.OxygenMistCell);
+
         public static bool HasStorageOpenSheet => LoadOnce(StorageOpenResource, ref storageOpenSheet, ref storageOpenLoaded) != null;
 
         /// <summary>
@@ -159,13 +170,15 @@ namespace SubTerra.Gameplay.Building
         }
 
         private static Sprite IconCell(string resource, ref Texture2D texture, ref bool loaded, Sprite[] cells, int frame)
+            => SheetCell(resource, ref texture, ref loaded, cells, frame, FacilityIdleAnchors.IconFillColumns, FacilityIdleAnchors.IconFillCell);
+
+        private static Sprite SheetCell(string resource, ref Texture2D texture, ref bool loaded, Sprite[] cells, int frame, int columns, int size)
         {
             frame = Mathf.Clamp(frame, 0, cells.Length - 1);
             if (cells[frame] != null) return cells[frame];
             Texture2D sheetTexture = LoadOnce(resource, ref texture, ref loaded);
             if (sheetTexture == null) return null;
-            int size = FacilityIdleAnchors.IconFillCell;
-            Rect rect = CellRect(sheetTexture, frame, FacilityIdleAnchors.IconFillColumns, size, size);
+            Rect rect = CellRect(sheetTexture, frame, columns, size, size);
             if (rect.width <= 0f) return null;
             Sprite sprite = Sprite.Create(sheetTexture, rect, new Vector2(0.5f, 0.5f), size, 0, SpriteMeshType.FullRect);
             sprite.name = sheetTexture.name + "_" + frame;

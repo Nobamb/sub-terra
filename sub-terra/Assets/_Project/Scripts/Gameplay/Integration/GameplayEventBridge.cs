@@ -353,6 +353,7 @@ namespace SubTerra.Gameplay.Integration
         {
             return buildingId == "building.charger.basic"
                 || buildingId == "building.clinic.basic"
+                || buildingId == "building.oxygen_refiller.basic"
                 || buildingId == "building.storage.basic"
                 || buildingId == "building.settlement.basic"
                 || buildingId == "building.outpost_core.basic";
@@ -555,6 +556,7 @@ namespace SubTerra.Gameplay.Integration
         {
             return buildingId == "building.charger.basic"
                 || buildingId == "building.clinic.basic"
+                || buildingId == "building.oxygen_refiller.basic"
                 || buildingId == "building.settlement.basic";
         }
 

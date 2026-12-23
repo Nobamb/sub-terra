@@ -15,7 +15,7 @@ namespace SubTerra.App.Integration
     public static class DeveloperDebugFacilityIdleCommands
     {
         public const string Usage =
-            "사용법: idlefx | idlefx now [all|light|charger|clinic|storage|settlement|outpost] | idlefx period <초|reset>";
+            "사용법: idlefx | idlefx now [all|light|charger|clinic|oxygen|storage|settlement|outpost] | idlefx period <초|reset>";
 
         public static void Register(DeveloperDebugCommandRegistry registry)
         {

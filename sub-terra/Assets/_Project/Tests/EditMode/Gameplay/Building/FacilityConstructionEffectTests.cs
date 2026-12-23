@@ -22,6 +22,7 @@ namespace SubTerra.Gameplay.Building.Tests
             ("building.charger.basic", PrefabRoot + "Power/ChargerFacility.prefab"),
             ("building.light.basic", PrefabRoot + "Power/LightFacility.prefab"),
             ("building.clinic.basic", PrefabRoot + "Power/ClinicFacility.prefab"),
+            ("building.oxygen_refiller.basic", PrefabRoot + "Power/OxygenRefillerFacility.prefab"),
             ("building.settlement.basic", PrefabRoot + "Power/SettlementFacility.prefab"),
             ("building.outpost_core.basic", PrefabRoot + "Power/OutpostCore.prefab"),
             ("building.escape_portal.emergency", PrefabRoot + "Buildings/EmergencyEscapePortal.prefab"),
@@ -67,7 +68,7 @@ namespace SubTerra.Gameplay.Building.Tests
                 foreach (ConstructionShape shape in recipe.Shapes)
                     Assert.That(shape.End, Is.LessThanOrEqualTo(1.0001f), id);
             }
-            Assert.That(styles, Has.Count.EqualTo(9));
+            Assert.That(styles, Has.Count.EqualTo(10));
             Assert.That(FacilityConstructionRecipes.TryGet("building.elevator.basic", out _), Is.False, "엘리베이터는 제외(#308)");
             Assert.That(FacilityConstructionEffect.BuildAnimSeconds, Is.EqualTo(0.5f));
         }

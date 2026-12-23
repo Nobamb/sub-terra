@@ -133,6 +133,10 @@ namespace SubTerra.App.UI.Outpost
             {
                 RequestHeal();
             }
+            else if (activeMode == OutpostPanelMode.OxygenRefiller)
+            {
+                RequestRefillOxygen();
+            }
         }
 
         public void ToggleInteractionPanel(bool primaryInteractionClaimed)
@@ -190,6 +194,11 @@ namespace SubTerra.App.UI.Outpost
         public OutpostOperationResult RequestHeal()
         {
             return ExecuteWithVital(() => service.TryHeal(), OutpostOperationKind.Heal);
+        }
+
+        public OutpostOperationResult RequestRefillOxygen()
+        {
+            return ExecuteWithVital(() => service.TryRefillOxygen(), OutpostOperationKind.RefillOxygen);
         }
 
         /// <summary>
@@ -496,6 +505,11 @@ namespace SubTerra.App.UI.Outpost
             if (buildingId == DataIds.Buildings.ClinicBasic)
             {
                 return OutpostPanelMode.Clinic;
+            }
+
+            if (buildingId == DataIds.Buildings.OxygenRefillerBasic)
+            {
+                return OutpostPanelMode.OxygenRefiller;
             }
 
             if (buildingId == DataIds.Buildings.SettlementBasic)

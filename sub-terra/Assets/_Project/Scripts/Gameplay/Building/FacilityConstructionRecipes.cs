@@ -114,6 +114,7 @@ namespace SubTerra.Gameplay.Building
             ["building.charger.basic"] = Charger(),
             ["building.light.basic"] = LightLamp(),
             ["building.clinic.basic"] = Clinic(),
+            ["building.oxygen_refiller.basic"] = OxygenRefiller(),
             ["building.settlement.basic"] = Settlement(),
             ["building.outpost_core.basic"] = Outpost(),
             ["building.escape_portal.emergency"] = Portal(),
@@ -223,6 +224,25 @@ namespace SubTerra.Gameplay.Building
                     new Vector2(0.1f, 0.1f), new Vector2(0.1f, 0.34f), Medical, 0.6f, 1f, 0.35f)
             };
             return new ConstructionRecipe("clinic-panels", pieces, shapes);
+        }
+
+        /// <summary>산소보충기: 받침과 본체가 올라오고 산소통이 옆에 꽂힌 뒤 노즐에서 숨결이 퍼진다.</summary>
+        private static ConstructionRecipe OxygenRefiller()
+        {
+            var pieces = new List<ConstructionPiece>
+            {
+                Piece(Body, 0f, 1f, 0f, 0.2f, new Vector2(0f, -0.4f), 0f, 0.35f, ConstructionEase.OutCubic),
+                Piece(Body, 0f, 0.65f, 0.2f, 1f, new Vector2(-0.8f, 0f), 0.12f, 0.42f, ConstructionEase.OutCubic),
+                Piece(Body, 0.65f, 1f, 0.2f, 1f, new Vector2(0f, 0.8f), 0.28f, 0.5f, ConstructionEase.OutBack)
+            };
+            var shapes = new List<ConstructionShape>
+            {
+                Shape(ConstructionShapeKind.Glow, new Vector2(0.77f, 0.5f), new Vector2(0.77f, 0.5f),
+                    new Vector2(0.15f, 0.2f), new Vector2(0.5f, 0.7f), Cyan, 0.55f, 0.92f, 0.3f),
+                Shape(ConstructionShapeKind.Glow, new Vector2(0.92f, 0.9f), new Vector2(1.04f, 0.88f),
+                    new Vector2(0.06f, 0.06f), new Vector2(0.26f, 0.2f), CyanCore, 0.7f, 1f, 0.35f)
+            };
+            return new ConstructionRecipe("oxygen-refiller-dock", pieces, shapes);
         }
 
         /// <summary>정산 콘솔: 본체가 올라오고 화면이 위에서 아래로 줄지어 부팅한다.</summary>

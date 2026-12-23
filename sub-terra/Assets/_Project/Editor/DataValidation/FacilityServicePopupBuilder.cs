@@ -23,6 +23,8 @@ namespace SubTerra.App.Editor.DataValidation
         private const string FramePath = MineResetArt + "mine-reset-frame.png";
         private const string PanelPath = MineResetArt + "mine-reset-panel.png";
         private const string HeartPath = "Assets/_Project/Art/UI/Upgrade/Icons/upgrade-icon-heart.png";
+        public const string OxygenPath = "Assets/_Project/Art/UI/Gameplay/HUD/oxygen-icon.png";
+        public const string OxygenFillPath = "Assets/_Project/Art/UI/Gameplay/HUD/oxygen-bar.png";
         private const string BoltPath = "Assets/_Project/Art/UI/Upgrade/Icons/upgrade-icon-bolt.png";
         private const string FontPath = "Assets/_Project/Fonts/NotoSansKR-Regular_SDF.asset";
 
@@ -160,6 +162,8 @@ namespace SubTerra.App.Editor.DataValidation
             Set(viewObject, "icon", iconImage);
             Set(viewObject, "heartSprite", LoadSprite(HeartPath));
             Set(viewObject, "boltSprite", LoadSprite(BoltPath));
+            Set(viewObject, "oxygenSprite", LoadSprite(OxygenPath));
+            Set(viewObject, "oxygenFillSprite", LoadSprite(OxygenFillPath));
             Set(viewObject, "iconGlowRect", iconGlow);
             Set(viewObject, "iconGlow", iconGlowImage);
             Set(viewObject, "flashRingRect", flashRing);

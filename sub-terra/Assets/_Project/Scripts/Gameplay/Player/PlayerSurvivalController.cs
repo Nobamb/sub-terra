@@ -11,6 +11,7 @@ namespace SubTerra.Gameplay.Player
         MonoBehaviour,
         IPlayerHealthSource,
         IPlayerHealthCommand,
+        IPlayerOxygenCommand,
         ICollapseDamageReceiver
     {
         private const float DamageFlashInterval = 0.08f;
@@ -105,6 +106,13 @@ namespace SubTerra.Gameplay.Player
                 OxygenChanged?.Invoke(OxygenRemaining, OxygenMaximum);
             }
             RefreshOxygenRisk();
+        }
+
+        public bool RefillOxygenToMaximum()
+        {
+            var changed = oxygen != null && oxygen.Remaining < oxygen.Maximum;
+            RefillOxygen();
+            return changed;
         }
 
         public void RestoreOxygen(float remaining)

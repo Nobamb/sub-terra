@@ -120,6 +120,7 @@ namespace SubTerra.App.UI.Building
         {
             return buildingId == DataIds.Buildings.ChargerBasic
                 || buildingId == DataIds.Buildings.ClinicBasic
+                || buildingId == DataIds.Buildings.OxygenRefillerBasic
                 || buildingId == DataIds.Buildings.SettlementBasic;
         }
 
