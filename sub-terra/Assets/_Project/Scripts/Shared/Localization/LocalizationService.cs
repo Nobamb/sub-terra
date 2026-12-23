@@ -136,15 +136,18 @@ namespace SubTerra.Shared.Localization
         public static string Text(string korean, string english) =>
             Current == GameLanguage.English ? english : korean;
 
+        public static string MasterVolumeLabel => Get("settings.master_volume", "마스터 음량");
+        public static string ResolutionLabel => Get("settings.resolution", "해상도");
+
         public static string FormatMasterVolume(float volume01)
         {
             int percent = (int)Math.Round(Math.Max(0f, Math.Min(1f, volume01)) * 100f);
-            return Get("settings.master_volume", "마스터 음량") + ": " + percent + "%";
+            return MasterVolumeLabel + ": " + percent + "%";
         }
 
         public static string FormatResolution(int width, int height)
         {
-            return Get("settings.resolution", "해상도") + ": " + width + " x " + height;
+            return ResolutionLabel + ": " + width + " x " + height;
         }
 
         /// <summary>해상도 드롭다운 옵션 라벨 (예: 1920 x 1080).</summary>

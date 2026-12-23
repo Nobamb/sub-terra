@@ -1077,7 +1077,7 @@ namespace SubTerra.App.UI.MainMenu
             if (skin == null) return LocalizationService.FormatMasterVolume(volume);
             if (skin.muteButton != null) skin.muteButton.SetVerticesDirty();
             if (skin.volumeCaption != null)
-                skin.volumeCaption.text = LocalizationService.Get("settings.master_volume", "마스터 음량");
+                skin.volumeCaption.text = LocalizationService.MasterVolumeLabel;
             if (skin.audioRows != null) skin.audioRows.RefreshCaptions();
             if (skin.displayRows != null) skin.displayRows.RefreshLabel();
             for (int i = 0; i < skin.sectionTitles.Length && i < SectionTitleKeys.Length; i++)

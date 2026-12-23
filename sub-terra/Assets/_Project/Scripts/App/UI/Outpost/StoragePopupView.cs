@@ -452,7 +452,7 @@ namespace SubTerra.App.UI.Outpost
         {
             if (selectionName == null) return;
             selectionName.text = HasSelection
-                ? Text(selectedDisplayName ?? selectedId, ItemDisplayNames.LocalizedMineral(selectedId))
+                ? ItemDisplayNames.LocalizedMineral(selectedId, selectedDisplayName ?? selectedId)
                 : Get("storage.ui.choose_resource");
             selectionCounts.text = HasSelection ? string.Format(Get("storage.selection.counts"), owned, stored) : string.Empty;
         }

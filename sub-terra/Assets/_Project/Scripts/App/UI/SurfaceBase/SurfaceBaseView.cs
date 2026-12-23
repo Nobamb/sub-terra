@@ -443,19 +443,14 @@ namespace SubTerra.App.UI.SurfaceBase
         public void SetMineResetButtonFee(int feeGold)
         {
             var fee = Mathf.Max(0, feeGold);
+            var template = LocalizationService.Get("mine_reset.button", "새 광산 초기화 ({0}G)");
             if (resetMineFeeText != null)
             {
-                SetButtonLabel(resetMineButton,
-                    LocalizationService.Get("mine_reset.button", "새 광산 초기화 ({0}G)")
-                        .Replace(" ({0}G)", string.Empty));
+                SetButtonLabel(resetMineButton, template.Replace(" ({0}G)", string.Empty));
                 resetMineFeeText.text = fee + "G";
                 return;
             }
-            SetButtonLabel(
-                resetMineButton,
-                string.Format(
-                    LocalizationService.Get("mine_reset.button", "새 광산 초기화 ({0}G)"),
-                    fee));
+            SetButtonLabel(resetMineButton, string.Format(template, fee));
         }
 
         public void SetMineResetConfirmVisible(bool visible, int currentGold = 0, int feeGold = -1)
