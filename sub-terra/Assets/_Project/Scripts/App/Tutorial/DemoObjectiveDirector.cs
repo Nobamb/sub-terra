@@ -14,9 +14,9 @@ namespace SubTerra.App.Tutorial
     /// </summary>
     public sealed class DemoObjectiveDirector
     {
-        private const int MinimumLightDepth = 10;
-        private const int GasCoreRange = 5;
-        private const int FacilityCoreRange = 10;
+        public const int MinimumLightDepth = 10;
+        public const int GasCoreRange = 5;
+        public const int FacilityCoreRange = 10;
 
         private readonly DemoObjectiveTransitionEngine engine = new();
         private GameState gameState;
@@ -24,6 +24,7 @@ namespace SubTerra.App.Tutorial
         private bool storagePlaced;
         private bool chargerPlacedNearCore;
         private bool clinicPlacedNearCore;
+        private bool oxygenRefillerPlacedNearCore;
         private bool hasTrackedOutpostCore;
         private int outpostCoreX;
         private int outpostCoreY;
@@ -36,6 +37,26 @@ namespace SubTerra.App.Tutorial
         public bool IsDemoComplete => engine.IsDemoComplete;
         public DemoObjectiveReadModel ReadModel => engine.GetReadModel();
         public bool HasDismissedStartBriefing => gameState?.Progress?.HasDismissedStartBriefing == true;
+
+        /// <summary>B-228 안내용: 진행 중인 퀘스트가 인정하는 시설이 이미 놓였는지. 완료 판정과 같은 값을 읽기만 한다.</summary>
+        public bool IsQuestFacilityPlaced => CurrentObjectiveId switch
+        {
+            DemoObjectiveIds.StoreMineral => storagePlaced,
+            DemoObjectiveIds.ChargeNearOutpost => chargerPlacedNearCore,
+            DemoObjectiveIds.HealNearOutpost => clinicPlacedNearCore,
+            DemoObjectiveIds.OxygenNearOutpost => oxygenRefillerPlacedNearCore,
+            DemoObjectiveIds.PurifyGasWithOutpost => hasTrackedOutpostCore,
+            _ => false
+        };
+
+        public bool IsQuestGasReleased => CurrentObjectiveId == DemoObjectiveIds.PurifyGasWithOutpost && gasActivatedNearCore;
+
+        public bool TryGetTrackedOutpostCore(out int x, out int y)
+        {
+            x = outpostCoreX;
+            y = outpostCoreY;
+            return hasTrackedOutpostCore;
+        }
 
         internal bool TryDismissStartBriefing() => CurrentObjectiveId == DemoObjectiveIds.MineBlock
             && (gameState?.Progress?.TryDismissStartBriefing() ?? false);
@@ -183,6 +204,12 @@ namespace SubTerra.App.Tutorial
             {
                 HandleSignal(DemoProgressSignal.HealedNearOutpost);
             }
+            else if (CurrentObjectiveId == DemoObjectiveIds.OxygenNearOutpost
+                && oxygenRefillerPlacedNearCore
+                && result.Kind == OutpostOperationKind.RefillOxygen)
+            {
+                HandleSignal(DemoProgressSignal.OxygenRefilledNearOutpost);
+            }
             else if (CurrentObjectiveId == DemoObjectiveIds.SellAtSettlement
                 && isSettlementNearOutpostCore
                 && (result.Kind == OutpostOperationKind.SettlePlayerCargo
@@ -251,7 +278,8 @@ namespace SubTerra.App.Tutorial
         public void NotifyOutpostAlreadyInstalled()
         {
             if (CurrentObjectiveId == DemoObjectiveIds.ChargeNearOutpost
-                || CurrentObjectiveId == DemoObjectiveIds.HealNearOutpost)
+                || CurrentObjectiveId == DemoObjectiveIds.HealNearOutpost
+                || CurrentObjectiveId == DemoObjectiveIds.OxygenNearOutpost)
             {
                 hasTrackedOutpostCore = false;
             }
@@ -371,6 +399,18 @@ namespace SubTerra.App.Tutorial
             {
                 clinicPlacedNearCore = true;
             }
+            else if (CurrentObjectiveId == DemoObjectiveIds.OxygenNearOutpost
+                && buildingId == DataIds.Buildings.OxygenRefillerBasic
+                && (!hasTrackedOutpostCore
+                    || IsWithinRange(
+                        outpostCoreX,
+                        outpostCoreY,
+                        gameplayEvent.x,
+                        gameplayEvent.y,
+                        FacilityCoreRange)))
+            {
+                oxygenRefillerPlacedNearCore = true;
+            }
             else if (CurrentObjectiveId == DemoObjectiveIds.PurifyGasWithOutpost
                 && buildingId == DataIds.Buildings.OutpostCoreBasic)
             {
@@ -436,6 +476,10 @@ namespace SubTerra.App.Tutorial
             {
                 clinicPlacedNearCore = false;
             }
+            else if (objectiveId == DemoObjectiveIds.OxygenNearOutpost)
+            {
+                oxygenRefillerPlacedNearCore = false;
+            }
             else if (objectiveId == DemoObjectiveIds.PurifyGasWithOutpost)
             {
                 hasTrackedOutpostCore = false;
@@ -450,6 +494,7 @@ namespace SubTerra.App.Tutorial
             storagePlaced = false;
             chargerPlacedNearCore = false;
             clinicPlacedNearCore = false;
+            oxygenRefillerPlacedNearCore = false;
             hasTrackedOutpostCore = false;
             outpostCoreX = 0;
             outpostCoreY = 0;

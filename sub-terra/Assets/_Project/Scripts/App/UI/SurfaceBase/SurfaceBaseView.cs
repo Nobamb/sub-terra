@@ -26,6 +26,7 @@ namespace SubTerra.App.UI.SurfaceBase
         [SerializeField] private TMP_Text recentRunText;
         [SerializeField] private TMP_Text messageText;
         [SerializeField] private Button exploreButton;
+        public Button ExploreButton => exploreButton;
         [SerializeField] private Button settingsButton;
         [SerializeField] private Button quitButton;
         [SerializeField] private TMP_Text cargoText;

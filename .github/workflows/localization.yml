@@ -1,0 +1,24 @@
+name: Localization
+on:
+  pull_request:
+    paths:
+      - 'sub-terra/Assets/_Project/Resources/Localization/*.json'
+      - 'tools/check-localization.mjs'
+      - '.github/workflows/localization.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/check-localization.mjs
+            /sub-terra/Assets/_Project/Resources/Localization/*.json
+      - run: node tools/check-localization.mjs

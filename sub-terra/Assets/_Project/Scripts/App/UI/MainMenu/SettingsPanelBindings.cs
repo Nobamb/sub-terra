@@ -185,6 +185,7 @@ namespace SubTerra.App.UI.MainMenu
             if (displayRows != null)
             {
                 displayRows.Toggle.SetIsOnWithoutNotify(values.ShowDroneSpeechBubbles);
+                displayRows.TutorialToggle.SetIsOnWithoutNotify(values.ShowTutorialHints);
             }
 
             SettingsControlPresentation.SyncDropdowns(settingsDraft, dropdowns.resolution, dropdowns.language, dropdowns.frameRate);
@@ -201,6 +202,7 @@ namespace SubTerra.App.UI.MainMenu
                 audioRows?.Sfx.Slider.value,
                 reduceMotionToggle != null ? reduceMotionToggle.isOn : (bool?)null,
                 displayRows?.Toggle.isOn,
+                displayRows?.TutorialToggle.isOn,
                 dropdowns.resolution != null ? dropdowns.resolution.value : (int?)null,
                 dropdowns.language != null ? dropdowns.language.value : (int?)null,
                 dropdowns.frameRate != null ? dropdowns.frameRate.value : (int?)null);

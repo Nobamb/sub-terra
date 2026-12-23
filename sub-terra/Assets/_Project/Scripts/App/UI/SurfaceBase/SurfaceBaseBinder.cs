@@ -186,7 +186,17 @@ namespace SubTerra.App.UI.SurfaceBase
 
             LocalizationService.LanguageChanged += RefreshLanguage;
             RefreshLanguage();
+
+            var tutorialHint = GetComponent<SurfaceTutorialHint>();
+            if (tutorialHint == null) tutorialHint = gameObject.AddComponent<SurfaceTutorialHint>();
+            tutorialHint.Bind(view, boundCycleState, IsTutorialHintBlocked);
         }
+
+        private bool IsTutorialHintBlocked() =>
+            settings == null || settings.IsOpen || mineResetBusy
+            || (arrivalPanel != null && arrivalPanel.ClaimActive)
+            || (questPanel != null && questPanel.IsOpen)
+            || view.IsUpgradeVisible || view.IsInventoryVisible || view.IsMineResetConfirmVisible;
 
         private void OnDisable()
         {

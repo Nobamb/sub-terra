@@ -23,7 +23,8 @@ namespace SubTerra.App.Integration
         Light = 7,
         Storage = 8,
         Settlement = 9,
-        Portal = 10
+        Portal = 10,
+        OxygenRefiller = 11
     }
 
     /// <summary>지형 셀 조회. 타일 상태를 읽기만 한다.</summary>
@@ -109,6 +110,7 @@ namespace SubTerra.App.Integration
             if (buildingId.StartsWith("building.outpost_core")) return MinimapFacilityKind.Core;
             if (buildingId.StartsWith("building.charger")) return MinimapFacilityKind.Charger;
             if (buildingId.StartsWith("building.clinic")) return MinimapFacilityKind.Clinic;
+            if (buildingId.StartsWith("building.oxygen_refiller")) return MinimapFacilityKind.OxygenRefiller;
             if (buildingId.StartsWith("building.ladder")) return MinimapFacilityKind.Ladder;
             if (buildingId.StartsWith("building.support")) return MinimapFacilityKind.Support;
             if (buildingId.StartsWith("building.light")) return MinimapFacilityKind.Light;

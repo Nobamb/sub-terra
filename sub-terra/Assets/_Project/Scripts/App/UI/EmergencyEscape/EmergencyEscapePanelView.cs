@@ -108,6 +108,8 @@ namespace SubTerra.App.UI.EmergencyEscape
         public bool IsOpen => state != PlayState.Hidden && state != PlayState.Closing
             && (panelRoot != null ? panelRoot : gameObject).activeInHierarchy;
         public GameObject PanelRoot => panelRoot != null ? panelRoot : gameObject;
+        /// <summary>B-228 목적지 목록 자리.</summary>
+        public RectTransform DestinationListRect => listScroll != null ? listScroll.transform as RectTransform : null;
         public CoreCctvCameraRig Rig => rig;
         public string TerminalText1 => terminalLine1 != null ? terminalLine1.text : string.Empty;
         public string TerminalText2 => terminalLine2 != null ? terminalLine2.text : string.Empty;

@@ -33,6 +33,7 @@ namespace SubTerra.App.UI.MainMenu
         private static float sfxVolume = 1f;
         private const string PrefReduceMotion = "subterra.settings.reduceMotion";
         public const string PrefShowDroneSpeechBubbles = "subterra.settings.showDroneSpeechBubbles";
+        public const string PrefShowTutorialHints = "subterra.settings.showTutorialHints";
         private const string PrefResAuto = "subterra.settings.resAuto";
         private const string PrefResWidth = "subterra.settings.resWidth";
         private const string PrefResHeight = "subterra.settings.resHeight";
@@ -48,6 +49,7 @@ namespace SubTerra.App.UI.MainMenu
             LocalizationService.SetLanguageCode(values.LanguageCode);
             RestoreAppliedVolume(values);
             AccessibilityPreferences.ShowDroneSpeechBubbles = values.ShowDroneSpeechBubbles;
+            AccessibilityPreferences.ShowTutorialHints = values.ShowTutorialHints;
         }
 
         /// <summary>저장된 조작 방식을 Gameplay가 읽기 전에 복원한다.</summary>
@@ -101,6 +103,11 @@ namespace SubTerra.App.UI.MainMenu
                 values.ShowDroneSpeechBubbles = PlayerPrefs.GetInt(PrefShowDroneSpeechBubbles, 1) != 0;
             }
 
+            if (PlayerPrefs.HasKey(PrefShowTutorialHints))
+            {
+                values.ShowTutorialHints = PlayerPrefs.GetInt(PrefShowTutorialHints, 1) != 0;
+            }
+
             ResolutionPresets.ApplyStored(
                 values,
                 PlayerPrefs.HasKey(PrefResAuto),
@@ -137,6 +144,7 @@ namespace SubTerra.App.UI.MainMenu
             PlayerPrefs.SetFloat(PrefSfxVolume, Mathf.Clamp01(values.SfxVolume));
             PlayerPrefs.SetInt(PrefReduceMotion, values.ReduceMotion ? 1 : 0);
             PlayerPrefs.SetInt(PrefShowDroneSpeechBubbles, values.ShowDroneSpeechBubbles ? 1 : 0);
+            PlayerPrefs.SetInt(PrefShowTutorialHints, values.ShowTutorialHints ? 1 : 0);
             PlayerPrefs.SetInt(PrefResAuto, values.ResolutionAutomatic ? 1 : 0);
             PlayerPrefs.SetInt(PrefResWidth, values.ResolutionWidth);
             PlayerPrefs.SetInt(PrefResHeight, values.ResolutionHeight);
@@ -251,6 +259,7 @@ namespace SubTerra.App.UI.MainMenu
             ApplyChannelVolumes(values);
             AccessibilityPreferences.ReduceMotion = values.ReduceMotion;
             AccessibilityPreferences.ShowDroneSpeechBubbles = values.ShowDroneSpeechBubbles;
+            AccessibilityPreferences.ShowTutorialHints = values.ShowTutorialHints;
             SaveControlScheme(values.Controls);
             LocalizationService.SetLanguageCode(values.LanguageCode);
 

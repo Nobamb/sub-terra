@@ -3755,7 +3755,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: df1a1135ffb356c4f832ee695010a3e3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: SubTerra.App::SubTerra.App.UI.Progression.UpgradeTreeConnector
-  parentId: upgrade.energy.maximum
+  parentId: upgrade.gas.resistance
   childId: upgrade.health.maximum
   litA: {fileID: 1067918254676745145}
   litB: {fileID: 1176390320305942557}
@@ -11241,7 +11241,7 @@ GameObject:
   - component: {fileID: 222053099372667864}
   - component: {fileID: 7254194357833909883}
   m_Layer: 0
-  m_Name: Conn_upgrade_energy_maximum
+  m_Name: Conn_upgrade_gas_resistance
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -11282,7 +11282,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: SubTerra.App::SubTerra.App.UI.Progression.UpgradeTreeConnector
   parentId: upgrade.drill.speed
-  childId: upgrade.energy.maximum
+  childId: upgrade.gas.resistance
   litA: {fileID: 555508368768534213}
   litB: {fileID: 5029402758903708124}
   startA: {x: 0, y: 0}
@@ -12350,7 +12350,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -225, y: -205}
+  m_AnchoredPosition: {x: -225, y: 0}
   m_SizeDelta: {x: 128, y: 136}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &8140499066174115711
@@ -18775,13 +18775,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: df1a1135ffb356c4f832ee695010a3e3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: SubTerra.App::SubTerra.App.UI.Progression.UpgradeTreeConnector
-  parentId: upgrade.oxygen.maximum
+  parentId: upgrade.gas.resistance
   childId: upgrade.oxygen.efficiency
   litA: {fileID: 2319657222576653520}
   litB: {fileID: 4851098865138207198}
-  startA: {x: -450, y: 0}
-  dirA: {x: 0, y: -1}
-  lengthA: 205
+  startA: {x: -225, y: 0}
+  dirA: {x: -0.73919636, y: -0.67349005}
+  lengthA: 304.3846
   startB: {x: -450, y: -205}
   dirB: {x: 0, y: 1}
   lengthB: 0
@@ -32274,7 +32274,7 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4317873182384064840}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: 0, y: 0, z: -0.9325225, w: 0.36111197}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -32283,8 +32283,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -450, y: 0}
-  m_SizeDelta: {x: 4, y: 0}
+  m_AnchoredPosition: {x: -225, y: 0}
+  m_SizeDelta: {x: 0, y: 4}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &7654169353390537791
 CanvasRenderer:
@@ -48598,7 +48598,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -225, y: 0}
+  m_AnchoredPosition: {x: -225, y: -205}
   m_SizeDelta: {x: 128, y: 136}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &5208512976782713491
@@ -51128,7 +51128,7 @@ GameObject:
   - component: {fileID: 2810973938764366136}
   - component: {fileID: 4131324705542037635}
   m_Layer: 0
-  m_Name: Conn_upgrade_gas_resistance
+  m_Name: Conn_upgrade_energy_maximum
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -51168,8 +51168,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: df1a1135ffb356c4f832ee695010a3e3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: SubTerra.App::SubTerra.App.UI.Progression.UpgradeTreeConnector
-  parentId: upgrade.energy.maximum
-  childId: upgrade.gas.resistance
+  parentId: upgrade.gas.resistance
+  childId: upgrade.energy.maximum
   litA: {fileID: 7594765367510386689}
   litB: {fileID: 7424228211351902702}
   startA: {x: -225, y: 0}
@@ -51203,7 +51203,7 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6773369972256064505}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: 0, y: 0, z: -0.9325225, w: 0.36111197}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -51212,8 +51212,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -450, y: -102.5}
-  m_SizeDelta: {x: 4, y: 205}
+  m_AnchoredPosition: {x: -337.5, y: -102.5}
+  m_SizeDelta: {x: 304.3846, y: 4}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &8825607583614455531
 CanvasRenderer:
@@ -53271,7 +53271,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: df1a1135ffb356c4f832ee695010a3e3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: SubTerra.App::SubTerra.App.UI.Progression.UpgradeTreeConnector
-  parentId: upgrade.energy.maximum
+  parentId: upgrade.gas.resistance
   childId: upgrade.oxygen.maximum
   litA: {fileID: 9136691843501383876}
   litB: {fileID: 5847499053426838229}
@@ -55441,6 +55441,8 @@ MonoBehaviour:
     primary: {fileID: 21300000, guid: ad4919b86f2975e439e95918015269d6, type: 3}
   - objectiveId: demo.quest.heal_near_outpost
     primary: {fileID: 21300000, guid: 94548bd247c784648bc26aa01ae3211d, type: 3}
+  - objectiveId: demo.quest.oxygen_near_outpost
+    primary: {fileID: 21300000, guid: 7fd0901702105c94f88c03e8d7aecf57, type: 3}
   - objectiveId: demo.quest.unlock_deep_zone
     primary: {fileID: 21300000, guid: fd8a35b047e3f2845a26fc56663d4771, type: 3}
   - objectiveId: demo.quest.mine_lithium

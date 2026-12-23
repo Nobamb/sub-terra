@@ -43,7 +43,7 @@ namespace SubTerra.App.Integration
             registry.Register(new DeveloperDebugCommandSpec(
                 "timer",
                 new[] { "timer", "타이머" },
-                "<남은 시간 n>[s|m|h] 또는 <n> [sec|min|hour] | end | reuse [hp|energy] [<n>s|m|h]",
+                "<남은 시간 n>[s|m|h] 또는 <n> [sec|min|hour] | end | reuse [hp|energy|o2] [<n>s|m|h]",
                 "timer 10 / timer 30s",
                 HandleTimer));
             registry.Register(new DeveloperDebugCommandSpec(
@@ -209,7 +209,8 @@ namespace SubTerra.App.Integration
                 return "GameState 없음";
             }
 
-            var label = target == ReuseTarget.Clinic ? "보건소" : target == ReuseTarget.Charger ? "충전기" : "보건소·충전기";
+            var label = target == ReuseTarget.Clinic ? "보건소" : target == ReuseTarget.Charger ? "충전기"
+                : target == ReuseTarget.Oxygen ? "산소보충기" : "보건소·충전기·산소보충기";
             var changed = context.State.Outpost.ReduceFacilityCooldowns(id => MatchesReuseTarget(id, target), seconds);
             var action = double.IsInfinity(seconds)
                 ? "초기화"
@@ -232,14 +233,17 @@ namespace SubTerra.App.Integration
 
             var clinic = instanceId.StartsWith(DataIds.Buildings.ClinicBasic + "-", StringComparison.Ordinal);
             var charger = instanceId.StartsWith(DataIds.Buildings.ChargerBasic + "-", StringComparison.Ordinal);
+            var oxygen = instanceId.StartsWith(DataIds.Buildings.OxygenRefillerBasic + "-", StringComparison.Ordinal);
             switch (target)
             {
                 case ReuseTarget.Clinic:
                     return clinic;
                 case ReuseTarget.Charger:
                     return charger;
+                case ReuseTarget.Oxygen:
+                    return oxygen;
                 default:
-                    return clinic || charger;
+                    return clinic || charger || oxygen;
             }
         }
 
@@ -480,7 +484,7 @@ namespace SubTerra.App.Integration
         }
 
         /// <summary>
-        /// timer reuse [hp|energy] [양]. 양이 없으면 초기화(seconds = 무한대),
+        /// timer reuse [hp|energy|o2] [양]. 양이 없으면 초기화(seconds = 무한대),
         /// 있으면 그만큼 감소. 양은 "10s"처럼 붙이거나 "10 s"처럼 띄우며 단위가 없으면 분이다.
         /// hp/energy는 양의 앞뒤 어디에 와도 된다.
         /// </summary>
@@ -566,6 +570,14 @@ namespace SubTerra.App.Integration
                 || string.Equals(token, "충전기", StringComparison.Ordinal))
             {
                 target = ReuseTarget.Charger;
+                return true;
+            }
+
+            if (IsWord(token, "o2") || IsWord(token, "oxygen")
+                || string.Equals(token, "산소", StringComparison.Ordinal)
+                || string.Equals(token, "산소보충기", StringComparison.Ordinal))
+            {
+                target = ReuseTarget.Oxygen;
                 return true;
             }
 
@@ -755,7 +767,8 @@ namespace SubTerra.App.Integration
         {
             Both = 0,
             Clinic = 1,
-            Charger = 2
+            Charger = 2,
+            Oxygen = 3
         }
 
         private enum UpgradeMode

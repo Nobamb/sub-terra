@@ -63,6 +63,7 @@ namespace SubTerra.App.Integration
         private int lastX = int.MinValue;
         private int lastY = int.MinValue;
         private readonly List<Vector3Int> footprintPreviewCells = new();
+        private readonly List<Vector3Int> focusCells = new();
         private bool pickingMoveTarget;
         private FacilityNameTagVisual moveHoverHint;
         private BuildingInstance hoveredMoveTarget;
@@ -342,6 +343,36 @@ namespace SubTerra.App.Integration
                 lastPointerPlacementFrame = Time.frameCount;
                 placementSystem.TryPlaceAt(origin);
             }
+        }
+
+        /// <summary>
+        /// B-228 안내가 비출 설치 자리. 마우스 칸에 놓을 수 있으면 그 칸, 아니면 C가 고를 가장 가까운 칸, 둘 다 없으면 마우스 칸.
+        /// 상태를 바꾸지 않는다.
+        /// </summary>
+        public bool TryGetPlacementFocus(out Bounds bounds)
+        {
+            bounds = default;
+            if (placementSystem == null || placementSystem.Selection == null || placementSystem.IsMoving) return false;
+            var overUi = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
+            var hasPointer = TryGetPointerOrigin(out var origin);
+            if ((!hasPointer || overUi || !placementSystem.CanPlaceLocationAt(origin, out _))
+                && placementSystem.TryFindBestPlacementCell(ResolveFacingDirection(), out var best, out _))
+            {
+                origin = best;
+            }
+            else if (!hasPointer || overUi)
+            {
+                return false;
+            }
+
+            var tilemap = GetTerrainTilemap();
+            if (tilemap == null) return false;
+            placementSystem.GetFootprintCells(origin, focusCells);
+            if (focusCells.Count == 0) focusCells.Add(origin);
+            bounds = new Bounds(tilemap.GetCellCenterWorld(focusCells[0]), tilemap.cellSize);
+            for (var i = 1; i < focusCells.Count; i++)
+                bounds.Encapsulate(new Bounds(tilemap.GetCellCenterWorld(focusCells[i]), tilemap.cellSize));
+            return true;
         }
 
         /// <summary>마우스가 가리키는 설치 칸(미리보기·좌클릭·C가 같이 쓴다).</summary>
