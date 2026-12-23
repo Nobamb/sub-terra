@@ -133,6 +133,12 @@ namespace SubTerra.App.UI.EmergencyRescue
             closeLabel.text = LocalizationService.Get("rescue.close", CloseLabel);
             SetMessage(string.IsNullOrWhiteSpace(message)
                 ? LocalizationService.Get("rescue.confirm", DefaultMessage) : message);
+            RefreshCost();
+        }
+
+        private void RefreshCost()
+        {
+            var cost = displayedCost;
             string costNote = EmergencyRescueCostRows.BuildFooter(cost);
             table.Apply(
                 EmergencyRescueCostRows.Build(cost),
@@ -193,8 +199,16 @@ namespace SubTerra.App.UI.EmergencyRescue
             ApplyButtons();
         }
 
+        private void OnEnable() => LocalizationService.LanguageChanged += RefreshVisibleCost;
+
+        private void RefreshVisibleCost()
+        {
+            if (IsOpen) RefreshCost();
+        }
+
         private void OnDisable()
         {
+            LocalizationService.LanguageChanged -= RefreshVisibleCost;
             // 씬 전환·비활성화로 꺼져도 다음 표시가 깨끗하게 시작되도록 모두 되돌린다.
             state = PopupState.Hidden;
             closedCallback = null;

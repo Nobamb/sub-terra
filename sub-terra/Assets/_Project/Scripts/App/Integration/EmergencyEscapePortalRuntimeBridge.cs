@@ -184,7 +184,7 @@ namespace SubTerra.App.Integration
                 new(
                     EmergencyEscapeDestination.Elevator,
                     string.Empty,
-                    "엘리베이터")
+                    LocalizationService.Get("escape.destination.elevator"))
             };
 
             var buildings = FindObjectsByType<BuildingInstance>(FindObjectsInactive.Exclude);

@@ -42,23 +42,25 @@ namespace SubTerra.App.Core.Data
 
         public static string LocalizedUpgrade(string upgradeId, string catalogDisplayName = null)
         {
-            if (LocalizationService.Current != GameLanguage.English) return PreferDisplay(upgradeId, catalogDisplayName);
+            var fallback = PreferDisplay(upgradeId, catalogDisplayName);
+            // 한국어 카탈로그에 따로 지정한 이름은 유지한다.
+            if (LocalizationService.Current == GameLanguage.Korean && fallback != Upgrade(upgradeId)) return fallback;
             return upgradeId switch
             {
-                DataIds.Upgrades.DrillSpeed => "Drill Speed",
-                DataIds.Upgrades.DrillEfficiency => "Drill Efficiency",
-                DataIds.Upgrades.MaximumEnergy => "Max Power",
-                DataIds.Upgrades.MaximumHealth => "Max Health",
-                DataIds.Upgrades.HealthRegeneration => "Health Regeneration",
-                DataIds.Upgrades.MaximumCargo => "Cargo Capacity",
-                DataIds.Upgrades.CargoYield => "Mining Yield",
-                DataIds.Upgrades.CargoGold => "Gold Yield",
-                DataIds.Upgrades.DroneScan => "Drone Scan",
-                DataIds.Upgrades.DroneRescue => "Drone Rescue",
-                DataIds.Upgrades.GasResistance => "Gas Resistance",
-                DataIds.Upgrades.MaximumOxygen => "Max Oxygen",
-                DataIds.Upgrades.OxygenEfficiency => "Oxygen Efficiency",
-                _ => PreferDisplay(upgradeId, catalogDisplayName)
+                DataIds.Upgrades.DrillSpeed => LocalizationService.Get("upgrade.name.drill_speed", fallback),
+                DataIds.Upgrades.DrillEfficiency => LocalizationService.Get("upgrade.name.drill_efficiency", fallback),
+                DataIds.Upgrades.MaximumEnergy => LocalizationService.Get("upgrade.name.maximum_energy", fallback),
+                DataIds.Upgrades.MaximumHealth => LocalizationService.Get("upgrade.name.maximum_health", fallback),
+                DataIds.Upgrades.HealthRegeneration => LocalizationService.Get("upgrade.name.health_regeneration", fallback),
+                DataIds.Upgrades.MaximumCargo => LocalizationService.Get("upgrade.name.maximum_cargo", fallback),
+                DataIds.Upgrades.CargoYield => LocalizationService.Get("upgrade.name.cargo_yield", fallback),
+                DataIds.Upgrades.CargoGold => LocalizationService.Get("upgrade.name.cargo_gold", fallback),
+                DataIds.Upgrades.DroneScan => LocalizationService.Get("upgrade.name.drone_scan", fallback),
+                DataIds.Upgrades.DroneRescue => LocalizationService.Get("upgrade.name.drone_rescue", fallback),
+                DataIds.Upgrades.GasResistance => LocalizationService.Get("upgrade.name.gas_resistance", fallback),
+                DataIds.Upgrades.MaximumOxygen => LocalizationService.Get("upgrade.name.maximum_oxygen", fallback),
+                DataIds.Upgrades.OxygenEfficiency => LocalizationService.Get("upgrade.name.oxygen_efficiency", fallback),
+                _ => fallback
             };
         }
 

@@ -4,6 +4,7 @@ using SubTerra.App.Inventory;
 using SubTerra.App.Outpost;
 using SubTerra.App.UI.PlayerStatus;
 using SubTerra.Shared.Audio;
+using SubTerra.Shared.Localization;
 
 namespace SubTerra.App.UI.Outpost
 {
@@ -266,27 +267,29 @@ namespace SubTerra.App.UI.Outpost
         {
             if (busy)
             {
+                static string BusyMessage() => LocalizationService.Get("outpost.panel.processing");
                 var blocked = new OutpostOperationResult(
                     OutpostOperationStatus.InvalidRequest,
                     kind,
                     string.Empty,
                     0,
                     0,
-                    "처리 중입니다.");
-                OnOperationCompleted(blocked);
+                    BusyMessage());
+                view?.SetLocalizedError(BusyMessage);
                 return blocked;
             }
 
             if (service == null)
             {
+                static string MissingMessage() => LocalizationService.Get("outpost.panel.service_disconnected");
                 var missing = new OutpostOperationResult(
                     OutpostOperationStatus.DependencyMissing,
                     kind,
                     string.Empty,
                     0,
                     0,
-                    "전진기지 서비스가 연결되지 않았습니다.");
-                OnOperationCompleted(missing);
+                    MissingMessage());
+                view?.SetLocalizedError(MissingMessage);
                 return missing;
             }
 
