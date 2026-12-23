@@ -10026,6 +10026,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: b23c820634d53fa4ab091fc336e995ff, type: 2}
   - {fileID: 11400000, guid: 560674f18e68b5d4c8d3b08875c21f6b, type: 2}
   - {fileID: 11400000, guid: 5fa7c4ad7c1ac45418923b3ae037c181, type: 2}
+  - {fileID: 11400000, guid: 4d45a98b62d3c8c458971d299a3148f3, type: 2}
 --- !u!114 &279480558
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -35745,6 +35746,8 @@ MonoBehaviour:
     definition: {fileID: 11400000, guid: 560674f18e68b5d4c8d3b08875c21f6b, type: 2}
   - buildingId: building.clinic.basic
     definition: {fileID: 11400000, guid: 5fa7c4ad7c1ac45418923b3ae037c181, type: 2}
+  - buildingId: building.oxygen_refiller.basic
+    definition: {fileID: 11400000, guid: 4d45a98b62d3c8c458971d299a3148f3, type: 2}
 --- !u!114 &976616839
 MonoBehaviour:
   m_ObjectHideFlags: 0
