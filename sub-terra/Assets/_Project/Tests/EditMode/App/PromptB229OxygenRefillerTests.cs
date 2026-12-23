@@ -15,6 +15,7 @@ using SubTerra.App.UI.Guide;
 using SubTerra.App.UI.Outpost;
 using SubTerra.Gameplay.Building;
 using SubTerra.Shared;
+using SubTerra.Shared.Localization;
 using UnityEditor;
 using UnityEngine;
 
@@ -240,6 +241,26 @@ namespace SubTerra.App.Tests
             {
                 Assert.That(json, Does.Contain("\"key\":\"" + key + "\""), key);
             }
+        }
+
+        /// <summary>동적 글꼴에 저장되지 않은 글자는 빈칸으로 나온다(제목의 '흡'이 빠졌던 문제).</summary>
+        [Test]
+        public void NewKoreanTexts_HaveEveryGlyphStoredInTheUiFont()
+        {
+            var text = string.Empty;
+            LocalizationService.PreviewLanguage(GameLanguageCodes.Korean, () =>
+            {
+                var quest = DemoObjectiveCatalog.GetRequired(DemoObjectiveIds.OxygenNearOutpost);
+                text = quest.Title + quest.Description + quest.NextActionHint
+                    + LocalizationService.Get("building.oxygen_refiller.basic.name")
+                    + LocalizationService.Get("building.oxygen_refiller.basic.description")
+                    + LocalizationService.Get("facility.oxygen.success")
+                    + LocalizationService.Get("facility.oxygen.already_full")
+                    + LocalizationService.Get("facility.oxygen.unavailable")
+                    + LocalizationService.Get("facility.service.oxygen_refiller_description");
+            });
+            Assert.That(text, Does.Contain("호흡"));
+            Assert.That(GameGuideFontGlyphBuilder.FindMissingStoredGlyphs(GameGuideFontGlyphBuilder.LoadGuideFont(), text), Is.Empty);
         }
 
         private static void AssertBetween(List<string> ids)
