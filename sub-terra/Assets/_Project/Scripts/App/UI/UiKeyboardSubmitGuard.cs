@@ -11,6 +11,33 @@ namespace SubTerra.App.UI
     /// </summary>
     public static class UiKeyboardSubmitGuard
     {
+        public static bool IsEditingText()
+        {
+            var selected = EventSystem.current?.currentSelectedGameObject;
+            return selected != null && (selected.GetComponentInParent<TMPro.TMP_InputField>() != null
+                || selected.GetComponentInParent<InputField>() != null);
+        }
+
+        // 뒤쪽 버튼에 남은 선택으로 EventSystem이 창 차단 조건을 우회하지 못하게 한다.
+        public static void ClearShortcutSelection(Button target)
+        {
+            var system = EventSystem.current;
+            if (target != null && system != null && system.currentSelectedGameObject == target.gameObject)
+                system.SetSelectedGameObject(null);
+        }
+
+        // EventSystem 처리 전에 선택을 지워 같은 Enter가 다른 버튼으로도 전달되지 않게 한다.
+        public static bool TrySubmitShortcut(Button button)
+        {
+            if (UiPauseGate.IsInputBlocked || IsEditingText()
+                || button == null || !button.IsActive() || !button.IsInteractable())
+                return false;
+
+            ClearSelection();
+            button.onClick.Invoke();
+            return true;
+        }
+
         /// <summary>현재 EventSystem 선택을 해제한다. 선택이 없으면 아무 것도 하지 않는다.</summary>
         public static void ClearSelection()
         {
