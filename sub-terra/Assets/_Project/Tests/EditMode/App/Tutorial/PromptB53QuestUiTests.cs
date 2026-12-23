@@ -36,6 +36,7 @@ namespace SubTerra.App.Tests.Tutorial
                 DemoObjectiveIds.InstallOutpostCore,
                 DemoObjectiveIds.ChargeNearOutpost,
                 DemoObjectiveIds.HealNearOutpost,
+                DemoObjectiveIds.OxygenNearOutpost,
                 DemoObjectiveIds.UnlockDeepZone,
                 DemoObjectiveIds.MineLithium,
                 DemoObjectiveIds.PurifyGasWithOutpost,

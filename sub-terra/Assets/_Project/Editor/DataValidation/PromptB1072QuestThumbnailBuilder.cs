@@ -78,10 +78,11 @@ namespace SubTerra.App.Editor.DataValidation
         {
             var serialized = new SerializedObject(view);
             var entries = serialized.FindProperty("entries");
-            entries.arraySize = DemoObjectiveIds.Ordered.Length;
-            for (int i = 0; i < DemoObjectiveIds.Ordered.Length; i++)
+            var ids = IdsWithThumbnail();
+            entries.arraySize = ids.Count;
+            for (int i = 0; i < ids.Count; i++)
             {
-                var id = DemoObjectiveIds.Ordered[i];
+                var id = ids[i];
                 // 건설 메뉴 아이콘은 투명 배경의 시설 그림이다. 상세창은 배경이 있는 전용 장면을 쓴다.
                 var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(PathFor(id));
                 if (sprite == null) throw new InvalidOperationException("Thumbnail missing: " + id);
@@ -91,6 +92,15 @@ namespace SubTerra.App.Editor.DataValidation
             }
             serialized.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(view);
+        }
+
+        /// <summary>그림이 아직 없는 퀘스트(B-229 산소)는 등록하지 않아 '준비 중' 자리 표시가 나온다.</summary>
+        public static System.Collections.Generic.List<string> IdsWithThumbnail()
+        {
+            var ids = new System.Collections.Generic.List<string>();
+            foreach (var id in DemoObjectiveIds.Ordered)
+                if (System.IO.File.Exists(PathFor(id))) ids.Add(id);
+            return ids;
         }
 
         public static BuildingData FacilityFor(string objectiveId)
@@ -104,6 +114,7 @@ namespace SubTerra.App.Editor.DataValidation
                 DemoObjectiveIds.InstallOutpostCore => "OutpostCore",
                 DemoObjectiveIds.ChargeNearOutpost => "Charger",
                 DemoObjectiveIds.HealNearOutpost => "Clinic",
+                DemoObjectiveIds.OxygenNearOutpost => "OxygenRefiller",
                 DemoObjectiveIds.PurifyGasWithOutpost => "OutpostCore",
                 DemoObjectiveIds.SellAtSettlement => "Settlement",
                 DemoObjectiveIds.EmergencyEscapeReturn => "EmergencyEscapePortal",
@@ -115,7 +126,7 @@ namespace SubTerra.App.Editor.DataValidation
 
         private static void Import()
         {
-            foreach (var id in DemoObjectiveIds.Ordered)
+            foreach (var id in IdsWithThumbnail())
             {
                 var path = PathFor(id);
                 AssetDatabase.ImportAsset(path);

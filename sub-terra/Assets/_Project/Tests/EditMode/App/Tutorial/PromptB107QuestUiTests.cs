@@ -141,7 +141,10 @@ namespace SubTerra.App.Tests.Tutorial
                 serialized.ApplyModifiedPropertiesWithoutUndo();
                 PromptB1072QuestThumbnailBuilder.Configure(view);
 
-                foreach (var objectiveId in DemoObjectiveIds.Ordered)
+                // B-229: 산소 퀘스트 그림은 아직 없어 '준비 중' 자리 표시를 쓴다. 나머지는 모두 그림이 있어야 한다.
+                Assert.That(DemoObjectiveIds.Ordered.Except(PromptB1072QuestThumbnailBuilder.IdsWithThumbnail()),
+                    Is.EqualTo(new[] { DemoObjectiveIds.OxygenNearOutpost }));
+                foreach (var objectiveId in PromptB1072QuestThumbnailBuilder.IdsWithThumbnail())
                 {
                     var malePath = PromptB1072QuestThumbnailBuilder.PathFor(objectiveId);
                     var femalePath = "Assets/_Project/Resources/UI/FemaleQuestThumbnails/" + Path.GetFileName(malePath);

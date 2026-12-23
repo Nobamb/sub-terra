@@ -3,7 +3,7 @@ using SubTerra.Shared.Localization;
 
 namespace SubTerra.App.Tutorial
 {
-    /// <summary>prompt-B 60/86에서 지정한 데모 퀘스트 18개의 문구와 순서.</summary>
+    /// <summary>prompt-B 60/86에서 지정한 데모 퀘스트 19개의 문구와 순서.</summary>
     public static class DemoObjectiveCatalog
     {
         public static string IntroductionGuidanceTitle => LocalizationService.Get("quest.briefing_title");
@@ -38,7 +38,8 @@ namespace SubTerra.App.Tutorial
                 Define(DemoObjectiveIds.StoreMineral, DemoProgressSignal.MineralStored, DemoObjectiveIds.InstallOutpostCore, R(copper: 3, iron: 2)),
                 Define(DemoObjectiveIds.InstallOutpostCore, DemoProgressSignal.OutpostCoreInstalled, DemoObjectiveIds.ChargeNearOutpost, R(copper: 3, iron: 3, gold: 200)),
                 Define(DemoObjectiveIds.ChargeNearOutpost, DemoProgressSignal.ChargedNearOutpost, DemoObjectiveIds.HealNearOutpost, R(copper: 3, iron: 2)),
-                Define(DemoObjectiveIds.HealNearOutpost, DemoProgressSignal.HealedNearOutpost, DemoObjectiveIds.UnlockDeepZone, R(copper: 3, iron: 2)),
+                Define(DemoObjectiveIds.HealNearOutpost, DemoProgressSignal.HealedNearOutpost, DemoObjectiveIds.OxygenNearOutpost, R(copper: 3, iron: 2)),
+                Define(DemoObjectiveIds.OxygenNearOutpost, DemoProgressSignal.OxygenRefilledNearOutpost, DemoObjectiveIds.UnlockDeepZone, R(copper: 3, iron: 2)),
                 Define(DemoObjectiveIds.UnlockDeepZone, DemoProgressSignal.DeepZoneUnlocked, DemoObjectiveIds.MineLithium, R(iron: 2, lithium: 1, gold: 80)),
                 Define(DemoObjectiveIds.MineLithium, DemoProgressSignal.LithiumMined, DemoObjectiveIds.PurifyGasWithOutpost, R(lithium: 2)),
                 Define(DemoObjectiveIds.PurifyGasWithOutpost, DemoProgressSignal.GasPurifiedByOutpost, DemoObjectiveIds.SellAtSettlement, R(lithium: 3)),
