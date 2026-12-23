@@ -186,9 +186,8 @@ namespace SubTerra.App.UI.SurfaceBase
 
         [Header("Settings")]
         [SerializeField] private GameObject settingsRoot;
-        private ControlSchemePanel controlSchemePanel;
 
-        public bool TryCloseControlSchemePanel() => controlSchemePanel != null && controlSchemePanel.Close();
+        public bool TryCloseControlSchemePanel() => settingsPanel != null && settingsPanel.TryCloseControlSchemePanel();
         // 닫히는 연출 중에는 이미 닫힌 것으로 본다. 실행 버튼 연타가 두 번째 차감으로 이어지지 않는다.
         public bool IsMineResetConfirmVisible => resetMineConfirmRoot != null && resetMineConfirmRoot.activeSelf
             && (resetMineConfirmMotion == null || !resetMineConfirmMotion.IsClosing);
@@ -218,7 +217,14 @@ namespace SubTerra.App.UI.SurfaceBase
         // 구 버전 Prefab 호환(비활성 유지). 더 이상 사용하지 않는다.
         [SerializeField] private Button refreshButton;
 
-        private readonly SettingsControlDraft settingsDraft = new SettingsControlDraft();
+        private SettingsPanelBindings settingsPanel;
+        private SettingsPanelBindings SettingsPanel => settingsPanel ??= new SettingsPanelBindings(
+            settingsRoot, masterVolumeSlider, reduceMotionToggle,
+            (settingsApplyButton, settingsCancelButton, settingsDefaultsButton),
+            (resolutionPrevButton, resolutionNextButton, languageCycleButton),
+            (resolutionDropdown, languageDropdown, frameRateDropdown),
+            (masterVolumeLabel, resolutionLabel, reduceMotionLabel, languageLabel, frameRateLabel, bgmHintLabel),
+            value => MasterVolumePreviewChanged?.Invoke(value), isTitle: false);
 
         public event Action ExploreClicked;
         public event Action SettingsClicked;
@@ -242,10 +248,7 @@ namespace SubTerra.App.UI.SurfaceBase
             exploreButton?.onClick.AddListener(OnExplore);
             settingsButton?.onClick.AddListener(OnSettings);
             quitButton?.onClick.AddListener(OnQuit);
-            settingsApplyButton?.onClick.AddListener(OnSettingsApply);
-            settingsCancelButton?.onClick.RemoveListener(OnSettingsCancel);
-            settingsCancelButton?.onClick.AddListener(OnSettingsCancel);
-            settingsDefaultsButton?.onClick.AddListener(OnSettingsDefaults);
+            SettingsPanel.Bind(OnSettingsApply, OnSettingsCancel, OnSettingsDefaults);
             resetMineButton?.onClick.AddListener(OnResetMine);
             resetMineConfirmYesButton?.onClick.RemoveListener(OnResetMineConfirm);
             resetMineConfirmYesButton?.onClick.AddListener(OnResetMineConfirm);
@@ -261,38 +264,6 @@ namespace SubTerra.App.UI.SurfaceBase
             UiSfx.Attach(resetMineConfirmNoButton, SfxId.None, hover: true);
             // B-170: 종료 확인 창 등장음이 클릭음을 대신한다.
             UiSfx.Attach(quitButton, SfxId.None, hover: true);
-            resolutionPrevButton?.onClick.AddListener(OnResolutionPrev);
-            resolutionNextButton?.onClick.AddListener(OnResolutionNext);
-            languageCycleButton?.onClick.AddListener(OnLanguageCycle);
-            if (resolutionDropdown != null)
-            {
-                resolutionDropdown.onValueChanged.AddListener(OnResolutionDropdownChanged);
-                // 드롭다운이 있으면 구 prev/next 사이클 버튼 숨김.
-                if (resolutionPrevButton != null)
-                {
-                    resolutionPrevButton.gameObject.SetActive(false);
-                }
-
-                if (resolutionNextButton != null)
-                {
-                    resolutionNextButton.gameObject.SetActive(false);
-                }
-            }
-
-            if (languageDropdown != null)
-            {
-                languageDropdown.onValueChanged.AddListener(OnLanguageDropdownChanged);
-            }
-
-            if (frameRateDropdown != null)
-            {
-                frameRateDropdown.onValueChanged.AddListener(OnFrameRateDropdownChanged);
-            }
-
-            if (masterVolumeSlider != null)
-            {
-                masterVolumeSlider.onValueChanged.AddListener(OnMasterVolumeChanged);
-            }
 
             // 남아 있는 새로고침 버튼은 숨긴다.
             if (refreshButton != null)
@@ -311,34 +282,10 @@ namespace SubTerra.App.UI.SurfaceBase
             exploreButton?.onClick.RemoveListener(OnExplore);
             settingsButton?.onClick.RemoveListener(OnSettings);
             quitButton?.onClick.RemoveListener(OnQuit);
-            settingsApplyButton?.onClick.RemoveListener(OnSettingsApply);
-            settingsCancelButton?.onClick.RemoveListener(OnSettingsCancel);
-            settingsDefaultsButton?.onClick.RemoveListener(OnSettingsDefaults);
+            settingsPanel?.Unbind(OnSettingsApply, OnSettingsCancel, OnSettingsDefaults);
             resetMineButton?.onClick.RemoveListener(OnResetMine);
             resetMineConfirmYesButton?.onClick.RemoveListener(OnResetMineConfirm);
             resetMineConfirmNoButton?.onClick.RemoveListener(OnResetMineCancel);
-            resolutionPrevButton?.onClick.RemoveListener(OnResolutionPrev);
-            resolutionNextButton?.onClick.RemoveListener(OnResolutionNext);
-            languageCycleButton?.onClick.RemoveListener(OnLanguageCycle);
-            if (resolutionDropdown != null)
-            {
-                resolutionDropdown.onValueChanged.RemoveListener(OnResolutionDropdownChanged);
-            }
-
-            if (languageDropdown != null)
-            {
-                languageDropdown.onValueChanged.RemoveListener(OnLanguageDropdownChanged);
-            }
-
-            if (frameRateDropdown != null)
-            {
-                frameRateDropdown.onValueChanged.RemoveListener(OnFrameRateDropdownChanged);
-            }
-
-            if (masterVolumeSlider != null)
-            {
-                masterVolumeSlider.onValueChanged.RemoveListener(OnMasterVolumeChanged);
-            }
         }
 
         public void RefreshBaseLabels()
@@ -634,157 +581,18 @@ namespace SubTerra.App.UI.SurfaceBase
             ApplyMineResetConfirmInteractable();
         }
 
-        public void PlaySettingsApplySound()
-        {
-            var skin = settingsRoot != null ? settingsRoot.GetComponent<SettingsMenuSkin>() : null;
-            if (skin != null) skin.PlayApplySound();
-        }
+        public void PlaySettingsApplySound() => SettingsPanel.PlaySettingsApplySound();
 
-        public void SetSettingsVisible(bool visible, Action onClosed = null)
-        {
-            if (settingsRoot == null)
-            {
-                if (!visible) onClosed?.Invoke();
-                return;
-            }
+        public void SetSettingsVisible(bool visible, Action onClosed = null) =>
+            SettingsPanel.SetSettingsVisible(visible, onClosed);
 
-            if (visible && controlSchemePanel == null) controlSchemePanel = ControlSchemePanel.Attach(settingsRoot);
-            if (!visible)
-            {
-                var skin = settingsRoot.GetComponent<SubTerra.App.UI.MainMenu.SettingsMenuSkin>();
-                if (skin != null && skin.isActiveAndEnabled && Application.isPlaying)
-                {
-                    skin.PlayCloseAnimation(() =>
-                    {
-                        if (settingsRoot != null) settingsRoot.SetActive(false);
-                        onClosed?.Invoke();
-                    });
-                    return;
-                }
-            }
-            settingsRoot.SetActive(visible);
-            if (visible)
-            {
-                // prompt-B 44: 설정창을 Surface Base 본문(레벨 요약 포함)보다 상위 레이어로 올린다.
-                BringSettingsToFront();
-            }
-            else
-            {
-                onClosed?.Invoke();
-            }
-        }
+        public void RefreshSettingsLanguagePreview() => SettingsPanel.RefreshSettingsLanguagePreview();
 
-        public void RaiseSettingsAbovePopups()
-        {
-            if (settingsRoot == null) return;
-            var canvas = settingsRoot.GetComponent<Canvas>();
-            if (canvas != null) canvas.sortingOrder = PopupWindowSorting.SettingsSortOrder;
-        }
+        public void RaiseSettingsAbovePopups() => SettingsPanel.RaiseSettingsAbovePopups();
 
-        /// <summary>
-        /// 설정 모달을 SurfaceBaseContent(레벨 요약 등) 형제 중 최후방 + 높은 sortingOrder로 올린다.
-        /// </summary>
-        private void BringSettingsToFront()
-        {
-            if (settingsRoot == null)
-            {
-                return;
-            }
+        public void SetSettingsDraft(SettingsValues values) => SettingsPanel.SetSettingsDraft(values);
 
-            settingsRoot.transform.SetAsLastSibling();
-
-            var canvas = settingsRoot.GetComponent<Canvas>();
-            if (canvas == null)
-            {
-                canvas = settingsRoot.AddComponent<Canvas>();
-            }
-
-            canvas.overrideSorting = true;
-            canvas.sortingOrder = UiLayerPriority.SettingsModal;
-
-            if (settingsRoot.GetComponent<GraphicRaycaster>() == null)
-            {
-                settingsRoot.AddComponent<GraphicRaycaster>();
-            }
-        }
-
-        public void SetSettingsDraft(SettingsValues values)
-        {
-            if (values == null)
-            {
-                return;
-            }
-
-            settingsDraft.Load(values);
-            if (controlSchemePanel == null) controlSchemePanel = ControlSchemePanel.Attach(settingsRoot);
-            if (controlSchemePanel != null) controlSchemePanel.SetDraft(values.Controls);
-
-            if (masterVolumeSlider != null)
-            {
-                masterVolumeSlider.SetValueWithoutNotify(values.MasterVolume);
-            }
-
-            var audioRows = AudioRows();
-            if (audioRows != null)
-            {
-                audioRows.SetValues(values.BgmVolume, values.SfxVolume);
-            }
-            var skin = settingsRoot != null ? settingsRoot.GetComponent<SettingsMenuSkin>() : null;
-            if (skin != null) skin.RefreshVolumeSoundSteps();
-
-            if (reduceMotionToggle != null)
-            {
-                reduceMotionToggle.SetIsOnWithoutNotify(values.ReduceMotion);
-            }
-
-            var displayRows = DisplayRows();
-            if (displayRows != null)
-            {
-                displayRows.Toggle.SetIsOnWithoutNotify(values.ShowDroneSpeechBubbles);
-                displayRows.TutorialToggle.SetIsOnWithoutNotify(values.ShowTutorialHints);
-            }
-
-            SettingsControlPresentation.SyncDropdowns(settingsDraft, resolutionDropdown, languageDropdown, frameRateDropdown);
-            RefreshSettingsLanguagePreview(values.MasterVolume);
-        }
-
-        /// <summary>
-        /// B-219: 설정 창 글자를 초안 언어로 다시 그린다. 적용 전 미리보기라 설정 밖 화면은 바꾸지 않는다.
-        /// </summary>
-        public void RefreshSettingsLanguagePreview()
-        {
-            if (settingsRoot == null || !settingsRoot.activeSelf) return;
-            RefreshSettingsLanguagePreview(masterVolumeSlider != null ? masterVolumeSlider.value : 0.5f);
-        }
-
-        private void RefreshSettingsLanguagePreview(float volume)
-        {
-            SettingsControlPresentation.RefreshPreview(settingsDraft, settingsRoot, volume,
-                (settingsApplyButton, settingsCancelButton, settingsDefaultsButton),
-                (resolutionDropdown, languageDropdown, frameRateDropdown),
-                (masterVolumeLabel, resolutionLabel, reduceMotionLabel, languageLabel, frameRateLabel, bgmHintLabel),
-                DisplayRows, controlSchemePanel, keepResolutionOptions: false);
-        }
-
-        public SettingsValues ReadSettingsDraft(SettingsValues fallback)
-        {
-            var audioRows = AudioRows();
-            var displayRows = DisplayRows();
-            var result = settingsDraft.Read(fallback,
-                masterVolumeSlider != null ? masterVolumeSlider.value : (float?)null,
-                audioRows?.Bgm.Slider.value,
-                audioRows?.Sfx.Slider.value,
-                reduceMotionToggle != null ? reduceMotionToggle.isOn : (bool?)null,
-                displayRows?.Toggle.isOn,
-                displayRows?.TutorialToggle.isOn,
-                resolutionDropdown != null ? resolutionDropdown.value : (int?)null,
-                languageDropdown != null ? languageDropdown.value : (int?)null,
-                frameRateDropdown != null ? frameRateDropdown.value : (int?)null);
-            result.Controls = ControlSchemePanel.PeekSelected(
-                settingsRoot,
-                controlSchemePanel != null ? controlSchemePanel.Selected : result.Controls);
-            return result;
-        }
+        public SettingsValues ReadSettingsDraft(SettingsValues fallback) => SettingsPanel.ReadSettingsDraft(fallback);
 
         public bool HasRequiredReferences()
         {
@@ -811,82 +619,6 @@ namespace SubTerra.App.UI.SurfaceBase
             {
                 text.text = label ?? string.Empty;
             }
-        }
-
-        // 배경음·효과음 줄은 설정창 스킨이 런타임에 만든다. 아직 열린 적이 없어도 여기서 만들어 받는다.
-        private SettingsAudioRows AudioRows()
-        {
-            var skin = settingsRoot != null ? settingsRoot.GetComponent<SettingsMenuSkin>() : null;
-            return skin != null ? skin.EnsureAudioRows() : null;
-        }
-
-        // B-220 드론 말풍선 줄도 스킨이 런타임에 만든다(연출 감소 줄 복제).
-        private SettingsDisplayRows DisplayRows()
-        {
-            var skin = settingsRoot != null ? settingsRoot.GetComponent<SettingsMenuSkin>() : null;
-            var rows = skin != null ? skin.EnsureDisplayRows() : null;
-            return rows != null && rows.IsAlive ? rows : null;
-        }
-
-        private void OnResolutionDropdownChanged(int index)
-        {
-            settingsDraft.SetResolutionIndex(index);
-            if (resolutionLabel != null && resolutionDropdown == null && !settingsDraft.ResolutionAutomatic)
-            {
-                resolutionLabel.text = LocalizationService.FormatResolution(
-                    settingsDraft.ResolutionWidth,
-                    settingsDraft.ResolutionHeight);
-            }
-        }
-
-        private void OnLanguageDropdownChanged(int index)
-        {
-            settingsDraft.SetLanguageIndex(index);
-            RefreshSettingsLanguagePreview(masterVolumeSlider != null ? masterVolumeSlider.value : 0.5f);
-        }
-
-        private void OnFrameRateDropdownChanged(int index)
-        {
-            settingsDraft.SetFrameRateIndex(index);
-        }
-
-        private void OnMasterVolumeChanged(float value)
-        {
-            if (LocalizationService.CurrentCode != settingsDraft.LanguageCode)
-            {
-                // FormatVolume은 섹션 제목도 다시 쓰므로 미리보기 언어 안에서 그린다.
-                RefreshSettingsLanguagePreview(value);
-            }
-            else if (masterVolumeLabel != null)
-            {
-                masterVolumeLabel.text = SettingsMenuSkin.FormatVolume(settingsRoot, value);
-            }
-
-            MasterVolumePreviewChanged?.Invoke(value);
-        }
-
-        private void OnResolutionPrev()
-        {
-            CycleResolution(-1);
-        }
-
-        private void OnResolutionNext()
-        {
-            CycleResolution(1);
-        }
-
-        private void CycleResolution(int delta)
-        {
-            settingsDraft.CycleResolution(delta);
-
-            SettingsControlPresentation.SyncResolutionDropdown(settingsDraft, resolutionDropdown);
-        }
-
-        private void OnLanguageCycle()
-        {
-            settingsDraft.CycleLanguage();
-            SettingsControlPresentation.SyncLanguageDropdown(settingsDraft, languageDropdown);
-            RefreshSettingsLanguagePreview(masterVolumeSlider != null ? masterVolumeSlider.value : 0.5f);
         }
 
         private void OnExplore() => ExploreClicked?.Invoke();

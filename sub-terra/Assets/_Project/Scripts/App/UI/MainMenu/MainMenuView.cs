@@ -48,14 +48,13 @@ namespace SubTerra.App.UI.MainMenu
 
         [Header("Settings")]
         [SerializeField] private GameObject settingsRoot;
-        private ControlSchemePanel controlSchemePanel;
         // B-209: 새 게임 전 광부 선택 화면. 처음 열 때 코드로 만든다.
         private MinerSelectPanel minerSelect;
         private CanvasGroup menuContentGroup;
         private float menuContentAlpha = 1f;
         private bool menuContentHidden;
 
-        public bool TryCloseControlSchemePanel() => controlSchemePanel != null && controlSchemePanel.Close();
+        public bool TryCloseControlSchemePanel() => settingsPanel != null && settingsPanel.TryCloseControlSchemePanel();
         public bool IsOverwriteConfirmVisible => overwriteConfirmRoot != null && overwriteConfirmRoot.activeSelf;
         public bool IsTopOverwriteWindow(Canvas canvas) =>
             IsOverwriteConfirmVisible && PopupWindowSorting.Contains(canvas, overwriteConfirmRoot);
@@ -86,7 +85,15 @@ namespace SubTerra.App.UI.MainMenu
         [SerializeField] private Button settingsCancelButton;
         [SerializeField] private Button settingsDefaultsButton;
 
-        private readonly SettingsControlDraft settingsDraft = new SettingsControlDraft();
+        private SettingsPanelBindings settingsPanel;
+        private SettingsPanelBindings SettingsPanel => settingsPanel ??= new SettingsPanelBindings(
+            settingsRoot, masterVolumeSlider, reduceMotionToggle,
+            (settingsApplyButton, settingsCancelButton, settingsDefaultsButton),
+            (resolutionPrevButton, resolutionNextButton, languageCycleButton),
+            (resolutionDropdown, languageDropdown, frameRateDropdown),
+            (masterVolumeLabel, resolutionLabel, reduceMotionLabel, languageLabel, frameRateLabel, bgmHintLabel),
+            value => MasterVolumePreviewChanged?.Invoke(value), isTitle: true);
+
         private readonly Color[] slotDefaultColors = new Color[3];
         private readonly bool[] hasSlotDefaultColor = new bool[3];
 
@@ -129,41 +136,7 @@ namespace SubTerra.App.UI.MainMenu
             AttachButtonSfx();
             WireCards(true);
             if (intro != null) intro.BootSkipped += OnBootSkipped;
-            settingsApplyButton?.onClick.AddListener(OnSettingsApply);
-            settingsCancelButton?.onClick.RemoveListener(OnSettingsCancel);
-            settingsCancelButton?.onClick.AddListener(OnSettingsCancel);
-            settingsDefaultsButton?.onClick.AddListener(OnSettingsDefaults);
-            resolutionPrevButton?.onClick.AddListener(OnResolutionPrev);
-            resolutionNextButton?.onClick.AddListener(OnResolutionNext);
-            languageCycleButton?.onClick.AddListener(OnLanguageCycle);
-            if (resolutionDropdown != null)
-            {
-                resolutionDropdown.onValueChanged.AddListener(OnResolutionDropdownChanged);
-                if (resolutionPrevButton != null)
-                {
-                    resolutionPrevButton.gameObject.SetActive(false);
-                }
-
-                if (resolutionNextButton != null)
-                {
-                    resolutionNextButton.gameObject.SetActive(false);
-                }
-            }
-
-            if (languageDropdown != null)
-            {
-                languageDropdown.onValueChanged.AddListener(OnLanguageDropdownChanged);
-            }
-
-            if (frameRateDropdown != null)
-            {
-                frameRateDropdown.onValueChanged.AddListener(OnFrameRateDropdownChanged);
-            }
-
-            if (masterVolumeSlider != null)
-            {
-                masterVolumeSlider.onValueChanged.AddListener(OnMasterVolumeChanged);
-            }
+            SettingsPanel.Bind(OnSettingsApply, OnSettingsCancel, OnSettingsDefaults);
         }
 
         // 바인더가 클릭 소리를 내는 버튼은 호버만 붙인다. 슬롯 카드는 선택 소리(UiSlotSelect)만 낸다.
@@ -211,31 +184,7 @@ namespace SubTerra.App.UI.MainMenu
             if (deleteCloseButton != null) deleteCloseButton.onClick.RemoveListener(OnDeleteCancel);
             WireCards(false);
             if (intro != null) intro.BootSkipped -= OnBootSkipped;
-            settingsApplyButton?.onClick.RemoveListener(OnSettingsApply);
-            settingsCancelButton?.onClick.RemoveListener(OnSettingsCancel);
-            settingsDefaultsButton?.onClick.RemoveListener(OnSettingsDefaults);
-            resolutionPrevButton?.onClick.RemoveListener(OnResolutionPrev);
-            resolutionNextButton?.onClick.RemoveListener(OnResolutionNext);
-            languageCycleButton?.onClick.RemoveListener(OnLanguageCycle);
-            if (resolutionDropdown != null)
-            {
-                resolutionDropdown.onValueChanged.RemoveListener(OnResolutionDropdownChanged);
-            }
-
-            if (languageDropdown != null)
-            {
-                languageDropdown.onValueChanged.RemoveListener(OnLanguageDropdownChanged);
-            }
-
-            if (frameRateDropdown != null)
-            {
-                frameRateDropdown.onValueChanged.RemoveListener(OnFrameRateDropdownChanged);
-            }
-
-            if (masterVolumeSlider != null)
-            {
-                masterVolumeSlider.onValueChanged.RemoveListener(OnMasterVolumeChanged);
-            }
+            settingsPanel?.Unbind(OnSettingsApply, OnSettingsCancel, OnSettingsDefaults);
         }
 
         public void SetSlotDisplay(int slotId, string label, bool canContinue, string statusText)
@@ -696,88 +645,19 @@ namespace SubTerra.App.UI.MainMenu
             }
         }
 
-        public void PlaySettingsApplySound()
-        {
-            var skin = settingsRoot != null ? settingsRoot.GetComponent<SettingsMenuSkin>() : null;
-            if (skin != null) skin.PlayApplySound();
-        }
-
-        private ControlSchemePanel AttachControlSchemePanel()
-        {
-            var panel = ControlSchemePanel.Attach(settingsRoot);
-            if (panel != null) panel.LockGuideGender(SubTerra.Shared.PlayerGender.Male);
-            return panel;
-        }
+        public void PlaySettingsApplySound() => SettingsPanel.PlaySettingsApplySound();
 
         public void SetSettingsVisible(bool visible)
         {
             if (visible && slotNoise != null) slotNoise.StopNow();
-            if (settingsRoot != null)
-            {
-                if (visible && controlSchemePanel == null) controlSchemePanel = AttachControlSchemePanel();
-                if (!visible)
-                {
-                    var skin = settingsRoot.GetComponent<SettingsMenuSkin>();
-                    if (skin != null && skin.isActiveAndEnabled && Application.isPlaying)
-                    {
-                        skin.PlayCloseAnimation(() => settingsRoot.SetActive(false));
-                        return;
-                    }
-                }
-                settingsRoot.SetActive(visible);
-                if (visible)
-                {
-                    BringSettingsToFront();
-                }
-            }
+            SettingsPanel.SetSettingsVisible(visible);
         }
 
-        public void RaiseSettingsAbovePopups()
-        {
-            if (settingsRoot == null) return;
-            var canvas = settingsRoot.GetComponent<Canvas>();
-            if (canvas != null) canvas.sortingOrder = PopupWindowSorting.SettingsSortOrder;
-        }
+        public void RaiseSettingsAbovePopups() => SettingsPanel.RaiseSettingsAbovePopups();
 
-        public void SetSettingsDraft(SettingsValues values)
-        {
-            if (values == null)
-            {
-                return;
-            }
+        public void SetSettingsDraft(SettingsValues values) => SettingsPanel.SetSettingsDraft(values);
 
-            settingsDraft.Load(values);
-            if (controlSchemePanel == null) controlSchemePanel = AttachControlSchemePanel();
-            if (controlSchemePanel != null) controlSchemePanel.SetDraft(values.Controls);
-
-            if (masterVolumeSlider != null)
-            {
-                masterVolumeSlider.SetValueWithoutNotify(values.MasterVolume);
-            }
-
-            var audioRows = AudioRows();
-            if (audioRows != null)
-            {
-                audioRows.SetValues(values.BgmVolume, values.SfxVolume);
-            }
-            var skin = settingsRoot != null ? settingsRoot.GetComponent<SettingsMenuSkin>() : null;
-            if (skin != null) skin.RefreshVolumeSoundSteps();
-
-            if (reduceMotionToggle != null)
-            {
-                reduceMotionToggle.SetIsOnWithoutNotify(values.ReduceMotion);
-            }
-
-            var displayRows = DisplayRows();
-            if (displayRows != null)
-            {
-                displayRows.Toggle.SetIsOnWithoutNotify(values.ShowDroneSpeechBubbles);
-                displayRows.TutorialToggle.SetIsOnWithoutNotify(values.ShowTutorialHints);
-            }
-
-            SettingsControlPresentation.SyncDropdowns(settingsDraft, resolutionDropdown, languageDropdown, frameRateDropdown);
-            RefreshSettingsLanguagePreview(values.MasterVolume);
-        }
+        public SettingsValues ReadSettingsDraft(SettingsValues fallback) => SettingsPanel.ReadSettingsDraft(fallback);
 
         public void SetVersionLabel(string version)
         {
@@ -800,26 +680,6 @@ namespace SubTerra.App.UI.MainMenu
             SetMessage(message);
         }
 
-        public SettingsValues ReadSettingsDraft(SettingsValues fallback)
-        {
-            var audioRows = AudioRows();
-            var displayRows = DisplayRows();
-            var result = settingsDraft.Read(fallback,
-                masterVolumeSlider != null ? masterVolumeSlider.value : (float?)null,
-                audioRows?.Bgm.Slider.value,
-                audioRows?.Sfx.Slider.value,
-                reduceMotionToggle != null ? reduceMotionToggle.isOn : (bool?)null,
-                displayRows?.Toggle.isOn,
-                displayRows?.TutorialToggle.isOn,
-                resolutionDropdown != null ? resolutionDropdown.value : (int?)null,
-                languageDropdown != null ? languageDropdown.value : (int?)null,
-                frameRateDropdown != null ? frameRateDropdown.value : (int?)null);
-            result.Controls = ControlSchemePanel.PeekSelected(
-                settingsRoot,
-                controlSchemePanel != null ? controlSchemePanel.Selected : result.Controls);
-            return result;
-        }
-
         public bool HasRequiredReferences()
         {
             return continueButton != null
@@ -839,79 +699,6 @@ namespace SubTerra.App.UI.MainMenu
                 && settingsApplyButton != null
                 && settingsCancelButton != null
                 && settingsDefaultsButton != null;
-        }
-
-        // 배경음·효과음 줄은 설정창 스킨이 런타임에 만든다. 아직 열린 적이 없어도 여기서 만들어 받는다.
-        private SettingsAudioRows AudioRows()
-        {
-            var skin = settingsRoot != null ? settingsRoot.GetComponent<SettingsMenuSkin>() : null;
-            return skin != null ? skin.EnsureAudioRows() : null;
-        }
-
-        // B-220 드론 말풍선 줄도 스킨이 런타임에 만든다(연출 감소 줄 복제).
-        private SettingsDisplayRows DisplayRows()
-        {
-            var skin = settingsRoot != null ? settingsRoot.GetComponent<SettingsMenuSkin>() : null;
-            var rows = skin != null ? skin.EnsureDisplayRows() : null;
-            return rows != null && rows.IsAlive ? rows : null;
-        }
-
-        private void RefreshSettingsLanguagePreview(float volume)
-        {
-            SettingsControlPresentation.RefreshPreview(settingsDraft, settingsRoot, volume,
-                (settingsApplyButton, settingsCancelButton, settingsDefaultsButton),
-                (resolutionDropdown, languageDropdown, frameRateDropdown),
-                (masterVolumeLabel, resolutionLabel, reduceMotionLabel, languageLabel, frameRateLabel, bgmHintLabel),
-                DisplayRows, controlSchemePanel, keepResolutionOptions: true);
-        }
-
-        private void OnResolutionDropdownChanged(int index)
-        {
-            settingsDraft.SetResolutionIndex(index);
-        }
-
-        private void OnLanguageDropdownChanged(int index)
-        {
-            settingsDraft.SetLanguageIndex(index);
-            RefreshSettingsLanguagePreview(masterVolumeSlider != null ? masterVolumeSlider.value : 0.5f);
-        }
-
-        private void OnFrameRateDropdownChanged(int index)
-        {
-            settingsDraft.SetFrameRateIndex(index);
-        }
-
-        private void OnMasterVolumeChanged(float value)
-        {
-            if (LocalizationService.CurrentCode != settingsDraft.LanguageCode)
-            {
-                RefreshSettingsLanguagePreview(value);
-            }
-            else if (masterVolumeLabel != null)
-            {
-                masterVolumeLabel.text = SettingsMenuSkin.FormatVolume(settingsRoot, value);
-            }
-
-            MasterVolumePreviewChanged?.Invoke(value);
-        }
-
-        private void BringSettingsToFront()
-        {
-            settingsRoot.transform.SetAsLastSibling();
-
-            var canvas = settingsRoot.GetComponent<Canvas>();
-            if (canvas == null)
-            {
-                canvas = settingsRoot.AddComponent<Canvas>();
-            }
-
-            canvas.overrideSorting = true;
-            canvas.sortingOrder = UiLayerPriority.SettingsModal;
-
-            if (settingsRoot.GetComponent<GraphicRaycaster>() == null)
-            {
-                settingsRoot.AddComponent<GraphicRaycaster>();
-            }
         }
 
         private void RefreshSlotSelection(int selectedSlotId)
@@ -947,31 +734,6 @@ namespace SubTerra.App.UI.MainMenu
                 colors.selectedColor = colors.normalColor;
                 button.colors = colors;
             }
-        }
-
-        private void OnResolutionPrev()
-        {
-            CycleResolution(-1);
-        }
-
-        private void OnResolutionNext()
-        {
-            CycleResolution(1);
-        }
-
-        private void CycleResolution(int delta)
-        {
-            settingsDraft.CycleResolution(delta);
-
-            SettingsControlPresentation.SyncResolutionDropdown(settingsDraft, resolutionDropdown);
-        }
-
-        private void OnLanguageCycle()
-        {
-            settingsDraft.CycleLanguage();
-            SettingsControlPresentation.SyncLanguageDropdown(settingsDraft, languageDropdown);
-            // 라벨 미리보기는 선택 언어 기준으로 갱신(적용 전 미리보기).
-            RefreshSettingsLanguagePreview(masterVolumeSlider != null ? masterVolumeSlider.value : 0.5f);
         }
 
         private void WireSlot(int index, UnityEngine.Events.UnityAction action)
