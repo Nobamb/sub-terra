@@ -33283,6 +33283,8 @@ MonoBehaviour:
     primary: {fileID: 21300000, guid: ad4919b86f2975e439e95918015269d6, type: 3}
   - objectiveId: demo.quest.heal_near_outpost
     primary: {fileID: 21300000, guid: 94548bd247c784648bc26aa01ae3211d, type: 3}
+  - objectiveId: demo.quest.oxygen_near_outpost
+    primary: {fileID: 21300000, guid: 7fd0901702105c94f88c03e8d7aecf57, type: 3}
   - objectiveId: demo.quest.unlock_deep_zone
     primary: {fileID: 21300000, guid: fd8a35b047e3f2845a26fc56663d4771, type: 3}
   - objectiveId: demo.quest.mine_lithium
