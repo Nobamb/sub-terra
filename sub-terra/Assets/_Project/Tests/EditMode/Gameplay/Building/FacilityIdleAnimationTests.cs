@@ -245,6 +245,35 @@ namespace SubTerra.Gameplay.Building.Tests
         }
 
         [Test]
+        public void OxygenHaze_AppearsAroundTheRefiller_ThenVanishesBeforeTheEnd()
+        {
+            GameObject building = Spawn("building.oxygen_refiller.basic");
+            Power(building, true);
+            var animation = building.GetComponent<FacilityIdleAnimation>();
+            var artwork = building.transform.Find("VisualRoot/Artwork").GetComponent<SpriteRenderer>();
+            Bounds visible = FacilityGroundedVisual.GetVisibleBounds(artwork.sprite);
+            Vector3 min = artwork.transform.TransformPoint(visible.min), max = artwork.transform.TransformPoint(visible.max);
+            Assert.That(animation.PlayNow(), Is.True);
+            SpriteRenderer[] haze = building.GetComponentsInChildren<SpriteRenderer>(true)
+                .Where(r => r.name.StartsWith("OxygenHaze")).ToArray();
+            Assert.That(haze.Length, Is.EqualTo(FacilityIdleAnchors.OxygenHazePuffs.Length));
+            Assert.That(haze.Any(r => r.enabled), Is.False, "노즐 안개가 먼저 나온다");
+
+            animation.Tick(1.6f);
+            Assert.That(haze.All(r => r.enabled), Is.True);
+            Assert.That(haze.All(r => r.sortingOrder > artwork.sortingOrder), Is.True);
+            Assert.That(haze.Min(r => r.bounds.min.x), Is.LessThan(min.x), "왼쪽 바깥까지 퍼진다");
+            Assert.That(haze.Max(r => r.bounds.max.x), Is.GreaterThan(max.x), "오른쪽 바깥까지 퍼진다");
+
+            animation.Tick(FacilityIdleAnchors.OxygenRefillerSeconds - 0.1f - animation.Elapsed);
+            Assert.That(animation.IsPlaying, Is.True);
+            Assert.That(haze.Any(r => r.enabled), Is.False, "연출이 끝나기 전에 모두 사라진다");
+            animation.Tick(0.2f);
+            Assert.That(animation.IsPlaying, Is.False);
+            Assert.That(building.GetComponentsInChildren<SpriteRenderer>(true).Any(r => r.name.StartsWith("OxygenHaze")), Is.False);
+        }
+
+        [Test]
         public void Storage_PlaysTheVideoFrames_OverTheArtwork_ThenRestoresIt()
         {
             GameObject building = Spawn("building.storage.basic");

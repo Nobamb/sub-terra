@@ -72,6 +72,22 @@ namespace SubTerra.Gameplay.Building
         public const int OxygenMistCell = 160;
         public static readonly Rect OxygenMistCellRatio = Rect.MinMaxRect(0.87814f, 0.72441f, 1.12903f, 1.03937f);
 
+        // 산소보충기 둘레 뿌연 산소: 노즐 안개가 퍼진 뒤 몸체 양옆·아래·위로 피었다가 연출이 끝나기 전에 사라진다.
+        public const float OxygenHazeMaxAlpha = 0.34f;        // ★ 가장 짙을 때 덩이 하나의 알파
+        public static readonly Color OxygenHazeColor = new(0.80f, 0.95f, 1f, 1f);
+        /// <summary>덩이마다 (자리 비율 x, y, 지름: 보이는 폭 대비, 시작 초). 바깥 덩이로 시설 실루엣이 바뀌어 보이게 한다.</summary>
+        public static readonly Vector4[] OxygenHazePuffs =
+        {
+            new(0.94f, 0.60f, 0.80f, 0.35f), new(0.72f, 0.82f, 0.70f, 0.45f),
+            new(1.00f, 0.30f, 0.76f, 0.55f), new(0.44f, 0.86f, 0.78f, 0.60f),
+            new(0.70f, 0.28f, 0.72f, 0.65f), new(0.16f, 0.76f, 0.74f, 0.75f),
+            new(0.32f, 0.28f, 0.70f, 0.80f), new(0.04f, 0.52f, 0.82f, 0.85f),
+            new(0.00f, 0.28f, 0.74f, 0.95f)
+        };
+        public const float OxygenHazeLife = 2.0f;             // ★ 덩이 하나가 피었다 사라지는 시간(초)
+        public const float OxygenHazeDrift = 0.10f;           // 바깥으로 밀려나는 거리(보이는 폭 대비)
+        public const float OxygenHazeRise = 0.06f;            // 떠오르는 거리(보이는 높이 대비)
+
         // 아이콘 차오름 시트: 0 = 빈 껍데기, 1~23 = 아래에서 위로 차오름, 24 = 원래 아이콘
         public const int IconFillFrames = 25;
         public const int IconFillColumns = 5;
@@ -173,6 +189,15 @@ namespace SubTerra.Gameplay.Building
         /// <summary>산소 안개 프레임(20fps, 마지막 빈 프레임에서 멈춘다).</summary>
         public static int OxygenMistFrame(float t)
             => Mathf.Clamp(Mathf.FloorToInt(Mathf.Max(0f, t) * OxygenMistFps), 0, OxygenMistFrames - 1);
+
+        /// <summary>둘레 산소 덩이의 짙기(0~1). 부드럽게 피어 잠깐 머문 뒤 더 천천히 옅어진다. age는 덩이가 시작된 뒤 초.</summary>
+        public static float OxygenHazeStrength(float age)
+        {
+            float x = age / OxygenHazeLife;
+            if (x <= 0f || x >= 1f) return 0f;
+            float rise = Mathf.Clamp01(x / 0.35f), fall = Mathf.Clamp01((1f - x) / 0.55f);
+            return rise * rise * (3f - 2f * rise) * (fall * fall * (3f - 2f * fall));
+        }
 
         // 시간 곡선은 EditMode 테스트로 검증할 수 있게 순수 함수로 둔다.
         private static readonly Vector2[] LightKeys =

@@ -9,7 +9,7 @@ namespace SubTerra.Gameplay.Building
     /// </summary>
     public static class FacilityIdleSprites
     {
-        private static Sprite square, glow, ring, disc, plus, mask, bolt;
+        private static Sprite square, glow, ring, disc, plus, mask, bolt, haze;
         private static Texture2D sheet;
         private static bool sheetLoaded;
         private static readonly Sprite[] sheetCells = new Sprite[16];
@@ -34,7 +34,7 @@ namespace SubTerra.Gameplay.Building
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
         {
-            square = glow = ring = disc = plus = mask = bolt = null;
+            square = glow = ring = disc = plus = mask = bolt = haze = null;
             sheet = null;
             sheetLoaded = false;
             Array.Clear(sheetCells, 0, sheetCells.Length);
@@ -58,6 +58,17 @@ namespace SubTerra.Gameplay.Building
         {
             float r = Radius(x, y, s);
             return White((1f - r) * (1f - r));
+        });
+
+        /// <summary>지름 1 월드 단위 뿌연 산소 덩이. 노이즈로 가장자리와 속을 뭉글하게 흩뜨린다.</summary>
+        public static Sprite Haze => Get(ref haze, "IdleFxHaze", 96, FilterMode.Bilinear, (x, y, s) =>
+        {
+            float u = (x + 0.5f) / s, v = (y + 0.5f) / s;
+            float noise = Mathf.PerlinNoise(3.1f + u * 3.2f, 7.7f + v * 3.2f) * 0.65f
+                + Mathf.PerlinNoise(19.3f + u * 7.5f, 5.2f + v * 7.5f) * 0.35f;
+            float edge = 1f - Radius(x, y, s);   // 가장자리에서는 노이즈와 상관없이 0
+            float body = Mathf.Clamp01(edge * edge * (3f - 2f * edge) * (0.1f + 1.7f * noise));
+            return White(body);
         });
 
         /// <summary>지름 1 월드 단위 얇은 고리.</summary>

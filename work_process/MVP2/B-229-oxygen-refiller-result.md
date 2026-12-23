@@ -29,6 +29,7 @@
 - `Resources/Facilities/OxygenRefillerMistSheet.png`: 안개만 담은 64프레임, 20fps, 3.2초. 시설 그림은 옮기거나 줄이지 않고 위에 덧그린다.
 - 픽셀 검사: 원본 캔버스 둘레 3% 안쪽 침범 0px, 안개 범위 x 1232~1443·y 71~263(한계 x 1489, y 31), 마지막 7프레임은 완전히 빔. 같은 조건을 EditMode 테스트로 남겼다.
 - 원본 캔버스 위 미리보기: `work_process/MVP2/B-229-o2/o2-facillity-mist-preview.gif`. 이미지 생성 도구는 쓰지 않고 `make-mist-sheet.py`로 계산해 구웠다.
+- 둘레 안개(사용자 추가 요청): 같은 3.2초 연출 안에서 0.35초부터 보충기 양옆·위·아래에 뿌연 산소가 피었다가 2.95초까지 모두 사라진다. 시트 없이 코드로 그리며(`OxygenRefillerIdleFx`, `FacilityIdleSprites.Haze`), 짙기·자리는 `FacilityIdleAnchors.OxygenHaze*`에서 조정한다. 가이드 영상은 다시 찍지 않아 이 연출이 들어 있지 않다.
 
 ## 게임 가이드
 
