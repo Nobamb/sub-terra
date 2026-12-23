@@ -8,6 +8,8 @@ using SubTerra.App.Run;
 using SubTerra.App.State;
 using SubTerra.App.UI;
 using SubTerra.App.UI.EmergencyRescue;
+using SubTerra.App.UI.HUD;
+using SubTerra.Gameplay.Player;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -199,6 +201,10 @@ namespace SubTerra.App.Tests.PlayMode
             Deplete();
             yield return UiTestWait.Until(() => view.IsStable, "popup intro finished");
 
+            var survival = Object.FindAnyObjectByType<PlayerSurvivalController>();
+            Assert.That(survival, Is.Not.Null);
+            survival.SetHealthAbsolute(survival.GetHealth().Maximum / 2);
+            survival.RestoreOxygen(survival.OxygenMaximum * 0.5f);
             EmergencyRescueCost shown = view.DisplayedCost;
             var goldCharged = shown.GoldCharged;
             var goldBefore = state.Player.Gold;
@@ -219,6 +225,9 @@ namespace SubTerra.App.Tests.PlayMode
             Assert.That(Iron(), Is.EqualTo(ironBefore - ironCharged));
             // 결제는 즉시 한 번, 이동은 글리치 워프 + 카메라 이동이 끝난 뒤 한 번.
             Assert.That(controller.IsWarping, Is.True, "비상 탈출 워프 연출이 시작된다");
+            Assert.That(state.Player.Energy, Is.Zero);
+            Assert.That(survival.GetHealth().Current, Is.LessThan(survival.GetHealth().Maximum));
+            Assert.That(survival.OxygenRemaining, Is.LessThan(survival.OxygenMaximum));
             Assert.That(Player().position, Is.EqualTo(start), "연출 중에는 아직 옮겨지지 않는다");
             var waited = 0f;
             while (controller.IsWarping && waited < 6f)
@@ -232,6 +241,14 @@ namespace SubTerra.App.Tests.PlayMode
             Assert.That(Copper(), Is.EqualTo(copperBefore - copperCharged));
             Assert.That(Iron(), Is.EqualTo(ironBefore - ironCharged));
             Assert.That(Player().position, Is.Not.EqualTo(start), "기존 이동 목적지(엘리베이터)로 이동한다");
+            var health = survival.GetHealth();
+            Assert.That(health.Current, Is.EqualTo(health.Maximum));
+            Assert.That(survival.OxygenRemaining, Is.EqualTo(survival.OxygenMaximum));
+            Assert.That(state.Player.Energy, Is.EqualTo(state.Player.MaxEnergy));
+            var hud = Object.FindAnyObjectByType<HudBinder>().BasicHud;
+            Assert.That(hud.HealthText.text, Is.EqualTo(HudFormatter.FormatHealthValue(health.Current, health.Maximum)));
+            Assert.That(hud.OxygenText.text, Is.EqualTo(HudFormatter.FormatOxygen(survival.OxygenRemaining, survival.OxygenMaximum)));
+            Assert.That(hud.EnergyText.text, Is.EqualTo(HudFormatter.FormatEnergyValue(state.Player.Energy, state.Player.MaxEnergy)));
             Assert.That(view.IsPopupVisible, Is.False);
             Assert.That(view.IsChipVisible, Is.False, "구출 뒤에는 안내가 남지 않는다");
             AssertNothingOfOverlayRemains();
