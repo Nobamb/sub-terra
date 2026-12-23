@@ -10,7 +10,7 @@ using UnityEngine.UI;
 namespace SubTerra.App.UI.Outpost
 {
     /// <summary>
-    /// 보건소·충전기 서비스 팝업. 아이콘 등장 → 시설별 효과 → 패널 펼침을 재생하고 결과·게이지를 보여 준다.
+    /// 보건소·충전기·산소보충기 서비스 팝업. 아이콘 등장 → 시설별 효과 → 패널 펼침을 재생하고 결과·게이지를 보여 준다.
     /// 표시 전용이다. 회복·충전 처리는 이 연출을 기다리지 않고 이미 끝나 있으며, 여기로는 결과 값만 들어온다.
     /// 모든 시간은 unscaledDeltaTime이라 게임 시간이 멈춘 상태에서도 재생된다.
     /// </summary>
@@ -29,6 +29,9 @@ namespace SubTerra.App.UI.Outpost
         public static string ClinicDescription => Get("facility.service.clinic_description");
         public static string ChargerDescription => Get("facility.service.charger_description");
 
+        public static string OxygenRefillerTitle => Get("building.oxygen_refiller.basic.name");
+        public static string OxygenRefillerDescription => Get("facility.service.oxygen_refiller_description");
+
         private const float IntroIconScale = 1.45f;
         private const float EcgHalfWidth = 250f;
         private const float EcgAmplitude = 80f;
@@ -38,6 +41,7 @@ namespace SubTerra.App.UI.Outpost
 
         private static readonly Color ClinicGlow = new Color(0.30f, 1f, 0.78f, 1f);
         private static readonly Color ChargerGlow = new Color(0.20f, 0.95f, 1f, 1f);
+        private static readonly Color OxygenGlow = new Color(0.55f, 0.88f, 1f, 1f);
         private static readonly Color EcgColor = new Color(0.55f, 1f, 0.94f, 1f);
         private static readonly Color ArcColor = new Color(0.78f, 1f, 1f, 1f);
         private static readonly Color ErrorColor = new Color(1f, 0.45f, 0.35f);
@@ -52,6 +56,8 @@ namespace SubTerra.App.UI.Outpost
         [SerializeField] private Image icon;
         [SerializeField] private Sprite heartSprite;
         [SerializeField] private Sprite boltSprite;
+        [SerializeField] private Sprite oxygenSprite;
+        [SerializeField] private Sprite oxygenFillSprite;
         [SerializeField] private RectTransform iconGlowRect;
         [SerializeField] private Image iconGlow;
         [SerializeField] private RectTransform flashRingRect;
@@ -80,6 +86,7 @@ namespace SubTerra.App.UI.Outpost
         private float clock;
         private float exitClock;
         private float iconSlotY;
+        private Sprite energyFillSprite;
         private bool slotCached;
         private bool showRequested;
 
@@ -364,6 +371,8 @@ namespace SubTerra.App.UI.Outpost
         }
 
         private bool IsClinic => mode == OutpostPanelMode.Clinic;
+        private bool IsOxygen => mode == OutpostPanelMode.OxygenRefiller;
+        private Color Glow => IsClinic ? ClinicGlow : IsOxygen ? OxygenGlow : ChargerGlow;
 
         private Image ActiveFill()
         {
@@ -374,14 +383,14 @@ namespace SubTerra.App.UI.Outpost
         {
             if (titleText != null)
             {
-                titleText.text = IsClinic ? ClinicTitle : ChargerTitle;
+                titleText.text = IsClinic ? ClinicTitle : IsOxygen ? OxygenRefillerTitle : ChargerTitle;
             }
 
             if (descriptionText != null)
             {
                 descriptionText.text = IsClinic
                     ? ClinicDescription
-                    : ChargerDescription;
+                    : IsOxygen ? OxygenRefillerDescription : ChargerDescription;
             }
 
             lastValueKey = int.MinValue;
@@ -392,7 +401,7 @@ namespace SubTerra.App.UI.Outpost
             RefreshLocalizedText();
             if (icon != null)
             {
-                icon.sprite = IsClinic ? heartSprite : boltSprite;
+                icon.sprite = IsClinic ? heartSprite : IsOxygen ? oxygenSprite : boltSprite;
             }
 
             if (healthGauge != null)
@@ -405,6 +414,17 @@ namespace SubTerra.App.UI.Outpost
                 energyGauge.SetActive(!IsClinic);
             }
 
+            // 산소는 충전기 게이지 틀을 같이 쓰고 채움 그림만 HUD 산소 막대로 바꾼다.
+            if (energyFill != null)
+            {
+                if (energyFillSprite == null)
+                {
+                    energyFillSprite = energyFill.sprite;
+                }
+
+                energyFill.sprite = IsOxygen && oxygenFillSprite != null ? oxygenFillSprite : energyFillSprite;
+            }
+
             if (valueText != null)
             {
                 valueText.text = string.Empty;
@@ -414,7 +434,7 @@ namespace SubTerra.App.UI.Outpost
         private void Apply(float t)
         {
             var f = FacilityServicePopupTimeline.Evaluate(mode, t);
-            var glow = IsClinic ? ClinicGlow : ChargerGlow;
+            var glow = Glow;
 
             ApplyIcon(f, glow);
             ApplyPanel(f, glow);
@@ -680,7 +700,7 @@ namespace SubTerra.App.UI.Outpost
             }
 
             // 숫자가 바뀔 때만 문자열을 다시 만든다.
-            var key = IsClinic ? Mathf.CeilToInt(value) : Mathf.RoundToInt(value);
+            var key = IsClinic || IsOxygen ? Mathf.CeilToInt(value) : Mathf.RoundToInt(value);
             if (key == lastValueKey)
             {
                 return;
@@ -690,6 +710,7 @@ namespace SubTerra.App.UI.Outpost
             var maxInt = Mathf.RoundToInt(vitalMax);
             valueText.text = IsClinic
                 ? HudFormatter.FormatHealth(value, maxInt)
+                : IsOxygen ? Get("hud.oxygen") + " " + HudFormatter.FormatOxygen(value, vitalMax)
                 : HudFormatter.FormatEnergy(key, maxInt);
         }
 

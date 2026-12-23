@@ -21,6 +21,7 @@ namespace SubTerra.App.Tutorial
         GasPurifiedByOutpost = 15,
         MineralSoldAtSettlement = 16,
         EmergencyEscapeSucceeded = 17,
-        HealedNearOutpost = 18
+        HealedNearOutpost = 18,
+        OxygenRefilledNearOutpost = 19
     }
 }

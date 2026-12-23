@@ -53,6 +53,10 @@ namespace SubTerra.App.Save
                         data.saveVersion = 6;
                         migrated = true;
                         break;
+                    case 6:
+                        MigrateVersion6To7(data);
+                        migrated = true;
+                        break;
                     default:
                         return SaveMigrationStatus.InvalidOldVersion;
                 }
@@ -153,6 +157,39 @@ namespace SubTerra.App.Save
             data.mineResetPaidCount = 0;
             data.mineResetClockVisible = true;
             data.saveVersion = 5;
+        }
+
+        /// <summary>B-229: 회복 다음에 산소 퀘스트가 끼어들었다. 그 뒤를 하던 세이브는 산소 퀘스트를 끝낸 것으로 보고 한 칸 민다.</summary>
+        private static void MigrateVersion6To7(GameSaveData data)
+        {
+            SaveDataValidator.NormalizeMissingCollections(data);
+            var progress = data.progress;
+            if (progress != null)
+            {
+                var insertedIndex = DemoObjectiveCatalog.IndexOf(DemoObjectiveIds.OxygenNearOutpost);
+                if (progress.isDemoComplete)
+                {
+                    progress.completedObjectives = DemoObjectiveIds.RequiredCount;
+                    progress.currentObjectiveId = DemoObjectiveIds.DemoEnd;
+                }
+                else
+                {
+                    progress.completedObjectives = ShiftAfterInserted(progress.completedObjectives, insertedIndex);
+                }
+
+                // 보상 정산 순번도 같은 만큼 밀어 뒤쪽 퀘스트 보상이 두 번 나오지 않게 한다.
+                progress.questRewardSettledCount = ShiftAfterInserted(progress.questRewardSettledCount, insertedIndex);
+            }
+
+            data.saveVersion = 7;
+        }
+
+        // 옛 순서에서 회복까지 끝낸 개수가 새 퀘스트의 순번과 같다. 그 이상이면 새 퀘스트보다 뒤에 있던 세이브다.
+        private static int ShiftAfterInserted(int count, int insertedIndex)
+        {
+            return count >= insertedIndex
+                ? System.Math.Min(DemoObjectiveIds.RequiredCount, count + 1)
+                : count;
         }
     }
 }

@@ -32,6 +32,7 @@ namespace SubTerra.App.Integration
         public static readonly Color Core = new(0.22f, 0.93f, 0.95f, 1f);
         public static readonly Color Charger = new(1f, 0.76f, 0.18f, 1f);
         public static readonly Color Clinic = new(0.32f, 1f, 0.58f, 1f);
+        public static readonly Color OxygenRefiller = new(0.72f, 0.95f, 1f, 1f);
         public static readonly Color Elevator = new(0.42f, 0.8f, 1f, 1f);
         public static readonly Color Generic = new(0.72f, 0.82f, 0.86f, 1f);
         public static readonly Color Light = new(1f, 0.93f, 0.45f, 1f);
@@ -47,6 +48,7 @@ namespace SubTerra.App.Integration
             MinimapFacilityKind.Core => Core,
             MinimapFacilityKind.Charger => Charger,
             MinimapFacilityKind.Clinic => Clinic,
+            MinimapFacilityKind.OxygenRefiller => OxygenRefiller,
             MinimapFacilityKind.Elevator => Elevator,
             MinimapFacilityKind.Light => Light,
             MinimapFacilityKind.Storage => Storage,
@@ -60,6 +62,7 @@ namespace SubTerra.App.Integration
             MinimapFacilityKind.Core => MinimapGlyph.Hexagon,
             MinimapFacilityKind.Charger => MinimapGlyph.Bolt,
             MinimapFacilityKind.Clinic => MinimapGlyph.Cross,
+            MinimapFacilityKind.OxygenRefiller => MinimapGlyph.Bubbles,
             MinimapFacilityKind.Elevator => MinimapGlyph.Arrows,
             MinimapFacilityKind.Ladder => MinimapGlyph.Ladder,
             MinimapFacilityKind.Support => MinimapGlyph.Support,

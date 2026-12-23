@@ -62,6 +62,7 @@ namespace SubTerra.App.Editor.DataValidation
 
             Add("fac.charger", "Facilities/MVP/charger_basic_cartoon_v2.png");
             Add("fac.clinic", "Facilities/MVP/clinic_basic_cartoon_v3.png");
+            Add("fac.oxygen_refiller", "Facilities/MVP/oxygen_refiller_basic_v1.png");
             Add("fac.elevator", "Facilities/MVP/elevator_station_mine.png");
             Add("fac.elevator.door", "Facilities/MVP/elevator_door_panel_mine.png");
             Add("fac.ladder", "Facilities/MVP/ladder_segment_mine.png");

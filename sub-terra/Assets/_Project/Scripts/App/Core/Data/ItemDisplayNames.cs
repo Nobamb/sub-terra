@@ -32,6 +32,7 @@ namespace SubTerra.App.Core.Data
                 DataIds.Buildings.LightBasic => LocalizationService.Get("building.light.basic.name"),
                 DataIds.Buildings.ChargerBasic => LocalizationService.Get("building.charger.basic.name"),
                 DataIds.Buildings.ClinicBasic => LocalizationService.Get("building.clinic.basic.name"),
+                DataIds.Buildings.OxygenRefillerBasic => LocalizationService.Get("building.oxygen_refiller.basic.name"),
                 DataIds.Buildings.StorageBasic => LocalizationService.Get("building.storage.basic.name"),
                 DataIds.Buildings.SettlementBasic => LocalizationService.Get("building.settlement.basic.name"),
                 DataIds.Buildings.OutpostCoreBasic => LocalizationService.Get("building.outpost_core.basic.name"),
@@ -137,6 +138,8 @@ namespace SubTerra.App.Core.Data
                     return "충전기";
                 case DataIds.Buildings.ClinicBasic:
                     return "보건소";
+                case DataIds.Buildings.OxygenRefillerBasic:
+                    return "산소보충기";
                 case DataIds.Buildings.StorageBasic:
                     return "보관함";
                 case DataIds.Buildings.SettlementBasic:
@@ -163,6 +166,7 @@ namespace SubTerra.App.Core.Data
             return buildingId == DataIds.Buildings.LightBasic
                 || buildingId == DataIds.Buildings.ChargerBasic
                 || buildingId == DataIds.Buildings.ClinicBasic
+                || buildingId == DataIds.Buildings.OxygenRefillerBasic
                 || buildingId == DataIds.Buildings.StorageBasic
                 || buildingId == DataIds.Buildings.SettlementBasic
                 || buildingId == DataIds.Buildings.OutpostCoreBasic

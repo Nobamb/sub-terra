@@ -70,6 +70,7 @@ namespace SubTerra.App.UI.Guide
             Register(FacilityScene("fac.storage", "fac.storage", 56f, true, Teal));
             Register(FacilityScene("fac.charger", "fac.charger", 60f, true, Teal));
             Register(FacilityScene("fac.clinic", "fac.clinic", 58f, true, Green));
+            Register(FacilityScene("fac.oxygen_refiller", "fac.oxygen_refiller", 58f, true, Teal));
             Register(FacilityScene("fac.settlement", "fac.settlement", 62f, true, Amber));
             Register(FacilityScene("fac.core", "fac.core", 72f, true, Teal));
             Register(FacilityScene("fac.light", "fac.light", 68f, false, Amber));

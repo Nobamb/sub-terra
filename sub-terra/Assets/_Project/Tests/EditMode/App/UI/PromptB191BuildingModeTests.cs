@@ -206,7 +206,7 @@ namespace SubTerra.App.Tests.UI
                 .Select(e => e.GetComponent<Button>())
                 .Append(menu.GetComponent<BuildingMenuView>().ExpandButton)
                 .ToList();
-            Assert.That(buttons, Has.Count.EqualTo(10));
+            Assert.That(buttons, Has.Count.EqualTo(11));
             foreach (var button in buttons)
             {
                 var skin = button.transform.Find(PromptB188BuildingModeBuilder.ButtonFrameName).GetComponent<Image>();

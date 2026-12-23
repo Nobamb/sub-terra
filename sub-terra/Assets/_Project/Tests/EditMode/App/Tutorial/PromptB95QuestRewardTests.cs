@@ -37,6 +37,7 @@ namespace SubTerra.App.Tests.Tutorial
             AssertReward(DemoObjectiveIds.InstallOutpostCore, 3, 3, 0, 200);
             AssertReward(DemoObjectiveIds.ChargeNearOutpost, 3, 2, 0, 0);
             AssertReward(DemoObjectiveIds.HealNearOutpost, 3, 2, 0, 0);
+            AssertReward(DemoObjectiveIds.OxygenNearOutpost, 3, 2, 0, 0);
             AssertReward(DemoObjectiveIds.UnlockDeepZone, 0, 2, 1, 80);
             AssertReward(DemoObjectiveIds.MineLithium, 0, 0, 2, 0);
             AssertReward(DemoObjectiveIds.PurifyGasWithOutpost, 0, 0, 3, 0);
@@ -170,18 +171,18 @@ namespace SubTerra.App.Tests.Tutorial
 
             presenter.OpenDetails();
             Assert.That(view.DetailsVisible, Is.True);
-            Assert.That(view.IndexText, Is.EqualTo("3/18"));
+            Assert.That(view.IndexText, Is.EqualTo("3/19"));
             Assert.That(view.StatusText, Is.EqualTo("진행 중"));
             Assert.That(view.RewardText, Does.Contain("구리 5"));
 
             presenter.ShowPreviousQuest();
-            Assert.That(view.IndexText, Is.EqualTo("2/18"));
+            Assert.That(view.IndexText, Is.EqualTo("2/19"));
             Assert.That(view.StatusText, Is.EqualTo("클리어"));
             Assert.That(view.RewardText, Does.Contain("골드 50"));
 
             presenter.ShowNextQuest();
             presenter.ShowNextQuest();
-            Assert.That(view.IndexText, Is.EqualTo("4/18"));
+            Assert.That(view.IndexText, Is.EqualTo("4/19"));
             Assert.That(view.StatusText, Is.EqualTo("미완료"));
 
             presenter.CloseDetails();

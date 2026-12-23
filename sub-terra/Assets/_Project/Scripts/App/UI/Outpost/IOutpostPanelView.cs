@@ -11,7 +11,8 @@ namespace SubTerra.App.UI.Outpost
         Charger = 2,
         Settlement = 3,
         Storage = 4,
-        Clinic = 5
+        Clinic = 5,
+        OxygenRefiller = 6
     }
 
     /// <summary>전진기지 패널 표시 계약. 상태 변경 API는 노출하지 않는다.</summary>
@@ -27,7 +28,7 @@ namespace SubTerra.App.UI.Outpost
         void SetBusy(bool busy);
 
         /// <summary>
-        /// 충전기·보건소 팝업 게이지의 실제 사용 전후 값. 표시 전용이며 처리 결과는 이미 반영된 뒤다.
+        /// 충전기·보건소·산소보충기 팝업 게이지의 실제 사용 전후 값. 표시 전용이며 처리 결과는 이미 반영된 뒤다.
         /// 기존 View 구현이 깨지지 않도록 기본 구현은 아무 일도 하지 않는다.
         /// </summary>
         void SetServiceVital(OutpostOperationKind kind, float before, float after, float maximum)

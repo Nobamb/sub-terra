@@ -1,6 +1,6 @@
 namespace SubTerra.App.Tutorial
 {
-    /// <summary>prompt-B 60/86 데모 퀘스트 18개의 영구 ID와 진행 순서.</summary>
+    /// <summary>prompt-B 60/86 데모 퀘스트 19개의 영구 ID와 진행 순서.</summary>
     public static class DemoObjectiveIds
     {
         public const string MineBlock = "demo.quest.mine_block";
@@ -16,13 +16,14 @@ namespace SubTerra.App.Tutorial
         public const string InstallOutpostCore = "demo.quest.install_outpost_core";
         public const string ChargeNearOutpost = "demo.quest.charge_near_outpost";
         public const string HealNearOutpost = "demo.quest.heal_near_outpost";
+        public const string OxygenNearOutpost = "demo.quest.oxygen_near_outpost";
         public const string UnlockDeepZone = "demo.quest.unlock_deep_zone";
         public const string MineLithium = "demo.quest.mine_lithium";
         public const string PurifyGasWithOutpost = "demo.quest.purify_gas_with_outpost";
         public const string SellAtSettlement = "demo.quest.sell_at_settlement";
         public const string EmergencyEscapeReturn = "demo.quest.emergency_escape_return";
 
-        // 완료 상태도 마지막 퀘스트를 가리켜 별도 18번째 목표가 생기지 않게 한다.
+        // 완료 상태도 마지막 퀘스트를 가리켜 별도 추가 목표가 생기지 않게 한다.
         public const string DemoEnd = EmergencyEscapeReturn;
 
         public static readonly string[] Ordered =
@@ -40,6 +41,7 @@ namespace SubTerra.App.Tutorial
             InstallOutpostCore,
             ChargeNearOutpost,
             HealNearOutpost,
+            OxygenNearOutpost,
             UnlockDeepZone,
             MineLithium,
             PurifyGasWithOutpost,
@@ -47,6 +49,6 @@ namespace SubTerra.App.Tutorial
             EmergencyEscapeReturn
         };
 
-        public const int RequiredCount = 18;
+        public const int RequiredCount = 19;
     }
 }

@@ -25,6 +25,8 @@ namespace SubTerra.App.Editor.DataValidation
             "Assets/_Project/Prefabs/Gameplay/Power/SettlementFacility.prefab";
         public const string OutpostPrefabPath =
             "Assets/_Project/Prefabs/Gameplay/Power/OutpostCore.prefab";
+        public const string OxygenRefillerPrefabPath =
+            "Assets/_Project/Prefabs/Gameplay/Power/OxygenRefillerFacility.prefab";
         public const string ClinicPrefabPath =
             "Assets/_Project/Prefabs/Gameplay/Power/ClinicFacility.prefab";
         public const string OutpostPlacementPath =
@@ -107,7 +109,8 @@ namespace SubTerra.App.Editor.DataValidation
         public static void RefreshGroundedBuildingMenuIcons()
         {
             foreach (var kind in new[] { FacilityVisualKind.Light, FacilityVisualKind.Charger, FacilityVisualKind.Storage,
-                FacilityVisualKind.Settlement, FacilityVisualKind.OutpostCore, FacilityVisualKind.Clinic })
+                FacilityVisualKind.Settlement, FacilityVisualKind.OutpostCore, FacilityVisualKind.Clinic,
+                FacilityVisualKind.OxygenRefiller })
             {
                 UpdateBuildingDataIcon(kind);
                 AssetDatabase.SaveAssetIfDirty(AssetDatabase.LoadAssetAtPath<BuildingData>(GetBuildingDataPath(kind)));
@@ -170,6 +173,7 @@ namespace SubTerra.App.Editor.DataValidation
             ApplyPrefab(SettlementPrefabPath, FacilityVisualKind.Settlement, keepPoweredVisual: true);
             ApplyPrefab(OutpostPrefabPath, FacilityVisualKind.OutpostCore, keepPoweredVisual: false);
             ApplyPrefab(ClinicPrefabPath, FacilityVisualKind.Clinic, keepPoweredVisual: true);
+            ApplyPrefab(OxygenRefillerPrefabPath, FacilityVisualKind.OxygenRefiller, keepPoweredVisual: true);
         }
 
         public static void ApplyVisual(GameObject root, FacilityVisualKind kind, bool keepPoweredVisual)
@@ -353,10 +357,12 @@ namespace SubTerra.App.Editor.DataValidation
                 : kind == FacilityVisualKind.OutpostCore ? "building.outpost_core.basic"
                 : kind == FacilityVisualKind.Light ? "building.light.basic"
                 : kind == FacilityVisualKind.Settlement ? "building.settlement.basic"
-                : kind == FacilityVisualKind.Clinic ? "building.clinic.basic" : null;
+                : kind == FacilityVisualKind.Clinic ? "building.clinic.basic"
+                : kind == FacilityVisualKind.OxygenRefiller ? "building.oxygen_refiller.basic" : null;
             Vector2Int footprint = kind switch
             {
-                FacilityVisualKind.Charger or FacilityVisualKind.OutpostCore or FacilityVisualKind.Clinic => new Vector2Int(2, 2),
+                FacilityVisualKind.Charger or FacilityVisualKind.OutpostCore or FacilityVisualKind.Clinic
+                    or FacilityVisualKind.OxygenRefiller => new Vector2Int(2, 2),
                 FacilityVisualKind.Light or FacilityVisualKind.Settlement => new Vector2Int(1, 2),
                 _ => Vector2Int.one
             };
@@ -394,6 +400,7 @@ namespace SubTerra.App.Editor.DataValidation
                 FacilityVisualKind.Settlement => "Assets/_Project/Art/Facilities/MVP/settlement_console_cartoon_v3.png",
                 FacilityVisualKind.OutpostCore => "Assets/_Project/Art/Facilities/MVP/outpost_core_cartoon_v3.png",
                 FacilityVisualKind.Clinic => "Assets/_Project/Art/Facilities/MVP/clinic_basic_cartoon_v3.png",
+                FacilityVisualKind.OxygenRefiller => "Assets/_Project/Art/Facilities/MVP/oxygen_refiller_basic_v1.png",
                 _ => throw new ArgumentOutOfRangeException(nameof(kind))
             };
         }
@@ -408,6 +415,7 @@ namespace SubTerra.App.Editor.DataValidation
                 FacilityVisualKind.Settlement => "Assets/_Project/Data/Buildings/Building_Settlement_Basic.asset",
                 FacilityVisualKind.OutpostCore => "Assets/_Project/Data/Buildings/Building_OutpostCore_Basic.asset",
                 FacilityVisualKind.Clinic => "Assets/_Project/Data/Buildings/Building_Clinic_Basic.asset",
+                FacilityVisualKind.OxygenRefiller => "Assets/_Project/Data/Buildings/Building_OxygenRefiller_Basic.asset",
                 _ => throw new ArgumentOutOfRangeException(nameof(kind))
             };
         }
@@ -503,7 +511,8 @@ namespace SubTerra.App.Editor.DataValidation
         Storage = 2,
         Settlement = 3,
         OutpostCore = 4,
-        Clinic = 5
+        Clinic = 5,
+        OxygenRefiller = 6
     }
 }
 #endif

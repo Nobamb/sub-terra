@@ -52,7 +52,8 @@ namespace SubTerra.Gameplay.Building
             bool charger = buildingId == "building.charger.basic";
             bool storage = buildingId == "building.storage.basic";
             bool outpost = buildingId == "building.outpost_core.basic";
-            bool clinic = buildingId == "building.clinic.basic";
+            // 산소보충기는 보건소와 같은 2×2 폭·높이·바닥 접점을 쓴다.
+            bool clinic = buildingId == "building.clinic.basic" || buildingId == "building.oxygen_refiller.basic";
             bool portal = buildingId == "building.escape_portal.emergency";
             bool utility = buildingId == "building.light.basic" || buildingId == "building.settlement.basic";
             if (!charger && !storage && !outpost && !clinic && !utility && !portal) return false;
@@ -95,6 +96,8 @@ namespace SubTerra.Gameplay.Building
                 pixels = Rect.MinMaxRect(103f, 75f, 1209f, 1150f);
             else if (texture.name == "clinic_basic_cartoon_v3" && texture.width == 1513 && texture.height == 1040)
                 pixels = Rect.MinMaxRect(127f, 95f, 1386f, 823f);
+            else if (texture.name == "oxygen_refiller_basic_v1" && texture.width == 1536 && texture.height == 1024)
+                pixels = Rect.MinMaxRect(228f, 60f, 1344f, 949f);
             else if (texture.name == "settlement_console_cartoon_v3" && texture.width == 1095 && texture.height == 1436)
                 pixels = Rect.MinMaxRect(138f, 89f, 957f, 1346f);
             else if (texture.name == "emergency_escape_portal_v1" && texture.width == 1254 && texture.height == 1254)

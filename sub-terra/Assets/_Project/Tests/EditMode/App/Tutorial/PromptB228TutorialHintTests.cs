@@ -59,7 +59,7 @@ namespace SubTerra.App.Tests.Tutorial
         public void EveryQuestHasHints()
         {
             Assert.That(TutorialHintCatalog.All.Select(h => h.ObjectiveId), Is.EquivalentTo(DemoObjectiveIds.Ordered));
-            Assert.That(TutorialHintCatalog.All.Count, Is.EqualTo(18));
+            Assert.That(TutorialHintCatalog.All.Count, Is.EqualTo(19));
         }
 
         private static string Sig(T target, params A[] actions) => target + ":" + string.Join("+", actions);
@@ -93,6 +93,7 @@ namespace SubTerra.App.Tests.Tutorial
             yield return Row(DemoObjectiveIds.InstallOutpostCore, DataIds.Buildings.OutpostCoreBasic, Build());
             yield return Row(DemoObjectiveIds.ChargeNearOutpost, DataIds.Buildings.ChargerBasic, Use());
             yield return Row(DemoObjectiveIds.HealNearOutpost, DataIds.Buildings.ClinicBasic, Use());
+            yield return Row(DemoObjectiveIds.OxygenNearOutpost, DataIds.Buildings.OxygenRefillerBasic, Use());
             yield return Row(DemoObjectiveIds.UnlockDeepZone, "", Sig(T.UpgradeMenuButton, A.OpenUpgrades), Sig(T.UpgradeNodes, A.Click));
             yield return Row(DemoObjectiveIds.MineLithium, "", Sig(T.NearestLithium, A.Move), Sig(T.NearestLithium, A.Mine));
             yield return Row(DemoObjectiveIds.PurifyGasWithOutpost, DataIds.Buildings.OutpostCoreBasic,

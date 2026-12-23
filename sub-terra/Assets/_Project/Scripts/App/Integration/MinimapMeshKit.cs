@@ -19,7 +19,8 @@ namespace SubTerra.App.Integration
         Lamp = 11,
         Cube = 12,
         Coin = 13,
-        Wormhole = 14
+        Wormhole = 14,
+        Bubbles = 15
     }
 
     /// <summary>미니맵 전용 단색 도형 메시 도우미. 텍스처 없이 정점색만 쓰며 할당하지 않는다.</summary>
@@ -205,6 +206,12 @@ namespace SubTerra.App.Integration
                     Quad(mesh, Rect.MinMaxRect(c.x - bar, c.y + bar, c.x + bar, c.y + arm), tint);
                     break;
                 }
+                case MinimapGlyph.Bubbles:
+                    // 산소 방울 셋: 큰 고리 하나와 작은 방울 둘.
+                    Ring(mesh, c + new Vector2(-0.22f, -0.22f) * h, h * 0.7f, line, tint);
+                    Circle(mesh, c + new Vector2(0.5f, 0.56f) * h, h * 0.32f, tint, 14);
+                    Circle(mesh, c + new Vector2(0.72f, -0.04f) * h, h * 0.18f, tint, 12);
+                    break;
                 case MinimapGlyph.Arrows:
                 {
                     float gap = h * 0.12f;

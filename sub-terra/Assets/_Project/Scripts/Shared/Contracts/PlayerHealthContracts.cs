@@ -37,6 +37,17 @@ namespace SubTerra.Shared
 #endif
     }
 
+    /// <summary>App 시설이 Gameplay 구현을 참조하지 않고 플레이어 산소를 읽고 채우는 명령 경계.</summary>
+    public interface IPlayerOxygenCommand
+    {
+        float OxygenRemaining { get; }
+        /// <summary>산소 상태가 아직 연결되지 않았으면 0.</summary>
+        float OxygenMaximum { get; }
+
+        /// <returns>산소가 실제로 늘었으면 true, 이미 최대면 false.</returns>
+        bool RefillOxygenToMaximum();
+    }
+
     /// <summary>붕괴 낙석이 Player 구현을 직접 알지 않고 접촉 피해를 전달하는 경계.</summary>
     public interface ICollapseDamageReceiver
     {

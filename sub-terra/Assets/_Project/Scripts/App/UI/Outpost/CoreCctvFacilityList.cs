@@ -187,10 +187,12 @@ namespace SubTerra.App.UI.Outpost
                     return 0;
                 case DataIds.Buildings.ClinicBasic:
                     return 1;
-                case DataIds.Buildings.SettlementBasic:
+                case DataIds.Buildings.OxygenRefillerBasic:
                     return 2;
-                default:
+                case DataIds.Buildings.SettlementBasic:
                     return 3;
+                default:
+                    return 4;
             }
         }
     }
