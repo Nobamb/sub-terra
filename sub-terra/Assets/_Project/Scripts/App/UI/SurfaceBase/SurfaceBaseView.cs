@@ -737,6 +737,7 @@ namespace SubTerra.App.UI.SurfaceBase
             {
                 displayRows.Toggle.SetIsOnWithoutNotify(values.ShowDroneSpeechBubbles);
                 displayRows.TutorialToggle.SetIsOnWithoutNotify(values.ShowTutorialHints);
+                displayRows.TextSpeed.Value = values.DialogueTextSpeed;
             }
 
             SettingsControlPresentation.SyncDropdowns(settingsDraft, resolutionDropdown, languageDropdown, frameRateDropdown);
@@ -772,6 +773,7 @@ namespace SubTerra.App.UI.SurfaceBase
                 reduceMotionToggle != null ? reduceMotionToggle.isOn : (bool?)null,
                 displayRows?.Toggle.isOn,
                 displayRows?.TutorialToggle.isOn,
+                displayRows?.TextSpeed.Value,
                 resolutionDropdown != null ? resolutionDropdown.value : (int?)null,
                 languageDropdown != null ? languageDropdown.value : (int?)null,
                 frameRateDropdown != null ? frameRateDropdown.value : (int?)null);

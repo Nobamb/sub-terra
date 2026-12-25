@@ -6,6 +6,7 @@ using SubTerra.App.Save;
 using SubTerra.App.State;
 using SubTerra.App.Tutorial;
 using SubTerra.App.UI;
+using SubTerra.App.UI.MainMenu;
 using SubTerra.App.UI.Tutorial;
 using SubTerra.Shared;
 using SubTerra.Shared.Localization;
@@ -20,6 +21,11 @@ namespace SubTerra.App.Tests
         private PlayerGender gender;
         private bool hints;
         private string language;
+        private DialogueTextSpeed speed;
+        private bool auto;
+        private bool reduceMotion;
+        private bool hadAutoPref;
+        private int autoPref;
 
         [SetUp]
         public void SetUp()
@@ -27,6 +33,14 @@ namespace SubTerra.App.Tests
             gender = PlayerGenderPresentation.Current;
             hints = AccessibilityPreferences.ShowTutorialHints;
             language = LocalizationService.CurrentCode;
+            speed = TutorialDialoguePreferences.TextSpeed;
+            auto = TutorialDialoguePreferences.AutoAdvance;
+            reduceMotion = AccessibilityPreferences.ReduceMotion;
+            hadAutoPref = PlayerPrefs.HasKey(SettingsRuntimeApplier.PrefDialogueAutoAdvance);
+            autoPref = PlayerPrefs.GetInt(SettingsRuntimeApplier.PrefDialogueAutoAdvance, 1);
+            TutorialDialoguePreferences.TextSpeed = DialogueTextSpeed.Fast;
+            TutorialDialoguePreferences.AutoAdvance = true;
+            AccessibilityPreferences.ReduceMotion = false;
             AccessibilityPreferences.ShowTutorialHints = true;
             LocalizationService.SetLanguageCode(GameLanguageCodes.Korean);
         }
@@ -34,9 +48,21 @@ namespace SubTerra.App.Tests
         [TearDown]
         public void TearDown()
         {
-            if (host != null) Object.DestroyImmediate(host);
+            // EditMode는 컨트롤러의 OnDestroy를 부르지 않아 대화창이 씬에 남는다.
+            if (host != null)
+            {
+                var view = host.GetComponent<TutorialDialogueController>().View;
+                if (view != null) Object.DestroyImmediate(view.gameObject);
+                Object.DestroyImmediate(host);
+            }
+
             UiPauseGate.Release(TutorialDialogueController.PauseOwner);
             PlayerGenderPresentation.Set(gender);
+            TutorialDialoguePreferences.TextSpeed = speed;
+            TutorialDialoguePreferences.AutoAdvance = auto;
+            AccessibilityPreferences.ReduceMotion = reduceMotion;
+            if (hadAutoPref) PlayerPrefs.SetInt(SettingsRuntimeApplier.PrefDialogueAutoAdvance, autoPref);
+            else PlayerPrefs.DeleteKey(SettingsRuntimeApplier.PrefDialogueAutoAdvance);
             AccessibilityPreferences.ShowTutorialHints = hints;
             LocalizationService.SetLanguageCode(language);
         }
@@ -81,7 +107,7 @@ namespace SubTerra.App.Tests
         {
             var keys = TutorialDialogueCatalog.SequenceIds
                 .SelectMany(id => TutorialDialogueCatalog.Lines(id)).Select(line => line.Key)
-                .Concat(new[] { "speaker.drone", "speaker.miner", "skip", "next" }
+                .Concat(new[] { "speaker.drone", "speaker.miner", "skip", "next", "auto_on", "auto_off" }
                     .Select(key => TutorialDialogueCatalog.KeyPrefix + key))
                 .ToArray();
             foreach (var code in new[] { GameLanguageCodes.Korean, GameLanguageCodes.English })
@@ -115,7 +141,7 @@ namespace SubTerra.App.Tests
             foreach (var id in TutorialDialogueCatalog.SequenceIds)
                 foreach (var line in TutorialDialogueCatalog.Lines(id))
                     text.Append(LocalizationService.Get(line.Key));
-            text.Append("드론광부건너뛰기다음");
+            text.Append("드론광부건너뛰기다음AUTO ONOFF대사표시속도즉시빠름보통느림");
 
             var font = GameGuideFontGlyphBuilder.LoadGuideFont();
             // Play·도메인 리로드 직후에는 글자표와 글리프가 아직 연결되지 않아 먼저 읽는다.
@@ -297,17 +323,129 @@ namespace SubTerra.App.Tests
             PlayerGenderPresentation.Set(PlayerGender.Male);
             var controller = Open(DemoObjectiveIds.MineCopper, null);
             var view = controller.View;
-            Assert.That(view.MinerPortrait.name, Is.EqualTo("portrait_miner_male"));
+            Assert.That(view.Portrait.sprite.name, Is.EqualTo("portrait_drone"));
             Assert.That(view.SpeakerName, Is.EqualTo("드론"));
+            view.Show(TutorialDialogueCatalog.Lines("q02")[1]);
+            Assert.That(view.Portrait.sprite.name, Is.EqualTo("portrait_miner_male"));
+            Assert.That(view.SpeakerName, Is.EqualTo("광부"));
 
             PlayerGenderPresentation.Set(PlayerGender.Female);
             LocalizationService.SetLanguageCode(GameLanguageCodes.English);
             // EditMode에서는 OnEnable 구독이 걸리지 않아 다시 그려 확인한다.
             view.Show(TutorialDialogueCatalog.Lines("q02")[1]);
 
-            Assert.That(view.MinerPortrait.name, Is.EqualTo("portrait_miner_female"));
+            Assert.That(view.Portrait.sprite.name, Is.EqualTo("portrait_miner_female"));
             Assert.That(view.SpeakerName, Is.EqualTo("Miner"));
             Assert.That(view.SkipText, Is.EqualTo("Skip  Esc"));
+        }
+
+        [Test]
+        public void Window_HoldsNameLineAndControls_PortraitStandsAbove()
+        {
+            var view = Open(DemoObjectiveIds.MineCopper, null).View;
+
+            Assert.That(view.Window.GetComponentsInChildren<TMPro.TMP_Text>(true).Select(t => t.text),
+                Is.EquivalentTo(new[] { "드론", LocalizationService.Get("tutorial.dialogue.q02.1"),
+                    "다음  Enter", "건너뛰기  Esc", "AUTO ON" }));
+            Assert.That(view.Portrait.transform.IsChildOf(view.Window), Is.False);
+            Assert.That(view.SkipButton.transform.IsChildOf(view.Window), Is.True);
+            var windowTop = view.Window.anchoredPosition.y + view.Window.sizeDelta.y * 0.5f;
+            Assert.That(view.Portrait.rectTransform.anchoredPosition.x, Is.LessThan(0f), "드론은 왼쪽");
+            view.Show(TutorialDialogueCatalog.Lines("q02")[1]);
+            Assert.That(view.Portrait.rectTransform.anchoredPosition.x, Is.GreaterThan(0f), "광부는 오른쪽");
+            Assert.That(view.Portrait.rectTransform.anchoredPosition.y, Is.EqualTo(windowTop).Within(20f));
+            var frame = Resources.Load<Sprite>(TutorialDialogueView.PortraitRoot + TutorialDialogueView.FrameName);
+            Assert.That(frame, Is.Not.Null);
+            Assert.That(frame.border, Is.EqualTo(new Vector4(132f, 132f, 132f, 132f)), "9-slice 경계");
+        }
+
+        [Test]
+        public void TvPowerOn_PlaysOnOpenAndSpeakerChange_ThenTextStarts()
+        {
+            var view = Open(DemoObjectiveIds.MineCopper, null).View;
+            var drone = TutorialDialogueCatalog.Lines("prologue")[0];
+            var miner = TutorialDialogueCatalog.Lines("q02")[1];
+            Assert.That(TutorialDialogueMotion.Duration, Is.EqualTo(0.2f));
+            Assert.That(view.IsAppearing, Is.True, "처음 열릴 때");
+            Assert.That(view.Window.localScale.y, Is.LessThan(0.1f), "가로선에서 시작");
+
+            view.Tick(0.19f);
+            Assert.That(view.IsAppearing, Is.True);
+            Assert.That(view.Body.maxVisibleCharacters, Is.Zero, "켜지는 동안 글자는 없다");
+            view.Tick(0.02f);
+            Assert.That(view.IsAppearing, Is.False);
+            Assert.That(view.Window.localScale, Is.EqualTo(Vector3.one));
+            view.Tick(0.05f);
+            Assert.That(view.Body.maxVisibleCharacters, Is.EqualTo(3), "0.06초 = 빠름 세 글자");
+
+            view.Show(drone);
+            Assert.That(view.IsAppearing, Is.False, "말하는 쪽이 같으면 글자만 새로 나온다");
+            Assert.That(view.Body.maxVisibleCharacters, Is.Zero);
+            view.Show(miner);
+            Assert.That(view.IsAppearing, Is.True, "말하는 쪽이 바뀌면 다시 켜진다");
+            view.Show(miner, opening: true);
+            Assert.That(view.IsAppearing, Is.True, "새 대화의 첫 줄");
+
+            AccessibilityPreferences.ReduceMotion = true;
+            view.Show(drone, opening: true);
+            Assert.That(view.IsAppearing, Is.False, "연출 감소");
+        }
+
+        [TestCase(DialogueTextSpeed.Instant, 0f, 0.01f, 50)]
+        [TestCase(DialogueTextSpeed.Fast, 0.02f, 0.2f, 10)]
+        [TestCase(DialogueTextSpeed.Normal, 0.05f, 0.5f, 10)]
+        [TestCase(DialogueTextSpeed.Slow, 0.08f, 0.8f, 10)]
+        public void TextSpeed_UsesRequestedSecondsPerCharacter(
+            DialogueTextSpeed value, float seconds, float elapsed, int visible)
+        {
+            Assert.That(TutorialDialoguePreferences.SecondsPerCharacter(value), Is.EqualTo(seconds));
+            Assert.That(TutorialDialoguePreferences.VisibleCharacters(value, elapsed, 50), Is.EqualTo(visible));
+            if (seconds > 0f)
+                Assert.That(TutorialDialoguePreferences.VisibleCharacters(value, elapsed - 0.01f, 50),
+                    Is.EqualTo(visible - 1), "경계 직전");
+        }
+
+        [Test]
+        public void Auto_AdvancesFiveSecondsAfterTextEnds_AndFinishes()
+        {
+            var controller = Open(DemoObjectiveIds.MineCopper, null);
+            controller.Advance();
+            Assert.That(controller.View.IsRevealing, Is.False);
+
+            controller.Tick(4.9f);
+            Assert.That(controller.LineIndex, Is.EqualTo(0));
+            controller.Tick(0.11f);
+            Assert.That(controller.LineIndex, Is.EqualTo(1));
+
+            controller.Tick(0.3f);
+            Assert.That(controller.View.IsRevealing, Is.True);
+            controller.Tick(0.01f);
+            Assert.That(controller.LineIndex, Is.EqualTo(1), "글자가 나오는 동안은 세지 않는다");
+            controller.Advance();
+            controller.Tick(5f);
+            Assert.That(controller.SequenceId, Is.Null, "마지막 줄 뒤에는 닫힌다");
+        }
+
+        [Test]
+        public void AutoButton_TogglesSavesAndRestartsTheWait()
+        {
+            var controller = Open(DemoObjectiveIds.MineCopper, null);
+            controller.Advance();
+            controller.Tick(4.9f);
+
+            controller.View.AutoButton.onClick.Invoke();
+            Assert.That(TutorialDialoguePreferences.AutoAdvance, Is.False);
+            Assert.That(PlayerPrefs.GetInt(SettingsRuntimeApplier.PrefDialogueAutoAdvance, 1), Is.Zero);
+            Assert.That(controller.View.AutoText, Is.EqualTo("AUTO OFF"));
+            controller.Tick(60f);
+            Assert.That(controller.LineIndex, Is.EqualTo(0), "꺼지면 넘어가지 않는다");
+
+            controller.View.AutoButton.onClick.Invoke();
+            Assert.That(controller.View.AutoText, Is.EqualTo("AUTO ON"));
+            controller.Tick(4.9f);
+            Assert.That(controller.LineIndex, Is.EqualTo(0));
+            controller.Tick(0.2f);
+            Assert.That(controller.LineIndex, Is.EqualTo(1));
         }
 
         private GameState currentState;

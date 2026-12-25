@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using SubTerra.App.State;
 using SubTerra.App.Tutorial;
+using SubTerra.App.UI.MainMenu;
 using SubTerra.App.UI.QuitConfirm;
 using SubTerra.Shared;
 using UnityEngine;
@@ -18,6 +19,8 @@ namespace SubTerra.App.UI.Tutorial
     public sealed class TutorialDialogueController : MonoBehaviour
     {
         public const string PauseOwner = "tutorial-dialogue";
+        /// <summary>끊긴 프레임 하나로 글자·AUTO 대기가 건너뛰지 않게 한다.</summary>
+        private const float MaxStep = 0.1f;
 
         private GameState state;
         private Func<bool> isReady;
@@ -29,6 +32,7 @@ namespace SubTerra.App.UI.Tutorial
         private int tick;
         private int openedTick;
         private int finishedTick;
+        private float autoSeconds;
         private bool holding;
         private bool failed;
 
@@ -53,7 +57,7 @@ namespace SubTerra.App.UI.Tutorial
             failed = false;
         }
 
-        private void LateUpdate() => Tick(Time.unscaledDeltaTime);
+        private void LateUpdate() => Tick(Mathf.Min(Time.unscaledDeltaTime, MaxStep));
 
         /// <summary>LateUpdate가 매 프레임 부른다. EditMode 테스트는 직접 부른다.</summary>
         public void Tick(float deltaTime)
@@ -65,7 +69,9 @@ namespace SubTerra.App.UI.Tutorial
                 if (SequenceId != null)
                 {
                     ReadKeys();
-                    if (SequenceId != null) view.Tick(deltaTime);
+                    if (SequenceId == null) return;
+                    view.Tick(deltaTime);
+                    TickAuto(deltaTime);
                     return;
                 }
 
@@ -88,6 +94,29 @@ namespace SubTerra.App.UI.Tutorial
             }
         }
 
+        // 문장이 다 나온 뒤부터 센다. 위에 다른 창이 떠 있는 동안은 멈춘다.
+        private void TickAuto(float deltaTime)
+        {
+            if (!TutorialDialoguePreferences.AutoAdvance || view.IsRevealing)
+            {
+                autoSeconds = 0f;
+                return;
+            }
+
+            if (IsCovered()) return;
+            autoSeconds += deltaTime;
+            if (autoSeconds >= TutorialDialoguePreferences.AutoAdvanceSeconds) Advance();
+        }
+
+        private void ToggleAuto()
+        {
+            autoSeconds = 0f;
+            SettingsRuntimeApplier.SaveDialogueAutoAdvance(!TutorialDialoguePreferences.AutoAdvance);
+            view.RefreshAuto();
+            // 선택이 남으면 다음 Space·Enter가 AUTO를 다시 누른다.
+            UiKeyboardSubmitGuard.ClearSelection();
+        }
+
         /// <summary>글자가 나오는 중이면 전부 보이고, 아니면 다음 줄로 간다.</summary>
         public void Advance()
         {
@@ -98,6 +127,7 @@ namespace SubTerra.App.UI.Tutorial
                 return;
             }
 
+            autoSeconds = 0f;
             if (index + 1 < lines.Count) view.Show(lines[++index]);
             else Finish();
         }
@@ -118,8 +148,7 @@ namespace SubTerra.App.UI.Tutorial
         }
 
         private bool IsScreenClear() =>
-            !ControlPreferences.IsSettingsOpen && !QuitConfirmFlow.IsBlockingInput && !UiPauseGate.IsDebugTerminalOpen
-            && TutorialHintRects.TopPopup() == null && (isClear == null || isClear());
+            !IsCovered() && TutorialHintRects.TopPopup() == null && (isClear == null || isClear());
 
         private void Open(string sequenceId)
         {
@@ -128,6 +157,7 @@ namespace SubTerra.App.UI.Tutorial
                 view = TutorialDialogueView.Create();
                 view.AdvanceRequested += Advance;
                 view.SkipRequested += Skip;
+                view.AutoToggleRequested += ToggleAuto;
                 SceneManager.MoveGameObjectToScene(view.gameObject, gameObject.scene);
             }
 
@@ -135,10 +165,11 @@ namespace SubTerra.App.UI.Tutorial
             lines = TutorialDialogueCatalog.Lines(sequenceId);
             index = 0;
             openedTick = tick;
+            autoSeconds = 0f;
             holding = false;
             UiPauseGate.Acquire(PauseOwner);
             UiKeyboardSubmitGuard.ClearSelection();
-            view.Show(lines[0]);
+            view.Show(lines[0], opening: true);
         }
 
         private void Finish()
@@ -155,11 +186,13 @@ namespace SubTerra.App.UI.Tutorial
             else view.Hide();
         }
 
+        private static bool IsCovered() =>
+            UiPauseGate.IsDebugTerminalOpen || ControlPreferences.IsSettingsOpen || QuitConfirmFlow.IsBlockingInput;
+
         private void ReadKeys()
         {
             var keyboard = Keyboard.current;
-            if (keyboard == null || tick <= openedTick || UiPauseGate.IsDebugTerminalOpen
-                || ControlPreferences.IsSettingsOpen || QuitConfirmFlow.IsBlockingInput) return;
+            if (keyboard == null || tick <= openedTick || IsCovered()) return;
             if (keyboard.escapeKey.wasPressedThisFrame) Skip();
             else if (keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame
                 || keyboard.spaceKey.wasPressedThisFrame) Advance();

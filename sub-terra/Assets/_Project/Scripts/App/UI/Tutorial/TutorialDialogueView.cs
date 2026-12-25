@@ -3,6 +3,7 @@ using SubTerra.App.State;
 using SubTerra.App.Tutorial;
 using SubTerra.App.UI.EmergencyRescue;
 using SubTerra.App.UI.HUD;
+using SubTerra.App.UI.Sell;
 using SubTerra.Shared;
 using SubTerra.Shared.Localization;
 using TMPro;
@@ -13,51 +14,63 @@ using UnityEngine.UI;
 namespace SubTerra.App.UI.Tutorial
 {
     /// <summary>
-    /// B-230 화면 아래 대화창. 드론은 왼쪽, 광부는 오른쪽 초상을 쓰고 말하지 않는 쪽은 어둡게 한다.
+    /// B-230 화면 아래 대화창. 창 안에는 이름·대사와 아래쪽 조작 줄(다음·건너뛰기·AUTO)만 두고, 말하는 캐릭터는 창 위에 선다
+    /// (드론 왼쪽, 광부 오른쪽). 처음 열리거나 말하는 쪽이 바뀌면 TV처럼 켜진 뒤 글자가 나온다.
     /// 씬·프리팹에 넣지 않고 런타임에 만든다. 입력 판정은 TutorialDialogueController가 한다.
     /// </summary>
     public sealed class TutorialDialogueView : MonoBehaviour, IPointerClickHandler
     {
         /// <summary>건설창·퀘스트 안내·재사용 대기 창 위, 긴급 구출(31,000)·설정(32,760) 아래.</summary>
         public const int SortingOrder = 30_800;
-        public const float CharactersPerSecond = 45f;
         public const string PortraitRoot = "TutorialDialogue/";
+        public const string FrameName = "dialogue_frame";
 
-        private static readonly Color PanelColor = new Color(0.035f, 0.065f, 0.095f, 1f);
-        private static readonly Color PortraitBack = new Color(0.08f, 0.14f, 0.19f, 1f);
-        private static readonly Color Dimmed = new Color(0.34f, 0.36f, 0.42f, 1f);
-        private static readonly Color NameText = new Color(0.03f, 0.08f, 0.1f, 1f);
+        private static readonly Vector2 WindowSize = new Vector2(1500f, 270f);
+        private const float WindowBottom = 28f;
+        private const float PortraitX = 560f;
+        private const float PortraitSize = 310f;
+        /// <summary>초상 아래 끝이 놓이는 높이. 창 위 끝보다 조금 낮아 잘린 면이 프레임 뒤에 가려진다.</summary>
+        private const float PortraitBottom = WindowBottom + 258f;
+        /// <summary>드론 그림은 아래 여백이 커서 그만큼 내려 창 바로 위에 띄운다.</summary>
+        private const float DroneDrop = 45f;
+        /// <summary>창 가운데 기준 조작 줄(다음·건너뛰기·AUTO)의 높이.</summary>
+        private const float ControlsY = -73f;
+        /// <summary>프레임 그림의 모서리 조각(9-slice)이 화면에서 차지하는 크기.</summary>
+        private const float FrameCorner = 103f;
 
-        private sealed class Side
-        {
-            public RectTransform Root;
-            public Image Portrait;
-            public Image Edge;
-            public GameObject NamePlate;
-            public TMP_Text Name;
-        }
-
-        private Side drone;
-        private Side miner;
+        private RectTransform window;
+        private Image portrait;
+        private Image flash;
+        private TMP_Text speaker;
         private TMP_Text body;
         private TMP_Text nextLabel;
         private TMP_Text skipLabel;
+        private TMP_Text autoLabel;
         private RectTransform nextMark;
         private Button skipButton;
+        private ResourceSellButton autoButton;
         private TutorialDialogueLine line;
-        private float revealTime;
+        private float appearDuration;
+        private float elapsed;
         private int characterCount;
 
         public event Action AdvanceRequested;
         public event Action SkipRequested;
+        public event Action AutoToggleRequested;
 
         public bool IsShown => gameObject.activeSelf;
-        public bool IsRevealing => body.maxVisibleCharacters < characterCount;
+        public bool IsAppearing => elapsed < appearDuration;
+        /// <summary>창이 켜지는 중이거나 글자가 아직 다 나오지 않았는지.</summary>
+        public bool IsRevealing => IsAppearing || body.maxVisibleCharacters < characterCount;
         public TMP_Text Body => body;
-        public string SpeakerName => (line.Speaker == TutorialSpeaker.Drone ? drone : miner).Name.text;
+        public int CharacterCount => characterCount;
+        public string SpeakerName => speaker.text;
         public string SkipText => skipLabel.text;
-        public Sprite MinerPortrait => miner.Portrait.sprite;
+        public string AutoText => autoLabel.text;
+        public Image Portrait => portrait;
+        public RectTransform Window => window;
         public Button SkipButton => skipButton;
+        public Button AutoButton => autoButton.Button;
 
         public static TutorialDialogueView Create()
         {
@@ -75,30 +88,50 @@ namespace SubTerra.App.UI.Tutorial
             return skin != null && skin.font != null ? skin.font : TMP_Settings.defaultFontAsset;
         }
 
-        public void Show(TutorialDialogueLine next)
+        /// <param name="opening">대화 묶음의 첫 줄. 말하는 쪽이 그대로여도 TV 켜짐을 보인다.</param>
+        public void Show(TutorialDialogueLine next, bool opening = false)
         {
+            var powerOn = opening || !gameObject.activeSelf || next.Speaker != line.Speaker;
             gameObject.SetActive(true);
             line = next;
-            revealTime = 0f;
+            elapsed = 0f;
+            appearDuration = powerOn && !AccessibilityPreferences.ReduceMotion ? TutorialDialogueMotion.Duration : 0f;
             Render();
+            ApplyMotion();
             body.maxVisibleCharacters = 0;
         }
 
         public void Hide() => gameObject.SetActive(false);
 
-        public void RevealAll() => body.maxVisibleCharacters = characterCount;
+        public void RevealAll()
+        {
+            elapsed = Mathf.Max(elapsed, appearDuration);
+            ApplyMotion();
+            body.maxVisibleCharacters = characterCount;
+        }
 
         /// <summary>멈춤 중에도 돌도록 unscaled 시간을 받는다.</summary>
         public void Tick(float deltaTime)
         {
             if (IsRevealing)
             {
-                revealTime += deltaTime;
-                body.maxVisibleCharacters = Mathf.Min(characterCount, Mathf.FloorToInt(revealTime * CharactersPerSecond));
+                var appearing = IsAppearing;
+                elapsed += deltaTime;
+                if (appearing) ApplyMotion();
+                if (!IsAppearing)
+                    body.maxVisibleCharacters = TutorialDialoguePreferences.VisibleCharacters(
+                        TutorialDialoguePreferences.TextSpeed, elapsed - appearDuration, characterCount);
             }
 
             var bob = AccessibilityPreferences.ReduceMotion ? 0f : Mathf.Sin(Time.unscaledTime * 6f) * 4f;
-            nextMark.anchoredPosition = new Vector2(742f, -110f + bob);
+            nextMark.anchoredPosition = new Vector2(nextMark.anchoredPosition.x, ControlsY + bob);
+        }
+
+        public void RefreshAuto()
+        {
+            var on = TutorialDialoguePreferences.AutoAdvance;
+            autoLabel.text = LocalizationService.Get(on ? "tutorial.dialogue.auto_on" : "tutorial.dialogue.auto_off");
+            autoButton.SetVariant(on ? ResourceSellButton.Variant.Primary : ResourceSellButton.Variant.Normal);
         }
 
         public void OnPointerClick(PointerEventData eventData)
@@ -120,42 +153,52 @@ namespace SubTerra.App.UI.Tutorial
 
         private void OnLanguageChanged()
         {
-            var revealing = IsRevealing;
+            var finished = !IsRevealing;
             var visible = body.maxVisibleCharacters;
             Render();
-            body.maxVisibleCharacters = revealing ? Mathf.Min(visible, characterCount) : characterCount;
+            body.maxVisibleCharacters = finished ? characterCount : Mathf.Min(visible, characterCount);
         }
 
-        private void OnGenderChanged(PlayerGender gender) => ApplyMinerPortrait();
+        private void OnGenderChanged(PlayerGender gender) => ApplyPortrait();
 
         private void Render()
         {
             var isDrone = line.Speaker == TutorialSpeaker.Drone;
-            Highlight(drone, isDrone);
-            Highlight(miner, !isDrone);
-            ApplyMinerPortrait();
-            drone.Name.text = LocalizationService.Get("tutorial.dialogue.speaker.drone");
-            miner.Name.text = LocalizationService.Get("tutorial.dialogue.speaker.miner");
+            ApplyPortrait();
+            speaker.text = LocalizationService.Get(
+                isDrone ? "tutorial.dialogue.speaker.drone" : "tutorial.dialogue.speaker.miner");
+            speaker.color = isDrone ? ResourceSellUi.Teal : ResourceSellUi.Gold;
+            speaker.alignment = isDrone ? TextAlignmentOptions.Left : TextAlignmentOptions.Right;
             nextLabel.text = LocalizationService.Get("tutorial.dialogue.next") + "  Enter";
             skipLabel.text = LocalizationService.Get("tutorial.dialogue.skip") + "  Esc";
+            RefreshAuto();
             body.text = string.IsNullOrEmpty(line.Key) ? string.Empty : LocalizationService.Get(line.Key);
             body.maxVisibleCharacters = int.MaxValue;
             body.ForceMeshUpdate(true);
             characterCount = body.textInfo.characterCount;
         }
 
-        private static void Highlight(Side side, bool speaking)
+        private void ApplyPortrait()
         {
-            side.Portrait.color = speaking ? Color.white : Dimmed;
-            side.Edge.color = EmergencyRescueUi.WithAlpha(EmergencyRescueUi.Teal, speaking ? 0.95f : 0.2f);
-            side.NamePlate.SetActive(speaking);
+            var isDrone = line.Speaker == TutorialSpeaker.Drone;
+            var name = isDrone ? "portrait_drone"
+                : PlayerGenderPresentation.Current == PlayerGender.Female ? "portrait_miner_female" : "portrait_miner_male";
+            portrait.sprite = Resources.Load<Sprite>(PortraitRoot + name);
+            portrait.rectTransform.anchoredPosition =
+                isDrone ? new Vector2(-PortraitX, PortraitBottom - DroneDrop) : new Vector2(PortraitX, PortraitBottom);
         }
 
-        private void ApplyMinerPortrait()
+        private void ApplyMotion()
         {
-            var name = PlayerGenderPresentation.Current == PlayerGender.Female
-                ? "portrait_miner_female" : "portrait_miner_male";
-            miner.Portrait.sprite = Resources.Load<Sprite>(PortraitRoot + name);
+            var on = !IsAppearing;
+            var width = on ? 1f : TutorialDialogueMotion.Width(elapsed);
+            var height = on ? 1f : TutorialDialogueMotion.Height(elapsed);
+            window.localScale = new Vector3(width, height, 1f);
+            // 광부 원본은 오른쪽을 보고 있어 화면 안쪽을 보도록 뒤집는다.
+            portrait.rectTransform.localScale =
+                new Vector3(line.Speaker == TutorialSpeaker.Drone ? 1f : -1f, height, 1f);
+            flash.enabled = !on;
+            flash.color = new Color(0.8f, 1f, 1f, on ? 0f : TutorialDialogueMotion.Flash(elapsed));
         }
 
         private void Build(TMP_FontAsset font)
@@ -170,88 +213,82 @@ namespace SubTerra.App.UI.Tutorial
             gameObject.AddComponent<GraphicRaycaster>();
 
             // 화면 전체가 클릭을 받아 뒤의 버튼·월드가 눌리지 않는다.
-            var dim = EmergencyRescueUi.Image(transform, "Dim", null, Vector2.zero, Vector2.zero,
-                new Color(0f, 0f, 0f, 0.35f));
-            EmergencyRescueUi.Stretch(dim.rectTransform);
+            var dim = ResourceSellUi.Image(transform, "Dim", null, new Color(0f, 0f, 0f, 0.35f));
             dim.raycastTarget = true;
 
-            var panel = Sliced(transform, "Panel", TutorialHintArt.Panel(), Vector2.zero, new Vector2(1640f, 290f), PanelColor);
-            panel.raycastTarget = true;
-            var panelRect = panel.rectTransform;
-            panelRect.anchorMin = panelRect.anchorMax = panelRect.pivot = new Vector2(0.5f, 0f);
-            panelRect.anchoredPosition = new Vector2(0f, 28f);
-            var edge = Sliced(panelRect, "Edge", TutorialHintArt.Frame(), Vector2.zero, Vector2.zero,
-                EmergencyRescueUi.WithAlpha(EmergencyRescueUi.TealDeep, 0.8f));
-            EmergencyRescueUi.Stretch(edge.rectTransform);
+            // 창보다 먼저 만들어 아래 끝이 프레임 뒤에 가려진다.
+            portrait = ResourceSellUi.AddImage(Bottom("Portrait", new Vector2(0.5f, 0f),
+                PortraitBottom, new Vector2(PortraitSize, PortraitSize)), null, Color.white);
+            portrait.preserveAspect = true;
 
-            drone = BuildSide(panelRect, "Drone", -681f, font);
-            drone.Portrait.sprite = Resources.Load<Sprite>(PortraitRoot + "portrait_drone");
-            miner = BuildSide(panelRect, "Miner", 681f, font);
-            // 원본이 오른쪽을 보고 있어 드론을 마주 보도록 뒤집는다.
-            miner.Portrait.rectTransform.localScale = new Vector3(-1f, 1f, 1f);
+            window = Bottom("Window", new Vector2(0.5f, 0.5f), WindowBottom + WindowSize.y * 0.5f, WindowSize);
+            BuildWindow(font);
+        }
 
-            body = EmergencyRescueUi.Text(panelRect, "Body", font, 32f, FontStyles.Normal, EmergencyRescueUi.TextMain,
-                TextAlignmentOptions.TopLeft, new Vector2(0f, 14f), new Vector2(1070f, 208f));
+        private void BuildWindow(TMP_FontAsset font)
+        {
+            // 자원 판매 창과 같은 남색 바탕·육각 무늬에 모서리가 직각인 프레임을 얹는다.
+            var panel = ResourceSellUi.Image(window, "Panel", null,
+                ResourceSellUi.WithAlpha(ResourceSellUi.Card, 1f));
+            Inset(panel.rectTransform, 12f);
+            var hex = ResourceSellUi.Image(window, "Hex", ResourceSellArt.HexTile(),
+                ResourceSellUi.WithAlpha(ResourceSellUi.Teal, 0.06f));
+            hex.type = Image.Type.Tiled;
+            Inset(hex.rectTransform, 28f);
+            var frameSprite = Resources.Load<Sprite>(PortraitRoot + FrameName);
+            var frame = ResourceSellUi.Image(window, "Frame",
+                frameSprite != null ? frameSprite : ResourceSellArt.ChamferOutline(),
+                frameSprite != null ? Color.white : ResourceSellUi.Teal);
+            if (frameSprite != null)
+                frame.pixelsPerUnitMultiplier =
+                    frameSprite.border.x * 100f / (frameSprite.pixelsPerUnit * FrameCorner);
+
+            speaker = EmergencyRescueUi.Text(window, "Speaker", font, 30f, FontStyles.Bold, ResourceSellUi.Teal,
+                TextAlignmentOptions.Left, new Vector2(0f, 72f), new Vector2(1364f, 42f));
+            body = EmergencyRescueUi.Text(window, "Body", font, 31f, FontStyles.Normal, ResourceSellUi.TextMain,
+                TextAlignmentOptions.TopLeft, new Vector2(0f, -1f), new Vector2(1364f, 98f));
             body.textWrappingMode = TextWrappingModes.Normal;
             body.enableAutoSizing = true;
             body.fontSizeMin = 24f;
-            body.fontSizeMax = 32f;
-            body.lineSpacing = 8f;
+            body.fontSizeMax = 31f;
+            body.lineSpacing = 6f;
 
-            nextLabel = EmergencyRescueUi.Text(panelRect, "NextLabel", font, 22f, FontStyles.Normal,
-                EmergencyRescueUi.TextMuted, TextAlignmentOptions.Right, new Vector2(400f, -112f), new Vector2(260f, 34f));
-            var mark = EmergencyRescueUi.Image(panelRect, "NextMark", TutorialHintArt.Arrow(TutorialHintArt.ArrowLayers - 1),
-                Vector2.zero, new Vector2(30f, 38f), EmergencyRescueUi.Teal);
-            nextMark = mark.rectTransform;
+            // 조작 줄: 오른쪽 끝부터 AUTO, 건너뛰기, 다음.
+            nextLabel = EmergencyRescueUi.Text(window, "NextLabel", font, 20f, FontStyles.Bold,
+                ResourceSellUi.TextMuted, TextAlignmentOptions.Right, new Vector2(131f, ControlsY), new Vector2(260f, 34f));
+            nextMark = EmergencyRescueUi.Image(window, "NextMark",
+                TutorialHintArt.Arrow(TutorialHintArt.ArrowLayers - 1),
+                new Vector2(284f, ControlsY), new Vector2(26f, 33f), ResourceSellUi.Teal).rectTransform;
             nextMark.localRotation = Quaternion.Euler(0f, 0f, 180f);
-            nextMark.anchoredPosition = new Vector2(542f, -110f);
-
-            var skip = Sliced(panelRect, "Skip", TutorialHintArt.Panel(), new Vector2(690f, 178f),
-                new Vector2(252f, 80f), PanelColor);
-            skip.raycastTarget = true;
-            var skipEdge = Sliced(skip.rectTransform, "Edge", TutorialHintArt.Frame(), Vector2.zero, Vector2.zero,
-                EmergencyRescueUi.WithAlpha(EmergencyRescueUi.Teal, 0.7f));
-            EmergencyRescueUi.Stretch(skipEdge.rectTransform);
-            skipButton = skip.gameObject.AddComponent<Button>();
-            skipButton.targetGraphic = skip;
-            var colors = skipButton.colors;
-            colors.highlightedColor = new Color(2.4f, 2.4f, 2.4f, 1f);
-            colors.colorMultiplier = 1f;
-            skipButton.colors = colors;
-            // Enter·Space가 선택된 버튼을 누르지 않게 키보드 탐색에서 뺀다.
-            var navigation = skipButton.navigation;
-            navigation.mode = Navigation.Mode.None;
-            skipButton.navigation = navigation;
+            var skip = ResourceSellButton.Create(window, "Skip", 1068f, 186f, 202f, 44f, font, "-", 20f,
+                ResourceSellButton.Variant.Normal);
+            skipButton = skip.Button;
+            skipLabel = skip.GetComponentInChildren<TMP_Text>(true);
             skipButton.onClick.AddListener(() => SkipRequested?.Invoke());
-            skipLabel = EmergencyRescueUi.Text(skip.rectTransform, "Label", font, 24f, FontStyles.Bold,
-                EmergencyRescueUi.TextMain, TextAlignmentOptions.Center, Vector2.zero, new Vector2(230f, 40f));
+            autoButton = ResourceSellButton.Create(window, "Auto", 1286f, 186f, 146f, 44f, font, "-", 20f,
+                ResourceSellButton.Variant.Primary);
+            autoLabel = autoButton.GetComponentInChildren<TMP_Text>(true);
+            autoButton.Button.onClick.AddListener(() => AutoToggleRequested?.Invoke());
+
+            flash = ResourceSellUi.Image(window, "Flash", null, Color.clear);
+            Inset(flash.rectTransform, 6f);
+            flash.enabled = false;
         }
 
-        private static Side BuildSide(RectTransform panel, string name, float x, TMP_FontAsset font)
+        /// <summary>화면 아래 가운데에서 y만큼 올린 자리.</summary>
+        private RectTransform Bottom(string name, Vector2 pivot, float y, Vector2 size)
         {
-            var side = new Side { Root = EmergencyRescueUi.Rect(panel, name, new Vector2(x, 0f), new Vector2(230f, 290f)) };
-            var back = Sliced(side.Root, "Back", TutorialHintArt.Panel(), new Vector2(0f, 25f),
-                new Vector2(220f, 220f), PortraitBack);
-            side.Portrait = EmergencyRescueUi.Image(back.rectTransform, "Portrait", null, Vector2.zero,
-                new Vector2(188f, 188f), Color.white);
-            side.Portrait.preserveAspect = true;
-            side.Edge = Sliced(back.rectTransform, "Edge", TutorialHintArt.Frame(), Vector2.zero, Vector2.zero,
-                EmergencyRescueUi.Teal);
-            EmergencyRescueUi.Stretch(side.Edge.rectTransform);
-            var plate = Sliced(side.Root, "NamePlate", TutorialHintArt.Panel(), new Vector2(0f, -106f),
-                new Vector2(228f, 68f), EmergencyRescueUi.Teal);
-            side.NamePlate = plate.gameObject;
-            side.Name = EmergencyRescueUi.Text(plate.rectTransform, "Name", font, 25f, FontStyles.Bold, NameText,
-                TextAlignmentOptions.Center, Vector2.zero, new Vector2(210f, 38f));
-            return side;
+            var rect = EmergencyRescueUi.Rect(transform, name, Vector2.zero, size);
+            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0f);
+            rect.pivot = pivot;
+            rect.anchoredPosition = new Vector2(0f, y);
+            return rect;
         }
 
-        // Panel·Frame 그림은 사방 14가 빛 여백이라 보이는 크기는 size보다 28 작다.
-        private static Image Sliced(Transform parent, string name, Sprite sprite, Vector2 position, Vector2 size, Color color)
+        private static void Inset(RectTransform rect, float inset)
         {
-            var image = EmergencyRescueUi.Image(parent, name, sprite, position, size, color);
-            image.type = sprite.border.sqrMagnitude > 0f ? Image.Type.Sliced : Image.Type.Simple;
-            return image;
+            rect.offsetMin = new Vector2(inset, inset);
+            rect.offsetMax = new Vector2(-inset, -inset);
         }
     }
 }
