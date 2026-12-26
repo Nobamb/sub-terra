@@ -1,4 +1,5 @@
 using NUnit.Framework;
+using SubTerra.App.UI;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -8,6 +9,47 @@ namespace SubTerra.App.Tests.UI
     /// <summary>prompt-B 35-3: Enter Submit이 단축키/시설 버튼에 남지 않도록 하는 가드 검증.</summary>
     public sealed class UiKeyboardSubmitGuardTests
     {
+        [Test]
+        public void Enter_BlocksInputFieldsAndPausedInput_ThenClearsSelectionBeforeClick()
+        {
+            var systemObject = new GameObject("EventSystem", typeof(EventSystem));
+            var system = systemObject.GetComponent<EventSystem>();
+            var field = new GameObject("Search", typeof(RectTransform), typeof(InputField));
+            var target = new GameObject("Explore", typeof(RectTransform), typeof(Button));
+            var button = target.GetComponent<Button>();
+            const string owner = "test.enter.guard";
+            int clicks = 0;
+            try
+            {
+                button.onClick.AddListener(() =>
+                {
+                    Assert.That(system.currentSelectedGameObject, Is.Null);
+                    clicks++;
+                });
+                system.SetSelectedGameObject(field);
+                Assert.That(UiKeyboardSubmitGuard.TrySubmitShortcut(button), Is.False);
+                Assert.That(system.currentSelectedGameObject, Is.SameAs(field));
+
+                UiPauseGate.AcquireInput(owner);
+                system.SetSelectedGameObject(target);
+                UiKeyboardSubmitGuard.ClearShortcutSelection(button);
+                Assert.That(system.currentSelectedGameObject, Is.Null);
+                Assert.That(UiKeyboardSubmitGuard.TrySubmitShortcut(button), Is.False);
+                UiPauseGate.ReleaseInput(owner);
+
+                system.SetSelectedGameObject(target);
+                Assert.That(UiKeyboardSubmitGuard.TrySubmitShortcut(button), Is.True);
+                Assert.That(clicks, Is.EqualTo(1));
+            }
+            finally
+            {
+                UiPauseGate.ReleaseInput(owner);
+                Object.DestroyImmediate(target);
+                Object.DestroyImmediate(field);
+                Object.DestroyImmediate(systemObject);
+            }
+        }
+
         [Test]
         public void ClearSelection_RemovesCurrentSelectedGameObject()
         {

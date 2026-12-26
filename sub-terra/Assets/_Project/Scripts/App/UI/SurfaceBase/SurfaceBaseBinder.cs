@@ -26,6 +26,7 @@ namespace SubTerra.App.UI.SurfaceBase
     /// 탐사 단일 비행 가드는 SaveRuntimeController.TryStartExploration 한 경로만 사용한다.
     /// prompt-B 31-1/31-3: 설정·종료는 Main Menu와 동일 정책을 재사용한다.
     /// </summary>
+    [DefaultExecutionOrder(-300)] // 종료 확인(-400) 다음, EventSystem의 Submit보다 먼저 처리한다.
     public sealed class SurfaceBaseBinder : MonoBehaviour
     {
         [SerializeField] private SurfaceBaseView view;
@@ -272,9 +273,11 @@ namespace SubTerra.App.UI.SurfaceBase
 
         private void Update()
         {
-            if (UiPauseGate.IsDebugTerminalOpen) return;
             var keyboard = Keyboard.current;
             if (settings == null || view == null || keyboard == null) return;
+            bool submit = keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame;
+            if (submit) UiKeyboardSubmitGuard.ClearShortcutSelection(view.ExploreButton);
+            if (UiPauseGate.IsDebugTerminalOpen) return;
             // 종료 확인 창이 ESC를 먼저 받고, 같은 프레임의 다른 단축키를 막는다.
             if (QuitConfirmFlow.IsBlockingInput) return;
             // B-230: 대화 중 Esc·단축키는 대화창만 받는다.
@@ -294,12 +297,23 @@ namespace SubTerra.App.UI.SurfaceBase
                 else if (!TryCloseSurfaceWindow() && CanOpenSettingsFromEscape()) OnSettingsClicked();
                 return;
             }
-            var selected = UnityEngine.EventSystems.EventSystem.current;
-            if (selected != null && selected.currentSelectedGameObject != null
-                && selected.currentSelectedGameObject.GetComponentInParent<TMPro.TMP_InputField>() != null) return;
+            if (UiKeyboardSubmitGuard.IsEditingText()) return;
             if (keyboard.iKey.wasPressedThisFrame) { ToggleInventory(); return; }
             if (keyboard.uKey.wasPressedThisFrame) { ToggleUpgrade(); return; }
-            if (!UiPauseGate.IsHeld && keyboard.oKey.wasPressedThisFrame) OnQuitClicked();
+            if (!UiPauseGate.IsHeld && keyboard.oKey.wasPressedThisFrame) { OnQuitClicked(); return; }
+            if (submit) TryStartExplorationFromKeyboard();
+        }
+
+        private void TryStartExplorationFromKeyboard()
+        {
+            if (presenter == null || settings.IsOpen || mineResetBusy || view.IsMineResetConfirmVisible
+                || view.IsSecondaryClosing || view.IsInventoryVisible || view.IsUpgradeVisible
+                || (questPanel != null && questPanel.IsOpen)
+                || (economyBinder != null && economyBinder.IsModalVisible)
+                || PopupWindowSorting.FindTop(IsSurfaceWindowVisible) != null)
+                return;
+
+            UiKeyboardSubmitGuard.TrySubmitShortcut(view.ExploreButton);
         }
 
         private bool TryCloseSurfaceWindow()

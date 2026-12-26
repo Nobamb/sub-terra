@@ -77,9 +77,17 @@ namespace SubTerra.App.Integration
                 ReleaseSettingsPause();
             }
 
-            if (UiPauseGate.IsDebugTerminalOpen) return;
             var keyboard = Keyboard.current;
             if (keyboard == null) return;
+            bool submit = keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame;
+            if (submit)
+            {
+                var selected = UnityEngine.EventSystems.EventSystem.current?.currentSelectedGameObject;
+                var owner = selected != null ? selected.GetComponentInParent<EmergencyRescuePanelView>() : null;
+                if (owner != null && owner.Popup != null)
+                    UiKeyboardSubmitGuard.ClearShortcutSelection(owner.Popup.RescueButton);
+            }
+            if (UiPauseGate.IsDebugTerminalOpen) return;
             // 종료 확인 창이 ESC를 먼저 받고(-400), 같은 프레임의 다른 단축키를 막는다.
             if (QuitConfirmFlow.IsBlockingInput) return;
             if (keyboard.escapeKey.wasPressedThisFrame)
@@ -87,14 +95,17 @@ namespace SubTerra.App.Integration
                 HandleEscape();
                 return;
             }
-            if (!IsSettingsOpen && (keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame))
+            if (!IsSettingsOpen && !holdsSettingsPause && submit)
             {
+                if (UiKeyboardSubmitGuard.IsEditingText()) return;
                 var briefing = FindFirstObjectByType<DemoObjectiveView>();
                 if (briefing != null && briefing.TryCloseGuidance(keyboardFeedback: true)) return;
+
+                // 긴급 탈출은 정렬 목록 밖에서 자체 Enter를 사용한다.
+                if (escape != null && !escape.IsPanelHidden) return;
+                if (EmergencyRescuePanelView.TrySubmitTopPopup()) return;
             }
-            var selected = UnityEngine.EventSystems.EventSystem.current;
-            if (selected != null && selected.currentSelectedGameObject != null
-                && selected.currentSelectedGameObject.GetComponent<TMPro.TMP_InputField>() != null) return;
+            if (UiKeyboardSubmitGuard.IsEditingText()) return;
             if (!UiPauseGate.IsInputBlocked && keyboard.oKey.wasPressedThisFrame) RequestQuit();
         }
 
