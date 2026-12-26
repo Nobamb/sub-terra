@@ -91,6 +91,7 @@ namespace SubTerra.App.UI.Guide
             lines.Add(new GuideLine(GuideLineKind.Data, LocalizationService.Get("guide.label.weight_price"),
                 string.Format(LocalizationService.Get("guide.item.weight_price"), Number(item.UnitWeight), item.UnitPrice)));
 
+            var settlementName = LocalizationService.Get("building.settlement.basic.name", ItemDisplayNames.SettlementName);
             if (isMineral)
             {
                 lines.Add(new GuideLine(GuideLineKind.Data, LocalizationService.Get("guide.label.obtain"), LocalizationService.Get("guide.mineral.obtain")));
@@ -109,14 +110,14 @@ namespace SubTerra.App.UI.Guide
                 uses.Add(LocalizationService.Get("guide.mineral.sell"));
                 lines.Add(new GuideLine(GuideLineKind.Data, LocalizationService.Get("guide.label.uses"), string.Join(" · ", uses)));
                 lines.Add(new GuideLine(GuideLineKind.Data, LocalizationService.Get("guide.label.storage"),
-                    string.Format(LocalizationService.Get("guide.mineral.storage"), ItemDisplayNames.SettlementName)));
+                    string.Format(LocalizationService.Get("guide.mineral.storage"), settlementName)));
             }
             else
             {
                 lines.Add(new GuideLine(GuideLineKind.Data, LocalizationService.Get("guide.label.obtain"),
                     LocalizationService.Get("guide.fuel.obtain")));
                 lines.Add(new GuideLine(GuideLineKind.Data, LocalizationService.Get("guide.label.storage"),
-                    string.Format(LocalizationService.Get("guide.fuel.storage"), ItemDisplayNames.SettlementName)));
+                    string.Format(LocalizationService.Get("guide.fuel.storage"), settlementName)));
                 lines.Add(new GuideLine(GuideLineKind.Tip, string.Empty,
                     LocalizationService.Get("guide.fuel.tip")));
             }

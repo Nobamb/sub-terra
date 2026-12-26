@@ -139,8 +139,23 @@ namespace SubTerra.App.UI.EmergencyEscape
             LocalizedUiText.Bind(confirmLabel, () => Get("escape.ui.travel"));
         }
 
+        private void OnEnable() => LanguageChanged += RefreshDestinationNames;
+
+        private void RefreshDestinationNames()
+        {
+            for (var i = 0; i < rows.Count && i < model.Count; i++)
+            {
+                if (rows[i] != null)
+                    rows[i].RefreshName(EscapeDestinationListModel.DisplayNameFor(model.Rows[i].Option));
+            }
+
+            if (destinationNameText != null && model.TryGetSelected(out var selected))
+                destinationNameText.text = EscapeDestinationListModel.DisplayNameFor(selected.Option);
+        }
+
         private void OnDisable()
         {
+            LanguageChanged -= RefreshDestinationNames;
             StopCctv();
         }
 

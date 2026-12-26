@@ -58,7 +58,8 @@ namespace SubTerra.App.UI.EmergencyRescue
                     FormatAmount(cost.GoldAfter, GoldUnit)));
             }
 
-            string unit = LocalizationService.Current == GameLanguage.English ? string.Empty : ItemUnit;
+            var quantityFormat = LocalizationService.Get("rescue.cost.quantity",
+                LocalizationService.Current == GameLanguage.English ? "{0}" : "{0}" + ItemUnit);
             for (var i = 0; i < cost.Minerals.Count; i++)
             {
                 EmergencyRescueMineralCost mineral = cost.Minerals[i];
@@ -68,9 +69,9 @@ namespace SubTerra.App.UI.EmergencyRescue
                     mineral.MineralId,
                     LocalizationService.Get("rescue.resource." + mineral.MineralId, fallbackName),
                     false,
-                    FormatDeduct(mineral.Charged, unit),
-                    FormatAmount(mineral.Before, unit),
-                    FormatAmount(mineral.After, unit)));
+                    string.Format(quantityFormat, FormatDeduct(mineral.Charged, string.Empty)),
+                    string.Format(quantityFormat, FormatAmount(mineral.Before, string.Empty)),
+                    string.Format(quantityFormat, FormatAmount(mineral.After, string.Empty))));
             }
 
             return rows;

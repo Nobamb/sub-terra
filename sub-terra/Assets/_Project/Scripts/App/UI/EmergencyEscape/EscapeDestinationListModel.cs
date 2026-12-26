@@ -59,12 +59,11 @@ namespace SubTerra.App.UI.EmergencyEscape
         public static string DisplayNameFor(EmergencyEscapeDestinationOption option)
         {
             if (option.Kind == EmergencyEscapeDestination.Elevator)
-                return Current == SubTerra.Shared.Localization.GameLanguage.Korean ? option.DisplayName : Get("escape.destination.elevator");
+                return Get("escape.destination.elevator", option.DisplayName);
 
             const string prefix = ItemDisplayNames.OutpostName + " ";
-            return Current == SubTerra.Shared.Localization.GameLanguage.English
-                && option.DisplayName.StartsWith(prefix, StringComparison.Ordinal)
-                ? string.Format(Get("escape.destination.numbered_outpost"), option.DisplayName.Substring(prefix.Length))
+            return option.DisplayName.StartsWith(prefix, StringComparison.Ordinal)
+                ? string.Format(Get("escape.destination.numbered_outpost", prefix + "{0}"), option.DisplayName.Substring(prefix.Length))
                 : option.DisplayName;
         }
 

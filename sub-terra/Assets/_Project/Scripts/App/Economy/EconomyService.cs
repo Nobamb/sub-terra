@@ -145,7 +145,7 @@ namespace SubTerra.App.Economy
                 return CompleteFail(
                     EconomyTransactionStatus.GoldOverflow,
                     EconomyTransactionKind.Sell,
-                    "골드 한도를 초과합니다.",
+                    LocalizationService.Get("economy.sell.gold_limit"),
                     "Gold balance overflow.");
             }
 
