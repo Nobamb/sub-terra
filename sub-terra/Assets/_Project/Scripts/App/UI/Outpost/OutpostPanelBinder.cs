@@ -297,6 +297,8 @@ namespace SubTerra.App.UI.Outpost
 
         private void OnInteractStarted(InputAction.CallbackContext context)
         {
+            // B-230: 대화 중 E는 시설 창을 열지 않는다.
+            if (SubTerra.App.UI.Tutorial.TutorialDialogueController.IsBlocking) return;
             // 보관함 검색·수량 칸에 글자를 입력하는 중에는 같은 키로 창이 닫히지 않게 한다.
             if (context.started && !IsTypingInPanel())
             {

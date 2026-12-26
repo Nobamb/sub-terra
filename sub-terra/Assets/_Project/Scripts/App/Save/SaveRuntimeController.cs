@@ -83,6 +83,9 @@ namespace SubTerra.App.Save
         private readonly IMineResetSeedSource mineResetSeeds = new UtcMineResetSeedSource();
         private bool pendingMineWorldRestore;
         private bool pendingTimedMineReset;
+
+        /// <summary>시간 만료 초기화의 워프와 알림창 표시가 끝나기 전.</summary>
+        public bool IsTimedMineResetRunning => pendingTimedMineReset;
         private bool suppressMineWorldCapture;
         private float mineResetDirtyAccum;
         private MineResetClockOverlay mineResetClockOverlay;
@@ -888,6 +891,7 @@ namespace SubTerra.App.Save
 
             if (wasInMine)
             {
+                boundState.Progress.Dialogues.Queue(TutorialDialogueCatalog.MineReset);
                 // B-197: 글리치 암전 → 완전히 검은 동안 시계 OFF·지상 로드·저장 → 켜지면 이미 지상 기지.
                 // 구출 글리치와 같은 시간표/설정을 쓰고, 오버레이는 씬 전환 뒤에도 켜짐이 끝날 때까지 남는다.
                 yield return RunTimedResetWarp();
