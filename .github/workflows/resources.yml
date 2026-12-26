@@ -1,0 +1,59 @@
+name: Resource audit
+
+on:
+  pull_request:
+    paths:
+      - 'sub-terra/Assets/**'
+      - 'sub-terra/Packages/**'
+      - 'tools/check-resources*.mjs'
+      - 'tools/required-resources.json'
+      - 'tools/resource-packages.json'
+      - '.github/workflows/resources.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  resources:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: candidate
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: &audit-files |
+            /tools/
+            /sub-terra/Assets/**/*.meta
+            /sub-terra/Packages/**/*.meta
+            /sub-terra/Assets/**/*.unity
+            /sub-terra/Assets/**/*.prefab
+            /sub-terra/Assets/_Project/**/*.asset
+            /sub-terra/Assets/_Project/**/*.mat
+            /sub-terra/Assets/_Project/**/*.anim
+            /sub-terra/Assets/_Project/**/*.controller
+            /sub-terra/Assets/_Project/Scripts/**/*.cs
+      - uses: actions/checkout@v4
+        if: github.event_name == 'pull_request'
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: baseline
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: *audit-files
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test resource checker
+        working-directory: candidate
+        run: node --test tools/check-resources.test.mjs
+      - name: Check new issues against PR base
+        if: github.event_name == 'pull_request'
+        working-directory: candidate
+        run: node tools/check-resources.mjs --base ../baseline
+      - name: Check all issues on manual run
+        if: github.event_name == 'workflow_dispatch'
+        working-directory: candidate
+        run: node tools/check-resources.mjs
