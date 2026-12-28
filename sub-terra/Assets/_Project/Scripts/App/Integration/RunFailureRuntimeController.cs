@@ -418,6 +418,7 @@ namespace SubTerra.App.Integration
             }
 
             hasCommittedPendingFailure = true;
+            gameState?.Progress?.Dialogues.Queue(SubTerra.App.Tutorial.TutorialDialogueCatalog.HealthRecovered);
             if (PlayerRescued != null)
             {
                 PlayerRescued.Invoke(result.Rescue);

@@ -29,7 +29,7 @@ namespace SubTerra.App.UI.MainMenu
 
                 SetLabel(labels.volume, SettingsMenuSkin.FormatVolume(root, volume));
                 SetLabel(labels.resolution, dropdowns.resolution != null
-                    ? LocalizationService.Get("settings.resolution", "해상도")
+                    ? LocalizationService.ResolutionLabel
                     : LocalizationService.FormatResolution(draft.ResolutionWidth, draft.ResolutionHeight));
                 SetLabel(labels.reduceMotion,
                     LocalizationService.Get("settings.reduce_animation_effects", "애니메이션 연출 감소"));

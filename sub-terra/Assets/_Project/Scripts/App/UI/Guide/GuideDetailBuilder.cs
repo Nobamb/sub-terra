@@ -1,4 +1,3 @@
-using static SubTerra.Shared.Localization.LocalizationService;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
@@ -153,7 +152,7 @@ namespace SubTerra.App.UI.Guide
             for (var i = 0; i < data.Buildings.Count; i++)
             {
                 var building = data.Buildings[i];
-                (building.PowerDraw > 0 ? needs : free).Add(Text(building.Name, ItemDisplayNames.LocalizedBuilding(building.Id)));
+                (building.PowerDraw > 0 ? needs : free).Add(building.DisplayName);
             }
 
             if (needs.Count > 0)
@@ -177,7 +176,7 @@ namespace SubTerra.App.UI.Guide
                 {
                     if (building.Costs[c].ItemName == itemName)
                     {
-                        names.Add(Text(building.Name, ItemDisplayNames.LocalizedBuilding(building.Id)));
+                        names.Add(building.DisplayName);
                         break;
                     }
                 }

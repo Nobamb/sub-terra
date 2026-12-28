@@ -6,6 +6,7 @@ using SubTerra.App.Inventory;
 using SubTerra.App.Outpost;
 using SubTerra.App.Progression;
 using SubTerra.App.State;
+using SubTerra.App.Tutorial;
 using SubTerra.Shared;
 
 namespace SubTerra.App.Save
@@ -63,7 +64,10 @@ namespace SubTerra.App.Save
                     currentObjectiveId = game.Progress.CurrentObjectiveId ?? string.Empty,
                     isDemoComplete = game.Progress.IsDemoComplete,
                     pendingQuestRewardId = game.Progress.PendingQuestRewardId ?? string.Empty,
-                    questRewardSettledCount = game.Progress.QuestRewardSettledCount
+                    questRewardSettledCount = game.Progress.QuestRewardSettledCount,
+                    hasTutorialDialogueRecord = true,
+                    seenTutorialDialogues = new List<string>(game.Progress.Dialogues.Seen),
+                    pendingTutorialDialogues = new List<string>(game.Progress.Dialogues.Pending)
                 },
                 run = new RunSaveData
                 {
@@ -113,7 +117,14 @@ namespace SubTerra.App.Save
                 data.progress.isDemoComplete,
                 data.progress.pendingQuestRewardId,
                 data.progress.questRewardSettledCount,
-                data.progress.hasDismissedStartBriefing);
+                data.progress.hasDismissedStartBriefing,
+                data.progress.hasTutorialDialogueRecord
+                    ? new TutorialDialogueRecord(
+                        data.progress.seenTutorialDialogues, data.progress.pendingTutorialDialogues)
+                    : TutorialDialogueSchedule.RecordForOldSave(
+                        data.progress.completedObjectives,
+                        data.progress.currentObjectiveId,
+                        data.progress.isDemoComplete));
             var run = new RunState(
                 data.run.depth,
                 data.run.maximumDepth,

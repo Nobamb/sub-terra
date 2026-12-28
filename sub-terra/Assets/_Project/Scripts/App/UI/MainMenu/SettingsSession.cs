@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using SubTerra.App.Tutorial;
 using SubTerra.Shared;
 using SubTerra.Shared.Localization;
 using TMPro;
@@ -39,6 +40,8 @@ namespace SubTerra.App.UI.MainMenu
         public bool ShowDroneSpeechBubbles { get; set; }
         /// <summary>B-228 튜토리얼 안내(스포트라이트·조작키·건설 버튼 강조) 표시. 기본 켜짐.</summary>
         public bool ShowTutorialHints { get; set; }
+        /// <summary>튜토리얼 대화창 글자 빠르기. 기본 빠름.</summary>
+        public DialogueTextSpeed DialogueTextSpeed { get; set; }
         public int ResolutionWidth { get; set; }
         public int ResolutionHeight { get; set; }
         /// <summary>참이면 실행 시점의 모니터 해상도를 쓴다. 가로·세로는 그때 읽는다.</summary>
@@ -59,6 +62,7 @@ namespace SubTerra.App.UI.MainMenu
                 ReduceMotion = false,
                 ShowDroneSpeechBubbles = true,
                 ShowTutorialHints = true,
+                DialogueTextSpeed = TutorialDialoguePreferences.DefaultTextSpeed,
                 ResolutionWidth = 1920,
                 ResolutionHeight = 1080,
                 ResolutionAutomatic = true,
@@ -78,6 +82,7 @@ namespace SubTerra.App.UI.MainMenu
                 ReduceMotion = ReduceMotion,
                 ShowDroneSpeechBubbles = ShowDroneSpeechBubbles,
                 ShowTutorialHints = ShowTutorialHints,
+                DialogueTextSpeed = DialogueTextSpeed,
                 ResolutionWidth = ResolutionWidth,
                 ResolutionHeight = ResolutionHeight,
                 ResolutionAutomatic = ResolutionAutomatic,
@@ -100,6 +105,7 @@ namespace SubTerra.App.UI.MainMenu
             ReduceMotion = other.ReduceMotion;
             ShowDroneSpeechBubbles = other.ShowDroneSpeechBubbles;
             ShowTutorialHints = other.ShowTutorialHints;
+            DialogueTextSpeed = other.DialogueTextSpeed;
             ResolutionWidth = other.ResolutionWidth;
             ResolutionHeight = other.ResolutionHeight;
             ResolutionAutomatic = other.ResolutionAutomatic;
@@ -557,7 +563,8 @@ namespace SubTerra.App.UI.MainMenu
         public void SetFrameRateIndex(int index) => FrameRate = FrameRatePresets.FromIndex(index);
 
         public SettingsValues Read(SettingsValues fallback, float? masterVolume, float? bgmVolume, float? sfxVolume,
-            bool? reduceMotion, bool? showDroneSpeechBubbles, bool? showTutorialHints, int? resolutionIndex, int? languageIndex, int? frameRateIndex)
+            bool? reduceMotion, bool? showDroneSpeechBubbles, bool? showTutorialHints, DialogueTextSpeed? dialogueTextSpeed,
+            int? resolutionIndex, int? languageIndex, int? frameRateIndex)
         {
             var result = fallback?.Clone() ?? SettingsValues.CreateDefaults();
             result.MasterVolume = masterVolume ?? result.MasterVolume;
@@ -566,6 +573,7 @@ namespace SubTerra.App.UI.MainMenu
             result.ReduceMotion = reduceMotion ?? result.ReduceMotion;
             result.ShowDroneSpeechBubbles = showDroneSpeechBubbles ?? result.ShowDroneSpeechBubbles;
             result.ShowTutorialHints = showTutorialHints ?? result.ShowTutorialHints;
+            result.DialogueTextSpeed = dialogueTextSpeed ?? result.DialogueTextSpeed;
 
             if (resolutionIndex.HasValue) SetResolutionIndex(resolutionIndex.Value);
             if (languageIndex.HasValue) SetLanguageIndex(languageIndex.Value);

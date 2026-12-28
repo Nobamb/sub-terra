@@ -233,6 +233,35 @@ namespace SubTerra.App.Tests.Tutorial
             });
         }
 
+        // 9번(깊이 표시)·16번(정화 범위)처럼 키가 없는 단계 다음에 오는 안내의 바탕이 글자보다 짧으면 안 된다.
+        [Test]
+        public void KeyPanel_AfterStepWithoutKeys_StillWrapsItsText()
+        {
+            LocalizationService.PreviewLanguage(GameLanguageCodes.Korean, () =>
+            {
+                ControlPreferences.Scheme = ControlScheme.Classic;
+                var rects = new[] { new Rect(Screen.width * 0.5f, Screen.height * 0.5f, 40f, 40f) };
+                var font = TMPro.TMP_Settings.defaultFontAsset;
+                foreach (A action in System.Enum.GetValues(typeof(A)))
+                {
+                    var fresh = TutorialHintOverlay.Create(null, font);
+                    var after = TutorialHintOverlay.Create(null, font);
+                    created.Add(fresh.gameObject);
+                    created.Add(after.gameObject);
+                    fresh.Show(rects, new[] { action }, UiLayerPriority.TutorialSpotlight);
+                    after.Show(rects, new A[0], UiLayerPriority.TutorialSpotlight);
+                    Assert.That(KeyPanel(after).gameObject.activeSelf, Is.False, action.ToString());
+                    after.Show(rects, new[] { action }, UiLayerPriority.TutorialSpotlight);
+
+                    Assert.That(KeyPanel(after).gameObject.activeSelf, Is.True, action.ToString());
+                    Assert.That(KeyPanel(after).sizeDelta.x, Is.EqualTo(KeyPanel(fresh).sizeDelta.x).Within(0.5f), action.ToString());
+                }
+            });
+        }
+
+        private static RectTransform KeyPanel(TutorialHintOverlay overlay) =>
+            (RectTransform)overlay.transform.Find("KeyPanel");
+
         [Test]
         public void Pointer_StrokeGoesForwardAndComesBack()
         {

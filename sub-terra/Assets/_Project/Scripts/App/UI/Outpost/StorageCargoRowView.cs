@@ -1,6 +1,7 @@
 using static SubTerra.Shared.Localization.LocalizationService;
 using System;
 using SubTerra.App.Audio;
+using SubTerra.App.Core.Data;
 using SubTerra.App.UI.Sell;
 using SubTerra.Shared.Audio;
 using TMPro;
@@ -96,7 +97,7 @@ namespace SubTerra.App.UI.Outpost
         public void Bind(StorageCargoLine line, Sprite iconSprite, bool isSelected)
         {
             MineralId = line.MineralId;
-            nameText.text = Text(line.DisplayName, SubTerra.App.Core.Data.ItemDisplayNames.LocalizedMineral(line.MineralId));
+            nameText.text = ItemDisplayNames.LocalizedMineral(line.MineralId, line.DisplayName);
             quantityText.text = string.Format(Get("storage.ui.row_quantity"), line.Quantity.ToString("N0"));
             weightText.text = StorageTransferPreview.Weight(line.Weight);
             icon.sprite = iconSprite != null ? iconSprite : StorageBoxArt.Gem();

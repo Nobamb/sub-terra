@@ -190,9 +190,21 @@ namespace SubTerra.App.UI.SurfaceBase
             var tutorialHint = GetComponent<SurfaceTutorialHint>();
             if (tutorialHint == null) tutorialHint = gameObject.AddComponent<SurfaceTutorialHint>();
             tutorialHint.Bind(view, boundCycleState, IsTutorialHintBlocked);
+
+            var dialogue = GetComponent<TutorialDialogueController>();
+            if (dialogue == null) dialogue = gameObject.AddComponent<TutorialDialogueController>();
+            dialogue.Bind(
+                boundCycleState,
+                null,
+                () => !IsSurfaceWindowBlocking() && !runtime.IsTimedMineResetRunning
+                    && runtime.ElevatorState != SubTerra.Shared.ElevatorTravelState.Moving,
+                () => runtime.NotifyAutoSave(AutoSaveReason.TutorialDialogueSeen));
         }
 
         private bool IsTutorialHintBlocked() =>
+            TutorialDialogueController.IsBlocking || IsSurfaceWindowBlocking();
+
+        private bool IsSurfaceWindowBlocking() =>
             settings == null || settings.IsOpen || mineResetBusy
             || (arrivalPanel != null && arrivalPanel.ClaimActive)
             || (questPanel != null && questPanel.IsOpen)
@@ -265,6 +277,8 @@ namespace SubTerra.App.UI.SurfaceBase
             if (settings == null || view == null || keyboard == null) return;
             // 종료 확인 창이 ESC를 먼저 받고, 같은 프레임의 다른 단축키를 막는다.
             if (QuitConfirmFlow.IsBlockingInput) return;
+            // B-230: 대화 중 Esc·단축키는 대화창만 받는다.
+            if (TutorialDialogueController.IsBlocking) return;
             if (arrivalPanel != null && arrivalPanel.ClaimActive)
             {
                 if (keyboard.escapeKey.wasPressedThisFrame)

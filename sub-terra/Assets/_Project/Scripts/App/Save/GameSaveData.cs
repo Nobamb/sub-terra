@@ -55,6 +55,10 @@ namespace SubTerra.App.Save
         public bool isDemoComplete;
         public string pendingQuestRewardId = string.Empty;
         public int questRewardSettledCount;
+        /// <summary>B-230 대화 기록이 있는 저장인지. 항목이 없는 옛 저장은 false로 읽힌다.</summary>
+        public bool hasTutorialDialogueRecord;
+        public List<string> seenTutorialDialogues = new List<string>();
+        public List<string> pendingTutorialDialogues = new List<string>();
     }
 
     [Serializable]
