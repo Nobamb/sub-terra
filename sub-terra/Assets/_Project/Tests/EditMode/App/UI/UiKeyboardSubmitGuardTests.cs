@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Reflection;
 using NUnit.Framework;
 using SubTerra.App.UI;
 using UnityEngine;
@@ -9,12 +11,19 @@ namespace SubTerra.App.Tests.UI
     /// <summary>prompt-B 35-3: Enter Submit이 단축키/시설 버튼에 남지 않도록 하는 가드 검증.</summary>
     public sealed class UiKeyboardSubmitGuardTests
     {
-        [Test]
-        public void Enter_BlocksInputFieldsAndPausedInput_ThenClearsSelectionBeforeClick()
+        [TestCase(typeof(InputField))]
+        [TestCase(typeof(TMPro.TMP_InputField))]
+        public void Enter_BlocksInputFieldsAndPausedInput_ThenClearsSelectionBeforeClick(System.Type inputType)
         {
+            var previous = EventSystem.current;
             var systemObject = new GameObject("EventSystem", typeof(EventSystem));
             var system = systemObject.GetComponent<EventSystem>();
-            var field = new GameObject("Search", typeof(RectTransform), typeof(InputField));
+            // The EditMode-created EventSystem may not receive OnEnable before the assertion.
+            var systems = (List<EventSystem>)typeof(EventSystem).GetField("m_EventSystems", BindingFlags.NonPublic | BindingFlags.Static).GetValue(null);
+            var manualRegistration = !systems.Contains(system);
+            if (manualRegistration) systems.Add(system);
+            EventSystem.current = system;
+            var field = new GameObject("Search", typeof(RectTransform), inputType);
             var target = new GameObject("Explore", typeof(RectTransform), typeof(Button));
             var button = target.GetComponent<Button>();
             const string owner = "test.enter.guard";
@@ -26,7 +35,9 @@ namespace SubTerra.App.Tests.UI
                     Assert.That(system.currentSelectedGameObject, Is.Null);
                     clicks++;
                 });
+                Assert.That(EventSystem.current, Is.SameAs(system));
                 system.SetSelectedGameObject(field);
+                Assert.That(UiKeyboardSubmitGuard.IsEditingText(), Is.True);
                 Assert.That(UiKeyboardSubmitGuard.TrySubmitShortcut(button), Is.False);
                 Assert.That(system.currentSelectedGameObject, Is.SameAs(field));
 
@@ -44,9 +55,12 @@ namespace SubTerra.App.Tests.UI
             finally
             {
                 UiPauseGate.ReleaseInput(owner);
+                system.SetSelectedGameObject(null);
+                if (manualRegistration) systems.Remove(system);
                 Object.DestroyImmediate(target);
                 Object.DestroyImmediate(field);
                 Object.DestroyImmediate(systemObject);
+                if (previous != null && systems.Contains(previous)) EventSystem.current = previous;
             }
         }
 

@@ -155,7 +155,7 @@ namespace SubTerra.App.Tests
 
             director.OnGameplayEvent(Placed(DataIds.Buildings.ClinicBasic, 10, -15));
             director.OnOutpostOperationCompleted(Success(OutpostOperationKind.Heal));
-            Assert.That(director.CurrentObjectiveId, Is.EqualTo(DemoObjectiveIds.UnlockDeepZone));
+            Assert.That(director.CurrentObjectiveId, Is.EqualTo(DemoObjectiveIds.OxygenNearOutpost));
             Assert.That(director.CompletedCount, Is.EqualTo(13));
         }
 
@@ -183,26 +183,26 @@ namespace SubTerra.App.Tests
                 Is.EqualTo(SaveMigrationStatus.Migrated));
             Assert.That(migrated.progress.currentObjectiveId,
                 Is.EqualTo(DemoObjectiveIds.UnlockDeepZone));
-            Assert.That(migrated.progress.completedObjectives, Is.EqualTo(13));
+            Assert.That(migrated.progress.completedObjectives, Is.EqualTo(14));
 
             var currentJson = codec.Serialize(migrated);
             Assert.That(codec.TryDeserialize(currentJson, out var roundTripped),
                 Is.EqualTo(SaveMigrationStatus.Current));
             Assert.That(roundTripped.progress.currentObjectiveId,
                 Is.EqualTo(DemoObjectiveIds.UnlockDeepZone));
-            Assert.That(roundTripped.progress.completedObjectives, Is.EqualTo(13));
+            Assert.That(roundTripped.progress.completedObjectives, Is.EqualTo(14));
         }
 
         [Test]
-        public void PromptB86_MigrationNormalizesCompletedDemoToEighteen()
+        public void PromptB86_MigrationNormalizesCompletedDemoToAllQuests()
         {
             var data = LegacySave(DemoObjectiveIds.DemoEnd, 17, true);
 
             Assert.That(new SaveMigrationService().TryMigrate(data),
                 Is.EqualTo(SaveMigrationStatus.Migrated));
             Assert.That(data.progress.currentObjectiveId, Is.EqualTo(DemoObjectiveIds.DemoEnd));
-            Assert.That(data.progress.completedObjectives, Is.EqualTo(18));
-            Assert.That(DemoObjectiveIds.RequiredCount, Is.EqualTo(18));
+            Assert.That(data.progress.completedObjectives, Is.EqualTo(19));
+            Assert.That(DemoObjectiveIds.RequiredCount, Is.EqualTo(19));
             Assert.That(DeepZoneUnlockRule.Mvp.RequiredCompletedObjectives, Is.Zero);
         }
 

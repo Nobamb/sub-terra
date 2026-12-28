@@ -70,6 +70,14 @@ namespace SubTerra.App.UI.Sell
             Apply(true);
         }
 
+        /// <summary>켜짐·선택처럼 상태가 바뀌는 버튼이 강조 모양을 바꾼다.</summary>
+        internal void SetVariant(Variant kind)
+        {
+            if (variant == kind) return;
+            variant = kind;
+            Apply(true);
+        }
+
         public void OnPointerEnter(PointerEventData eventData) => hovered = true;
 
         public void OnPointerExit(PointerEventData eventData)

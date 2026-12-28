@@ -5,6 +5,7 @@ using SubTerra.App.Drone.Dialogue;
 using SubTerra.App.Tutorial;
 using SubTerra.Shared;
 using SubTerra.Shared.Audio;
+using SubTerra.Shared.Localization;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -45,7 +46,7 @@ namespace SubTerra.App.UI.Drone
         [SerializeField, Min(0.1f)] private float urgentVisibleSeconds = 6f;
 
         private bool boundVisible;
-        private bool hasDialogue;
+        private DroneDialogueResult currentDialogue;
         private float visibleUntil;
         private RectTransform overlayRoot;
         private Canvas overlayCanvas;
@@ -105,6 +106,33 @@ namespace SubTerra.App.UI.Drone
         public bool IsShowing => canvasGroup != null && canvasGroup.alpha > 0f;
         public bool IsOxygenWarningActive => oxygenWarningActive;
 
+        private void OnEnable()
+        {
+            LocalizationService.LanguageChanged += RefreshLanguage;
+            RefreshLanguage();
+        }
+
+        private void OnDisable()
+        {
+            LocalizationService.LanguageChanged -= RefreshLanguage;
+        }
+
+        private void RefreshLanguage()
+        {
+            if (this == null || dialogueText == null || currentDialogue == null) return;
+
+            ApplyTerminalState(operationalState);
+            if (terminalFooter != null)
+                terminalFooter.text = LocalizationService.Get("drone.terminal.footer");
+
+            // Change the copy without replaying the alert or extending its lifetime.
+            var nextText = "> " + currentDialogue.Text;
+            if (dialogueText.text == nextText) return;
+            dialogueText.text = nextText;
+            targetPanelHeight = MeasurePanelHeight(nextText);
+            if (IsShowing) FinishPresentationImmediately();
+        }
+
         private void Awake()
         {
             BeginStartupQuiet();
@@ -134,7 +162,7 @@ namespace SubTerra.App.UI.Drone
                 AdvancePresentation(Time.unscaledDeltaTime);
             }
 
-            if (boundVisible && hasDialogue)
+            if (boundVisible && currentDialogue != null)
             {
                 RefreshPosition();
             }
@@ -218,11 +246,11 @@ namespace SubTerra.App.UI.Drone
             }
 
             var nextText = "> " + dialogue.Text;
-            var sameText = IsShowing && hasDialogue && string.Equals(dialogueText.text, nextText, StringComparison.Ordinal);
+            var sameText = IsShowing && currentDialogue != null && string.Equals(dialogueText.text, nextText, StringComparison.Ordinal);
             var wasBoundVisible = boundVisible;
             var wasShowing = IsShowing;
             dialogueText.text = nextText;
-            hasDialogue = true;
+            currentDialogue = dialogue;
             // 바인딩 전이라도 대사가 오면 표시 가능하게 둔다(Bind SetVisible 레이스 방지).
             if (!boundVisible)
             {
@@ -581,7 +609,7 @@ namespace SubTerra.App.UI.Drone
 
             boundVisible = visible;
             SetCanvasVisible(visible
-                && hasDialogue
+                && currentDialogue != null
                 && Time.unscaledTime < visibleUntil
                 && AccessibilityPreferences.ShowDroneSpeechBubbles);
         }
@@ -802,7 +830,7 @@ namespace SubTerra.App.UI.Drone
             terminalHeader.color = TerminalHeader;
 
             terminalTitle = FindOrCreateText("Title", terminalHeader.rectTransform);
-            terminalTitle.text = "DIGGER-BOT  //  AI LINK";
+            terminalTitle.text = LocalizationService.Get("drone.terminal.link");
             terminalTitle.fontSize = 13f;
             terminalTitle.fontStyle = FontStyles.Bold;
             terminalTitle.color = AccentCyan;
@@ -818,7 +846,7 @@ namespace SubTerra.App.UI.Drone
                 Vector2.zero, new Vector2(-14f, 0f));
 
             terminalFooter = FindOrCreateText("TerminalFooter", terminalPanel);
-            terminalFooter.text = "ANALYSIS STREAM  //  RX-01";
+            terminalFooter.text = LocalizationService.Get("drone.terminal.footer");
             terminalFooter.fontSize = 10f;
             terminalFooter.fontStyle = FontStyles.Bold;
             terminalFooter.color = new Color(0.42f, 0.72f, 0.78f, 0.92f);
@@ -882,20 +910,20 @@ namespace SubTerra.App.UI.Drone
             {
                 terminalTitle.color = accent;
                 terminalTitle.text = state == DroneOperationalState.Priority
-                    ? "DIGGER-BOT  //  PRIORITY LINK"
+                    ? LocalizationService.Get("drone.terminal.priority_link")
                     : state == DroneOperationalState.Scanning
-                        ? "DIGGER-BOT  //  SCAN LINK"
-                        : "DIGGER-BOT  //  AI LINK";
+                        ? LocalizationService.Get("drone.terminal.scan_link")
+                        : LocalizationService.Get("drone.terminal.link");
             }
 
             if (terminalStatus != null)
             {
                 terminalStatus.color = accent;
                 terminalStatus.text = state == DroneOperationalState.Priority
-                    ? "PRIORITY"
+                    ? LocalizationService.Get("drone.terminal.priority")
                     : state == DroneOperationalState.Scanning
-                        ? "SCANNING"
-                        : "IDLE";
+                        ? LocalizationService.Get("drone.terminal.scanning")
+                        : LocalizationService.Get("drone.terminal.idle");
             }
         }
 
@@ -972,13 +1000,13 @@ namespace SubTerra.App.UI.Drone
             if (terminalTitle != null)
             {
                 terminalTitle.color = DroneOxygenWarningFx.AlertRed;
-                terminalTitle.text = "DIGGER-BOT  //  O2 CRITICAL";
+                terminalTitle.text = LocalizationService.Get("drone.terminal.oxygen_link");
             }
 
             if (terminalStatus != null)
             {
                 terminalStatus.color = DroneOxygenWarningFx.AlertRed;
-                terminalStatus.text = "O2 LOW";
+                terminalStatus.text = LocalizationService.Get("drone.terminal.low");
             }
         }
 

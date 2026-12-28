@@ -154,6 +154,8 @@ namespace SubTerra.App.Tutorial
                 Join(Build(), UseFacility(TutorialHintState.None)));
             Add(DemoObjectiveIds.HealNearOutpost, DataIds.Buildings.ClinicBasic,
                 Join(Build(), UseFacility(TutorialHintState.None)));
+            Add(DemoObjectiveIds.OxygenNearOutpost, DataIds.Buildings.OxygenRefillerBasic,
+                Join(Build(), UseFacility(TutorialHintState.None)));
             Add(DemoObjectiveIds.UnlockDeepZone, null, Upgrade());
             Add(DemoObjectiveIds.MineLithium, null, Ore(TutorialHintTarget.NearestLithium));
             Add(DemoObjectiveIds.PurifyGasWithOutpost, DataIds.Buildings.OutpostCoreBasic,

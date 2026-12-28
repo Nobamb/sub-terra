@@ -1,3 +1,4 @@
+using SubTerra.App.Tutorial;
 using SubTerra.Shared;
 using SubTerra.Shared.Localization;
 using UnityEngine;
@@ -34,6 +35,8 @@ namespace SubTerra.App.UI.MainMenu
         private const string PrefReduceMotion = "subterra.settings.reduceMotion";
         public const string PrefShowDroneSpeechBubbles = "subterra.settings.showDroneSpeechBubbles";
         public const string PrefShowTutorialHints = "subterra.settings.showTutorialHints";
+        public const string PrefDialogueTextSpeed = "subterra.settings.dialogueTextSpeed";
+        public const string PrefDialogueAutoAdvance = "subterra.settings.dialogueAutoAdvance";
         private const string PrefResAuto = "subterra.settings.resAuto";
         private const string PrefResWidth = "subterra.settings.resWidth";
         private const string PrefResHeight = "subterra.settings.resHeight";
@@ -50,6 +53,16 @@ namespace SubTerra.App.UI.MainMenu
             RestoreAppliedVolume(values);
             AccessibilityPreferences.ShowDroneSpeechBubbles = values.ShowDroneSpeechBubbles;
             AccessibilityPreferences.ShowTutorialHints = values.ShowTutorialHints;
+            TutorialDialoguePreferences.TextSpeed = values.DialogueTextSpeed;
+            TutorialDialoguePreferences.AutoAdvance = PlayerPrefs.GetInt(PrefDialogueAutoAdvance, 1) != 0;
+        }
+
+        /// <summary>대화창의 AUTO 버튼은 설정 창 적용 없이 바로 저장한다.</summary>
+        public static void SaveDialogueAutoAdvance(bool enabled)
+        {
+            TutorialDialoguePreferences.AutoAdvance = enabled;
+            PlayerPrefs.SetInt(PrefDialogueAutoAdvance, enabled ? 1 : 0);
+            PlayerPrefs.Save();
         }
 
         /// <summary>저장된 조작 방식을 Gameplay가 읽기 전에 복원한다.</summary>
@@ -108,6 +121,9 @@ namespace SubTerra.App.UI.MainMenu
                 values.ShowTutorialHints = PlayerPrefs.GetInt(PrefShowTutorialHints, 1) != 0;
             }
 
+            values.DialogueTextSpeed = TutorialDialoguePreferences.FromSavedValue(
+                PlayerPrefs.GetInt(PrefDialogueTextSpeed, (int)TutorialDialoguePreferences.DefaultTextSpeed));
+
             ResolutionPresets.ApplyStored(
                 values,
                 PlayerPrefs.HasKey(PrefResAuto),
@@ -145,6 +161,7 @@ namespace SubTerra.App.UI.MainMenu
             PlayerPrefs.SetInt(PrefReduceMotion, values.ReduceMotion ? 1 : 0);
             PlayerPrefs.SetInt(PrefShowDroneSpeechBubbles, values.ShowDroneSpeechBubbles ? 1 : 0);
             PlayerPrefs.SetInt(PrefShowTutorialHints, values.ShowTutorialHints ? 1 : 0);
+            PlayerPrefs.SetInt(PrefDialogueTextSpeed, (int)values.DialogueTextSpeed);
             PlayerPrefs.SetInt(PrefResAuto, values.ResolutionAutomatic ? 1 : 0);
             PlayerPrefs.SetInt(PrefResWidth, values.ResolutionWidth);
             PlayerPrefs.SetInt(PrefResHeight, values.ResolutionHeight);
@@ -260,6 +277,7 @@ namespace SubTerra.App.UI.MainMenu
             AccessibilityPreferences.ReduceMotion = values.ReduceMotion;
             AccessibilityPreferences.ShowDroneSpeechBubbles = values.ShowDroneSpeechBubbles;
             AccessibilityPreferences.ShowTutorialHints = values.ShowTutorialHints;
+            TutorialDialoguePreferences.TextSpeed = values.DialogueTextSpeed;
             SaveControlScheme(values.Controls);
             LocalizationService.SetLanguageCode(values.LanguageCode);
 

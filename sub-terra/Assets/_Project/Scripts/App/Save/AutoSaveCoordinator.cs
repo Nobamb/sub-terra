@@ -17,7 +17,8 @@ namespace SubTerra.App.Save
         Manual = 8,
         RunFailure = 9,
         MineReset = 10,
-        StartBriefingDismissed = 11
+        StartBriefingDismissed = 11,
+        TutorialDialogueSeen = 12
     }
 
     /// <summary>

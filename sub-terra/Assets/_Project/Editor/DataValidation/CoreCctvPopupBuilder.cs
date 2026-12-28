@@ -41,6 +41,7 @@ namespace SubTerra.App.Editor.DataValidation
         {
             "Building_Charger_Basic.asset",
             "Building_Clinic_Basic.asset",
+            "Building_OxygenRefiller_Basic.asset",
             "Building_Settlement_Basic.asset"
         };
 

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using SubTerra.App.Core;
 using SubTerra.App.Core.Data;
+using SubTerra.Shared.Localization;
 using UnityEngine;
 
 namespace SubTerra.App.UI.Guide
@@ -45,6 +46,7 @@ namespace SubTerra.App.UI.Guide
         public string Id { get; }
         public string Name { get; }
         public Sprite Icon { get; }
+        public string DisplayName => LocalizationService.Text(Name, ItemDisplayNames.LocalizedBuilding(Id));
         public string Description { get; }
         public int PowerDraw { get; }
         public IReadOnlyList<GuideCost> Costs { get; }

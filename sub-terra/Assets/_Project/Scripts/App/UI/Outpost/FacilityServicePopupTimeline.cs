@@ -63,12 +63,13 @@ namespace SubTerra.App.UI.Outpost
 
         public static bool IsServiceMode(OutpostPanelMode mode)
         {
-            return mode == OutpostPanelMode.Clinic || mode == OutpostPanelMode.Charger;
+            return mode == OutpostPanelMode.Clinic || mode == OutpostPanelMode.Charger
+                || mode == OutpostPanelMode.OxygenRefiller;
         }
 
         public static float InfoTime(OutpostPanelMode mode)
         {
-            return mode == OutpostPanelMode.Charger ? ChargerInfoTime : ClinicInfoTime;
+            return mode == OutpostPanelMode.Clinic ? ClinicInfoTime : ChargerInfoTime;
         }
 
         /// <summary>효과·펼침·게이지가 모두 끝나 정지 상태가 되는 시점.</summary>
@@ -79,7 +80,9 @@ namespace SubTerra.App.UI.Outpost
 
         public static FacilityServiceFrame Evaluate(OutpostPanelMode mode, float t)
         {
-            return mode == OutpostPanelMode.Charger ? EvaluateCharger(t) : EvaluateClinic(t);
+            return mode == OutpostPanelMode.Clinic
+                ? EvaluateClinic(t)
+                : EvaluateCharger(t, mode == OutpostPanelMode.Charger);
         }
 
         // 하트: 작게 나타나 살짝 커졌다 정착 → 심전도가 왼쪽에서 그려지고 중앙에서 한 번 솟음 → 하트 맥동 → 빛으로 잦아들며 패널 펼침
@@ -102,18 +105,21 @@ namespace SubTerra.App.UI.Outpost
         }
 
         // 번개: 빠르게 나타남 → 아이콘 가장자리에서 아크가 튐 + 섬광 한 번 → 아크가 불규칙하게 움직이다 잦아듦 → 패널 펼침
-        private static FacilityServiceFrame EvaluateCharger(float t)
+        // 산소보충기는 같은 시간표에서 전기 아크만 빼고 부드러운 고리와 빛만 쓴다.
+        private static FacilityServiceFrame EvaluateCharger(float t, bool withArcs)
         {
             var appear = Overshoot(Range(t, 0f, 0.12f), 0.35f, 1.18f);
             var settle = Range(t, 0.12f, 0.20f);
             var scale = t < 0.12f ? appear : Lerp(1.18f, 1f, EaseInOut(settle));
             var arcIn = Range(t, 0.06f, 0.10f);
             var arcOut = 1f - Range(t, 0.26f, 0.36f);
-            var arc = Math.Min(arcIn, arcOut);
+            var arc = withArcs ? Math.Min(arcIn, arcOut) : 0f;
+            // 아크가 없으면 빛 고리가 숨을 내쉬듯 더 길게 퍼져 패널 펼침과 겹친다.
+            var flashEnd = withArcs ? 0.30f : 0.50f;
             var flashRise = Range(t, 0.10f, 0.15f);
-            var flashFall = 1f - EaseOut(Range(t, 0.15f, 0.30f));
+            var flashFall = 1f - EaseOut(Range(t, 0.15f, flashEnd));
             var flash = Math.Min(flashRise, flashFall);
-            var spread = EaseOut(Range(t, 0.10f, 0.30f));
+            var spread = EaseOut(Range(t, 0.10f, flashEnd));
             var pulse = flash * 0.9f;
             var open = EaseOut(Range(t, 0.30f, 0.52f));
             var move = EaseInOut(Range(t, 0.30f, 0.52f));

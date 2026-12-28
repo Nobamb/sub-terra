@@ -4,6 +4,7 @@ using SubTerra.App.Core.Data;
 using SubTerra.App.Drone;
 using SubTerra.App.Drone.Dialogue;
 using SubTerra.Shared;
+using SubTerra.Shared.Localization;
 using UnityEngine;
 
 namespace SubTerra.App.Tests.Drone
@@ -125,6 +126,39 @@ namespace SubTerra.App.Tests.Drone
             Assert.That(result.UsedFallback, Is.True);
             Assert.That(result.Text, Does.Not.Contain("successChance"));
             Assert.That(result.Text, Does.Not.Contain("%"));
+        }
+
+        [Test]
+        public void ActiveGasDialogue_ChangesLanguageWithoutRefreshingMeasurementsOrCooldown()
+        {
+            var original = LocalizationService.CurrentCode;
+            try
+            {
+                LocalizationService.SetLanguage(GameLanguage.English);
+                var clock = new ManualClock();
+                var template = CreateTemplate(DataIds.Dialogue.DroneGasWarning, "{safetyGuidance}");
+                var generator = new TemplateDialogueGenerator(new[] { template }, clock, settings);
+                var context = SafeContext();
+                context.gasRisk = 0.8f;
+                var analysisResult = analysis.Analyze(context);
+                var active = generator.Generate(analysisResult);
+                var english = active.Text;
+                Assert.That(english, Does.Contain("Gas risk: 0.8"));
+
+                context.gasRisk = 0f;
+                clock.NowValue = 1d;
+                LocalizationService.SetLanguage(GameLanguage.Korean);
+                Assert.That(active.Text, Does.Contain("가스 위험 0.8").And.Contain("전진기지"));
+                Assert.That(active.Text, Does.Not.Contain("Gas risk"));
+                Assert.That(generator.CaptureCooldowns()[0].LastShownAt, Is.EqualTo(0d));
+
+                LocalizationService.SetLanguage(GameLanguage.English);
+                Assert.That(active.Text, Is.EqualTo(english));
+            }
+            finally
+            {
+                LocalizationService.SetLanguageCode(original);
+            }
         }
 
         private DialogueTemplateData CreateTemplate(string id, string text)

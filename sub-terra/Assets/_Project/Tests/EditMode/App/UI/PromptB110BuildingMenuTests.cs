@@ -150,7 +150,7 @@ namespace SubTerra.App.Tests.UI
             var last = rects[rects.Count - 1];
             Assert.That(expand.anchoredPosition.y, Is.LessThan(last.anchoredPosition.y - last.sizeDelta.y));
             Assert.That(-expand.anchoredPosition.y + expand.sizeDelta.y, Is.LessThanOrEqualTo(rail.sizeDelta.y));
-            Assert.That(rail.sizeDelta.y, Is.LessThanOrEqualTo(560f), "Scene 배치(16,-396) 아래 1080 안에 들어간다.");
+            Assert.That(rail.sizeDelta.y, Is.LessThanOrEqualTo(1080f - 396f - 40f), "Scene 배치(16,-396) 아래 1080 안에 여백을 두고 들어간다.");
         }
 
         [Test]
@@ -334,6 +334,7 @@ namespace SubTerra.App.Tests.UI
                 {
                     var restricted = data.Id == DataIds.Buildings.ChargerBasic
                         || data.Id == DataIds.Buildings.ClinicBasic
+                        || data.Id == DataIds.Buildings.OxygenRefillerBasic
                         || data.Id == DataIds.Buildings.SettlementBasic;
                     view.SetSelection(new BuildingMenuItemReadModel(
                         data.Id, data.DisplayName, data.Description, data.Icon, data.PowerDraw, null));

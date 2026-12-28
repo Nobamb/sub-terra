@@ -24,6 +24,7 @@ namespace SubTerra.App.Tutorial
         private bool storagePlaced;
         private bool chargerPlacedNearCore;
         private bool clinicPlacedNearCore;
+        private bool oxygenRefillerPlacedNearCore;
         private bool hasTrackedOutpostCore;
         private int outpostCoreX;
         private int outpostCoreY;
@@ -43,6 +44,7 @@ namespace SubTerra.App.Tutorial
             DemoObjectiveIds.StoreMineral => storagePlaced,
             DemoObjectiveIds.ChargeNearOutpost => chargerPlacedNearCore,
             DemoObjectiveIds.HealNearOutpost => clinicPlacedNearCore,
+            DemoObjectiveIds.OxygenNearOutpost => oxygenRefillerPlacedNearCore,
             DemoObjectiveIds.PurifyGasWithOutpost => hasTrackedOutpostCore,
             _ => false
         };
@@ -202,6 +204,12 @@ namespace SubTerra.App.Tutorial
             {
                 HandleSignal(DemoProgressSignal.HealedNearOutpost);
             }
+            else if (CurrentObjectiveId == DemoObjectiveIds.OxygenNearOutpost
+                && oxygenRefillerPlacedNearCore
+                && result.Kind == OutpostOperationKind.RefillOxygen)
+            {
+                HandleSignal(DemoProgressSignal.OxygenRefilledNearOutpost);
+            }
             else if (CurrentObjectiveId == DemoObjectiveIds.SellAtSettlement
                 && isSettlementNearOutpostCore
                 && (result.Kind == OutpostOperationKind.SettlePlayerCargo
@@ -270,7 +278,8 @@ namespace SubTerra.App.Tutorial
         public void NotifyOutpostAlreadyInstalled()
         {
             if (CurrentObjectiveId == DemoObjectiveIds.ChargeNearOutpost
-                || CurrentObjectiveId == DemoObjectiveIds.HealNearOutpost)
+                || CurrentObjectiveId == DemoObjectiveIds.HealNearOutpost
+                || CurrentObjectiveId == DemoObjectiveIds.OxygenNearOutpost)
             {
                 hasTrackedOutpostCore = false;
             }
@@ -390,6 +399,18 @@ namespace SubTerra.App.Tutorial
             {
                 clinicPlacedNearCore = true;
             }
+            else if (CurrentObjectiveId == DemoObjectiveIds.OxygenNearOutpost
+                && buildingId == DataIds.Buildings.OxygenRefillerBasic
+                && (!hasTrackedOutpostCore
+                    || IsWithinRange(
+                        outpostCoreX,
+                        outpostCoreY,
+                        gameplayEvent.x,
+                        gameplayEvent.y,
+                        FacilityCoreRange)))
+            {
+                oxygenRefillerPlacedNearCore = true;
+            }
             else if (CurrentObjectiveId == DemoObjectiveIds.PurifyGasWithOutpost
                 && buildingId == DataIds.Buildings.OutpostCoreBasic)
             {
@@ -455,6 +476,10 @@ namespace SubTerra.App.Tutorial
             {
                 clinicPlacedNearCore = false;
             }
+            else if (objectiveId == DemoObjectiveIds.OxygenNearOutpost)
+            {
+                oxygenRefillerPlacedNearCore = false;
+            }
             else if (objectiveId == DemoObjectiveIds.PurifyGasWithOutpost)
             {
                 hasTrackedOutpostCore = false;
@@ -469,6 +494,7 @@ namespace SubTerra.App.Tutorial
             storagePlaced = false;
             chargerPlacedNearCore = false;
             clinicPlacedNearCore = false;
+            oxygenRefillerPlacedNearCore = false;
             hasTrackedOutpostCore = false;
             outpostCoreX = 0;
             outpostCoreY = 0;

@@ -137,7 +137,9 @@ namespace SubTerra.App.Integration
 
             Search(hint, director);
             var state = ReadState(hint, director);
-            SetHighlight(TutorialHintCatalog.ResolveHighlight(hint, state));
+            // B-230: 대화 중에는 건설 버튼 강조도 숨긴다.
+            SetHighlight(TutorialDialogueController.IsBlocking
+                ? string.Empty : TutorialHintCatalog.ResolveHighlight(hint, state));
 
             var step = TutorialHintCatalog.ResolveStep(hint, state);
             rects.Clear();
@@ -174,6 +176,7 @@ namespace SubTerra.App.Integration
 
         private bool IsBlocked()
         {
+            if (TutorialDialogueController.IsBlocking) return true;
             var quest = tutorial.Presenter;
             if (quest == null || quest.IsGuidanceOpen || quest.IsDetailsOpen || quest.IsCapacityOpen
                 || quest.IsDumpOpen || quest.IsClaimOpen) return true;

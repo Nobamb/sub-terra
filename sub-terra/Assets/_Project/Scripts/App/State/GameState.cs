@@ -156,6 +156,8 @@ namespace SubTerra.App.State
         public string PendingQuestRewardId { get; private set; }
         /// <summary>보상을 수령했거나 포기한 퀘스트 개수. 완료 개수보다 클 수 없다.</summary>
         public int QuestRewardSettledCount { get; private set; }
+        /// <summary>B-230 본 튜토리얼 대화 기록.</summary>
+        public TutorialDialogueRecord Dialogues { get; private set; } = new TutorialDialogueRecord();
 
         private ProgressState() { }
 
@@ -166,8 +168,10 @@ namespace SubTerra.App.State
             bool isDemoComplete = false,
             string pendingQuestRewardId = null,
             int questRewardSettledCount = 0,
-            bool hasDismissedStartBriefing = false)
+            bool hasDismissedStartBriefing = false,
+            TutorialDialogueRecord dialogues = null)
         {
+            Dialogues = dialogues ?? new TutorialDialogueRecord();
             CompletedObjectives = completedObjectives < 0 ? 0 : completedObjectives;
             HasSeenOutpostTutorial = hasSeenOutpostTutorial;
             HasDismissedStartBriefing = hasDismissedStartBriefing;

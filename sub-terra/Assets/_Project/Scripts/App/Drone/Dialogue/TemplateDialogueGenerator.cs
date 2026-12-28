@@ -74,6 +74,11 @@ namespace SubTerra.App.Drone.Dialogue
             lastShownAt[request.TemplateId] = now;
             // 긴급 경고는 일반 채널을 선점하고, 위험이 해제돼도 일반 대사가 곧바로 덮지 못하게 갱신한다.
             lastRegularChannelShownAt = now;
+            return LocalizedDialogue(request);
+        }
+
+        internal DroneDialogueResult LocalizedDialogue(DroneDialogueRequest request)
+        {
             if (!templates.TryGetValue(request.TemplateId, out var template)
                 || template == null
                 || string.IsNullOrWhiteSpace(template.Template))
@@ -81,15 +86,26 @@ namespace SubTerra.App.Drone.Dialogue
                 return Fallback(request.TemplateId, request.IsUrgent);
             }
 
+            var original = template.Template;
+            var code = LocalizationService.CurrentCode;
+            var text = Render(request, original);
+            return new DroneDialogueResult(request.TemplateId, request.IsUrgent,
+                () => (code == LocalizationService.CurrentCode ? text : Render(request, original)) ?? FallbackText(),
+                text == null);
+        }
+
+        private static string Render(DroneDialogueRequest request, string original)
+        {
+            var tokens = request.Tokens;
             var missingToken = false;
-            var localizedTemplate = LocalizationService.Get(request.TemplateId, template.Template);
+            var localizedTemplate = LocalizationService.Get(request.TemplateId, original);
             var rendered = TokenPattern.Replace(localizedTemplate, match =>
             {
                 var key = match.Groups[1].Value;
-                if (request.Tokens.TryGetValue(key, out var value)
+                if (tokens.TryGetValue(key, out var value)
                     && !string.IsNullOrEmpty(value))
                 {
-                    return key == "mineralId" && LocalizationService.Current == GameLanguage.English
+                    return key == "mineralId"
                         ? ItemDisplayNames.LocalizedMineral(value)
                         : value;
                 }
@@ -98,14 +114,7 @@ namespace SubTerra.App.Drone.Dialogue
                 return string.Empty;
             });
 
-            return missingToken || string.IsNullOrWhiteSpace(rendered)
-                ? Fallback(request.TemplateId, request.IsUrgent)
-                : new DroneDialogueResult(
-                    request.TemplateId,
-                    rendered,
-                    false,
-                    false,
-                    request.IsUrgent);
+            return missingToken || string.IsNullOrWhiteSpace(rendered) ? null : rendered;
         }
 
         public IReadOnlyList<DroneDialogueCooldownState> CaptureCooldowns()
@@ -172,13 +181,11 @@ namespace SubTerra.App.Drone.Dialogue
 
         private static DroneDialogueResult Fallback(string templateId, bool isUrgent)
         {
-            return new DroneDialogueResult(
-                templateId,
-                LocalizationService.Get("drone.guidance.check_your_status_run_analysis_again_from_safe"),
-                false,
-                true,
-                isUrgent);
+            return new DroneDialogueResult(templateId, isUrgent, FallbackText, true);
         }
+
+        private static string FallbackText() =>
+            LocalizationService.Get("drone.guidance.check_your_status_run_analysis_again_from_safe");
     }
 
     public readonly struct DroneDialogueCooldownState

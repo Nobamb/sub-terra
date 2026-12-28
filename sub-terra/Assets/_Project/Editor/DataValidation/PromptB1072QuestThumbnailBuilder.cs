@@ -104,6 +104,7 @@ namespace SubTerra.App.Editor.DataValidation
                 DemoObjectiveIds.InstallOutpostCore => "OutpostCore",
                 DemoObjectiveIds.ChargeNearOutpost => "Charger",
                 DemoObjectiveIds.HealNearOutpost => "Clinic",
+                DemoObjectiveIds.OxygenNearOutpost => "OxygenRefiller",
                 DemoObjectiveIds.PurifyGasWithOutpost => "OutpostCore",
                 DemoObjectiveIds.SellAtSettlement => "Settlement",
                 DemoObjectiveIds.EmergencyEscapeReturn => "EmergencyEscapePortal",

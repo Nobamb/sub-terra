@@ -6223,6 +6223,8 @@ MonoBehaviour:
   icon: {fileID: 7343952130934714485}
   heartSprite: {fileID: 21300000, guid: 99d9f1a4f75335440b3c8f5132233056, type: 3}
   boltSprite: {fileID: 21300000, guid: 0b7f664d6925afc42953d10449f07f47, type: 3}
+  oxygenSprite: {fileID: 21300000, guid: 7c3e5d9a1b2f4c80a6d4e8f01b9c2a57, type: 3}
+  oxygenFillSprite: {fileID: 21300000, guid: 5a1c0b7e3d4f4a62b8e19c7f20d6a4b3, type: 3}
   iconGlowRect: {fileID: 467519391889381854}
   iconGlow: {fileID: 4054310443822125473}
   flashRingRect: {fileID: 3897091259456025839}

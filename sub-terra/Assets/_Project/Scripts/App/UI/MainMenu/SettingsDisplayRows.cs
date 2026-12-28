@@ -7,14 +7,14 @@ using UnityEngine.UI;
 namespace SubTerra.App.UI.MainMenu
 {
     /// <summary>
-    /// 디스플레이 칸의 '드론 말풍선 표시'(B-220)와 '튜토리얼 안내 표시'(B-228) 줄. 연출 감소 줄을 런타임에 복제해 차례로 아래에 두고,
-    /// 시스템 제목부터 아래 칸을 두 줄 내린다. 카드는 두 줄만큼 늘리고 위·아래 칸이 각자 카드 가장자리와의 간격을 유지한다.
+    /// 디스플레이 칸의 '드론 말풍선 표시'(B-220)와 '튜토리얼 안내 표시'(B-228) 줄, 대사 표시 속도 줄.
+    /// 연출 감소 줄을 런타임에 복제해 차례로 아래에 두고(속도 줄은 버튼 네 개), 시스템 제목부터 아래 칸을 세 줄 내린다. 카드는 세 줄만큼 늘리고 위·아래 칸이 각자 카드 가장자리와의 간격을 유지한다.
     /// 프리팹과 씬 직렬화는 건드리지 않으며 한 번만 만든다. 오디오 줄(SettingsAudioRows) 뒤에 만든다.
     /// </summary>
     public sealed class SettingsDisplayRows
     {
         public const float RowSpacing = SettingsAudioRows.RowSpacing;
-        public const int AddedRowCount = 2;
+        public const int AddedRowCount = 3;
         public const float CardHeightGrowth = RowSpacing * AddedRowCount;
         /// <summary>카드가 가운데 피벗이라 늘린 높이의 절반만큼 위 칸은 올리고 아래 칸은 내린다.</summary>
         public const float HalfGrowth = CardHeightGrowth * 0.5f;
@@ -27,6 +27,7 @@ namespace SubTerra.App.UI.MainMenu
         public const string LabelName = "Label";
         public const string InsertArtName = "CardArtDisplayInsert";
         public const string TutorialInsertArtName = "CardArtTutorialInsert";
+        public const string TextSpeedInsertArtName = "CardArtTextSpeedInsert";
         public const string BottomArtName = "CardArtDisplayBottom";
         public const string LabelKey = "settings.show_drone_speech_bubbles";
         public const string LabelFallback = "드론 말풍선 표시";
@@ -47,7 +48,10 @@ namespace SubTerra.App.UI.MainMenu
         public Toggle TutorialToggle { get; private set; }
         public TMP_Text TutorialLabel { get; private set; }
 
-        public bool IsAlive => Group != null && Toggle != null && TutorialGroup != null && TutorialToggle != null;
+        public SettingsTextSpeedRow TextSpeed { get; private set; }
+
+        public bool IsAlive => Group != null && Toggle != null && TutorialGroup != null && TutorialToggle != null
+            && TextSpeed != null;
 
         /// <summary>이미 만든 줄을 찾는다. 없으면 null.</summary>
         public static SettingsDisplayRows Find(RectTransform card)
@@ -58,7 +62,8 @@ namespace SubTerra.App.UI.MainMenu
             if (group == null || tutorialGroup == null) return null;
             var toggle = group.GetComponentInChildren<Toggle>(true);
             var tutorialToggle = tutorialGroup.GetComponentInChildren<Toggle>(true);
-            if (toggle == null || tutorialToggle == null) return null;
+            var textSpeed = card.GetComponentInChildren<SettingsTextSpeedRow>(true);
+            if (toggle == null || tutorialToggle == null || textSpeed == null) return null;
             return new SettingsDisplayRows
             {
                 Group = group,
@@ -66,7 +71,8 @@ namespace SubTerra.App.UI.MainMenu
                 Label = FindLabel(group),
                 TutorialGroup = tutorialGroup,
                 TutorialToggle = tutorialToggle,
-                TutorialLabel = FindLabel(tutorialGroup)
+                TutorialLabel = FindLabel(tutorialGroup),
+                TextSpeed = textSpeed
             };
         }
 
@@ -91,6 +97,7 @@ namespace SubTerra.App.UI.MainMenu
 
             CloneRow(source, card, GroupName, ToggleName, 1);
             CloneRow(source, card, TutorialGroupName, TutorialToggleName, 2);
+            SettingsTextSpeedRow.Create(source, card, FindLabel(source), 3);
 
             var rows = Find(card);
             rows.RefreshLabel();
@@ -122,6 +129,7 @@ namespace SubTerra.App.UI.MainMenu
         {
             if (Label != null) Label.text = LocalizationService.Get(LabelKey, LabelFallback);
             if (TutorialLabel != null) TutorialLabel.text = LocalizationService.Get(TutorialLabelKey);
+            if (TextSpeed != null) TextSpeed.RefreshLabel();
         }
 
         private static void ShiftExistingChildren(RectTransform card, float sourceY)
@@ -182,10 +190,15 @@ namespace SubTerra.App.UI.MainMenu
             tutorialImage.transform.SetSiblingIndex(insertImage.transform.GetSiblingIndex() + 1);
 
             y += RowSpacing;
+            var textSpeedImage = Piece(card, TextSpeedInsertArtName, source, insertRect, art);
+            PlaceTop(textSpeedImage.rectTransform, y, RowSpacing);
+            textSpeedImage.transform.SetSiblingIndex(tutorialImage.transform.GetSiblingIndex() + 1);
+
+            y += RowSpacing;
             var bottomRect = new Rect(rect.x, rect.y, rect.width, rect.height - cut);
             var bottomImage = Piece(card, BottomArtName, source, bottomRect, art);
             PlaceTop(bottomImage.rectTransform, y, (rect.height - cut) * unitsPerPixel);
-            bottomImage.transform.SetSiblingIndex(tutorialImage.transform.GetSiblingIndex() + 1);
+            bottomImage.transform.SetSiblingIndex(textSpeedImage.transform.GetSiblingIndex() + 1);
         }
 
         private static Image Piece(RectTransform card, string name, Sprite source, Rect textureRect, Image art)

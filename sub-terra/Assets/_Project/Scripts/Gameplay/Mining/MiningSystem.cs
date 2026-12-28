@@ -654,7 +654,7 @@ namespace SubTerra.Gameplay.Mining
             return IsCellInRange(cell, origin, range);
         }
 
-        private bool IsCellInRange(Vector3Int cell, Vector2 origin, float range)
+        internal bool IsCellInRange(Vector3Int cell, Vector2 origin, float range)
         {
             return foregroundTilemap != null && IsCellInRange(foregroundTilemap, cell, origin, range);
         }

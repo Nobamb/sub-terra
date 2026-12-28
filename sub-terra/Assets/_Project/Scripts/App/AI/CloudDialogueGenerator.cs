@@ -3,6 +3,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using SubTerra.App.Drone;
 using SubTerra.App.Drone.Dialogue;
+using SubTerra.Shared.Localization;
 using UnityEngine;
 
 namespace SubTerra.App.AI
@@ -54,9 +55,10 @@ namespace SubTerra.App.AI
                 timeout.CancelAfter(options.TimeoutMilliseconds);
                 try
                 {
+                    var language = LocalizationService.CurrentCode;
                     var request = CloudDialogueRequestDto.FromAnalysis(
                         analysis,
-                        options.Language);
+                        language);
                     var transportResult = await transport.SendAsync(
                         options.Endpoint,
                         JsonUtility.ToJson(request),
@@ -70,14 +72,13 @@ namespace SubTerra.App.AI
                         return Template(analysis);
                     }
 
+                    var local = templateGenerator.LocalizedDialogue(analysis.Dialogue);
                     return new DialogueGenerationResult(
                         analysis,
                         new DroneDialogueResult(
                             analysis.Dialogue.TemplateId,
-                            dialogue,
-                            false,
-                            false,
-                            analysis.Dialogue.IsUrgent),
+                            analysis.Dialogue.IsUrgent,
+                            () => language == LocalizationService.CurrentCode ? dialogue : local.Text),
                         true);
                 }
                 catch (OperationCanceledException)

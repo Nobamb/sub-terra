@@ -355,6 +355,8 @@ namespace SubTerra.App.UI.Tutorial
                 else DestroyImmediate(content.gameObject);
             }
 
+            // 꺼진 패널 아래의 글자는 초기화 전이라 폭이 짧게 나온다. 글자를 만들기 전에 켠다.
+            panel.gameObject.SetActive(shownActions.Count > 0);
             content = new GameObject("Content", typeof(RectTransform)).GetComponent<RectTransform>();
             content.SetParent(panel, false);
             content.anchorMin = content.anchorMax = new Vector2(0f, 0.5f);
@@ -378,7 +380,6 @@ namespace SubTerra.App.UI.Tutorial
 
             panelWidth = x + 20f;
             panel.sizeDelta = new Vector2(panelWidth, PanelHeight);
-            panel.gameObject.SetActive(shownActions.Count > 0);
         }
 
         private float AddCap(string cap, float x)

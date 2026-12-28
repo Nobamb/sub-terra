@@ -33,7 +33,7 @@ namespace SubTerra.App.Tests.UI
         // prompt-B 110: 목록이 헤더 바로 아래에서 시작하는 행 구조로 바뀌었다.
         // B-188: 시설 버튼은 왼쪽 아이콘 레일에 세로로 쌓인다.
         private static readonly float FirstButtonY = PromptB188BuildingModeBuilder.IconY(0);
-        private static readonly float LastButtonY = PromptB188BuildingModeBuilder.IconY(8);
+        private static readonly float LastButtonY = PromptB188BuildingModeBuilder.IconY(9);
         private const float PanelHeight = 560f;
 
         [Test]

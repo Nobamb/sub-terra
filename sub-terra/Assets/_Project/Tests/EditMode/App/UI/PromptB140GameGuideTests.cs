@@ -87,8 +87,8 @@ namespace SubTerra.App.Tests.UI
             }));
             var resources = GameGuideCatalog.ForTab(GuideTabKind.Resources);
             Assert.That(resources.Count(c => c.Kind == GuideCardKind.Resource), Is.EqualTo(5), "구리·철·리튬·엔진 연료·골드");
-            Assert.That(resources.Count(c => c.Kind == GuideCardKind.Facility), Is.EqualTo(10),
-                "보관함·충전기·보건소·자원 정산기·코어·사다리·완충판·조명·긴급 탈출 포탈·엘리베이터");
+            Assert.That(resources.Count(c => c.Kind == GuideCardKind.Facility), Is.EqualTo(11),
+                "보관함·충전기·보건소·산소보충기·자원 정산기·코어·사다리·완충판·조명·긴급 탈출 포탈·엘리베이터");
         }
 
         [Test]
@@ -425,7 +425,7 @@ namespace SubTerra.App.Tests.UI
             Assert.That(shown.Count, Is.EqualTo(5));
             Assert.That(shown.All(c => c.Kind == GuideCardKind.Resource), Is.True);
             state.SetFilter(GuideFilter.Facilities);
-            Assert.That(state.VisibleCards(GuideTabKind.Resources).Count, Is.EqualTo(10));
+            Assert.That(state.VisibleCards(GuideTabKind.Resources).Count, Is.EqualTo(11));
             Assert.That(state.CurrentCardId, Is.EqualTo("fac.storage"), "필터에 가려진 선택은 첫 보이는 카드로");
 
             state.SetFilter(GuideFilter.Resources);
@@ -739,7 +739,7 @@ namespace SubTerra.App.Tests.UI
                 Assert.That(popup.FilterButtons.Select(b => b.GetComponentInChildren<TMP_Text>().text).ToArray(),
                     Is.EqualTo(new[] { "전체", "자원", "시설" }));
                 var cards = popup.Cards(GuideTabKind.Resources);
-                Assert.That(cards.Count(c => c.gameObject.activeSelf), Is.EqualTo(15));
+                Assert.That(cards.Count(c => c.gameObject.activeSelf), Is.EqualTo(16));
                 Assert.That(cards.All(c => c.CardLayout == GameGuideCardView.Layout.Icon), Is.True);
                 var skin = AssetDatabase.LoadAssetAtPath<GameGuideSkin>(PromptB140GameGuideSkinBuilder.SkinAssetPath);
                 var sprites = new GuideSprites(skin, null);
@@ -747,7 +747,7 @@ namespace SubTerra.App.Tests.UI
                 var fuel = cards.Single(c => c.Def.Id == "res.fuel").Rect.Find("Icon").GetComponent<Image>();
                 Assert.That(gold.sprite, Is.EqualTo(sprites.Get("icon.gold")));
                 Assert.That(fuel.sprite, Is.EqualTo(sprites.Get("item:" + DataIds.RareItems.EngineFuel)));
-                Assert.That(cards.Count(c => c.Def.Kind == GuideCardKind.Facility), Is.EqualTo(10));
+                Assert.That(cards.Count(c => c.Def.Kind == GuideCardKind.Facility), Is.EqualTo(11));
                 foreach (var card in cards)
                 {
                     Assert.That(card.Stage, Is.Null, card.Def.Id);
@@ -770,7 +770,7 @@ namespace SubTerra.App.Tests.UI
                 Assert.That(cards.Count(c => c.gameObject.activeSelf), Is.EqualTo(5));
                 popup.GuideState.SetFilter(GuideFilter.Facilities);
                 rig.Advance(0.2f);
-                Assert.That(cards.Count(c => c.gameObject.activeSelf), Is.EqualTo(10));
+                Assert.That(cards.Count(c => c.gameObject.activeSelf), Is.EqualTo(11));
                 Assert.That(popup.FilterButtons[2].Selected, Is.True);
                 Assert.That(popup.FilterButtons[0].Selected, Is.False);
             }

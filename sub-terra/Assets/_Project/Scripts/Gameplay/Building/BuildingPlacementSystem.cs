@@ -395,6 +395,7 @@ namespace SubTerra.Gameplay.Building
                     && instance.BuildingId != "building.settlement.basic"
                     && instance.BuildingId != "building.charger.basic"
                     && instance.BuildingId != "building.clinic.basic"
+                    && instance.BuildingId != "building.oxygen_refiller.basic"
                     && instance.BuildingId != "building.storage.basic")) return false;
             BuildingPlacementDefinition definition = FindDefinition(instance.BuildingId);
             return definition != null && definition.RuntimePrefab != null;

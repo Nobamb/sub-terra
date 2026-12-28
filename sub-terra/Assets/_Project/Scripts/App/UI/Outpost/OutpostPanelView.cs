@@ -172,6 +172,7 @@ namespace SubTerra.App.UI.Outpost
         private float serviceVitalMaximum;
         private string serviceResult = string.Empty;
         private bool serviceResultIsError;
+        private System.Func<string> localizedResult;
 
         public void SetVisible(bool visible)
         {
@@ -274,7 +275,7 @@ namespace SubTerra.App.UI.Outpost
                         servicePopup.SetVital(serviceVitalBefore, serviceVitalAfter, serviceVitalMaximum);
                     }
 
-                    servicePopup.SetResult(serviceResult, serviceResultIsError);
+                    servicePopup.SetResult(serviceResult, serviceResultIsError, localizedResult);
                 }
             }
             else
@@ -343,18 +344,23 @@ namespace SubTerra.App.UI.Outpost
             }
         }
 
-        public void SetResult(string message, bool isError)
+        public void SetResult(string message, bool isError) => SetResult(message, isError, null);
+
+        public void SetLocalizedError(System.Func<string> getMessage) => SetResult(string.Empty, true, getMessage);
+
+        private void SetResult(string message, bool isError, System.Func<string> getMessage)
         {
+            localizedResult = getMessage;
             serviceResult = message ?? string.Empty;
             serviceResultIsError = isError;
             if (servicePopup != null)
             {
-                servicePopup.SetResult(message, isError);
+                servicePopup.SetResult(message, isError, getMessage);
             }
 
             if (storagePopup != null)
             {
-                storagePopup.SetStatus(message, isError);
+                storagePopup.SetStatus(message, isError, getMessage);
             }
         }
 

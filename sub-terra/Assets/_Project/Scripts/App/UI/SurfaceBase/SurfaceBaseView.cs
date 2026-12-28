@@ -39,6 +39,7 @@ namespace SubTerra.App.UI.SurfaceBase
         [SerializeField] private GameObject inventoryRoot;
         [SerializeField] private InventoryPanelView inventoryPanel;
         private bool inventoryVisible;
+        private int lastExploreFrame = -1;
 
         private UpgradeWindowMotion upgradeMotion;
 
@@ -443,19 +444,14 @@ namespace SubTerra.App.UI.SurfaceBase
         public void SetMineResetButtonFee(int feeGold)
         {
             var fee = Mathf.Max(0, feeGold);
+            var template = LocalizationService.Get("mine_reset.button", "새 광산 초기화 ({0}G)");
             if (resetMineFeeText != null)
             {
-                SetButtonLabel(resetMineButton,
-                    LocalizationService.Get("mine_reset.button", "새 광산 초기화 ({0}G)")
-                        .Replace(" ({0}G)", string.Empty));
+                SetButtonLabel(resetMineButton, template.Replace(" ({0}G)", string.Empty));
                 resetMineFeeText.text = fee + "G";
                 return;
             }
-            SetButtonLabel(
-                resetMineButton,
-                string.Format(
-                    LocalizationService.Get("mine_reset.button", "새 광산 초기화 ({0}G)"),
-                    fee));
+            SetButtonLabel(resetMineButton, string.Format(template, fee));
         }
 
         public void SetMineResetConfirmVisible(bool visible, int currentGold = 0, int feeGold = -1)
@@ -742,6 +738,7 @@ namespace SubTerra.App.UI.SurfaceBase
             {
                 displayRows.Toggle.SetIsOnWithoutNotify(values.ShowDroneSpeechBubbles);
                 displayRows.TutorialToggle.SetIsOnWithoutNotify(values.ShowTutorialHints);
+                displayRows.TextSpeed.Value = values.DialogueTextSpeed;
             }
 
             SettingsControlPresentation.SyncDropdowns(settingsDraft, resolutionDropdown, languageDropdown, frameRateDropdown);
@@ -777,6 +774,7 @@ namespace SubTerra.App.UI.SurfaceBase
                 reduceMotionToggle != null ? reduceMotionToggle.isOn : (bool?)null,
                 displayRows?.Toggle.isOn,
                 displayRows?.TutorialToggle.isOn,
+                displayRows?.TextSpeed.Value,
                 resolutionDropdown != null ? resolutionDropdown.value : (int?)null,
                 languageDropdown != null ? languageDropdown.value : (int?)null,
                 frameRateDropdown != null ? frameRateDropdown.value : (int?)null);
@@ -889,7 +887,13 @@ namespace SubTerra.App.UI.SurfaceBase
             RefreshSettingsLanguagePreview(masterVolumeSlider != null ? masterVolumeSlider.value : 0.5f);
         }
 
-        private void OnExplore() => ExploreClicked?.Invoke();
+        private void OnExplore()
+        {
+            // EventSystem Submit can invoke the selected button independently of the shortcut Update.
+            if (UiPauseGate.IsInputBlocked || lastExploreFrame == Time.frameCount) return;
+            lastExploreFrame = Time.frameCount;
+            ExploreClicked?.Invoke();
+        }
         private void OnUpgrade() => UpgradeClicked?.Invoke();
         private void OnUpgradeClose() => UpgradeCloseClicked?.Invoke();
         private void OnInventory() => InventoryClicked?.Invoke();

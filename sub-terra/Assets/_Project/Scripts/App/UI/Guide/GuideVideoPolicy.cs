@@ -58,10 +58,10 @@ namespace SubTerra.App.UI.Guide
             "first.enter", "first.mine", "first.status", "first.return", "first.sell"
         };
 
-        /// <summary>B-225: 자원·시설 탭 시설 카드 10장의 데모 id(카드 id와 같다). 자원 카드 res.*는 넣지 않는다.</summary>
+        /// <summary>B-225: 자원·시설 탭 시설 카드 11장의 데모 id(카드 id와 같다). 자원 카드 res.*는 넣지 않는다.</summary>
         public static readonly string[] FacilityIds =
         {
-            "fac.storage", "fac.charger", "fac.clinic", "fac.settlement", "fac.core",
+            "fac.storage", "fac.charger", "fac.clinic", "fac.oxygen_refiller", "fac.settlement", "fac.core",
             "fac.ladder", "fac.support", "fac.light", "fac.portal", "fac.elevator"
         };
 
