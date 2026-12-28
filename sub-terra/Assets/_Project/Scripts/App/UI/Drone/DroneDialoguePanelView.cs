@@ -26,7 +26,7 @@ namespace SubTerra.App.UI.Drone
     {
         /// <summary>하단 digger-bot 창 대사 기본 글자 크기.</summary>
         public const float PanelDialogueFontSize = 20f;
-        public const string HeaderPrefix = "DIGGER-BOT  //  AI ANALYSIS  //  ";
+        public static string HeaderPrefix => LocalizationService.Get("drone.terminal.header") + "  //  ";
         public const string HeaderCursor = "_";
 
         // B-183 ★ 기존 음원·재생 간격·음량 배율.
@@ -126,18 +126,24 @@ namespace SubTerra.App.UI.Drone
         }
 
         private DroneAnalysisResult currentAnalysis;
-        private bool hasDialogue;
+        private DroneDialogueResult currentDialogue;
 
         private void RefreshPlaceholders()
         {
-            if (!hasDialogue && dialogueText != null) dialogueText.text = LocalizationService.Get("drone.wait");
+            if (this == null) return;
+            ApplyHeaderState();
+            SetTextIfChanged(dialogueText, currentDialogue?.Text ?? LocalizationService.Get("drone.wait"));
             if (currentAnalysis != null)
             {
                 SetAnalysis(currentAnalysis);
-                return;
             }
-            if (actionText != null) actionText.text = LocalizationService.Get("drone.advice_wait");
-            if (reasonText != null) reasonText.text = LocalizationService.Get("drone.no_status");
+            else
+            {
+                SetTextIfChanged(actionText, LocalizationService.Get("drone.advice_wait"));
+                SetTextIfChanged(reasonText, LocalizationService.Get("drone.no_status"));
+            }
+
+            if (IsTerminalRevealing) SkipTerminalReveal();
         }
 
         private void OnDisable()
@@ -235,7 +241,7 @@ namespace SubTerra.App.UI.Drone
 
             ApplyTerminalSkin();
             // 같은 추천에서 바뀐 대사는 타이핑 없이 조용히 교체한다.
-            hasDialogue = true;
+            currentDialogue = dialogue;
             SetTextIfChanged(dialogueText, dialogue.Text);
             // 창 제목과 같은 크기의 본문 글자 크기를 유지한다.
             dialogueText.fontSize = PanelDialogueFontSize;
@@ -262,7 +268,7 @@ namespace SubTerra.App.UI.Drone
             oxygenWarningActive = true;
             oxygenWarningUntil = Time.unscaledTime + Mathf.Max(0.1f, holdSeconds);
             oxygenWarningElapsed = 0f;
-            hasDialogue = true;
+            currentDialogue = dialogue;
             SetTextIfChanged(dialogueText, dialogue.Text);
             dialogueText.fontSize = PanelDialogueFontSize;
             ApplyOxygenWarningTheme(true);
@@ -564,12 +570,12 @@ namespace SubTerra.App.UI.Drone
             }
 
             var label = oxygenWarningActive
-                ? "O2 CRITICAL"
+                ? LocalizationService.Get("drone.terminal.oxygen")
                 : operationalState switch
                 {
-                    DroneOperationalState.Scanning => "SCANNING",
-                    DroneOperationalState.Priority => "PRIORITY",
-                    _ => "IDLE"
+                    DroneOperationalState.Scanning => LocalizationService.Get("drone.terminal.scanning"),
+                    DroneOperationalState.Priority => LocalizationService.Get("drone.terminal.priority"),
+                    _ => LocalizationService.Get("drone.terminal.idle")
                 };
             SetTextIfChanged(speakerText, HeaderPrefix + label + HeaderCursor);
             speakerText.color = HeaderTextColor();
