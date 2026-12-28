@@ -72,6 +72,7 @@ namespace SubTerra.App.UI.Outpost
         [SerializeField] private TMP_Text descriptionText;
         [SerializeField] private TMP_Text valueText;
         [SerializeField] private TMP_Text resultText;
+        private System.Func<string> localizedResult;
         [SerializeField] private GameObject healthGauge;
         [SerializeField] private Image healthFill;
         [SerializeField] private GameObject energyGauge;
@@ -230,8 +231,12 @@ namespace SubTerra.App.UI.Outpost
             FinishExit();
         }
 
-        public void SetResult(string message, bool isError)
+        public void SetResult(string message, bool isError) => SetResult(message, isError, null);
+
+        internal void SetResult(string message, bool isError, System.Func<string> getMessage)
         {
+            localizedResult = getMessage;
+            if (getMessage != null) message = getMessage();
             if (resultText == null)
             {
                 return;
@@ -324,6 +329,7 @@ namespace SubTerra.App.UI.Outpost
             }
 
             ApplyKindContent();
+            localizedResult = null;
             if (resultText != null)
             {
                 resultText.text = string.Empty;
@@ -381,6 +387,8 @@ namespace SubTerra.App.UI.Outpost
 
         private void RefreshLocalizedText()
         {
+            // 언어 전환에서는 결과 효과음을 다시 재생하지 않는다.
+            if (resultText != null && localizedResult != null) resultText.text = localizedResult();
             if (titleText != null)
             {
                 titleText.text = IsClinic ? ClinicTitle : IsOxygen ? OxygenRefillerTitle : ChargerTitle;

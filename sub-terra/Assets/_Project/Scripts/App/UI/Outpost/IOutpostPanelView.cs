@@ -24,6 +24,7 @@ namespace SubTerra.App.UI.Outpost
         void SetMineralOptions(IReadOnlyList<OutpostMineralOption> options, string selectedMineralId);
         void ClearMineralSearch();
         void SetResult(string message, bool isError);
+        void SetLocalizedError(System.Func<string> getMessage) => SetResult(getMessage(), true);
         void ShowTemporaryMessage(string message, float durationSeconds);
         void SetBusy(bool busy);
 
