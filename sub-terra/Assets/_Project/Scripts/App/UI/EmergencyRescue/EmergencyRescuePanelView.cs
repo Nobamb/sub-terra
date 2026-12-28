@@ -62,6 +62,14 @@ namespace SubTerra.App.UI.EmergencyRescue
             return view;
         }
 
+        public static bool TrySubmitTopPopup()
+        {
+            var top = PopupWindowSorting.Top;
+            var view = top != null ? top.GetComponent<EmergencyRescuePanelView>() : null;
+            return view != null && view.IsStable
+                && UiKeyboardSubmitGuard.TrySubmitShortcut(view.Popup.RescueButton);
+        }
+
         public void SetFollowTarget(Transform player)
         {
             if (chip == null)

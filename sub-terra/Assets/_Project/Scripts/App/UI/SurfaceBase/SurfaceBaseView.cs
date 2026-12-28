@@ -39,6 +39,7 @@ namespace SubTerra.App.UI.SurfaceBase
         [SerializeField] private GameObject inventoryRoot;
         [SerializeField] private InventoryPanelView inventoryPanel;
         private bool inventoryVisible;
+        private int lastExploreFrame = -1;
 
         private UpgradeWindowMotion upgradeMotion;
 
@@ -886,7 +887,13 @@ namespace SubTerra.App.UI.SurfaceBase
             RefreshSettingsLanguagePreview(masterVolumeSlider != null ? masterVolumeSlider.value : 0.5f);
         }
 
-        private void OnExplore() => ExploreClicked?.Invoke();
+        private void OnExplore()
+        {
+            // EventSystem Submit can invoke the selected button independently of the shortcut Update.
+            if (UiPauseGate.IsInputBlocked || lastExploreFrame == Time.frameCount) return;
+            lastExploreFrame = Time.frameCount;
+            ExploreClicked?.Invoke();
+        }
         private void OnUpgrade() => UpgradeClicked?.Invoke();
         private void OnUpgradeClose() => UpgradeCloseClicked?.Invoke();
         private void OnInventory() => InventoryClicked?.Invoke();

@@ -1,5 +1,9 @@
 using System.Collections;
+using System.Reflection;
 using NUnit.Framework;
+using SubTerra.App.UI;
+using SubTerra.Shared;
+using UnityEngine.InputSystem;
 using SubTerra.App.UI.MainMenu;
 using SubTerra.App.UI.SurfaceBase;
 using TMPro;
@@ -44,6 +48,67 @@ namespace SubTerra.App.Tests.PlayMode
                 yield return CheckControls(controls, dropdowns);
                 menu.CloseSettings();
             }
+        }
+
+        [UnityTest]
+        public IEnumerator SurfaceEnterKeys_ReachExploreOnce_AndBlockSelectedTmpInput()
+        {
+            var key = SettingsRuntimeApplier.PrefShowTutorialHints;
+            var hadKey = PlayerPrefs.HasKey(key);
+            var savedPref = PlayerPrefs.GetInt(key, 1);
+            var savedHints = AccessibilityPreferences.ShowTutorialHints;
+            PlayerPrefs.SetInt(key, 0);
+            AccessibilityPreferences.ShowTutorialHints = false;
+            try
+            {
+                using (var env = new UiTestEnvironment())
+                {
+                    SurfaceBaseView view = null;
+                    yield return env.LoadSurfaceBase(() => (view = Object.FindAnyObjectByType<SurfaceBaseView>()) != null && view.ExploreButton != null && Object.FindAnyObjectByType<SurfaceBaseBinder>()?.Presenter != null);
+                    yield return null;
+                    var button = view.ExploreButton;
+                    Assert.That(button.isActiveAndEnabled && button.IsInteractable(), Is.True);
+                    int clicks = 0;
+                    var binder = Object.FindAnyObjectByType<SurfaceBaseBinder>();
+                    var handler = (System.Action)System.Delegate.CreateDelegate(typeof(System.Action), binder, typeof(SurfaceBaseBinder).GetMethod("OnExploreClicked", BindingFlags.Instance | BindingFlags.NonPublic));
+                    view.ExploreClicked -= handler;
+                    System.Action countClick = () => clicks++;
+                    view.ExploreClicked += countClick;
+                    var system = EventSystem.current;
+                    Assert.That(system, Is.Not.Null);
+                    var fieldGo = new GameObject("QaTmpSearch", typeof(RectTransform), typeof(Image), typeof(TMP_InputField));
+                    fieldGo.transform.SetParent(view.transform, false);
+                    var textGo = new GameObject("Text", typeof(RectTransform), typeof(TextMeshProUGUI));
+                    textGo.transform.SetParent(fieldGo.transform, false);
+                    fieldGo.GetComponent<TMP_InputField>().textComponent = textGo.GetComponent<TextMeshProUGUI>();
+                    try
+                    {
+                        system.SetSelectedGameObject(fieldGo);
+                        Assert.That(UiKeyboardSubmitGuard.IsEditingText(), Is.True);
+                        yield return UiTestWait.Press(env.Keyboard, Key.Enter);
+                        yield return UiTestWait.Press(env.Keyboard, Key.NumpadEnter);
+                        Assert.That(clicks, Is.Zero);
+                        system.SetSelectedGameObject(button.gameObject);
+                        const string paused = "dot.qa.enter.surface";
+                        UiPauseGate.AcquireInput(paused);
+                        Assert.That(UiPauseGate.IsInputBlocked, Is.True);
+                        try
+                        {
+                            yield return UiTestWait.Press(env.Keyboard, Key.Enter);
+                            Assert.That(clicks, Is.Zero);
+                        }
+                        finally { UiPauseGate.ReleaseInput(paused); }
+                        system.SetSelectedGameObject(button.gameObject);
+                        yield return UiTestWait.Press(env.Keyboard, Key.Enter);
+                        Assert.That(clicks, Is.EqualTo(1));
+                        system.SetSelectedGameObject(button.gameObject);
+                        yield return UiTestWait.Press(env.Keyboard, Key.NumpadEnter);
+                        Assert.That(clicks, Is.EqualTo(2));
+                    }
+                    finally { system.SetSelectedGameObject(null); Object.Destroy(fieldGo); view.ExploreClicked -= countClick; view.ExploreClicked += handler; }
+                }
+            }
+            finally { if (hadKey) PlayerPrefs.SetInt(key, savedPref); else PlayerPrefs.DeleteKey(key); AccessibilityPreferences.ShowTutorialHints = savedHints; }
         }
 
         private static IEnumerator CheckControls(ControlSchemePanel controls, params TMP_Dropdown[] dropdowns)
