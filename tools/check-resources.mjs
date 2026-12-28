@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { auditSfx } from './check-resources-sfx.mjs';
 
 const assets = 'sub-terra/Assets/';
 const project = assets + '_Project/';
@@ -112,6 +113,7 @@ export function audit(files, read, policy = required, packages = external) {
       report('reference', path, 'guid=' + guid + ' fileID=' + m[1], line);
     }
   }
+  auditSfx(files, read, owners, report);
   return issues;
 }
 

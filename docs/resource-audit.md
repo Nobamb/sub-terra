@@ -27,8 +27,14 @@ node tools/check-resources.mjs --base ../sub-terra-main
 - 새 외부 패키지 참조가 보고되면 사용 중인 패키지 버전과 원본 메타를 대조한다. GUID와 패키지명·파일 경로를 대응표에 추가하고 PR에 근거를 남긴다. 로컬 삭제 오류를 해당 목록으로 우회하지 않는다.
 - 필수 항목을 제거하거나 대체할 때는 호출부와 변경 사유를 같이 검토한다. 기존 기준에 설정 파일이 없으면 현재 정책을 양쪽에 적용한다.
 
+## 효과음 연결
+
+`node tools/check-resources.mjs`는 SfxId의 명시적 숫자 ID, SfxLibraryDefaults의 SfxEntry와 파일명, Resources/SfxLibrary.asset의 슬롯을 대조한다. None(0)은 무음이며 UiBack(3)은 폐기된 예약 번호라서 연결을 요구하지 않는다. 선언되지 않은 번호는 채우지 않는다. 여러 ID가 같은 클립을 공유할 수 있다.
+
+신규 효과음은 세 곳에 같은 ID로 등록하고 ClipRoot 아래 UI·World·Alert 폴더에 원본과 .meta를 함께 추가한다. 빌더 순서대로 .wav → .ogg → .mp3를 찾고 라이브러리의 AudioClip 파일 ID와 GUID가 해당 경로를 가리키는지 검사한다. 오류가 나면 출력된 ID와 경로를 확인하고 필요한 경우 기존 빌더로 다시 생성한다. 선언 형식이나 폴더 규칙을 바꾸면 tools/check-resources-sfx.mjs와 테스트도 함께 갱신한다.
+
 ## 실행과 한계
 
 GitHub Actions의 Resource audit은 Assets·Packages·검사기·검사 설정·워크플로 변경 PR에서 실행된다. 기본 브랜치 반영 후 Actions에서 수동 실행하면 선택한 브랜치 전체를 엄격하게 검사한다. 번역 키와 형식 검사는 기존 Localization이 담당한다.
 
-이 검사는 파일과 참조 관계를 확인한다. SFX ID와 클립의 대응, 영상 규격, Unity 임포트·Missing Script·폰트 글리프, 화면 잘림과 실제 재생은 별도 검사 항목이다. 검사기는 발견한 문제를 자동 수정하지 않는다.
+이 검사는 파일과 참조 관계를 확인한다. 오디오 손상, 영상 규격, Unity 임포트·Missing Script·폰트 글리프, 화면 잘림과 실제 재생은 별도 검사 항목이다. 검사기는 발견한 문제를 자동 수정하지 않는다.

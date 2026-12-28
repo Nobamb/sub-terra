@@ -14,7 +14,26 @@ const local = 'a'.repeat(32), external = 'b'.repeat(32);
 const meta = guid => 'fileFormatVersion: 2\nguid: ' + guid + '\n';
 const yaml = '%YAML 1.1\n';
 const ref = guid => '  m_Sprite: {fileID: 21300000, guid: ' + guid + ', type: 3}\n';
+const catalog = root + 'Scripts/Shared/Audio/SfxId.cs';
+const defaults = root + 'Scripts/App/Audio/SfxLibraryDefaults.cs';
+const library = root + 'Resources/SfxLibrary.asset';
+const sound = root + 'Audio/SFX/UI/click.wav';
+const soundGuid = 'd'.repeat(32);
+const sfx = {
+  [catalog]: 'enum SfxId { None = 0, Click = 1, Select = 2, UiBack = 3 }',
+  [defaults]: 'const string ClipRoot = "Assets/_Project/Audio/SFX";\n' +
+    '(new SfxEntry(SfxId.Click, SfxBus.UI), "click"),\n' +
+    '(new SfxEntry(SfxId.Select, SfxBus.UI), "click"),',
+  [library]: yaml + [1, 2].map(id => '  - id: ' + id +
+    '\n    clip: {fileID: 8300000, guid: ' + soundGuid + ', type: 3}\n').join(''),
+  [sound]: '', [sound + '.meta']: meta(soundGuid),
+};
+const sfxFolders = ['Scripts/Shared', 'Scripts/Shared/Audio', 'Scripts/App', 'Scripts/App/Audio',
+  'Audio', 'Audio/SFX', 'Audio/SFX/UI'].map(f => root + f);
+for (const [i, file] of [...sfxFolders, catalog, defaults, library].entries())
+  sfx[file + '.meta'] = meta((i + 100).toString(16).padStart(32, '0'));
 const fixture = {
+  ...sfx,
   'sub-terra/Assets/_Project.meta': meta('1'.repeat(32)),
   [root + 'Resources.meta']: meta('2'.repeat(32)),
   [root + 'Scripts.meta']: meta('3'.repeat(32)),
@@ -28,6 +47,28 @@ function check(changes = {}) {
   return audit(new Set(Object.keys(files).filter(k => files[k] !== null)),
     k => files[k], { '.png': ['Resources/Icon'] }, { [external]: 'package/Script.cs' });
 }
+
+test('SFX permits silent IDs and shared clips, detects path, slot and clip errors', () => {
+  assert.deepEqual(check(), []);
+  for (const [changes, kind] of [
+    [{ [sound]: null }, 'sfx-path'],
+    [{ [defaults]: sfx[defaults].replace('click', 'Click') }, 'sfx-path'],
+    [{ [library]: sfx[library].replace(soundGuid, local) }, 'sfx-clip'],
+    [{ [library]: sfx[library].replace('8300000', '0') }, 'sfx-clip'],
+    [{ [library]: yaml }, 'sfx-slot'],
+    [{ [catalog]: null }, 'sfx-source'],
+    [{ [defaults]: '' }, 'sfx-default'],
+  ]) assert.ok(check(changes).some(x => x.kind === kind), kind);
+});
+
+test('SFX detects duplicate IDs in all three sources and orphan slots', () => {
+  for (const path of [catalog, defaults, library])
+    assert.ok(check({ [path]: sfx[path].replace('Select = 2', 'Select = 1')
+      .replace('SfxId.Select', 'SfxId.Click').replace('id: 2', 'id: 1') })
+      .some(x => x.kind === 'sfx-duplicate' && x.path === path));
+  assert.ok(check({ [library]: sfx[library].replace('id: 2', 'id: 99') })
+    .some(x => x.kind === 'sfx-id' && x.detail.includes('99')));
+});
 
 test('valid local, built-in, registered, embedded and null references', () => {
   const embedded = 'c'.repeat(32);
@@ -98,6 +139,8 @@ test('CLI passes valid files, warns on old problems, fails new deletion in tempo
       }
     }
     for (const f of folders) write(f + '.meta', next());
+    for (const [file, body] of Object.entries(sfx)) write(file, body);
+    write(root + 'Scripts.meta', next());
     execFileSync('git', ['init', '-q'], { cwd });
     return cwd;
   };
