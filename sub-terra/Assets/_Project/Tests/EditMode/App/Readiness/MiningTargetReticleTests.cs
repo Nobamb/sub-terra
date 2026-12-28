@@ -300,8 +300,11 @@ namespace SubTerra.App.Tests.EditMode.Readiness
             try
             {
                 mouse.MakeCurrent();
-                controller.TargetPriority.NotePointerInput();
+                InputState.Change(mouse.position, (Vector2)camera.WorldToScreenPoint(map.GetCellCenterWorld(keyboardCell)));
+                Invoke(controller, "TrackTargetPriority");
                 InputState.Change(mouse.position, (Vector2)camera.WorldToScreenPoint(map.GetCellCenterWorld(pointerCell)));
+                Invoke(controller, "TrackTargetPriority");
+                Assert.That(controller.TargetPriority.Source, Is.EqualTo(MiningTargetSource.Pointer));
                 Assert.That(controller.TryResolveReticleCell(out var cell), Is.True);
                 Assert.That(cell, Is.EqualTo(pointerCell));
 
@@ -344,6 +347,50 @@ namespace SubTerra.App.Tests.EditMode.Readiness
         }
 
         // ───── 게이트와 표시 ─────
+
+        [Test]
+        public void ActiveTarget_MustStillBeInReachAndMineable()
+        {
+            var cell = Cell(Side, 0);
+            map.SetTile(cell, mineable);
+            Assert.That(mining.TryStartMining(cell), Is.True);
+            var body = player.GetComponent<Rigidbody2D>();
+            body.position = Origin + Vector2.up * 4f;
+            Assert.That(controller.TryResolveReticleCell(out _), Is.False);
+            body.position = Origin;
+            map.SetTile(cell, hard);
+            Assert.That(controller.TryResolveReticleCell(out _), Is.False);
+            map.SetTile(cell, null);
+            Assert.That(controller.TryResolveReticleCell(out _), Is.False);
+        }
+
+        [Test]
+        public void Reticle_RecoversAfterTransientError_AndTracksTurnAndMovement()
+        {
+            map.SetTile(Cell(1, 0), mineable);
+            map.SetTile(Cell(-1, 0), mineable);
+            map.SetTile(Cell(-2, 0), mineable);
+            controller.SetGameplayInputBlocker(() => throw new System.InvalidOperationException("reticle probe"));
+            UnityEngine.TestTools.LogAssert.Expect(LogType.Exception,
+                new System.Text.RegularExpressions.Regex("InvalidOperationException: reticle probe"));
+            Invoke(controller, "LateUpdate");
+            controller.SetGameplayInputBlocker(null);
+            Set(movement, "<FacingDirection>k__BackingField", 1f);
+            Invoke(controller, "LateUpdate");
+            Assert.That(controller.Reticle.IsVisible, Is.True);
+            Assert.That(controller.Reticle.TargetCenter, Is.EqualTo((Vector2)map.GetCellCenterWorld(Cell(1, 0))));
+
+            Object.DestroyImmediate(controller.Reticle.Crosshair.gameObject);
+            Set(movement, "<FacingDirection>k__BackingField", -1f);
+            Invoke(controller, "UpdateTargetReticle", .5f);
+            Assert.That(controller.Reticle.Crosshair.gameObject.activeInHierarchy, Is.True);
+            Assert.That(controller.Reticle.Crosshair.color.a, Is.GreaterThan(0f));
+            Assert.That(controller.Reticle.TargetCenter, Is.EqualTo((Vector2)map.GetCellCenterWorld(Cell(-1, 0))));
+
+            player.GetComponent<Rigidbody2D>().position = Origin + Vector2.left;
+            Invoke(controller, "UpdateTargetReticle", .5f);
+            Assert.That(controller.Reticle.TargetCenter, Is.EqualTo((Vector2)map.GetCellCenterWorld(Cell(-2, 0))));
+        }
 
         [Test]
         public void Reticle_ShowsOnKeyboardTarget_AndHidesInSettingsAndBuildMode()

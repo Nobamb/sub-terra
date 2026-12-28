@@ -55,7 +55,8 @@ namespace SubTerra.Gameplay.Mining
         private readonly MiningTargetPriority targetPriority = new MiningTargetPriority();
         private MiningTargetReticle reticle;
         private Vector2 lastReticleDirection;
-        private bool reticleFailed;
+        private Vector2? lastReticlePointer;
+        private bool reticleErrorLogged;
 
         /// <summary>B-202: 과녁이 키보드 목표와 마우스 호버 중 누구를 따르는지(가장 최근 입력).</summary>
         public MiningTargetPriority TargetPriority => targetPriority;
@@ -127,6 +128,7 @@ namespace SubTerra.Gameplay.Mining
             hasMiningAnimationContext = false;
             wasHitStunned = false;
             lastReticleDirection = Vector2.zero;
+            lastReticlePointer = null;
             targetPriority.Reset();
             if (reticle != null) reticle.Present(false, default, Vector2.one, 0f);
         }
@@ -285,16 +287,16 @@ namespace SubTerra.Gameplay.Mining
 
         private void LateUpdate()
         {
-            if (reticleFailed) return;
             try
             {
                 UpdateTargetReticle(Time.unscaledDeltaTime);
+                reticleErrorLogged = false;
             }
             catch (System.Exception exception)
             {
-                // 과녁은 보조 표시이므로 실패해도 채굴은 계속 둔다. 매 프레임 로그가 쌓이지 않게 한 번만 알린다.
-                reticleFailed = true;
-                Debug.LogError("[MiningTargetReticle] 갱신 실패: " + exception.Message, this);
+                // 일시적인 초기화 실패가 이후 모든 프레임의 표시를 막지 않게 한다.
+                if (!reticleErrorLogged) Debug.LogException(exception, this);
+                reticleErrorLogged = true;
                 if (reticle != null) reticle.Present(false, default, Vector2.one, 0f);
             }
         }
@@ -324,11 +326,16 @@ namespace SubTerra.Gameplay.Mining
         {
             Vector2 direction = PlayerKeyboardControls.ReadMiningDirection(ControlPreferences.Scheme);
             Mouse mouse = Mouse.current;
-            if (mouse != null
-                && (mouse.delta.ReadValue().sqrMagnitude > 0f || mouse.leftButton.wasPressedThisFrame))
+            if (mouse != null)
             {
-                targetPriority.NotePointerInput();
+                // 위치만 갱신되고 delta가 0인 입력도 실제 호버 이동으로 본다.
+                Vector2 position = mouse.position.ReadValue();
+                if ((lastReticlePointer.HasValue && lastReticlePointer.Value != position)
+                    || mouse.delta.ReadValue().sqrMagnitude > 0f || mouse.leftButton.wasPressedThisFrame)
+                    targetPriority.NotePointerInput();
+                lastReticlePointer = position;
             }
+            else lastReticlePointer = null;
 
             bool enterPressed = Keyboard.current != null
                 && Keyboard.current.enterKey.wasPressedThisFrame
@@ -352,7 +359,8 @@ namespace SubTerra.Gameplay.Mining
             if (miningSystem.IsMining)
             {
                 cell = miningSystem.ActiveCell;
-                return true;
+                return miningSystem.IsCellInRange(cell, movement.Position, reach)
+                    && miningSystem.IsTargetTerrainMineable(cell);
             }
 
             if (targetPriority.Source == MiningTargetSource.Pointer)

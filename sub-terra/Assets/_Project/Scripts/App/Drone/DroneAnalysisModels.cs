@@ -78,7 +78,14 @@ namespace SubTerra.App.Drone
 
         public string TemplateId { get; }
         public bool IsUrgent { get; }
-        public IReadOnlyDictionary<string, string> Tokens => tokens;
+        private readonly Func<IReadOnlyDictionary<string, string>> localizedTokens;
+        public IReadOnlyDictionary<string, string> Tokens => localizedTokens?.Invoke() ?? tokens;
+
+        internal DroneDialogueRequest(string templateId, Func<IReadOnlyDictionary<string, string>> localizedTokens, bool isUrgent)
+            : this(templateId, isUrgent, null)
+        {
+            this.localizedTokens = localizedTokens;
+        }
 
         public DroneDialogueRequest(
             string templateId,

@@ -319,7 +319,9 @@ namespace SubTerra.App.Integration
             if (playerTransform != null && elevatorCenter != null)
             {
                 MoveToResolvedElevator();
-                survivalController?.RefillOxygen();
+                // 도착 전에는 회복하지 않는다. HUD와 저장에 같은 최대치를 전달한다.
+                survivalController?.RestoreAfterRescue();
+                gameState.SetCurrentEnergy(gameState.Player.MaxEnergy);
             }
 
             runtime?.SaveCurrent(AutoSaveReason.Manual);

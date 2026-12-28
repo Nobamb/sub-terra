@@ -319,6 +319,38 @@ namespace SubTerra.App.Tests.UI
         // ---------- 팝업 상태기계 ----------
 
         [Test]
+        public void Enter_SubmitsOnlyStableEnabledTopRescuePopup()
+        {
+            int requests = 0;
+            view.Bind(() => requests++, null, null);
+            view.Show(sampleCost);
+            Assert.That(EmergencyRescuePanelView.TrySubmitTopPopup(), Is.False);
+            view.Popup.Tick(EmergencyRescueTimeline.IntroDuration);
+            view.SetInteractable(false);
+            Assert.That(EmergencyRescuePanelView.TrySubmitTopPopup(), Is.False);
+            view.SetInteractable(true);
+
+            var overlay = new GameObject("Overlay", typeof(RectTransform), typeof(Canvas));
+            var canvas = overlay.GetComponent<Canvas>();
+            try
+            {
+                SubTerra.App.UI.PopupWindowSorting.BringToFront(canvas);
+                Assert.That(EmergencyRescuePanelView.TrySubmitTopPopup(), Is.False);
+            }
+            finally
+            {
+                SubTerra.App.UI.PopupWindowSorting.Remove(canvas);
+                Object.DestroyImmediate(overlay);
+            }
+
+            Assert.That(requests, Is.Zero);
+            Assert.That(EmergencyRescuePanelView.TrySubmitTopPopup(), Is.True);
+            Assert.That(requests, Is.EqualTo(1));
+            view.BeginClose(null);
+            Assert.That(EmergencyRescuePanelView.TrySubmitTopPopup(), Is.False);
+        }
+
+        [Test]
         public void Popup_OpensWithIntro_ThenAcceptsInput()
         {
             Assert.That(view.IsPopupVisible, Is.False);

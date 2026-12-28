@@ -149,10 +149,8 @@ namespace SubTerra.App.Integration
         {
             var dialogue = new DroneDialogueResult(
                 DataIds.Dialogue.DroneOxygenWarning,
-                ResolveWarningText(),
-                false,
-                false,
-                true);
+                true,
+                ResolveWarningText);
 
             // 말풍선이 먼저 심각한 긴급음을 낸다. 터미널 열기의 기존 소리는 그대로 둔다.
             var socket = FindAnyObjectByType<DroneDialogueSocket>(FindObjectsInactive.Exclude);

@@ -64,6 +64,11 @@ namespace SubTerra.App.UI.EmergencyEscape
             SetSelected(false);
         }
 
+        internal void RefreshName(string text)
+        {
+            if (label != null) label.text = text;
+        }
+
         public void SetSelected(bool selected)
         {
             isSelected = selected;
