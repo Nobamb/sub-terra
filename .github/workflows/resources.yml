@@ -26,6 +26,8 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: &audit-files |
             /tools/
+            /sub-terra/Assets/StreamingAssets/Video/guide-*.mp4
+            /sub-terra/Assets/StreamingAssets/Video/controls-*.mp4
             /sub-terra/Assets/**/*.meta
             /sub-terra/Packages/**/*.meta
             /sub-terra/Assets/**/*.unity
@@ -57,3 +59,20 @@ jobs:
         if: github.event_name == 'workflow_dispatch'
         working-directory: candidate
         run: node tools/check-resources.mjs
+      - name: Install video tools if unavailable
+        run: |
+          if ! command -v ffprobe || ! command -v ffmpeg; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+      - name: Test guide video checker
+        working-directory: candidate
+        run: node --test tools/check-resources-video.test.mjs
+      - name: Check guide videos against PR base
+        if: github.event_name == 'pull_request'
+        working-directory: candidate
+        run: node tools/check-resources-video.mjs --base ../baseline
+      - name: Check all guide videos on manual run
+        if: github.event_name == 'workflow_dispatch'
+        working-directory: candidate
+        run: node tools/check-resources-video.mjs

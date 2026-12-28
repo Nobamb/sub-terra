@@ -33,8 +33,19 @@ node tools/check-resources.mjs --base ../sub-terra-main
 
 신규 효과음은 세 곳에 같은 ID로 등록하고 ClipRoot 아래 UI·World·Alert 폴더에 원본과 .meta를 함께 추가한다. 빌더 순서대로 .wav → .ogg → .mp3를 찾고 라이브러리의 AudioClip 파일 ID와 GUID가 해당 경로를 가리키는지 검사한다. 오류가 나면 출력된 ID와 경로를 확인하고 필요한 경우 기존 빌더로 다시 생성한다. 선언 형식이나 폴더 규칙을 바꾸면 tools/check-resources-sfx.mjs와 테스트도 함께 갱신한다.
 
+## 가이드 영상
+
+Node.js 22 이상과 FFmpeg, FFprobe를 PATH에 준비한다. 임시 테스트 영상 생성에는 libx264와 lavfi가 필요하다. 부분 체크아웃에서는 StreamingAssets/Video의 guide-*.mp4와 controls-*.mp4 실파일도 받는다.
+
+- `node --test tools/check-resources-video.test.mjs`로 정상·누락·손상·규격 오류를 재현한다.
+- `node tools/check-resources-video.mjs`로 전체를 검사한다. PR에서는 `--base ../baseline`을 붙여 기준 브랜치에도 있던 문제만 경고한다.
+
+각 브랜치의 GuideVideoPolicy.cs에 등록된 기본 조작·메커니즘·첫 탐사·시설은 960×360, 조작 단말은 640×360이다. structure는 oxygen으로 매핑한다. 기본 파일과 -female 파일 모두 필수다. 재생 시 대체 기능은 누락 예외로 쓰지 않는다. 정책에 없는 코드 시연과 인트로는 제외한다.
+
+영상 트랙 1개, H.264 yuv420p BT.709, 30fps, 오디오 트랙 없음이 기준이다. 기존 High와 Baseline 영상을 모두 허용한다. 전체 프레임을 디코딩해 오류 및 파일에 기록된 프레임 수와의 차이를 확인한다. 영상 내용이나 원본 대비 편집 길이는 판정하지 않는다.
+
 ## 실행과 한계
 
 GitHub Actions의 Resource audit은 Assets·Packages·검사기·검사 설정·워크플로 변경 PR에서 실행된다. 기본 브랜치 반영 후 Actions에서 수동 실행하면 선택한 브랜치 전체를 엄격하게 검사한다. 번역 키와 형식 검사는 기존 Localization이 담당한다.
 
-이 검사는 파일과 참조 관계를 확인한다. 오디오 손상, 영상 규격, Unity 임포트·Missing Script·폰트 글리프, 화면 잘림과 실제 재생은 별도 검사 항목이다. 검사기는 발견한 문제를 자동 수정하지 않는다.
+오디오 파일 손상, Unity 임포트·Missing Script·폰트 글리프, 화면 잘림과 실제 게임 재생은 별도 검사 항목이다. 검사기는 발견한 문제를 자동 수정하지 않는다.
