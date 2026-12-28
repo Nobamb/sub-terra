@@ -25,6 +25,9 @@ namespace SubTerra.App.UI.HUD
     {
         private const int ClockSortingOrder = 900;
         private const int PopupSortingOrder = 32_000;
+        private static string ClockCaption => LocalizationService.Get("mine_reset.clock.label", "광산 초기화까지");
+        private static string ConfirmCaption => LocalizationService.Get("mine_reset.timed.ok", "확인");
+
         private static readonly Color LabelColor = new Color(0.62f, 0.8f, 0.86f, 1f);
         private static readonly Color CardColor = new Color(0.02f, 0.035f, 0.05f, 0.98f);
         private static readonly Color PopupTitleColor = new Color(0.84f, 0.98f, 1f, 1f);
@@ -190,9 +193,7 @@ namespace SubTerra.App.UI.HUD
 
             if (labelText != null)
             {
-                labelText.text = LocalizationService.Get(
-                    "mine_reset.clock.label",
-                    "광산 초기화까지");
+                labelText.text = ClockCaption;
             }
 
             if (clockView != null)
@@ -302,7 +303,7 @@ namespace SubTerra.App.UI.HUD
                 var okLabel = popupOkButton.GetComponentInChildren<TMP_Text>(true);
                 if (okLabel != null)
                 {
-                    okLabel.text = LocalizationService.Get("mine_reset.timed.ok", "확인");
+                    okLabel.text = ConfirmCaption;
                 }
             }
         }
@@ -470,7 +471,7 @@ namespace SubTerra.App.UI.HUD
             labelText = CreateText(clockRoot.transform.Find("Window/Content/Readout"), "Label", new Vector2(0f, -9f),
                 new Vector2(260f, 22f), 16f, font, LabelColor, FontStyles.Normal);
             labelText.alignment = TextAlignmentOptions.Center;
-            labelText.text = LocalizationService.Get("mine_reset.clock.label", "광산 초기화까지");
+            labelText.text = ClockCaption;
         }
 
         private void BuildPopup(TMP_FontAsset defaultFont)
@@ -713,7 +714,7 @@ namespace SubTerra.App.UI.HUD
             label.enableAutoSizing = true;
             label.fontSizeMin = 20f;
             label.fontSizeMax = 28f;
-            label.text = LocalizationService.Get("mine_reset.timed.ok", "확인");
+            label.text = ConfirmCaption;
             return button;
         }
 

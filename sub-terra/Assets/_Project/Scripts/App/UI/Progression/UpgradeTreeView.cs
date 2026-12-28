@@ -95,6 +95,8 @@ namespace SubTerra.App.UI.Progression
         public IReadOnlyList<UpgradeTreeNodeView> Nodes => nodes;
         public IReadOnlyList<UpgradeTreeConnector> Connectors => connectors;
         public bool PurchaseButtonVisible => purchaseButton != null && purchaseButton.gameObject.activeSelf;
+        /// <summary>B-228 지금 살 수 있을 때만 구매 버튼 자리를 준다.</summary>
+        public RectTransform PurchaseButtonRect => PurchaseButtonVisible && purchaseButton.interactable ? purchaseButton.transform as RectTransform : null;
         public UpgradeUnlockRevealTracker UnlockTracker => unlockTracker;
         public int ScheduledUnlockCount => unlockSchedule.Count;
 

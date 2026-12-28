@@ -364,7 +364,7 @@ namespace SubTerra.App.Tests.Progression
                 Is.EquivalentTo(new[]
                 {
                     DataIds.Upgrades.DrillEfficiency,
-                    DataIds.Upgrades.MaximumEnergy,
+                    DataIds.Upgrades.GasResistance,
                     DataIds.Upgrades.MaximumCargo,
                     DataIds.Upgrades.DroneScan
                 }));

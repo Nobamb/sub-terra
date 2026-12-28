@@ -30,8 +30,8 @@ namespace SubTerra.App.Editor.DataValidation
             };
 
             // 해금 규칙은 새 에셋 2개에만 쓴다. 기존 업그레이드의 해금 값은 건드리지 않는다.
-            upgrades[0].EditorSetUnlock(DataIds.Upgrades.MaximumEnergy, 1, DataIds.Upgrades.MaximumEnergy);
-            upgrades[1].EditorSetUnlock(DataIds.Upgrades.MaximumOxygen, 1, DataIds.Upgrades.MaximumOxygen);
+            upgrades[0].EditorSetUnlock(DataIds.Upgrades.GasResistance, 1, DataIds.Upgrades.GasResistance);
+            upgrades[1].EditorSetUnlock(DataIds.Upgrades.GasResistance, 1, DataIds.Upgrades.GasResistance);
             EditorUtility.SetDirty(upgrades[0]);
             EditorUtility.SetDirty(upgrades[1]);
 

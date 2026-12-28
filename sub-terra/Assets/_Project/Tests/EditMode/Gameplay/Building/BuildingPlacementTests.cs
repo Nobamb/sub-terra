@@ -16,6 +16,7 @@ namespace SubTerra.Gameplay.Building.Tests
         public void ClinicMovement_BlockedFootprintKeepsOriginal(int x, int y)
         {
             MoveChargerOrStorage_BlockedCellAndCancelPreserveOriginal("building.clinic.basic", x, y, new Vector2Int(2, 2));
+            MoveChargerOrStorage_BlockedCellAndCancelPreserveOriginal("building.oxygen_refiller.basic", x, y, new Vector2Int(2, 2));
         }
 
         [TestCase("building.charger.basic", 0, 0)]

@@ -135,6 +135,7 @@ namespace SubTerra.App.UI.Guide
             {
                 case Core.Data.DataIds.Buildings.ChargerBasic: return "fac.charger";
                 case Core.Data.DataIds.Buildings.ClinicBasic: return "fac.clinic";
+                case Core.Data.DataIds.Buildings.OxygenRefillerBasic: return "fac.oxygen_refiller";
                 case Core.Data.DataIds.Buildings.StorageBasic: return "fac.storage";
                 case Core.Data.DataIds.Buildings.SettlementBasic: return "fac.settlement";
                 case Core.Data.DataIds.Buildings.OutpostCoreBasic: return "fac.core";

@@ -389,6 +389,55 @@ namespace SubTerra.Gameplay.Building
     }
 
     /// <summary>
+    /// 산소보충기: 노즐에서 옅은 산소 안개가 짧게 뿜어져 퍼지다 공기 중으로 사라진다.
+    /// 시설 그림은 건드리지 않고 안개 프레임만 원본 캔버스와 같은 자리·크기로 덧그린다.
+    /// 이어서 보충기 둘레에도 뿌연 산소 덩이가 잠깐 피었다가 사라진다.
+    /// </summary>
+    internal sealed class OxygenRefillerIdleFx : IdleFx
+    {
+        private SpriteRenderer mist;
+        private SpriteRenderer[] haze;
+        private float[] hazeAngles;
+
+        public override bool Begin(IdleFxContext c)
+        {
+            Sprite first = FacilityIdleSprites.OxygenMist(0);
+            if (first == null) return false;
+            haze = new SpriteRenderer[FacilityIdleAnchors.OxygenHazePuffs.Length];
+            hazeAngles = new float[haze.Length];
+            for (int i = 0; i < haze.Length; i++)
+            {
+                haze[i] = c.NewSprite("OxygenHaze" + i, FacilityIdleSprites.Haze, 0, Color.white);
+                hazeAngles[i] = c.Range(0f, 360f);   // 같은 덩이가 반복돼 보이지 않게 방향만 섞는다
+            }
+            mist = c.NewSprite("OxygenMist", first, 1, Color.white);
+            return true;
+        }
+
+        public override void Apply(IdleFxContext c, float t, float u, float amount)
+        {
+            Rect cell = FacilityIdleAnchors.OxygenMistCellRatio;
+            mist.sprite = FacilityIdleSprites.OxygenMist(FacilityIdleAnchors.OxygenMistFrame(t));
+            IdleFxContext.Put(mist, c.Point(cell.center), new Vector2(cell.width * c.Width, cell.height * c.Height), 0f,
+                Alpha(Color.white, amount));
+
+            for (int i = 0; i < haze.Length; i++)
+            {
+                Vector4 puff = FacilityIdleAnchors.OxygenHazePuffs[i];
+                float age = t - puff.w;
+                float x = Mathf.Clamp01(age / FacilityIdleAnchors.OxygenHazeLife);
+                float outward = (puff.x - 0.5f) * 2f * FacilityIdleAnchors.OxygenHazeDrift * x;
+                var ratio = new Vector2(puff.x + outward, puff.y + FacilityIdleAnchors.OxygenHazeRise * x);
+                float size = puff.z * c.Width * Mathf.Lerp(0.75f, 1.15f, x);
+                float spin = (i % 2 == 0 ? 14f : -14f) * x;
+                IdleFxContext.Put(haze[i], c.Point(ratio), new Vector2(size, size), hazeAngles[i] + spin,
+                    Alpha(FacilityIdleAnchors.OxygenHazeColor,
+                        FacilityIdleAnchors.OxygenHazeStrength(age) * FacilityIdleAnchors.OxygenHazeMaxAlpha * amount));
+            }
+        }
+    }
+
+    /// <summary>
     /// 자원 정산기: 화면 안에서 구리·철·리튬 원석 도트가 톡 튀어나와 섬광과 함께 8bit 금화로 바뀌고,
     /// 금화가 통통 뛰며 회전하다 깜빡이며 사라진다(마리오 월드 느낌). 도트는 Aseprite로 그린 시트(SettlementCoinSheet)다.
     /// </summary>

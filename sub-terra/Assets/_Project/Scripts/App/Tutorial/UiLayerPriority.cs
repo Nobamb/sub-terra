@@ -17,6 +17,10 @@ namespace SubTerra.App.Tutorial
         public const int ModalPanel = 1_000;
         public const int Hud = 600;
         public const int DroneBubble = 700;
+        /// <summary>B-228 스포트라이트. HUD·퀘스트 카드·드론 말풍선 위, 건설창(30_100) 아래.</summary>
+        public const int TutorialSpotlight = 29_900;
+        /// <summary>B-228 건설창 안의 시설 버튼을 비출 때만 쓴다. 건설창(30_100) 위, 퀘스트 팝업 아래.</summary>
+        public const int TutorialSpotlightInBuildingMenu = 30_200;
         /// <summary>드론 말풍선보다 앞, 긴급 구출보다 뒤에 두는 퀘스트 목록/클리어 팝업.</summary>
         public const int QuestPopup = 30_500;
         /// <summary>말풍선보다 앞, 구조 실행 모달보다 뒤에 표시하는 머리 위 구조요청 안내.</summary>

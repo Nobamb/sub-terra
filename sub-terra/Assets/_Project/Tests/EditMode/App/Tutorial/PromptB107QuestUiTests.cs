@@ -100,6 +100,7 @@ namespace SubTerra.App.Tests.Tutorial
         [TestCase(DemoObjectiveIds.InstallOutpostCore, "OutpostCore")]
         [TestCase(DemoObjectiveIds.ChargeNearOutpost, "Charger")]
         [TestCase(DemoObjectiveIds.HealNearOutpost, "Clinic")]
+        [TestCase(DemoObjectiveIds.OxygenNearOutpost, "OxygenRefiller")]
         [TestCase(DemoObjectiveIds.PurifyGasWithOutpost, "OutpostCore")]
         [TestCase(DemoObjectiveIds.SellAtSettlement, "Settlement")]
         [TestCase(DemoObjectiveIds.EmergencyEscapeReturn, "EmergencyEscapePortal")]
@@ -182,7 +183,7 @@ namespace SubTerra.App.Tests.Tutorial
             var view = prefab.GetComponentInChildren<QuestThumbnailView>(true);
             Assert.That(view, Is.Not.Null);
             var entries = new SerializedObject(view).FindProperty("entries");
-            Assert.That(entries.arraySize, Is.EqualTo(18));
+            Assert.That(entries.arraySize, Is.EqualTo(19));
             for (int i = 0; i < entries.arraySize; i++)
             {
                 var entry = entries.GetArrayElementAtIndex(i);
@@ -228,7 +229,7 @@ namespace SubTerra.App.Tests.Tutorial
                     Assert.That(AssetDatabase.GetAssetPath(sprite), Is.EqualTo(PromptB1072QuestThumbnailBuilder.PathFor(id)), id);
                     checkedFacilities++;
                 }
-                Assert.That(checkedFacilities, Is.EqualTo(18));
+                Assert.That(checkedFacilities, Is.EqualTo(19));
             }
             finally { if (closeAfter) EditorSceneManager.CloseScene(scene, true); }
         }
@@ -362,7 +363,7 @@ namespace SubTerra.App.Tests.Tutorial
                 Assert.That(close.GetComponent<Button>().onClick.GetPersistentMethodName(0),
                     Is.EqualTo(nameof(DemoObjectiveView.OnDetailsDismissClicked)));
                 var thumbnail = Find(scene, "QuestThumbnail").GetComponent<RectTransform>();
-                Assert.That(thumbnail.GetComponent<QuestThumbnailView>().EntryCount, Is.EqualTo(18));
+                Assert.That(thumbnail.GetComponent<QuestThumbnailView>().EntryCount, Is.EqualTo(19));
                 Assert.That(thumbnail.sizeDelta.y, Is.EqualTo(PromptB107QuestUiBuilder.ThumbnailHeight));
                 Assert.That(Find(scene, "QuestThumbnailDots").activeSelf, Is.False);
                 Assert.That(Find(scene, "RewardSlotCopper"), Is.Not.Null);

@@ -53,18 +53,18 @@ namespace SubTerra.App.Editor.DataValidation
         {
             new NodeDef(DataIds.Upgrades.DrillSpeed, "arrow", 0f, 0f, ""),
             new NodeDef(DataIds.Upgrades.DrillEfficiency, "plug", 0f, 205f, DataIds.Upgrades.DrillSpeed),
-            new NodeDef(DataIds.Upgrades.MaximumEnergy, "bolt", -225f, 0f, DataIds.Upgrades.DrillSpeed),
+            new NodeDef(DataIds.Upgrades.MaximumEnergy, "bolt", -225f, -205f, DataIds.Upgrades.GasResistance),
             new NodeDef(DataIds.Upgrades.MaximumCargo, "box", 225f, 0f, DataIds.Upgrades.DrillSpeed),
-            new NodeDef(DataIds.Upgrades.MaximumHealth, "heart", -225f, 205f, DataIds.Upgrades.MaximumEnergy),
-            new NodeDef(DataIds.Upgrades.GasResistance, "gas", -225f, -205f, DataIds.Upgrades.MaximumEnergy),
+            new NodeDef(DataIds.Upgrades.MaximumHealth, "heart", -225f, 205f, DataIds.Upgrades.GasResistance),
+            new NodeDef(DataIds.Upgrades.GasResistance, "gas", -225f, 0f, DataIds.Upgrades.DrillSpeed),
             new NodeDef(DataIds.Upgrades.CargoYield, "copper", 225f, 205f, DataIds.Upgrades.MaximumCargo),
             new NodeDef(DataIds.Upgrades.DroneScan, "drone", 0f, -205f, DataIds.Upgrades.DrillSpeed),
             new NodeDef(DataIds.Upgrades.HealthRegeneration, "reset", -450f, 205f, DataIds.Upgrades.MaximumHealth),
             new NodeDef(DataIds.Upgrades.CargoGold, "coins", 450f, 0f, DataIds.Upgrades.MaximumCargo),
             new NodeDef(DataIds.Upgrades.DroneRescue, "rescue", 225f, -205f, DataIds.Upgrades.DroneScan),
             // prompt-B 200: 최대 전력 아래 가지에 산소 2종을 잇는다. x=-450은 체력 재생과 같은 열이다.
-            new NodeDef(DataIds.Upgrades.MaximumOxygen, "oxygen", -450f, 0f, DataIds.Upgrades.MaximumEnergy),
-            new NodeDef(DataIds.Upgrades.OxygenEfficiency, "miner", -450f, -205f, DataIds.Upgrades.MaximumOxygen)
+            new NodeDef(DataIds.Upgrades.MaximumOxygen, "oxygen", -450f, 0f, DataIds.Upgrades.GasResistance),
+            new NodeDef(DataIds.Upgrades.OxygenEfficiency, "miner", -450f, -205f, DataIds.Upgrades.GasResistance)
         };
 
         private static readonly Vector2 NodeSize = new Vector2(128f, 136f);
@@ -363,8 +363,8 @@ namespace SubTerra.App.Editor.DataValidation
             }
             else
             {
-                // 회로형 직각 경로: 가로 먼저, 세로 나중.
-                corner = new Vector2(end.x, start.y);
+                // 어긋난 위치끼리는 대각선 한 줄로 잇는다.
+                corner = end;
             }
 
             var dirA = (corner - start);
@@ -390,10 +390,16 @@ namespace SubTerra.App.Editor.DataValidation
         {
             var image = NewImage(name, parent, null, color);
             var delta = to - from;
-            var horizontal = Mathf.Abs(delta.x) >= Mathf.Abs(delta.y);
+            var diagonal = !Mathf.Approximately(delta.x, 0f) && !Mathf.Approximately(delta.y, 0f);
+            var horizontal = diagonal || Mathf.Abs(delta.x) >= Mathf.Abs(delta.y);
+            var length = diagonal ? delta.magnitude : Mathf.Abs(horizontal ? delta.x : delta.y);
             SetRect(image.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
                 (from + to) * 0.5f,
-                horizontal ? new Vector2(Mathf.Abs(delta.x), thickness) : new Vector2(thickness, Mathf.Abs(delta.y)));
+                horizontal ? new Vector2(length, thickness) : new Vector2(thickness, length));
+            if (diagonal)
+            {
+                image.rectTransform.localEulerAngles = new Vector3(0f, 0f, Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg);
+            }
         }
 
         private static RectTransform AddLitSegment(Transform parent, string name, Vector2 from, Vector2 dir, float thickness)
@@ -401,10 +407,16 @@ namespace SubTerra.App.Editor.DataValidation
             var color = UpgradeTreeTween.Cyan;
             color.a = 0.95f;
             var image = NewImage(name, parent, null, color);
-            var horizontal = Mathf.Abs(dir.x) > 0.5f;
+            var horizontal = Mathf.Abs(dir.x) > 0.01f;
             SetRect(image.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
                 from, horizontal ? new Vector2(0f, thickness) : new Vector2(thickness, 0f));
             image.enabled = false;
+            if (horizontal && Mathf.Abs(dir.y) > 0.01f)
+            {
+                // 길이는 x로 늘리고 회전으로 방향을 맞춘다.
+                image.rectTransform.localEulerAngles = new Vector3(0f, 0f, Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg);
+            }
+
             return image.rectTransform;
         }
 

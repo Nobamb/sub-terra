@@ -37,7 +37,7 @@ namespace SubTerra.App.Integration
         /// <summary>하단 범례는 이름 없이 아이콘만 둔다. 설명은 게임 가이드 시설 항목에 있다.</summary>
         public static readonly MinimapFacilityKind[] LegendKinds =
         {
-            MinimapFacilityKind.Core, MinimapFacilityKind.Charger, MinimapFacilityKind.Clinic, MinimapFacilityKind.Elevator,
+            MinimapFacilityKind.Core, MinimapFacilityKind.Charger, MinimapFacilityKind.Clinic, MinimapFacilityKind.OxygenRefiller, MinimapFacilityKind.Elevator,
             MinimapFacilityKind.Light, MinimapFacilityKind.Storage, MinimapFacilityKind.Settlement, MinimapFacilityKind.Portal
         };
 

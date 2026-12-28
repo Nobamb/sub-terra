@@ -200,9 +200,9 @@ namespace SubTerra.App.Tests.UI
         }
 
         [Test]
-        public void FacilityIds_AreTheTenFacilityCards()
+        public void FacilityIds_AreTheElevenFacilityCards()
         {
-            Assert.That(GuideVideoPolicy.FacilityIds.Length, Is.EqualTo(10));
+            Assert.That(GuideVideoPolicy.FacilityIds.Length, Is.EqualTo(11));
             foreach (var id in GuideVideoPolicy.FacilityIds)
             {
                 Assert.That(GuideVideoPolicy.IsVideoDemo(id), Is.True, id);

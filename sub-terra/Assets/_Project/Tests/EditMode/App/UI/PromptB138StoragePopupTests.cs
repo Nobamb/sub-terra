@@ -109,6 +109,8 @@ namespace SubTerra.App.Tests.UI
                 Assert.That(StorageBoxTimeline.FlyProgress(end, i), Is.EqualTo(1f).Within(1e-4f));
                 Assert.That(StorageBoxTimeline.PopScale(end, i, landScale), Is.EqualTo(landScale).Within(1e-4f), "안착하면 목록 아이콘 크기");
                 Assert.That(StorageBoxTimeline.PopAlpha(end, i), Is.EqualTo(1f).Within(1e-4f), "안착 전까지 보인다");
+                Assert.That(StorageBoxTimeline.PopAlpha(end + StorageBoxTimeline.LandFadeDuration - 0.0001f, i), Is.GreaterThan(0f));
+                Assert.That(StorageBoxTimeline.PopAlpha(end + StorageBoxTimeline.LandFadeDuration + 0.0001f, i), Is.Zero);
                 Assert.That(StorageBoxTimeline.PopAlpha(end + StorageBoxTimeline.LandFadeDuration, i), Is.Zero, "안착 뒤 목록 아이콘이 이어받는다");
                 Assert.That(end + StorageBoxTimeline.LandFadeDuration, Is.LessThanOrEqualTo(StorageBoxTimeline.OpenDuration),
                     "마지막 광물도 정착 시간 안에 안착");

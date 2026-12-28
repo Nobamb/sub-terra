@@ -97,6 +97,7 @@ namespace SubTerra.App.UI.Outpost
         private TMP_Text selectionName;
         private TMP_Text selectionCounts;
         private TMP_Text statusText;
+        private System.Func<string> localizedStatus;
         private TMP_InputField quantityInput;
         private ResourceSellButton[] quickButtons;
         private ResourceSellButton minusButton;
@@ -443,6 +444,7 @@ namespace SubTerra.App.UI.Outpost
 
         private void RefreshLocalizedText()
         {
+            if (statusText != null && localizedStatus != null) statusText.text = localizedStatus();
             RenderLists();
             RefreshSelectionText();
             RenderSelection();
@@ -452,7 +454,7 @@ namespace SubTerra.App.UI.Outpost
         {
             if (selectionName == null) return;
             selectionName.text = HasSelection
-                ? Text(selectedDisplayName ?? selectedId, ItemDisplayNames.LocalizedMineral(selectedId))
+                ? ItemDisplayNames.LocalizedMineral(selectedId, selectedDisplayName ?? selectedId)
                 : Get("storage.ui.choose_resource");
             selectionCounts.text = HasSelection ? string.Format(Get("storage.selection.counts"), owned, stored) : string.Empty;
         }
@@ -486,14 +488,17 @@ namespace SubTerra.App.UI.Outpost
             }
         }
 
-        public void SetStatus(string message, bool isError)
+        public void SetStatus(string message, bool isError) => SetStatus(message, isError, null);
+
+        internal void SetStatus(string message, bool isError, System.Func<string> getMessage)
         {
+            localizedStatus = getMessage;
             if (statusText == null)
             {
                 return;
             }
 
-            statusText.text = message ?? string.Empty;
+            statusText.text = getMessage?.Invoke() ?? message ?? string.Empty;
             statusText.color = isError ? ResourceSellUi.Error : ResourceSellUi.Ok;
         }
 

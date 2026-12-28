@@ -1,0 +1,1638 @@
+fileFormatVersion: 2
+guid: 1a324848fdc58d64a8346933f3163a87
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 3069793465169711646
+    second: OxygenRefillerMistSheet_0
+  - first:
+      213: -8939385963858341677
+    second: OxygenRefillerMistSheet_1
+  - first:
+      213: 3899761934419839460
+    second: OxygenRefillerMistSheet_2
+  - first:
+      213: -6015578129232239476
+    second: OxygenRefillerMistSheet_3
+  - first:
+      213: 9203526367925884990
+    second: OxygenRefillerMistSheet_4
+  - first:
+      213: -3995693255744183675
+    second: OxygenRefillerMistSheet_5
+  - first:
+      213: 2894869328390415223
+    second: OxygenRefillerMistSheet_6
+  - first:
+      213: 8163825263226247262
+    second: OxygenRefillerMistSheet_7
+  - first:
+      213: 3150954514206498793
+    second: OxygenRefillerMistSheet_8
+  - first:
+      213: -4734437530452515900
+    second: OxygenRefillerMistSheet_9
+  - first:
+      213: -1115646083022794453
+    second: OxygenRefillerMistSheet_10
+  - first:
+      213: 8562497868281916194
+    second: OxygenRefillerMistSheet_11
+  - first:
+      213: -1285180749199507210
+    second: OxygenRefillerMistSheet_12
+  - first:
+      213: -6821140634825612602
+    second: OxygenRefillerMistSheet_13
+  - first:
+      213: -7216712556259891063
+    second: OxygenRefillerMistSheet_14
+  - first:
+      213: 3841352403839074971
+    second: OxygenRefillerMistSheet_15
+  - first:
+      213: 8104497973402456928
+    second: OxygenRefillerMistSheet_16
+  - first:
+      213: -8664764885578751506
+    second: OxygenRefillerMistSheet_17
+  - first:
+      213: 4001022704943850077
+    second: OxygenRefillerMistSheet_18
+  - first:
+      213: -706373355713419410
+    second: OxygenRefillerMistSheet_19
+  - first:
+      213: -824542040562847529
+    second: OxygenRefillerMistSheet_20
+  - first:
+      213: 403423212506101041
+    second: OxygenRefillerMistSheet_21
+  - first:
+      213: 5328262474755805863
+    second: OxygenRefillerMistSheet_22
+  - first:
+      213: -3589220734792821849
+    second: OxygenRefillerMistSheet_23
+  - first:
+      213: 4702340963614723983
+    second: OxygenRefillerMistSheet_24
+  - first:
+      213: -1341554694270664275
+    second: OxygenRefillerMistSheet_25
+  - first:
+      213: -9158548381016438652
+    second: OxygenRefillerMistSheet_26
+  - first:
+      213: 3112162700433315623
+    second: OxygenRefillerMistSheet_27
+  - first:
+      213: -2824503534786807374
+    second: OxygenRefillerMistSheet_28
+  - first:
+      213: -3513564343165202483
+    second: OxygenRefillerMistSheet_29
+  - first:
+      213: 3213351505014876542
+    second: OxygenRefillerMistSheet_30
+  - first:
+      213: 6811765230970756860
+    second: OxygenRefillerMistSheet_31
+  - first:
+      213: -3675898922517100801
+    second: OxygenRefillerMistSheet_32
+  - first:
+      213: -6117187157315851135
+    second: OxygenRefillerMistSheet_33
+  - first:
+      213: 6942778476047298599
+    second: OxygenRefillerMistSheet_34
+  - first:
+      213: 1678038104193700387
+    second: OxygenRefillerMistSheet_35
+  - first:
+      213: -7610109655477420867
+    second: OxygenRefillerMistSheet_36
+  - first:
+      213: -8428717337609369283
+    second: OxygenRefillerMistSheet_37
+  - first:
+      213: -440795645611574667
+    second: OxygenRefillerMistSheet_38
+  - first:
+      213: -4286408768558026117
+    second: OxygenRefillerMistSheet_39
+  - first:
+      213: 2027481361999900203
+    second: OxygenRefillerMistSheet_40
+  - first:
+      213: -3764441056105744723
+    second: OxygenRefillerMistSheet_41
+  - first:
+      213: -7585628756549261082
+    second: OxygenRefillerMistSheet_42
+  - first:
+      213: 2714652111698463419
+    second: OxygenRefillerMistSheet_43
+  - first:
+      213: 8234033775461701388
+    second: OxygenRefillerMistSheet_44
+  - first:
+      213: -1160858184838168027
+    second: OxygenRefillerMistSheet_45
+  - first:
+      213: -5242052550814000291
+    second: OxygenRefillerMistSheet_46
+  - first:
+      213: -8340162224242424199
+    second: OxygenRefillerMistSheet_47
+  - first:
+      213: -8739101976795908047
+    second: OxygenRefillerMistSheet_48
+  - first:
+      213: -8859616496748600482
+    second: OxygenRefillerMistSheet_49
+  - first:
+      213: -4944494891073328111
+    second: OxygenRefillerMistSheet_50
+  - first:
+      213: -6923335035898584035
+    second: OxygenRefillerMistSheet_51
+  - first:
+      213: -5688911289042611551
+    second: OxygenRefillerMistSheet_52
+  - first:
+      213: 8167890168401828633
+    second: OxygenRefillerMistSheet_53
+  - first:
+      213: -4098465381956665328
+    second: OxygenRefillerMistSheet_54
+  - first:
+      213: 6527854144572563694
+    second: OxygenRefillerMistSheet_55
+  - first:
+      213: 8941359883563219526
+    second: OxygenRefillerMistSheet_56
+  - first:
+      213: 2363193683470229790
+    second: OxygenRefillerMistSheet_57
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 2
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: OxygenRefillerMistSheet_0
+      rect:
+        serializedVersion: 2
+        x: 343
+        y: 1230
+        width: 33
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e12914164e81a9a20800000000000000
+      internalID: 3069793465169711646
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OxygenRefillerMistSheet_1
+      rect:
+        serializedVersion: 2
+        x: 507
+        y: 1223
+        width: 45
+        height: 45
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3d05c1a24dbe0f380800000000000000
+      internalID: -8939385963858341677
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OxygenRefillerMistSheet_2
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 1219
+        width: 54
+        height: 52
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4e94fa941dcbe1630800000000000000
+      internalID: 3899761934419839460
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OxygenRefillerMistSheet_3
+      rect:
+        serializedVersion: 2
+        x: 836
+        y: 1217
+        width: 63
+        height: 57
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c84e088309f548ca0800000000000000
+      internalID: -6015578129232239476
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OxygenRefillerMistSheet_4
+      rect:
+        serializedVersion: 2
+        x: 999
+        y: 1211
+        width: 73
+        height: 66
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e38d921287e79bf70800000000000000
+      internalID: 9203526367925884990
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OxygenRefillerMistSheet_5
+      rect:
+        serializedVersion: 2
+        x: 1163
+        y: 1207
+        width: 81
+        height: 72
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 582a1fb67227c88c0800000000000000
+      internalID: -3995693255744183675
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OxygenRefillerMistSheet_6
+      rect:
+        serializedVersion: 2
+        x: 16
+        y: 1040
+        width: 87
+        height: 77
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 77362e50154ac2820800000000000000
+      internalID: 2894869328390415223
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OxygenRefillerMistSheet_7
+      rect:
+        serializedVersion: 2
+        x: 180
+        y: 1038
+        width: 94
+        height: 80
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e58d5f6b2dbbb4170800000000000000
+      internalID: 8163825263226247262
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OxygenRefillerMistSheet_8
+      rect:
+        serializedVersion: 2
+        x: 344
+        y: 1036
+        width: 99
+        height: 84
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9ef11baaf607abb20800000000000000
+      internalID: 3150954514206498793
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OxygenRefillerMistSheet_9
+      rect:
+        serializedVersion: 2
+        x: 508
+        y: 1034
+        width: 103
+        height: 87
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4c3a9127626eb4eb0800000000000000
+      internalID: -4734437530452515900
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OxygenRefillerMistSheet_10
+      rect:
+        serializedVersion: 2
+        x: 671
+        y: 1031
+        width: 108
+        height: 92
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b21de566ccd6480f0800000000000000
+      internalID: -1115646083022794453
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OxygenRefillerMistSheet_11
+      rect:
+        serializedVersion: 2
+        x: 835
+        y: 1029
+        width: 111
+        height: 95
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 22babf4f17a14d670800000000000000
+      internalID: 8562497868281916194
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OxygenRefillerMistSheet_12
+      rect:
+        serializedVersion: 2
+        x: 1000
+        y: 1027
+        width: 113
+        height: 97
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6f00bc3faee1a2ee0800000000000000
+      internalID: -1285180749199507210
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OxygenRefillerMistSheet_13
+      rect:
+        serializedVersion: 2
+        x: 1163
+        y: 1025
+        width: 117
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6c2ac3a8bb07651a0800000000000000
+      internalID: -6821140634825612602
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OxygenRefillerMistSheet_14
+      rect:
+        serializedVersion: 2
+        x: 16
+        y: 860
+        width: 118
+        height: 101
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 98827067a2619db90800000000000000
+      internalID: -7216712556259891063
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OxygenRefillerMistSheet_15
+      rect:
+        serializedVersion: 2
+        x: 180
+        y: 859
+        width: 119
+        height: 102
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b92cbefa8a93f4530800000000000000
+      internalID: 3841352403839074971
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OxygenRefillerMistSheet_16
+      rect:
+        serializedVersion: 2
+        x: 343
+        y: 858
+        width: 121
+        height: 103
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 063d683a7f5f87070800000000000000
+      internalID: 8104497973402456928
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OxygenRefillerMistSheet_17
+      rect:
+        serializedVersion: 2
+        x: 508
+        y: 857
+        width: 121
+        height: 105
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ee1ecc49e3290c780800000000000000
+      internalID: -8664764885578751506
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OxygenRefillerMistSheet_18
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 857
+        width: 122
+        height: 106
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d52637aa3fc768730800000000000000
+      internalID: 4001022704943850077
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OxygenRefillerMistSheet_19
+      rect:
+        serializedVersion: 2
+        x: 837
+        y: 857
+        width: 121
+        height: 107
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e67a6edec257236f0800000000000000
+      internalID: -706373355713419410
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OxygenRefillerMistSheet_20
+      rect:
+        serializedVersion: 2
+        x: 1001
+        y: 857
+        width: 121
+        height: 107
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7d030e9f163ae84f0800000000000000
+      internalID: -824542040562847529
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OxygenRefillerMistSheet_21
+      rect:
+        serializedVersion: 2
+        x: 1165
+        y: 857
+        width: 121
+        height: 108
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 135b29b364f399500800000000000000
+      internalID: 403423212506101041
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OxygenRefillerMistSheet_22
+      rect:
+        serializedVersion: 2
+        x: 17
+        y: 692
+        width: 121
+        height: 109
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7a21ddd8d7ac1f940800000000000000
+      internalID: 5328262474755805863
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OxygenRefillerMistSheet_23
+      rect:
+        serializedVersion: 2
+        x: 180
+        y: 692
+        width: 122
+        height: 109
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7a3153a12c6803ec0800000000000000
+      internalID: -3589220734792821849
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OxygenRefillerMistSheet_24
+      rect:
+        serializedVersion: 2
+        x: 344
+        y: 692
+        width: 122
+        height: 109
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f8f060d3132124140800000000000000
+      internalID: 4702340963614723983
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OxygenRefillerMistSheet_25
+      rect:
+        serializedVersion: 2
+        x: 507
+        y: 692
+        width: 123
+        height: 108
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: da14d390d17d16de0800000000000000
+      internalID: -1341554694270664275
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OxygenRefillerMistSheet_26
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 692
+        width: 122
+        height: 108
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 488494385cc46e080800000000000000
+      internalID: -9158548381016438652
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OxygenRefillerMistSheet_27
+      rect:
+        serializedVersion: 2
+        x: 836
+        y: 692
+        width: 122
+        height: 108
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7275c82bc7f903b20800000000000000
+      internalID: 3112162700433315623
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OxygenRefillerMistSheet_28
+      rect:
+        serializedVersion: 2
+        x: 1000
+        y: 692
+        width: 121
+        height: 108
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2b9723efff85dc8d0800000000000000
+      internalID: -2824503534786807374
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OxygenRefillerMistSheet_29
+      rect:
+        serializedVersion: 2
+        x: 1164
+        y: 692
+        width: 120
+        height: 108
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dcfc82678df4d3fc0800000000000000
+      internalID: -3513564343165202483
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OxygenRefillerMistSheet_30
+      rect:
+        serializedVersion: 2
+        x: 15
+        y: 528
+        width: 120
+        height: 108
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e79e0e23b2e189c20800000000000000
+      internalID: 3213351505014876542
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OxygenRefillerMistSheet_31
+      rect:
+        serializedVersion: 2
+        x: 180
+        y: 528
+        width: 118
+        height: 107
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cfe5e552360488e50800000000000000
+      internalID: 6811765230970756860
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OxygenRefillerMistSheet_32
+      rect:
+        serializedVersion: 2
+        x: 345
+        y: 527
+        width: 117
+        height: 107
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ff6802dd7659cfcc0800000000000000
+      internalID: -3675898922517100801
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OxygenRefillerMistSheet_33
+      rect:
+        serializedVersion: 2
+        x: 508
+        y: 527
+        width: 119
+        height: 106
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 18c6b9fc0b26b1ba0800000000000000
+      internalID: -6117187157315851135
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OxygenRefillerMistSheet_34
+      rect:
+        serializedVersion: 2
+        x: 673
+        y: 526
+        width: 119
+        height: 105
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 720f6035d34b95060800000000000000
+      internalID: 6942778476047298599
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OxygenRefillerMistSheet_35
+      rect:
+        serializedVersion: 2
+        x: 839
+        y: 526
+        width: 118
+        height: 106
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3221900e3c6994710800000000000000
+      internalID: 1678038104193700387
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OxygenRefillerMistSheet_36
+      rect:
+        serializedVersion: 2
+        x: 1005
+        y: 525
+        width: 116
+        height: 108
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dbc7f73a695736690800000000000000
+      internalID: -7610109655477420867
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OxygenRefillerMistSheet_37
+      rect:
+        serializedVersion: 2
+        x: 1171
+        y: 525
+        width: 115
+        height: 107
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d390e9b1d3e270b80800000000000000
+      internalID: -8428717337609369283
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OxygenRefillerMistSheet_38
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 361
+        width: 111
+        height: 107
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 57a78cc12baf1e9f0800000000000000
+      internalID: -440795645611574667
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OxygenRefillerMistSheet_39
+      rect:
+        serializedVersion: 2
+        x: 193
+        y: 361
+        width: 108
+        height: 108
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b72baf37fed9384c0800000000000000
+      internalID: -4286408768558026117
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OxygenRefillerMistSheet_40
+      rect:
+        serializedVersion: 2
+        x: 360
+        y: 361
+        width: 105
+        height: 108
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b2eaab28e8f032c10800000000000000
+      internalID: 2027481361999900203
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OxygenRefillerMistSheet_41
+      rect:
+        serializedVersion: 2
+        x: 526
+        y: 362
+        width: 102
+        height: 107
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: da6bbe8edc402cbc0800000000000000
+      internalID: -3764441056105744723
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OxygenRefillerMistSheet_42
+      rect:
+        serializedVersion: 2
+        x: 693
+        y: 362
+        width: 99
+        height: 107
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6e8a4e716de6ab690800000000000000
+      internalID: -7585628756549261082
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OxygenRefillerMistSheet_43
+      rect:
+        serializedVersion: 2
+        x: 859
+        y: 363
+        width: 97
+        height: 105
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bba0d8676b16ca520800000000000000
+      internalID: 2714652111698463419
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OxygenRefillerMistSheet_44
+      rect:
+        serializedVersion: 2
+        x: 1025
+        y: 363
+        width: 96
+        height: 104
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c0796fec71a254270800000000000000
+      internalID: 8234033775461701388
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OxygenRefillerMistSheet_45
+      rect:
+        serializedVersion: 2
+        x: 1191
+        y: 365
+        width: 94
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 522cd12a1adc3efe0800000000000000
+      internalID: -1160858184838168027
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OxygenRefillerMistSheet_46
+      rect:
+        serializedVersion: 2
+        x: 45
+        y: 202
+        width: 91
+        height: 98
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d5b1dc68afc7047b0800000000000000
+      internalID: -5242052550814000291
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OxygenRefillerMistSheet_47
+      rect:
+        serializedVersion: 2
+        x: 211
+        y: 203
+        width: 89
+        height: 96
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 97606e625aac14c80800000000000000
+      internalID: -8340162224242424199
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OxygenRefillerMistSheet_48
+      rect:
+        serializedVersion: 2
+        x: 376
+        y: 206
+        width: 87
+        height: 91
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1387a29cd0978b680800000000000000
+      internalID: -8739101976795908047
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OxygenRefillerMistSheet_49
+      rect:
+        serializedVersion: 2
+        x: 542
+        y: 208
+        width: 84
+        height: 87
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e53eb198cb15c0580800000000000000
+      internalID: -8859616496748600482
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OxygenRefillerMistSheet_50
+      rect:
+        serializedVersion: 2
+        x: 709
+        y: 211
+        width: 78
+        height: 80
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 11c27d7f710a16bb0800000000000000
+      internalID: -4944494891073328111
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OxygenRefillerMistSheet_51
+      rect:
+        serializedVersion: 2
+        x: 876
+        y: 216
+        width: 71
+        height: 73
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d14af3c577f5bef90800000000000000
+      internalID: -6923335035898584035
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OxygenRefillerMistSheet_52
+      rect:
+        serializedVersion: 2
+        x: 1045
+        y: 221
+        width: 61
+        height: 61
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1a2d7e1e25dec01b0800000000000000
+      internalID: -5688911289042611551
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OxygenRefillerMistSheet_53
+      rect:
+        serializedVersion: 2
+        x: 1215
+        y: 248
+        width: 41
+        height: 30
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 91b1ff335dc2a5170800000000000000
+      internalID: 8167890168401828633
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OxygenRefillerMistSheet_54
+      rect:
+        serializedVersion: 2
+        x: 1219
+        y: 228
+        width: 27
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 010cc3023735f17c0800000000000000
+      internalID: -4098465381956665328
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OxygenRefillerMistSheet_55
+      rect:
+        serializedVersion: 2
+        x: 1254
+        y: 248
+        width: 12
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ee02fc822c8979a50800000000000000
+      internalID: 6527854144572563694
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OxygenRefillerMistSheet_56
+      rect:
+        serializedVersion: 2
+        x: 1244
+        y: 236
+        width: 13
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 64ab6b4d077161c70800000000000000
+      internalID: 8941359883563219526
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OxygenRefillerMistSheet_57
+      rect:
+        serializedVersion: 2
+        x: 84
+        y: 92
+        width: 18
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e11a0b66220cbc020800000000000000
+      internalID: 2363193683470229790
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      OxygenRefillerMistSheet_0: 3069793465169711646
+      OxygenRefillerMistSheet_1: -8939385963858341677
+      OxygenRefillerMistSheet_10: -1115646083022794453
+      OxygenRefillerMistSheet_11: 8562497868281916194
+      OxygenRefillerMistSheet_12: -1285180749199507210
+      OxygenRefillerMistSheet_13: -6821140634825612602
+      OxygenRefillerMistSheet_14: -7216712556259891063
+      OxygenRefillerMistSheet_15: 3841352403839074971
+      OxygenRefillerMistSheet_16: 8104497973402456928
+      OxygenRefillerMistSheet_17: -8664764885578751506
+      OxygenRefillerMistSheet_18: 4001022704943850077
+      OxygenRefillerMistSheet_19: -706373355713419410
+      OxygenRefillerMistSheet_2: 3899761934419839460
+      OxygenRefillerMistSheet_20: -824542040562847529
+      OxygenRefillerMistSheet_21: 403423212506101041
+      OxygenRefillerMistSheet_22: 5328262474755805863
+      OxygenRefillerMistSheet_23: -3589220734792821849
+      OxygenRefillerMistSheet_24: 4702340963614723983
+      OxygenRefillerMistSheet_25: -1341554694270664275
+      OxygenRefillerMistSheet_26: -9158548381016438652
+      OxygenRefillerMistSheet_27: 3112162700433315623
+      OxygenRefillerMistSheet_28: -2824503534786807374
+      OxygenRefillerMistSheet_29: -3513564343165202483
+      OxygenRefillerMistSheet_3: -6015578129232239476
+      OxygenRefillerMistSheet_30: 3213351505014876542
+      OxygenRefillerMistSheet_31: 6811765230970756860
+      OxygenRefillerMistSheet_32: -3675898922517100801
+      OxygenRefillerMistSheet_33: -6117187157315851135
+      OxygenRefillerMistSheet_34: 6942778476047298599
+      OxygenRefillerMistSheet_35: 1678038104193700387
+      OxygenRefillerMistSheet_36: -7610109655477420867
+      OxygenRefillerMistSheet_37: -8428717337609369283
+      OxygenRefillerMistSheet_38: -440795645611574667
+      OxygenRefillerMistSheet_39: -4286408768558026117
+      OxygenRefillerMistSheet_4: 9203526367925884990
+      OxygenRefillerMistSheet_40: 2027481361999900203
+      OxygenRefillerMistSheet_41: -3764441056105744723
+      OxygenRefillerMistSheet_42: -7585628756549261082
+      OxygenRefillerMistSheet_43: 2714652111698463419
+      OxygenRefillerMistSheet_44: 8234033775461701388
+      OxygenRefillerMistSheet_45: -1160858184838168027
+      OxygenRefillerMistSheet_46: -5242052550814000291
+      OxygenRefillerMistSheet_47: -8340162224242424199
+      OxygenRefillerMistSheet_48: -8739101976795908047
+      OxygenRefillerMistSheet_49: -8859616496748600482
+      OxygenRefillerMistSheet_5: -3995693255744183675
+      OxygenRefillerMistSheet_50: -4944494891073328111
+      OxygenRefillerMistSheet_51: -6923335035898584035
+      OxygenRefillerMistSheet_52: -5688911289042611551
+      OxygenRefillerMistSheet_53: 8167890168401828633
+      OxygenRefillerMistSheet_54: -4098465381956665328
+      OxygenRefillerMistSheet_55: 6527854144572563694
+      OxygenRefillerMistSheet_56: 8941359883563219526
+      OxygenRefillerMistSheet_57: 2363193683470229790
+      OxygenRefillerMistSheet_6: 2894869328390415223
+      OxygenRefillerMistSheet_7: 8163825263226247262
+      OxygenRefillerMistSheet_8: 3150954514206498793
+      OxygenRefillerMistSheet_9: -4734437530452515900
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -21,13 +21,14 @@ namespace SubTerra.App.Outpost
         private readonly OutpostState state;
         private readonly IPlayerHealthCommand healthCommand;
         private readonly IPlayerHealthSource healthSource;
+        private readonly IPlayerOxygenCommand oxygenCommand;
         private readonly IUpgradeEffectProvider effects;
         private readonly HashSet<string> completedSettlementIds = new HashSet<string>();
 
         private OutpostStatusDto runtimeStatus;
         private int settlementSequence;
 
-        /// <summary>충전소/보건소 인스턴스별 재사용 대기. 성공 사용 후 5분.</summary>
+        /// <summary>충전소/보건소/산소보충기 인스턴스별 재사용 대기. 성공 사용 후 5분.</summary>
         public const double FacilityUseCooldownSeconds = 5d * 60d;
 
         public OutpostState State => state;
@@ -71,7 +72,8 @@ namespace SubTerra.App.Outpost
             OutpostState state = null,
             IPlayerHealthCommand healthCommand = null,
             IUpgradeEffectProvider effects = null,
-            IPlayerHealthSource healthSource = null)
+            IPlayerHealthSource healthSource = null,
+            IPlayerOxygenCommand oxygenCommand = null)
         {
             this.inventory = inventory;
             this.catalog = catalog;
@@ -79,11 +81,12 @@ namespace SubTerra.App.Outpost
             this.state = state ?? gameState?.Outpost ?? new OutpostState();
             this.healthCommand = healthCommand;
             this.effects = effects;
+            this.oxygenCommand = oxygenCommand;
             this.healthSource = healthSource ?? healthCommand as IPlayerHealthSource;
         }
 
         /// <summary>
-        /// 충전기(전력)·보건소(체력) 팝업 게이지용 현재/최대 값. 읽기 전용이며 상태를 바꾸지 않는다.
+        /// 충전기(전력)·보건소(체력)·산소보충기(산소) 팝업 게이지용 현재/최대 값. 읽기 전용이며 상태를 바꾸지 않는다.
         /// </summary>
         public bool TryGetPlayerVital(OutpostOperationKind kind, out float current, out float maximum)
         {
@@ -102,6 +105,13 @@ namespace SubTerra.App.Outpost
                 current = health.Current;
                 maximum = health.Maximum;
                 return true;
+            }
+
+            if (kind == OutpostOperationKind.RefillOxygen && oxygenCommand != null)
+            {
+                current = oxygenCommand.OxygenRemaining;
+                maximum = oxygenCommand.OxygenMaximum;
+                return maximum > 0f;
             }
 
             return false;
@@ -135,6 +145,7 @@ namespace SubTerra.App.Outpost
             var buildingId = runtimeStatus.interactionFacilityBuildingId;
             if ((buildingId != DataIds.Buildings.ChargerBasic
                     && buildingId != DataIds.Buildings.ClinicBasic
+                    && buildingId != DataIds.Buildings.OxygenRefillerBasic
                     && buildingId != DataIds.Buildings.SettlementBasic)
                 || runtimeStatus.connectedFacilities == null)
             {
@@ -204,8 +215,8 @@ namespace SubTerra.App.Outpost
 
         public static string FormatFacilityCooldownMessage(string buildingId, double remainingSeconds)
         {
-            var facilityName = ItemDisplayNames.LocalizedBuilding(buildingId == DataIds.Buildings.ClinicBasic
-                ? DataIds.Buildings.ClinicBasic : DataIds.Buildings.ChargerBasic);
+            var facilityName = ItemDisplayNames.LocalizedBuilding(IsCooldownFacility(buildingId)
+                ? buildingId : DataIds.Buildings.ChargerBasic);
             var total = Math.Max(1, GetCooldownDisplaySeconds(remainingSeconds));
             var minutes = total / 60;
             var seconds = total % 60;
@@ -286,6 +297,45 @@ namespace SubTerra.App.Outpost
                 0,
                 0,
                 restored ? Get("facility.heal.success") : Get("facility.heal.already_full"));
+            RaiseSnapshotChanged();
+            return Complete(result);
+        }
+
+        public OutpostOperationResult TryRefillOxygen()
+        {
+            if (!TryValidateFacility(
+                    DataIds.Buildings.OxygenRefillerBasic,
+                    OutpostOperationKind.RefillOxygen,
+                    out var failure))
+            {
+                return Complete(failure);
+            }
+
+            if (!TryEnsureFacilityCooldownReady(
+                    DataIds.Buildings.OxygenRefillerBasic,
+                    OutpostOperationKind.RefillOxygen,
+                    out var instanceId,
+                    out failure))
+            {
+                return Complete(failure);
+            }
+
+            if (oxygenCommand == null || oxygenCommand.OxygenMaximum <= 0f)
+            {
+                return Complete(Fail(
+                    OutpostOperationStatus.DependencyMissing,
+                    OutpostOperationKind.RefillOxygen,
+                    Get("facility.oxygen.unavailable")));
+            }
+
+            var refilled = oxygenCommand.RefillOxygenToMaximum();
+            state.RecordFacilityUse(instanceId, FacilityUseCooldownSeconds);
+            var result = Success(
+                OutpostOperationKind.RefillOxygen,
+                string.Empty,
+                0,
+                0,
+                refilled ? Get("facility.oxygen.success") : Get("facility.oxygen.already_full"));
             RaiseSnapshotChanged();
             return Complete(result);
         }
@@ -1097,13 +1147,15 @@ namespace SubTerra.App.Outpost
         private static bool IsCooldownFacility(string buildingId)
         {
             return buildingId == DataIds.Buildings.ChargerBasic
-                || buildingId == DataIds.Buildings.ClinicBasic;
+                || buildingId == DataIds.Buildings.ClinicBasic
+                || buildingId == DataIds.Buildings.OxygenRefillerBasic;
         }
 
         private static bool IsProximityPoweredFacility(string buildingId)
         {
             return buildingId == DataIds.Buildings.ChargerBasic
                 || buildingId == DataIds.Buildings.ClinicBasic
+                || buildingId == DataIds.Buildings.OxygenRefillerBasic
                 || buildingId == DataIds.Buildings.SettlementBasic;
         }
 

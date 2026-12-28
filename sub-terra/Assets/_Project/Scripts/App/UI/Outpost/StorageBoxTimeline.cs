@@ -176,13 +176,16 @@ namespace SubTerra.App.UI.Outpost
         public static float PopAlpha(float t, int index)
         {
             var start = PopStartTime(index);
-            if (t < start)
+            var landing = FlyEndTime(index);
+            var fadeEnd = landing + LandFadeDuration;
+            // Mono can compare a rounded argument against a slightly higher intermediate sum.
+            if (t < start || t >= fadeEnd || Mathf.Approximately(t, fadeEnd))
             {
                 return 0f;
             }
 
             var fadeIn = Mathf.Clamp01((t - start) / 0.05f);
-            var fadeOut = Mathf.Clamp01((t - FlyEndTime(index)) / LandFadeDuration);
+            var fadeOut = Mathf.Clamp01((t - landing) / LandFadeDuration);
             return fadeIn * (1f - fadeOut);
         }
 

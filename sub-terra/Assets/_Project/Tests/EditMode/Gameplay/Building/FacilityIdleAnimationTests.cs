@@ -18,13 +18,14 @@ namespace SubTerra.Gameplay.Building.Tests
             ("building.light.basic", PrefabRoot + "Power/LightFacility.prefab"),
             ("building.charger.basic", PrefabRoot + "Power/ChargerFacility.prefab"),
             ("building.clinic.basic", PrefabRoot + "Power/ClinicFacility.prefab"),
+            ("building.oxygen_refiller.basic", PrefabRoot + "Power/OxygenRefillerFacility.prefab"),
             ("building.storage.basic", PrefabRoot + "Power/StorageFacility.prefab"),
             ("building.settlement.basic", PrefabRoot + "Power/SettlementFacility.prefab"),
             ("building.outpost_core.basic", PrefabRoot + "Power/OutpostCore.prefab"),
             ("building.escape_portal.emergency", PrefabRoot + "Buildings/EmergencyEscapePortal.prefab")
         };
 
-        public static IEnumerable<string> IdleIds => Facilities.Take(6).Select(entry => entry.id);
+        public static IEnumerable<string> IdleIds => Facilities.Take(7).Select(entry => entry.id);
 
         private readonly List<GameObject> spawned = new();
         private bool previousReduceMotion;
@@ -68,6 +69,7 @@ namespace SubTerra.Gameplay.Building.Tests
             Assert.That(FacilityIdleAnchors.DurationOf(FacilityIdleKind.Light), Is.EqualTo(1.0f));
             Assert.That(FacilityIdleAnchors.DurationOf(FacilityIdleKind.Charger), Is.EqualTo(2.6f));
             Assert.That(FacilityIdleAnchors.DurationOf(FacilityIdleKind.Clinic), Is.EqualTo(2.8f));
+            Assert.That(FacilityIdleAnchors.DurationOf(FacilityIdleKind.OxygenRefiller), Is.EqualTo(3.2f).Within(0.0001f), "안개 64프레임 ÷ 20fps");
             Assert.That(FacilityIdleAnchors.DurationOf(FacilityIdleKind.Storage), Is.EqualTo(56f / 12f).Within(0.0001f), "보관함은 영상 56프레임 ÷ 12fps");
             Assert.That(FacilityIdleAnchors.DurationOf(FacilityIdleKind.Settlement), Is.EqualTo(1.6f));
             Assert.That(FacilityIdleAnchors.DurationOf(FacilityIdleKind.Outpost), Is.EqualTo(2.0f));
@@ -180,6 +182,95 @@ namespace SubTerra.Gameplay.Building.Tests
             Assert.That(animation.SecondsUntilNext, Is.InRange(27f, 40f), "다음 주기는 30±3초");
             var dim = building.GetComponent<FacilityVisualDim>();
             if (dim != null) Assert.That(dim.Multiplier, Is.EqualTo(1f));
+        }
+
+        /// <summary>B-229: 안개는 원본 캔버스(1536×1024) 안에서 둘레 3%를 비우고, 셀 가장자리에서 잘리지 않으며, 끝나기 전에 모두 사라진다.</summary>
+        [Test]
+        public void OxygenMist_StaysInsideTheCanvasMargin_AndVanishesBeforeTheEnd()
+        {
+            const float canvasWidth = 1536f, canvasHeight = 1024f, cellX = 1208f, cellTop = 40f, cellSize = 280f;
+            int cell = FacilityIdleAnchors.OxygenMistCell, pad = FacilityIdleAnchors.SheetPadding, stride = cell + pad * 2;
+            var texture = new Texture2D(2, 2);
+            try
+            {
+                Assert.That(texture.LoadImage(System.IO.File.ReadAllBytes(
+                    "Assets/_Project/Resources/Facilities/OxygenRefillerMistSheet.png")), Is.True);
+                Color32[] pixels = texture.GetPixels32();
+                int visibleFrames = 0;
+                for (int frame = 0; frame < FacilityIdleAnchors.OxygenMistFrames; frame++)
+                {
+                    int left = frame % FacilityIdleAnchors.OxygenMistColumns * stride + pad;
+                    int top = frame / FacilityIdleAnchors.OxygenMistColumns * stride + pad;
+                    int visible = 0;
+                    for (int y = 0; y < cell; y++)
+                    for (int x = 0; x < cell; x++)
+                    {
+                        if (pixels[(texture.height - 1 - top - y) * texture.width + left + x].a == 0) continue;
+                        visible++;
+                        Assert.That(x > 0 && y > 0 && x < cell - 1 && y < cell - 1, Is.True, "셀 가장자리에서 잘리면 안 된다: " + frame);
+                        float canvasX = cellX + (x + 1) * cellSize / cell, canvasY = cellTop + y * cellSize / cell;
+                        Assert.That(canvasX, Is.LessThan(canvasWidth * 0.97f), "오른쪽 여백 " + frame);
+                        Assert.That(canvasY, Is.GreaterThan(canvasHeight * 0.03f), "위쪽 여백 " + frame);
+                    }
+                    if (visible > 0) visibleFrames++;
+                    if (frame >= FacilityIdleAnchors.OxygenMistFrames - 4) Assert.That(visible, Is.Zero, "마지막 프레임은 비어 있다: " + frame);
+                }
+                Assert.That(visibleFrames, Is.GreaterThan(40));
+            }
+            finally { Object.DestroyImmediate(texture); }
+        }
+
+        [Test]
+        public void OxygenMist_OverlaysTheOriginalCanvasArea_WithoutTouchingTheArtwork()
+        {
+            GameObject building = Spawn("building.oxygen_refiller.basic");
+            Power(building, true);
+            var animation = building.GetComponent<FacilityIdleAnimation>();
+            var artwork = building.transform.Find("VisualRoot/Artwork").GetComponent<SpriteRenderer>();
+            Bounds before = artwork.bounds;
+            animation.ScheduleAfter(0f);
+            animation.Tick(0.01f);
+            animation.Tick(1f);
+
+            var mist = building.GetComponentsInChildren<SpriteRenderer>(true).Single(r => r.name == "OxygenMist");
+            Assert.That(mist.enabled, Is.True);
+            Assert.That(artwork.forceRenderingOff, Is.False);
+            Assert.That(artwork.bounds, Is.EqualTo(before));
+            // 셀(원본 x 1208~1488, y 40~320)이 원본 그림 위 같은 자리에 놓인다.
+            float unit = artwork.transform.lossyScale.x / artwork.sprite.pixelsPerUnit;
+            Vector3 center = artwork.transform.position;
+            Assert.That(mist.bounds.min.x, Is.EqualTo(center.x + (1208f - 768f) * unit).Within(0.01f));
+            Assert.That(mist.bounds.max.x, Is.EqualTo(center.x + (1488f - 768f) * unit).Within(0.01f));
+            Assert.That(mist.bounds.max.y, Is.EqualTo(center.y + (512f - 40f) * unit).Within(0.01f));
+        }
+
+        [Test]
+        public void OxygenHaze_AppearsAroundTheRefiller_ThenVanishesBeforeTheEnd()
+        {
+            GameObject building = Spawn("building.oxygen_refiller.basic");
+            Power(building, true);
+            var animation = building.GetComponent<FacilityIdleAnimation>();
+            var artwork = building.transform.Find("VisualRoot/Artwork").GetComponent<SpriteRenderer>();
+            Bounds visible = FacilityGroundedVisual.GetVisibleBounds(artwork.sprite);
+            Vector3 min = artwork.transform.TransformPoint(visible.min), max = artwork.transform.TransformPoint(visible.max);
+            Assert.That(animation.PlayNow(), Is.True);
+            SpriteRenderer[] haze = building.GetComponentsInChildren<SpriteRenderer>(true)
+                .Where(r => r.name.StartsWith("OxygenHaze")).ToArray();
+            Assert.That(haze.Length, Is.EqualTo(FacilityIdleAnchors.OxygenHazePuffs.Length));
+            Assert.That(haze.Any(r => r.enabled), Is.False, "노즐 안개가 먼저 나온다");
+
+            animation.Tick(1.6f);
+            Assert.That(haze.All(r => r.enabled), Is.True);
+            Assert.That(haze.All(r => r.sortingOrder > artwork.sortingOrder), Is.True);
+            Assert.That(haze.Min(r => r.bounds.min.x), Is.LessThan(min.x), "왼쪽 바깥까지 퍼진다");
+            Assert.That(haze.Max(r => r.bounds.max.x), Is.GreaterThan(max.x), "오른쪽 바깥까지 퍼진다");
+
+            animation.Tick(FacilityIdleAnchors.OxygenRefillerSeconds - 0.1f - animation.Elapsed);
+            Assert.That(animation.IsPlaying, Is.True);
+            Assert.That(haze.Any(r => r.enabled), Is.False, "연출이 끝나기 전에 모두 사라진다");
+            animation.Tick(0.2f);
+            Assert.That(animation.IsPlaying, Is.False);
+            Assert.That(building.GetComponentsInChildren<SpriteRenderer>(true).Any(r => r.name.StartsWith("OxygenHaze")), Is.False);
         }
 
         [Test]

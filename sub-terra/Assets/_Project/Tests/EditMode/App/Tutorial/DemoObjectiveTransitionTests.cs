@@ -15,11 +15,11 @@ namespace SubTerra.App.Tests.Tutorial
     public sealed class DemoObjectiveTransitionTests
     {
         [Test]
-        public void PromptB86_CatalogContainsExactlyEighteenOrderedQuests()
+        public void PromptB86_CatalogContainsExactlyNineteenOrderedQuests()
         {
-            Assert.That(DemoObjectiveIds.Ordered.Length, Is.EqualTo(18));
-            Assert.That(DemoObjectiveCatalog.All.Count, Is.EqualTo(18));
-            Assert.That(DemoObjectiveIds.RequiredCount, Is.EqualTo(18));
+            Assert.That(DemoObjectiveIds.Ordered.Length, Is.EqualTo(19));
+            Assert.That(DemoObjectiveCatalog.All.Count, Is.EqualTo(19));
+            Assert.That(DemoObjectiveIds.RequiredCount, Is.EqualTo(19));
 
             var ids = new HashSet<string>();
             for (var i = 0; i < DemoObjectiveCatalog.All.Count; i++)
@@ -33,7 +33,7 @@ namespace SubTerra.App.Tests.Tutorial
                 Assert.That(definition.NextActionHint, Is.Not.Empty);
             }
 
-            Assert.That(DemoObjectiveCatalog.All[17].IsTerminal, Is.True);
+            Assert.That(DemoObjectiveCatalog.All[18].IsTerminal, Is.True);
             Assert.That(
                 DemoObjectiveCatalog.GetRequired(DemoObjectiveIds.ReturnToMine).Description,
                 Is.EqualTo("엘리베이터를 타고 광산으로 내려가 도착하면 완료됩니다."));
@@ -293,6 +293,7 @@ namespace SubTerra.App.Tests.Tutorial
             director.OnGameplayEvent(Placed(DataIds.Buildings.OutpostCoreBasic, 0, -20));
             director.HandleSignal(DemoProgressSignal.ChargedNearOutpost);
             director.HandleSignal(DemoProgressSignal.HealedNearOutpost);
+            director.HandleSignal(DemoProgressSignal.OxygenRefilledNearOutpost);
             director.HandleSignal(DemoProgressSignal.DeepZoneUnlocked);
             director.HandleSignal(DemoProgressSignal.LithiumMined);
 
@@ -313,7 +314,7 @@ namespace SubTerra.App.Tests.Tutorial
 
             Assert.That(director.NotifyEmergencyEscapeSucceeded().Advanced, Is.True);
             Assert.That(director.IsDemoComplete, Is.True);
-            Assert.That(director.CompletedCount, Is.EqualTo(18));
+            Assert.That(director.CompletedCount, Is.EqualTo(19));
         }
 
         [Test]

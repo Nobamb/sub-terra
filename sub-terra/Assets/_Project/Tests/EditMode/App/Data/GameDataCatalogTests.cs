@@ -645,6 +645,8 @@ namespace SubTerra.App.Tests.Data
                     new List<ItemCostEntry> { new ItemCostEntry(DataIds.Minerals.Copper, 3) }),
                 CreateBuilding("Bld_Clinic", DataIds.Buildings.ClinicBasic, "Clinic", prefab, 3,
                     new List<ItemCostEntry> { new ItemCostEntry(DataIds.Minerals.Copper, 3) }),
+                CreateBuilding("Bld_OxygenRefiller", DataIds.Buildings.OxygenRefillerBasic, "Oxygen Refiller", prefab, 3,
+                    new List<ItemCostEntry> { new ItemCostEntry(DataIds.Minerals.Copper, 3) }),
                 CreateBuilding("Bld_Storage", DataIds.Buildings.StorageBasic, "Basic Storage", prefab, 0,
                     new List<ItemCostEntry> { new ItemCostEntry(DataIds.Minerals.Iron, 2) }),
                 CreateBuilding("Bld_Settlement", DataIds.Buildings.SettlementBasic, "Settlement Console", prefab, 1,

@@ -38,6 +38,6 @@ MonoBehaviour:
       quantity: 5
     effectValue: 130
     miningYieldBonuses: []
-  unlockRequirementUpgradeId: upgrade.energy.maximum
+  unlockRequirementUpgradeId: upgrade.gas.resistance
   unlockRequiredLevel: 1
-  treeParentId: upgrade.energy.maximum
+  treeParentId: upgrade.gas.resistance

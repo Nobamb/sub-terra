@@ -12,7 +12,8 @@ namespace SubTerra.App.Outpost
         SettlePlayerCargo = 3,
         SettleStorage = 4,
         Install = 5,
-        Heal = 6
+        Heal = 6,
+        RefillOxygen = 7
     }
 
     public enum OutpostOperationStatus

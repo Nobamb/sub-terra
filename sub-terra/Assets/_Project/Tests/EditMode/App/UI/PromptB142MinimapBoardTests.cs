@@ -268,6 +268,7 @@ namespace SubTerra.App.Tests.UI
         [TestCase("building.outpost_core.basic", MinimapFacilityKind.Core)]
         [TestCase("building.charger.basic", MinimapFacilityKind.Charger)]
         [TestCase("building.clinic.basic", MinimapFacilityKind.Clinic)]
+        [TestCase("building.oxygen_refiller.basic", MinimapFacilityKind.OxygenRefiller)]
         [TestCase("elevator", MinimapFacilityKind.Elevator)]
         [TestCase("building.ladder.basic", MinimapFacilityKind.Ladder)]
         [TestCase("building.support.basic", MinimapFacilityKind.Support)]
@@ -286,7 +287,7 @@ namespace SubTerra.App.Tests.UI
         public void Kinds_DifferInShapeAndColour()
         {
             var kinds = ExplorationMinimap.LegendKinds;
-            Assert.That(kinds.Length, Is.EqualTo(8));
+            Assert.That(kinds.Length, Is.EqualTo(9));
             for (int a = 0; a < kinds.Length; a++)
             for (int b = a + 1; b < kinds.Length; b++)
             {
@@ -309,7 +310,7 @@ namespace SubTerra.App.Tests.UI
         public void EveryGlyph_DrawsInsideItsRect_AndPortalSpinMovesOnlyTheInside()
         {
             var rect = new Rect(0f, 0f, 20f, 40f);
-            foreach (var glyph in new[] { MinimapGlyph.Lamp, MinimapGlyph.Cube, MinimapGlyph.Coin, MinimapGlyph.Wormhole, MinimapGlyph.Beacon })
+            foreach (var glyph in new[] { MinimapGlyph.Lamp, MinimapGlyph.Cube, MinimapGlyph.Coin, MinimapGlyph.Wormhole, MinimapGlyph.Beacon, MinimapGlyph.Bubbles })
             {
                 using var mesh = new UnityEngine.UI.VertexHelper();
                 MinimapMeshKit.Glyph(mesh, glyph, rect, Color.white);

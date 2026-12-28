@@ -320,7 +320,10 @@ namespace SubTerra.App.Integration
                         healthCommand: runFailureController != null
                             ? runFailureController.SurvivalController
                             : null,
-                        effects: runtime.Progression?.Effects);
+                        effects: runtime.Progression?.Effects,
+                        oxygenCommand: runFailureController != null
+                            ? runFailureController.SurvivalController
+                            : null);
                     outpostBridge.BindTo(outpostService);
                     runtime.BindAutoSaveEvents(
                         runtime.Economy,
@@ -756,10 +759,31 @@ namespace SubTerra.App.Integration
                     id => catalog != null && catalog.TryGetInventoryItem(id, out var item) ? item.Icon : null);
             });
             TryStep("BindMinimap", BindMinimap);
+            TryStep("BindTutorialHints", BindTutorialHints);
+            TryStep("BindTutorialDialogue", BindTutorialDialogue);
             SetHudVisible(true);
             SetDeferredInputEnabled(true);
             uiActivated = true;
             return true;
+        }
+
+        /// <summary>B-230 튜토리얼 대화창과 특수 대화 조건. 씬에 넣지 않고 런타임에 붙인다.</summary>
+        private void BindTutorialDialogue()
+        {
+            var dialogue = GetComponent<TutorialDialogueRuntimeController>();
+            if (dialogue == null) dialogue = gameObject.AddComponent<TutorialDialogueRuntimeController>();
+            dialogue.Bind(this, bootstrap != null ? bootstrap.State : null, runtime, miningSystem, droneSensor,
+                emergencyRescueController, runFailureController);
+        }
+
+        /// <summary>B-228 튜토리얼 스포트라이트·조작키 안내. 씬에 넣지 않고 런타임에 붙인다.</summary>
+        private void BindTutorialHints()
+        {
+            var hints = GetComponent<TutorialHintRuntimeController>();
+            if (hints == null) hints = gameObject.AddComponent<TutorialHintRuntimeController>();
+            hints.Bind(this, tutorialDirector, miningSystem, playerMovement, buildingPlacementSystem, placementBridge,
+                outpostPanelBinder, emergencyRescueController, runFailureController,
+                bootstrap != null ? bootstrap.State : null, runtime != null ? runtime.Progression : null);
         }
 
         private void BindMinimap()

@@ -239,7 +239,16 @@ namespace SubTerra.Gameplay.Mining
 
         private void OnDestroy()
         {
-            if (root != null) Destroy(root.gameObject);
+            ReleaseRoot();
+        }
+
+        private void ReleaseRoot()
+        {
+            if (root == null) return;
+            root.gameObject.SetActive(false);
+            if (Application.isPlaying) Destroy(root.gameObject);
+            else DestroyImmediate(root.gameObject);
+            root = null;
         }
 
         /// <summary>매 프레임 한 번. 목표가 없으면 숨기고, 있으면 그 칸 중심으로 보낸다.</summary>
@@ -297,31 +306,44 @@ namespace SubTerra.Gameplay.Mining
 
         private void EnsureBuilt()
         {
-            if (root != null) return;
+            if (root != null && fill != null && crosshair != null
+                && corners[0] != null && corners[1] != null && corners[2] != null && corners[3] != null)
+                return;
+            ReleaseRoot();
             EnsureSprites();
             root = new GameObject("MiningTargetReticle").transform;
-            root.SetParent(null, false);
+            root.gameObject.SetActive(false);
+            fill = crosshair = null;
 
-            fill = NewRenderer("Tint", fillSprite, fillMaterial, FillSortingOrder);
+            fill = NewRenderer("Tint", fillSprite, ref fillMaterial, FillSortingOrder);
             for (int i = 0; i < corners.Length; i++)
             {
-                SpriteRenderer corner = NewRenderer("Corner" + i, cornerSprite, cornerMaterial, SortingOrder);
+                SpriteRenderer corner = NewRenderer("Corner" + i, cornerSprite, ref cornerMaterial, SortingOrder);
                 corner.flipX = (i & 1) != 0;
                 corner.flipY = (i & 2) != 0;
                 corners[i] = corner;
             }
 
-            crosshair = NewRenderer("Crosshair", crosshairSprite, crosshairMaterial, CrosshairSortingOrder);
-            root.gameObject.SetActive(false);
+            crosshair = NewRenderer("Crosshair", crosshairSprite, ref crosshairMaterial, CrosshairSortingOrder);
         }
 
-        private SpriteRenderer NewRenderer(string objectName, Sprite sprite, Material material, int order)
+        private SpriteRenderer NewRenderer(string objectName, Sprite sprite, ref Material material, int order)
         {
             var child = new GameObject(objectName);
             child.transform.SetParent(root, false);
             var renderer = child.AddComponent<SpriteRenderer>();
             renderer.sprite = sprite;
-            renderer.sharedMaterial = material;
+            // 빌드에서 Sprites/Default를 찾지 못해도 기본 렌더러의 머티리얼을 null로 덮지 않는다.
+            if (material == null && renderer.sharedMaterial != null)
+            {
+                material = new Material(renderer.sharedMaterial)
+                {
+                    name = sprite.texture.name,
+                    mainTexture = sprite.texture,
+                    hideFlags = HideFlags.HideAndDontSave
+                };
+            }
+            if (material != null) renderer.sharedMaterial = material;
             renderer.color = new Color(1f, 1f, 1f, 0f);
             renderer.sortingOrder = order;
             return renderer;
@@ -346,7 +368,7 @@ namespace SubTerra.Gameplay.Mining
 
         private static Material BuildMaterial(Shader shader, string materialName, Sprite sprite)
         {
-            if (shader == null) return null;
+            if (shader == null || !shader.isSupported) return null;
             return new Material(shader) { name = materialName, mainTexture = sprite.texture, hideFlags = HideFlags.HideAndDontSave };
         }
     }

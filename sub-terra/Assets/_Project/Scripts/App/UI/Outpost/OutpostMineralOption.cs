@@ -14,7 +14,7 @@ namespace SubTerra.App.UI.Outpost
         public int OwnedQuantity { get; }
         public int StoredQuantity { get; }
 
-        public string LocalizedName => Text(DisplayName, ItemDisplayNames.LocalizedMineral(MineralId));
+        public string LocalizedName => ItemDisplayNames.LocalizedMineral(MineralId, DisplayName);
 
         public string Label =>
             LocalizedName + string.Format(Get("storage.picker.counts"), OwnedQuantity, StoredQuantity);

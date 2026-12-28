@@ -38,6 +38,6 @@ MonoBehaviour:
       quantity: 8
     effectValue: 180
     miningYieldBonuses: []
-  unlockRequirementUpgradeId: upgrade.drill.speed
+  unlockRequirementUpgradeId: upgrade.gas.resistance
   unlockRequiredLevel: 1
-  treeParentId: upgrade.drill.speed
+  treeParentId: upgrade.gas.resistance

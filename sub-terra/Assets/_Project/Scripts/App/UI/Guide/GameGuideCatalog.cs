@@ -170,6 +170,7 @@ namespace SubTerra.App.UI.Guide
         {
             var charger = N(DataIds.Buildings.ChargerBasic);
             var clinic = N(DataIds.Buildings.ClinicBasic);
+            var oxygenRefiller = N(DataIds.Buildings.OxygenRefillerBasic);
             var storage = N(DataIds.Buildings.StorageBasic);
             var settlement = N(DataIds.Buildings.SettlementBasic);
             var core = N(DataIds.Buildings.OutpostCoreBasic);
@@ -185,6 +186,7 @@ namespace SubTerra.App.UI.Guide
                 : LocalizationService.Get("guide.elevator.free");
 
             var requirements = string.Join(" · ", DeepZoneUnlockRule.Mvp.UpgradeRequirements.Select(requirement => ItemDisplayNames.LocalizedUpgrade(requirement.UpgradeId) + " Lv." + requirement.RequiredLevel));
+            // 한·영 문구가 같은 이름을 서로 다른 인자 번호로 참조하므로 두 위치 모두 현재 언어로 채운다.
             var regen = ItemDisplayNames.LocalizedUpgrade(DataIds.Upgrades.HealthRegeneration);
             var rescue = ItemDisplayNames.LocalizedUpgrade(DataIds.Upgrades.DroneRescue);
             var gasResistance = ItemDisplayNames.LocalizedUpgrade(DataIds.Upgrades.GasResistance);
@@ -273,9 +275,9 @@ namespace SubTerra.App.UI.Guide
 
             Mechanic("mech.health", LocalizationService.Get("guide.mech.health.title"), LocalizationService.Get("guide.mech.health.summary"), "health")
                 .Data(LocalizationService.Get("guide.label.damage_sources"), LocalizationService.Get("guide.mech.health.falling_rocks_long_falls_and_prolonged_gas"))
-                .Data(LocalizationService.Get("guide.label.healing"), string.Format(LocalizationService.Get("guide.mech.health.press_e_at_a_powered_clinic_cooldown"), clinic, cooldown, ItemDisplayNames.Upgrade(DataIds.Upgrades.HealthRegeneration), regen))
+                .Data(LocalizationService.Get("guide.label.healing"), string.Format(LocalizationService.Get("guide.mech.health.press_e_at_a_powered_clinic_cooldown"), clinic, cooldown, regen, regen))
                 .Warning(LocalizationService.Get("guide.mech.health.at_zero_health_the_expedition_fails_you"))
-                .Tip(string.Format(LocalizationService.Get("guide.mech.health.the_upgrade_reduces_cargo_losses"), ItemDisplayNames.Upgrade(DataIds.Upgrades.DroneRescue), rescue))
+                .Tip(string.Format(LocalizationService.Get("guide.mech.health.the_upgrade_reduces_cargo_losses"), rescue, rescue))
                 .Link("fac.clinic", "mech.oxygen", "mech.landing", "mech.gas");
 
             Mechanic("mech.power", LocalizationService.Get("guide.mech.power.title"), LocalizationService.Get("guide.mech.power.summary"), "power")
@@ -313,12 +315,13 @@ namespace SubTerra.App.UI.Guide
 
             Mechanic("mech.oxygen", LocalizationService.Get("guide.mech.oxygen.title"), LocalizationService.Get("guide.mech.oxygen.summary"), "structure")
                 .Data(LocalizationService.Get("guide.label.recovery"), LocalizationService.Get("guide.mech.oxygen.at_0_10_m_oxygen_refills_to"))
+                .Data(oxygenRefiller, string.Format(LocalizationService.Get("guide.mech.oxygen.press_e_at_a_powered_oxygen_refiller"), oxygenRefiller, cooldown))
                 .Data(LocalizationService.Get("guide.label.oxygen_use"), LocalizationService.Get("guide.mech.oxygen.below_10_m_oxygen_drains_faster_at"))
                 .Data(LocalizationService.Get("guide.label.gas_zones"), LocalizationService.Get("guide.mech.oxygen.unpurified_gas_below_10_m_doubles_the"))
                 .Data(LocalizationService.Get("guide.label.oxygen_status"), LocalizationService.Get("guide.mech.oxygen.the_hud_shows_safe_caution_or_critical"))
                 .Data(LocalizationService.Get("guide.label.request_rescue"), LocalizationService.Get("guide.mech.oxygen.the_rescue_marker_appears_above_you_when"))
                 .Tip(LocalizationService.Get("guide.mech.oxygen.when_climbing_with_heavy_cargo_ladders_cap"))
-                .Link("fac.ladder", "mech.power", "mech.gas");
+                .Link("fac.oxygen_refiller", "fac.ladder", "mech.power", "mech.gas");
 
             Mechanic("mech.landing", LocalizationService.Get("guide.mech.landing.title"), LocalizationService.Get("guide.mech.landing.summary"), "landing")
                 .Data(LocalizationService.Get("guide.label.on_landing"),
@@ -330,7 +333,7 @@ namespace SubTerra.App.UI.Guide
                 .Data(LocalizationService.Get("guide.label.inside_gas"), LocalizationService.Get("guide.mech.gas.movement_slows_and_visibility_drops"))
                 .Data(LocalizationService.Get("guide.label.oxygen_use"), LocalizationService.Get("guide.mech.gas.unpurified_gas_below_10_m_doubles_the_default_oxygen_drain_rate"))
                 .Warning(LocalizationService.Get("guide.mech.gas.prolonged_exposure_causes_health_damage_or_incapacitates"))
-                .Data(LocalizationService.Get("guide.label.protection"), string.Format(LocalizationService.Get("guide.mech.gas.outposts_provide_gas_purification_zones_the_upgrade"), core, ItemDisplayNames.Upgrade(DataIds.Upgrades.GasResistance), gasResistance))
+                .Data(LocalizationService.Get("guide.label.protection"), string.Format(LocalizationService.Get("guide.mech.gas.outposts_provide_gas_purification_zones_the_upgrade"), core, gasResistance, gasResistance))
                 .Tip(LocalizationService.Get("guide.mech.gas.leave_as_soon_as_digger_bot_warns"))
                 .Link("mech.core", "ctrl.drone", "mech.oxygen");
 
@@ -383,6 +386,13 @@ namespace SubTerra.App.UI.Guide
                 .Data(LocalizationService.Get("guide.label.cooldown"), string.Format(LocalizationService.Get("guide.powered.cooldown"), cooldown))
                 .Data(LocalizationService.Get("guide.label.minimap"), LocalizationService.Get("guide.clinic.minimap"))
                 .Link("ctrl.interact", "mech.grid", "mech.health");
+
+            Facility("fac.oxygen_refiller", oxygenRefiller, LocalizationService.Get("guide.oxygen_refiller.summary"), "E", DataIds.Buildings.OxygenRefillerBasic)
+                .Data(LocalizationService.Get("guide.label.effect"), LocalizationService.Get("guide.oxygen_refiller.effect"))
+                .Data(LocalizationService.Get("guide.label.connection"), string.Format(LocalizationService.Get("guide.powered.range"), core))
+                .Data(LocalizationService.Get("guide.label.cooldown"), string.Format(LocalizationService.Get("guide.powered.cooldown"), cooldown))
+                .Data(LocalizationService.Get("guide.label.minimap"), LocalizationService.Get("guide.oxygen_refiller.minimap"))
+                .Link("ctrl.interact", "mech.grid", "mech.oxygen");
 
             Facility("fac.settlement", settlement, LocalizationService.Get("guide.settlement.summary"), "E", DataIds.Buildings.SettlementBasic)
                 .Data(LocalizationService.Get("guide.label.effect"), LocalizationService.Get("guide.settlement.effect"))

@@ -26,6 +26,7 @@ namespace SubTerra.App.UI.SurfaceBase
         [SerializeField] private TMP_Text recentRunText;
         [SerializeField] private TMP_Text messageText;
         [SerializeField] private Button exploreButton;
+        public Button ExploreButton => exploreButton;
         [SerializeField] private Button settingsButton;
         [SerializeField] private Button quitButton;
         [SerializeField] private TMP_Text cargoText;
@@ -442,19 +443,14 @@ namespace SubTerra.App.UI.SurfaceBase
         public void SetMineResetButtonFee(int feeGold)
         {
             var fee = Mathf.Max(0, feeGold);
+            var template = LocalizationService.Get("mine_reset.button", "새 광산 초기화 ({0}G)");
             if (resetMineFeeText != null)
             {
-                SetButtonLabel(resetMineButton,
-                    LocalizationService.Get("mine_reset.button", "새 광산 초기화 ({0}G)")
-                        .Replace(" ({0}G)", string.Empty));
+                SetButtonLabel(resetMineButton, template.Replace(" ({0}G)", string.Empty));
                 resetMineFeeText.text = fee + "G";
                 return;
             }
-            SetButtonLabel(
-                resetMineButton,
-                string.Format(
-                    LocalizationService.Get("mine_reset.button", "새 광산 초기화 ({0}G)"),
-                    fee));
+            SetButtonLabel(resetMineButton, string.Format(template, fee));
         }
 
         public void SetMineResetConfirmVisible(bool visible, int currentGold = 0, int feeGold = -1)
@@ -740,6 +736,8 @@ namespace SubTerra.App.UI.SurfaceBase
             if (displayRows != null)
             {
                 displayRows.Toggle.SetIsOnWithoutNotify(values.ShowDroneSpeechBubbles);
+                displayRows.TutorialToggle.SetIsOnWithoutNotify(values.ShowTutorialHints);
+                displayRows.TextSpeed.Value = values.DialogueTextSpeed;
             }
 
             SettingsControlPresentation.SyncDropdowns(settingsDraft, resolutionDropdown, languageDropdown, frameRateDropdown);
@@ -774,6 +772,8 @@ namespace SubTerra.App.UI.SurfaceBase
                 audioRows?.Sfx.Slider.value,
                 reduceMotionToggle != null ? reduceMotionToggle.isOn : (bool?)null,
                 displayRows?.Toggle.isOn,
+                displayRows?.TutorialToggle.isOn,
+                displayRows?.TextSpeed.Value,
                 resolutionDropdown != null ? resolutionDropdown.value : (int?)null,
                 languageDropdown != null ? languageDropdown.value : (int?)null,
                 frameRateDropdown != null ? frameRateDropdown.value : (int?)null);

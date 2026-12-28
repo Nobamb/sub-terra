@@ -4,6 +4,8 @@ B 소유 통합 Scene `Assets/_Project/Scenes/App/Mine_Demo_Integration.unity`�
 A Runtime Prefab과 B State·UI·Save 서비스를 연결한다.
 A의 `Prefabs/Gameplay/` 및 `Scripts/Gameplay/` 내부는 수정하지 않는다.
 
+화면 문구를 추가하거나 언어를 확장할 때는 [다국어 문구 관리](LOCALIZATION.md)를 참고한다.
+
 ## Scene 계층 (기준 Root)
 
 | Root / 노드 | 역할 |

@@ -302,6 +302,7 @@ namespace SubTerra.Gameplay.Building
                 case FacilityIdleKind.Storage: return new StorageIdleFx();
                 case FacilityIdleKind.Settlement: return new SettlementIdleFx();
                 case FacilityIdleKind.Outpost: return new OutpostIdleFx();
+                case FacilityIdleKind.OxygenRefiller: return new OxygenRefillerIdleFx();
                 default: return null;
             }
         }

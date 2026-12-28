@@ -141,7 +141,8 @@ namespace SubTerra.App.UI.Progression
                 return;
             }
 
-            var horizontal = Mathf.Abs(dir.x) > 0.5f;
+            // 대각선은 회전된 Rect라서 길이를 x로 준다.
+            var horizontal = Mathf.Abs(dir.x) > 0.01f;
             var size = rect.sizeDelta;
             if (horizontal)
             {

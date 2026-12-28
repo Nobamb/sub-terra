@@ -38,6 +38,6 @@ MonoBehaviour:
       quantity: 6
     effectValue: 0.45
     miningYieldBonuses: []
-  unlockRequirementUpgradeId: upgrade.oxygen.maximum
+  unlockRequirementUpgradeId: upgrade.gas.resistance
   unlockRequiredLevel: 1
-  treeParentId: upgrade.oxygen.maximum
+  treeParentId: upgrade.gas.resistance

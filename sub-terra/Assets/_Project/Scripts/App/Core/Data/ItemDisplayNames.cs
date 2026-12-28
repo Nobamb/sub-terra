@@ -11,6 +11,9 @@ namespace SubTerra.App.Core.Data
         public const string SettlementName = "자원 정산기";
         public const string OutpostName = "전진기지";
 
+        public static string LocalizedMineral(string itemId, string koreanDisplayName) =>
+            LocalizationService.Text(koreanDisplayName, LocalizedMineral(itemId));
+
         public static string LocalizedMineral(string itemId)
         {
             return itemId switch
@@ -32,6 +35,7 @@ namespace SubTerra.App.Core.Data
                 DataIds.Buildings.LightBasic => LocalizationService.Get("building.light.basic.name"),
                 DataIds.Buildings.ChargerBasic => LocalizationService.Get("building.charger.basic.name"),
                 DataIds.Buildings.ClinicBasic => LocalizationService.Get("building.clinic.basic.name"),
+                DataIds.Buildings.OxygenRefillerBasic => LocalizationService.Get("building.oxygen_refiller.basic.name"),
                 DataIds.Buildings.StorageBasic => LocalizationService.Get("building.storage.basic.name"),
                 DataIds.Buildings.SettlementBasic => LocalizationService.Get("building.settlement.basic.name"),
                 DataIds.Buildings.OutpostCoreBasic => LocalizationService.Get("building.outpost_core.basic.name"),
@@ -42,23 +46,25 @@ namespace SubTerra.App.Core.Data
 
         public static string LocalizedUpgrade(string upgradeId, string catalogDisplayName = null)
         {
-            if (LocalizationService.Current != GameLanguage.English) return PreferDisplay(upgradeId, catalogDisplayName);
+            var fallback = PreferDisplay(upgradeId, catalogDisplayName);
+            // 한국어 카탈로그에 따로 지정한 이름은 유지한다.
+            if (LocalizationService.Current == GameLanguage.Korean && fallback != Upgrade(upgradeId)) return fallback;
             return upgradeId switch
             {
-                DataIds.Upgrades.DrillSpeed => "Drill Speed",
-                DataIds.Upgrades.DrillEfficiency => "Drill Efficiency",
-                DataIds.Upgrades.MaximumEnergy => "Max Power",
-                DataIds.Upgrades.MaximumHealth => "Max Health",
-                DataIds.Upgrades.HealthRegeneration => "Health Regeneration",
-                DataIds.Upgrades.MaximumCargo => "Cargo Capacity",
-                DataIds.Upgrades.CargoYield => "Mining Yield",
-                DataIds.Upgrades.CargoGold => "Gold Yield",
-                DataIds.Upgrades.DroneScan => "Drone Scan",
-                DataIds.Upgrades.DroneRescue => "Drone Rescue",
-                DataIds.Upgrades.GasResistance => "Gas Resistance",
-                DataIds.Upgrades.MaximumOxygen => "Max Oxygen",
-                DataIds.Upgrades.OxygenEfficiency => "Oxygen Efficiency",
-                _ => PreferDisplay(upgradeId, catalogDisplayName)
+                DataIds.Upgrades.DrillSpeed => LocalizationService.Get("upgrade.name.drill_speed", fallback),
+                DataIds.Upgrades.DrillEfficiency => LocalizationService.Get("upgrade.name.drill_efficiency", fallback),
+                DataIds.Upgrades.MaximumEnergy => LocalizationService.Get("upgrade.name.maximum_energy", fallback),
+                DataIds.Upgrades.MaximumHealth => LocalizationService.Get("upgrade.name.maximum_health", fallback),
+                DataIds.Upgrades.HealthRegeneration => LocalizationService.Get("upgrade.name.health_regeneration", fallback),
+                DataIds.Upgrades.MaximumCargo => LocalizationService.Get("upgrade.name.maximum_cargo", fallback),
+                DataIds.Upgrades.CargoYield => LocalizationService.Get("upgrade.name.cargo_yield", fallback),
+                DataIds.Upgrades.CargoGold => LocalizationService.Get("upgrade.name.cargo_gold", fallback),
+                DataIds.Upgrades.DroneScan => LocalizationService.Get("upgrade.name.drone_scan", fallback),
+                DataIds.Upgrades.DroneRescue => LocalizationService.Get("upgrade.name.drone_rescue", fallback),
+                DataIds.Upgrades.GasResistance => LocalizationService.Get("upgrade.name.gas_resistance", fallback),
+                DataIds.Upgrades.MaximumOxygen => LocalizationService.Get("upgrade.name.maximum_oxygen", fallback),
+                DataIds.Upgrades.OxygenEfficiency => LocalizationService.Get("upgrade.name.oxygen_efficiency", fallback),
+                _ => fallback
             };
         }
 
@@ -137,6 +143,8 @@ namespace SubTerra.App.Core.Data
                     return "충전기";
                 case DataIds.Buildings.ClinicBasic:
                     return "보건소";
+                case DataIds.Buildings.OxygenRefillerBasic:
+                    return "산소보충기";
                 case DataIds.Buildings.StorageBasic:
                     return "보관함";
                 case DataIds.Buildings.SettlementBasic:
@@ -163,6 +171,7 @@ namespace SubTerra.App.Core.Data
             return buildingId == DataIds.Buildings.LightBasic
                 || buildingId == DataIds.Buildings.ChargerBasic
                 || buildingId == DataIds.Buildings.ClinicBasic
+                || buildingId == DataIds.Buildings.OxygenRefillerBasic
                 || buildingId == DataIds.Buildings.StorageBasic
                 || buildingId == DataIds.Buildings.SettlementBasic
                 || buildingId == DataIds.Buildings.OutpostCoreBasic

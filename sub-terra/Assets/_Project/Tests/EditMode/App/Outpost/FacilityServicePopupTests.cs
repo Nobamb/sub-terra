@@ -33,6 +33,7 @@ namespace SubTerra.App.Tests.Outpost
 
         [TestCase(OutpostPanelMode.Clinic)]
         [TestCase(OutpostPanelMode.Charger)]
+        [TestCase(OutpostPanelMode.OxygenRefiller)]
         public void Timeline_InfoAppearsWithinSixToEightTenthsSeconds(OutpostPanelMode mode)
         {
             var info = FacilityServicePopupTimeline.InfoTime(mode);
@@ -44,6 +45,7 @@ namespace SubTerra.App.Tests.Outpost
 
         [TestCase(OutpostPanelMode.Clinic)]
         [TestCase(OutpostPanelMode.Charger)]
+        [TestCase(OutpostPanelMode.OxygenRefiller)]
         public void Timeline_StagesOverlap_PanelOpensBeforeFacilityEffectEnds(OutpostPanelMode mode)
         {
             var overlapped = false;
@@ -65,6 +67,7 @@ namespace SubTerra.App.Tests.Outpost
 
         [TestCase(OutpostPanelMode.Clinic)]
         [TestCase(OutpostPanelMode.Charger)]
+        [TestCase(OutpostPanelMode.OxygenRefiller)]
         public void Timeline_AfterCompletion_StrongEffectsAreOffAndLayoutIsStable(OutpostPanelMode mode)
         {
             var frame = FacilityServicePopupTimeline.Evaluate(mode, FacilityServicePopupTimeline.TotalDuration(mode) + 0.5f);
@@ -82,6 +85,7 @@ namespace SubTerra.App.Tests.Outpost
 
         [TestCase(OutpostPanelMode.Clinic)]
         [TestCase(OutpostPanelMode.Charger)]
+        [TestCase(OutpostPanelMode.OxygenRefiller)]
         public void Timeline_PanelAndTextOnlyGrow_AndTextFollowsPanelOpening(OutpostPanelMode mode)
         {
             var previousOpen = 0f;
@@ -339,6 +343,7 @@ namespace SubTerra.App.Tests.Outpost
 
         [TestCase(OutpostPanelMode.Clinic)]
         [TestCase(OutpostPanelMode.Charger)]
+        [TestCase(OutpostPanelMode.OxygenRefiller)]
         public void ServiceMode_UsesPopup_NotLegacyPanel(OutpostPanelMode mode)
         {
             var view = Spawn();
