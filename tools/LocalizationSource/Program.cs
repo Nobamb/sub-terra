@@ -12,6 +12,9 @@ if (args.Length > 2)
 
 try
 {
+    if (args.FirstOrDefault() == "--required-ui")
+        return RequiredUi.Check(args.ElementAtOrDefault(1) ?? ".");
+
     var current = Scan(args.FirstOrDefault() ?? ".");
     // Match occurrences, not line numbers. A second copy of old text is a new issue.
     var baseline = (args.Length == 2 ? Scan(args[1]) : current)

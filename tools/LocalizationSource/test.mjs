@@ -1,9 +1,9 @@
 // Run after dotnet build tools/LocalizationSource from the repository root.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 
 const temp = mkdtempSync(join(tmpdir(), 'localization-source-'));
 function fixture(name, code, keys) {
@@ -63,6 +63,55 @@ class NewView {
     string dynamicKey = LocalizationService.Get(GetId() + ".name");
 }`, keys, ['기존', '골드', '알림', 'new.missing']);
     assert.match(check('class Fixed {}', keys, []), /0 warnings, 0 new errors/);
+    // Mutate copies only. Valid but misplaced keys pass the general key-existence check.
+    const ui = join(temp, 'ui');
+    const project = 'sub-terra/Assets/_Project';
+    const screens = project + '/Scripts/App/UI';
+    const languages = project + '/Resources/Localization';
+    mkdirSync(join(ui, languages), { recursive: true });
+    function checkUi(broken) {
+        for (const file of ['MainMenu/MainMenuView.cs', 'MainMenu/MainMenuPresenter.cs',
+            'MainMenu/SettingsControlPresentation.cs', 'SurfaceBase/SurfaceBaseView.cs',
+            'HUD/BasicHudView.cs', 'HUD/HudFormatter.cs', 'Tutorial/DemoObjectiveView.cs',
+            'Tutorial/DemoObjectivePresenter.cs']) {
+            const path = join(screens, file);
+            mkdirSync(join(ui, dirname(path)), { recursive: true });
+            let code = readFileSync(path, 'utf8');
+            if (broken) code = code.replace('newGameButton, "main_menu.new_game"', 'newGameButton, "main_menu.quit"')
+                .replace('empty ? "main_menu.start_expedition"', 'empty ? "main_menu.continue"')
+                .replace('LocalizationService.Get("settings.apply")', '""')
+                .replace('"surface.ui.explore_mine"', '"surface.ui.inventory"')
+                .replace('SetGaugeLabel("OxygenLabel"', '// SetGaugeLabel("OxygenLabel"')
+                .replace('"hud.gas_risk.safe"', '"hud.gas_risk.hazard"')
+                .replace('"hud.gold_amount"', '"hud.depth_meters"')
+                .replace('"quest.in_progress"', '"quest.incomplete"')
+                .replace('"quest.claim_hint"', '"quest.claim_title"');
+            writeFileSync(join(ui, path), code);
+        }
+        for (const language of ['ko', 'en']) {
+            const path = join(languages, language + '.json');
+            const data = JSON.parse(readFileSync(path, 'utf8').replace(/^\uFEFF/, ''));
+            if (broken) {
+                data.entries = data.entries.filter(e => e.key !== 'main_menu.delete_title');
+                if (language === 'en') data.entries.find(e => e.key === 'settings.cancel').value = '  ';
+            }
+            writeFileSync(join(ui, path), JSON.stringify(data));
+        }
+        const result = spawnSync('dotnet', ['run', '--no-build', '--project', 'tools/LocalizationSource',
+            '--', '--required-ui', ui], { encoding: 'utf8' });
+        assert.equal(result.status, broken ? 1 : 0, result.stderr + result.stdout);
+        if (broken) {
+            for (const message of ['newGameButton', 'main_menu.start_expedition', 'buttons.apply',
+                'exploreButton', 'OxygenLabel', 'hud.gas_risk.safe', 'hud.gold_amount',
+                'quest.in_progress', 'quest.claim_hint',
+                'ko.json: missing or empty required UI translation main_menu.delete_title',
+                'en.json: missing or empty required UI translation main_menu.delete_title',
+                'en.json: missing or empty required UI translation settings.cancel'])
+                assert.ok(result.stderr.includes(message), result.stderr);
+        }
+    }
+    checkUi(false);
+    checkUi(true);
     console.log('Localization source regression checks passed.');
 } finally {
     rmSync(temp, { recursive: true, force: true });
