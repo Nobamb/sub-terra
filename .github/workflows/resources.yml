@@ -26,6 +26,8 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: &audit-files |
             /tools/
+            /sub-terra/Assets/TextMesh Pro/Resources/TMP Settings.asset
+            /sub-terra/Assets/_Project/Resources/Localization/*.json
             /sub-terra/Assets/StreamingAssets/Video/guide-*.mp4
             /sub-terra/Assets/StreamingAssets/Video/controls-*.mp4
             /sub-terra/Assets/**/*.meta
@@ -76,3 +78,14 @@ jobs:
         if: github.event_name == 'workflow_dispatch'
         working-directory: candidate
         run: node tools/check-resources-video.mjs
+      - name: Test stored font glyph checker
+        working-directory: candidate
+        run: node --test tools/check-resources-font.test.mjs
+      - name: Check stored glyphs against PR base
+        if: github.event_name == 'pull_request'
+        working-directory: candidate
+        run: node tools/check-resources-font.mjs --base ../baseline
+      - name: Check all stored glyphs on manual run
+        if: github.event_name == 'workflow_dispatch'
+        working-directory: candidate
+        run: node tools/check-resources-font.mjs
