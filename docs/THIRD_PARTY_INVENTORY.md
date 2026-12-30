@@ -24,6 +24,18 @@
 | FFmpeg와 기타 제작 도구 | #541의 오디오·영상 제작 기록 | 도구 버전과 실행 파일·라이브러리의 실제 배포 포함 여부 미확인. 배포에 포함된 경우 해당 빌드의 구성·라이선스·소스 의무를 기록한다. [FFmpeg 법적 안내](https://ffmpeg.org/legal.html) |
 | 이미지·아이콘·텍스처·외부 코드 | 원본 파일이나 공급자 메타데이터를 추가로 찾아야 하는 범위 | 도입 출처와 저작권자, 정확한 배포 파일, 계약상 사용·수정·재배포 조건을 건별로 기록한다. |
 
+## 효과음 출처표 보완 대상
+
+`Assets/_Project/Audio/SFX/` 아래에 Git으로 관리되는 오디오 101개를 확장자를 뺀 파일명으로 [효과음 출처표](../init/sound-effect-address.md)와 대조했다. 101개 모두 각 파일에 해당하는 출처 URL이 기록돼 있다. 아래 13개의 다운로드 날짜가 비어 있고, 나머지 88개에는 날짜가 기재돼 있다. URL·날짜의 기록 유무를 대조한 결과이며 개별 다운로드 증빙이나 배포 권한의 확인 결과는 아니다.
+
+| 폴더 | 다운로드 날짜 미확인 파일 |
+| --- | --- |
+| `Alert/` | `alarm_mine_wail.mp3`, `alert_risk_tick.mp3` |
+| `UI/` | `ui_cancel_fail.mp3`, `ui_cctv_on.mp3`, `ui_confirm.mp3`, `ui_hover.mp3`, `ui_mine_reset_whoosh.mp3`, `ui_popup_close.mp3`, `ui_popup_open.mp3`, `ui_scan_tick.mp3` |
+| `World/` | `world_facility_tag_beep.mp3`, `world_holo_close.mp3`, `world_holo_open.mp3` |
+
+이 13개는 [`8c2ba737f`](https://github.com/Nobamb/sub-terra/commit/8c2ba737f)의 2026-10-22 Git 기록에서 처음 추가된 것으로 확인된다. 최초 등록 날짜로만 기록한다. 다운로드 기록이나 라이선스 증빙을 확보하면 출처표의 해당 행에 실제 날짜를 반영한다.
+
 ## 다음 조사에 남길 증빙
 
 1. [Windows QA 패키지](MVP2_WINDOWS_QA.md)의 `BUILD_MANIFEST.json`과 ZIP 구성 파일 목록을 같은 커밋 기준으로 남긴다. Unity 버전·백엔드·패키지 해석 버전을 함께 기록한다.
