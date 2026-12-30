@@ -75,12 +75,63 @@ function New-Fixture([string]$Case) {
     } finally { $archive.Dispose() }
     if ($Case -notin 'no-hash','partial') {
         $hash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash
-        if ($Case -in 'hash','failed-receipt') { $hash = '0' * 64 }
+        if ($Case -in 'hash','failed-receipt','record-checksum') { $hash = '0' * 64 }
         [IO.File]::WriteAllText("$zip.sha256", $hash)
     }
 }
 
+function New-EvidenceFixture([string]$Case, [string]$Digest) {
+    if ($Case -eq 'record-missing') { return }
+    $record = [ordered]@{
+        buildId = '20260922-070019'; buildChannel = 'Qa'
+        archive = [IO.Path]::GetFileName($zip); sha256 = $Digest
+        startedUtc = '2026-09-22T07:01:00.0000000Z'; finishedUtc = '2026-09-22T07:01:03.0000000Z'
+        status = 'passed'; exitCode = 0; stdout = "PASS Qa 20260922-070019 $Digest`r`n"
+        stderr = ''; diagnostic = ''
+    }
+    switch ($Case) {
+        'record-pass' {
+            $line = & pwsh -NoProfile -File $tool -Zip $zip -BuildReceipt
+            if ($LASTEXITCODE -ne 0) { throw 'Could not create receipt' }
+            $record.stdout = "$line`n"
+            $record.diagnostic = $null
+        }
+        'record-field' { $record.Remove('archive') }
+        'record-version' { $record['schemaVersion'] = 9 }
+        'record-id' { $record.buildId = '20260922-061404' }
+        'record-channel' { $record.buildChannel = 'Release' }
+        'record-archive' { $record.archive = 'other.zip' }
+        'record-hash' { $record.sha256 = '0' * 64 }
+        'record-output' { $record.stdout = "PASS Qa 20260922-070019 $('0' * 64)" }
+        'record-error' { $record.stderr = 'failure' }
+        'record-diagnostic' { $record.diagnostic = 'failed' }
+        'record-exit' { $record.exitCode = 1 }
+        'record-type' { $record.exitCode = '0' }
+        'record-failed' { $record.status = 'failed' }
+        'record-partial' { $record.status = 'partial' }
+        'record-timeout' { $record.status = 'timeout' }
+        'record-time' { $record.startedUtc = 'invalid' }
+        'record-order' { $record.finishedUtc = '2026-09-22T07:00:59.0000000Z' }
+        'record-before' { $record.startedUtc = '2026-09-22T07:00:10.0000000Z' }
+    }
+    $json = ConvertTo-Json $record -Compress
+    if ($Case -eq 'record-json') { $json = '{bad}' }
+    if ($Case -eq 'record-duplicate') { $json = '{"Status":"failed",' + $json.Substring(1) }
+    [IO.File]::WriteAllText("$zip.check.json", $json)
+}
+
 $cases = [ordered]@{
+    'record-pass' = 'evidence verified'; 'record-missing' = 'Missing .zip.check.json'
+    'record-json' = 'Invalid .zip.check.json'; 'record-field' = 'Missing evidence field'
+    'record-version' = 'Unsupported evidence schema'; 'record-duplicate' = 'Duplicate JSON'
+    'record-id' = 'mismatch: buildId'; 'record-channel' = 'mismatch: buildChannel'
+    'record-archive' = 'mismatch: archive'; 'record-hash' = 'mismatch: sha256'
+    'record-output' = 'mismatch: stdout'; 'record-checksum' = 'SHA-256 mismatch'
+    'record-error' = 'Unexpected evidence stderr'; 'record-diagnostic' = 'Unexpected evidence diagnostic'
+    'record-exit' = 'Invalid evidence exitCode'; 'record-type' = 'Invalid evidence exitCode'
+    'record-failed' = 'mismatch: status'; 'record-partial' = 'mismatch: status'; 'record-timeout' = 'mismatch: status'
+    'record-time' = 'timestamp: startedUtc'; 'record-order' = 'timestamp: finishedUtc'
+    'record-before' = 'timestamp: startedUtc'; 'record-mode' = 'cannot be combined'
     mono = 'PASS Qa .* Mono'; il2cpp = 'PASS Release .* IL2CPP'
     legacy = 'Missing gitCommit'; missing = 'Missing gameVersion'
     dirty = 'gitWorktreeState is dirty'; unknown = 'scriptingBackend is unknown'
@@ -101,6 +152,12 @@ try {
         $before = (Get-FileHash -LiteralPath $zip).Hash
         $options = @()
         $expected = 1
+        if ($case -like 'record-*') {
+            New-EvidenceFixture $case $before.ToLowerInvariant()
+            $options += '-RequireEvidence'
+            if ($case -eq 'record-pass') { $expected = 0 }
+            if ($case -eq 'record-mode') { $options += '-BuildReceipt' }
+        }
         if ($case -in 'mono','il2cpp','receipt') { $expected = 0 }
         if ($case -in 'receipt','failed-receipt','partial') { $options += '-BuildReceipt' }
         if ($case -eq 'partial') { $expected = 2; $options += '-AllowMissingChecksum' }
@@ -116,10 +173,12 @@ try {
         Write-Output "OK $case"
         [IO.File]::Delete($zip)
         [IO.File]::Delete("$zip.sha256")
+        [IO.File]::Delete("$zip.check.json")
     }
     Write-Output "$($cases.Count) CLI tests passed"
 } finally {
     [IO.File]::Delete($zip)
     [IO.File]::Delete("$zip.sha256")
+    [IO.File]::Delete("$zip.check.json")
     $folder.Delete()
 }

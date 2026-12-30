@@ -2,7 +2,8 @@
 param(
     [Parameter(Mandatory, Position=0)][string]$Zip,
     [switch]$AllowMissingChecksum,
-    [switch]$BuildReceipt
+    [switch]$BuildReceipt,
+    [switch]$RequireEvidence
 )
 
 Set-StrictMode -Version Latest
@@ -17,10 +18,14 @@ function Read-PackageManifest([IO.Compression.ZipArchiveEntry]$Entry) {
         if ($stream.ReadByte() -ne -1) { throw 'Manifest length mismatch' }
     } finally { $stream.Dispose() }
 
+    return Read-JsonFields $bytes 'BUILD_MANIFEST.json'
+}
+
+function Read-JsonFields([byte[]]$Bytes, [string]$Label) {
     $json = [Text.UTF8Encoding]::new($false, $true).GetString($bytes).TrimStart([char]0xfeff)
     try {
         $document = [Text.Json.JsonDocument]::Parse($json, [Text.Json.JsonDocumentOptions]::new())
-    } catch { throw "Invalid BUILD_MANIFEST.json: $($_.Exception.Message)" }
+    } catch { throw "Invalid ${Label}: $($_.Exception.Message)" }
     try {
         $values = [Collections.Generic.Dictionary[string,object]]::new([StringComparer]::Ordinal)
         $names = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
@@ -30,6 +35,66 @@ function Read-PackageManifest([IO.Compression.ZipArchiveEntry]$Entry) {
         }
         return $values
     } finally { $document.Dispose() }
+}
+
+function Test-SavedEvidence([string]$ZipPath, $Manifest, [string]$Digest) {
+    $recordPath = "$ZipPath.check.json"
+    if (![IO.File]::Exists($recordPath)) { throw 'Missing .zip.check.json' }
+    $stream = [IO.File]::OpenRead($recordPath)
+    try {
+        if ($stream.Length -lt 2 -or $stream.Length -gt 65536) { throw 'Invalid evidence size (limit 64 KiB)' }
+        $bytes = [byte[]]::new($stream.Length)
+        $stream.ReadExactly($bytes, 0, $bytes.Length)
+    } finally { $stream.Dispose() }
+    $record = Read-JsonFields $bytes '.zip.check.json'
+
+    # PackageCheck is currently unversioned. Fail closed on an unfamiliar shape.
+    $keys = 'buildId','buildChannel','archive','sha256','startedUtc','finishedUtc',
+        'status','exitCode','stdout','stderr','diagnostic'
+    foreach ($key in $keys) {
+        if (!$record.ContainsKey($key)) { throw "Missing evidence field: $key" }
+        $kind = $record[$key].ValueKind
+        if ($key -eq 'exitCode') {
+            if ($kind -ne 'Number' -or $record[$key].GetRawText() -cne '0') { throw 'Invalid evidence exitCode' }
+        } elseif ($key -eq 'diagnostic' -and $kind -eq 'Null') {
+            continue
+        } elseif ($kind -ne 'String') { throw "Invalid evidence field type: $key" }
+    }
+    if ($record.Count -ne $keys.Count) { throw 'Unsupported evidence schema' }
+
+    $id = $Manifest['buildId'].GetString()
+    $channel = $Manifest['buildChannel'].GetString()
+    $expected = @{
+        buildId = $id
+        buildChannel = $channel
+        archive = [IO.Path]::GetFileName($ZipPath)
+        sha256 = $Digest
+        status = 'passed'
+        stdout = "PASS $channel $id $Digest"
+    }
+    foreach ($key in $expected.Keys) {
+        $value = $record[$key].GetString()
+        if ($key -eq 'stdout') { $value = $value.TrimEnd([char[]]"`r`n") }
+        if (![string]::Equals($value, $expected[$key], [StringComparison]::Ordinal)) {
+            throw "Evidence mismatch: $key"
+        }
+    }
+    foreach ($key in 'stderr','diagnostic') {
+        if (![string]::IsNullOrWhiteSpace($record[$key].GetString())) { throw "Unexpected evidence $key" }
+    }
+
+    $culture = [cultureinfo]::InvariantCulture
+    $previous = [datetime]::ParseExact($id, 'yyyyMMdd-HHmmss', $culture,
+        [Globalization.DateTimeStyles]'AssumeUniversal, AdjustToUniversal')
+    foreach ($key in 'startedUtc','finishedUtc') {
+        $time = [datetime]::MinValue
+        if (![datetime]::TryParseExact($record[$key].GetString(), 'O', $culture,
+                [Globalization.DateTimeStyles]::RoundtripKind, [ref]$time) -or
+            $time.Kind -ne [DateTimeKind]::Utc -or $time -lt $previous -or $time -gt [datetime]::UtcNow) {
+            throw "Invalid evidence timestamp: $key"
+        }
+        $previous = $time
+    }
 }
 
 function Get-PackageEntries([IO.Compression.ZipArchive]$Archive) {
@@ -113,6 +178,9 @@ function Test-PackageEvidence($Fields, $Entries, [string]$FileName) {
 }
 
 try {
+    if ($RequireEvidence -and ($BuildReceipt -or $AllowMissingChecksum)) {
+        throw '-RequireEvidence cannot be combined with -BuildReceipt or -AllowMissingChecksum'
+    }
     $path = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Zip)
     $file = [IO.File]::OpenRead($path)
     try {
@@ -134,6 +202,9 @@ try {
             $file.Position = 0
             $actual = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($file))
             if ($actual -ne $expected) { throw 'SHA-256 mismatch' }
+            if ($RequireEvidence) {
+                Test-SavedEvidence $path $fields $actual.ToLowerInvariant()
+            }
             $verified = $true
         } elseif (!$AllowMissingChecksum) { throw 'Missing .zip.sha256 file' }
     } finally { $file.Dispose() }
@@ -144,7 +215,7 @@ try {
         exit 0
     }
 
-    $result = if ($verified) { 'PASS' } else { 'PARTIAL (SHA-256 missing)' }
+    $result = if ($RequireEvidence) { 'PASS (evidence verified)' } elseif ($verified) { 'PASS' } else { 'PARTIAL (SHA-256 missing)' }
     Write-Output "$result $($fields['buildChannel']) $($fields['buildId']) $($fields['scriptingBackend']) Unity $($fields['unityVersion']) ($($fields['unityRevision'])) HEAD $($fields['gitCommit'])"
     if (!$verified) { exit 2 }
     exit 0

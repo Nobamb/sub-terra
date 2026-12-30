@@ -51,6 +51,20 @@ Keep the gate's `.zip.sha256` (one hexadecimal SHA-256 digest) next to the ZIP. 
 
 Keep the result with the channel, build ID and an independently recorded checksum. Compare the reported HEAD and editor version/revision with the build log and review the matching [Player notices](WINDOWS_PLAYER_NOTICES.md). The check does not authenticate the sidecar, decompress every entry, inspect DLL contents, verify Git history, prove a successful Unity build or establish legal compliance. Old packages without provenance still need matching logs.
 
+### Required evidence before distribution
+
+Keep the original ZIP, `.zip.sha256` and `.zip.check.json` together. Use the original filename in place of this example.
+
+```powershell
+pwsh -NoProfile -File tools/check-windows-package.ps1 -Zip ./sub-terra-windows-x64-Qa-20260922-070019.zip -RequireEvidence
+```
+
+Only exit **0** with `PASS (evidence verified)` passes this step. Exit **1** blocks distribution. There is no partial result. The normal ZIP check above does not read the record. The gate uses `-BuildReceipt` before writing the record. Neither that switch nor `-AllowMissingChecksum` can be combined with `-RequireEvidence`.
+
+The checker reads the adjacent UTF-8 record (up to 64 KiB) without rewriting any files. It accepts the current unversioned 11-field `PackageCheck` schema only. Missing, extra or duplicate fields fail. It compares the archive name, manifest channel and ID, checksum and freshly computed ZIP SHA-256 with the record and its captured PASS line. Status must be `passed`, exit code numeric zero, and error and diagnostic output blank. UTC timestamps must use the gate's round-trip format and satisfy build ID time ≤ start ≤ finish ≤ current UTC. Check the machine clock before investigating a timestamp failure.
+
+The record has no separate Unity or schema version. Unity version, revision, backend and Git evidence are checked inside the hashed ZIP. Compare them with independent build records. A matching set is unsigned and cannot establish authenticity if all files were replaced together. Keep failed evidence and obtain the original matching files for investigation.
+
 ### Automated regression checks
 
 [Windows package checks](../.github/workflows/windows-package.yml) runs on relevant pull requests, pushes to `main` or `develop`, and manual dispatch. Run the same command from the repository root with the build gate source available.
@@ -61,7 +75,7 @@ pwsh -NoProfile -File tools/check-windows-package.test.ps1 -CheckBuildGate
 
 The extra switch compares the flat C# `BuildManifest` field names and types with the fixture before running the CLI cases. Update the fixture and checker together when that contract changes. The suite checks expected exit codes (including deliberate failures) and diagnostics. An unexpected result fails the job.
 
-CI uses small temporary ZIPs. No archived QA or Release ZIP was available for this check. Passing does not verify Unity serialization, a real package, distribution contents or legal compliance. Run the package command above on each actual candidate.
+CI uses small temporary ZIPs. No archived QA or Release ZIP was available for this check. Passing does not verify Unity serialization, a real package, distribution contents or legal compliance. Run the required evidence check on each actual candidate.
 
 ## Required Windows QA
 
