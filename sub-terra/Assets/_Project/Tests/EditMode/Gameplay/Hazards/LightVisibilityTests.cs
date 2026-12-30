@@ -156,9 +156,11 @@ namespace SubTerra.Gameplay.Hazards.Tests
             var halo = LightHaloVisual.EnsureFor(light);
             halo.Tick(1f, 1f, 1, null);
             var dim = halo.CurrentAlpha;
-            // B-231: 노멀맵 광원이 함께 켜져 후광 표시만 LightHaloScaleWithNormalLight 배로 낮아졌다.
-            Assert.That(dim, Is.GreaterThan(0.3f * GasVisualRules.LightHaloScaleWithNormalLight), "전원이 없어도 5% 틴트보다 훨씬 진하다");
-            Assert.That(dim, Is.GreaterThan(GasVisualRules.LightClearRedOpacity * 3f));
+            // B-231: 무전력 빛은 30%이고, 노멀맵 광원이 함께 켜져 후광 표시는 배율만큼 더 낮다. 깜빡임은 최대 6% 낮춘다.
+            var expected = GasVisualRules.LightHaloOpacity * GasVisualRules.LightUnpoweredLevel
+                * GasVisualRules.LightHaloScaleWithNormalLight;
+            Assert.That(dim, Is.InRange(expected * (1f - GasVisualRules.LightHaloFlickerStrength) - 0.0001f, expected + 0.0001f));
+            Assert.That(dim, Is.GreaterThan(GasVisualRules.LightClearRedOpacity), "전원이 없어도 5% 틴트보다 진하다");
 
             SetPower(light, true);
             halo.Tick(1f, 1f, 2, null);

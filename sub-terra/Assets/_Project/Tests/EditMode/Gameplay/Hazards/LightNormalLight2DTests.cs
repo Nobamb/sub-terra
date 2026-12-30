@@ -49,20 +49,21 @@ namespace SubTerra.Gameplay.Hazards.Tests
             Assert.That(light.blendStyleIndex, Is.EqualTo(0), "Multiply");
             Assert.That(light.shadowsEnabled, Is.False);
             Assert.That(light.volumetricEnabled, Is.False);
+            Assert.That(light.lightCookieSprite, Is.Not.Null, "램프 바로 앞을 낮추는 마스크");
             Assert.That(light.targetSortingLayers, Does.Contain(SortingLayer.NameToID("Default")));
             Assert.That(light.pointLightOuterRadius, Is.EqualTo(GasVisualRules.LightClearRadiusBlocks));
         }
 
         [Test]
-        public void UnpoweredLightKeepsSixtyPercent()
+        public void UnpoweredLightKeepsThirtyPercent()
         {
-            Assert.That(GasVisualRules.LightUnpoweredLevel, Is.EqualTo(0.6f));
+            Assert.That(GasVisualRules.LightUnpoweredLevel, Is.EqualTo(0.3f));
             var halo = CreateHalo(Vector3.zero, true);
             var powered = LitLight(halo, 1).intensity;
             Assert.That(powered, Is.EqualTo(GasVisualRules.LightNormalIntensity).Within(0.0001f));
 
             SetPower(halo, false);
-            Assert.That(LitLight(halo, 2).intensity, Is.EqualTo(powered * 0.6f).Within(0.0001f));
+            Assert.That(LitLight(halo, 2).intensity, Is.EqualTo(powered * 0.3f).Within(0.0001f));
 
             SetPower(halo, true);
             Assert.That(LitLight(halo, 3).intensity, Is.EqualTo(powered).Within(0.0001f));

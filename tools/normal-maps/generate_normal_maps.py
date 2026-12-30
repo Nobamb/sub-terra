@@ -17,9 +17,9 @@ OUT = ART / "NormalMaps"
 
 # dome: 큰 덩어리 굴곡, detail: 면·결 굴곡, strength: 최종 기울기 배율.
 # invert_dome: 가스 타일은 바위 틈이 밝게 빛나므로 큰 덩어리 높이를 뒤집는다.
-ROCK = dict(dome=1.0, detail=0.22, strength=6.0, invert_dome=False)
-GAS = dict(dome=1.0, detail=0.16, strength=6.0, invert_dome=True)
-CRYSTAL = dict(dome=0.9, detail=0.35, strength=4.5, invert_dome=False)
+ROCK = dict(dome=1.0, detail=0.26, strength=10.0, invert_dome=False)
+GAS = dict(dome=1.0, detail=0.18, strength=9.0, invert_dome=True)
+CRYSTAL = dict(dome=0.9, detail=0.38, strength=7.0, invert_dome=False)
 
 TILES = {
     "ground_normal_01": ("Tiles/Ground", ROCK),
@@ -28,7 +28,8 @@ TILES = {
     "ore_iron_01": ("Tiles/Ore", ROCK),
     "ore_lithium_01": ("Tiles/Ore", CRYSTAL),
 }
-GOLD_HEIGHT = 0.10      # 금 조각이 바탕 바위보다 솟는 높이
+GOLD_HEIGHT = 0.06      # 금 조각이 바탕 바위보다 솟는 높이
+HIGHLIGHT_FLATTEN = 0.8 # 그려진 하이라이트에서 기울기를 줄이는 정도
 TILE_EDGE_FADE = 10     # 타일 가장자리에서 평평한 노멀로 돌아가는 폭(px, 256 기준)
 FACILITY = "light_basic_cartoon_v3"
 FACILITY_STRENGTH = 5.0
@@ -76,9 +77,9 @@ def to_normal(height, strength):
 
 
 def encode(nx, ny, alpha):
-    # 기울기가 너무 커지면 만화풍 면이 거칠어 보이므로 부드럽게 눌러 약 55도에서 막는다.
+    # 기울기가 너무 커지면 만화풍 면이 거칠어 보이므로 부드럽게 눌러 약 64도에서 막는다.
     slope = np.hypot(nx, ny)
-    limited = 1.4 * np.tanh(slope / 1.4)
+    limited = 2.0 * np.tanh(slope / 2.0)
     scale = np.where(slope > 1e-6, limited / np.maximum(slope, 1e-6), 1.0)
     nx, ny = nx * scale, ny * scale
     length = np.sqrt(nx * nx + ny * ny + 1.0)
@@ -86,6 +87,13 @@ def encode(nx, ny, alpha):
     out = np.round((rgb * 0.5 + 0.5) * 255.0).astype(np.uint8)
     out[alpha <= 0.0] = (128, 128, 255)
     return Image.fromarray(out, "RGB")
+
+
+def highlight_calm(rgba):
+    # 원래 하얗게 그려진 모서리까지 빛을 세게 받으면 눈부시다. 밝은 곳은 평평하게 눕혀 빛을 덜 받게 한다.
+    lum = gaussian_filter(luminance(rgba), 1.2, mode="nearest")
+    t = np.clip((lum - 0.28) / (0.55 - 0.28), 0.0, 1.0)
+    return 1.0 - HIGHLIGHT_FLATTEN * t * t * (3.0 - 2.0 * t)
 
 
 def edge_fade(shape, width):
@@ -106,7 +114,7 @@ def make_tile(name):
     if name != base:
         height = height + gold_height(source, base_image)
     nx, ny = to_normal(height, profile["strength"])
-    fade = edge_fade(height.shape, TILE_EDGE_FADE)
+    fade = edge_fade(height.shape, TILE_EDGE_FADE) * highlight_calm(source)
     return encode(nx * fade, ny * fade, source[..., 3])
 
 

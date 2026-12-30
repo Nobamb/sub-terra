@@ -14,6 +14,7 @@ namespace SubTerra.Gameplay.Hazards
     {
         private static int budgetFrame = -1;
         private static int budgetUsed;
+        private static Sprite centerCookie;
 
         private Light2D light2D;
 
@@ -94,6 +95,41 @@ namespace SubTerra.Gameplay.Hazards
             return true;
         }
 
+        // 가운데만 어두운 방사형 마스크. 모든 조명이 하나를 함께 쓴다.
+        private static Sprite CenterCookie()
+        {
+            if (centerCookie != null)
+            {
+                return centerCookie;
+            }
+
+            const int size = 128;
+            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false, true)
+            {
+                name = "LightNormalCenterCookie",
+                wrapMode = TextureWrapMode.Clamp,
+                hideFlags = HideFlags.HideAndDontSave
+            };
+            var pixels = new Color32[size * size];
+            for (var y = 0; y < size; y++)
+            {
+                for (var x = 0; x < size; x++)
+                {
+                    var distance = new Vector2((x + 0.5f) / size * 2f - 1f, (y + 0.5f) / size * 2f - 1f).magnitude;
+                    var t = Mathf.InverseLerp(GasVisualRules.LightNormalCenterInner, GasVisualRules.LightNormalCenterOuter, distance);
+                    var value = Mathf.Lerp(GasVisualRules.LightNormalCenterScale, 1f, Mathf.SmoothStep(0f, 1f, t));
+                    var level = (byte)Mathf.RoundToInt(value * 255f);
+                    pixels[y * size + x] = new Color32(level, level, level, 255);
+                }
+            }
+
+            texture.SetPixels32(pixels);
+            texture.Apply(false, true);
+            centerCookie = Sprite.Create(texture, new Rect(0f, 0f, size, size), new Vector2(0.5f, 0.5f), size);
+            centerCookie.hideFlags = HideFlags.HideAndDontSave;
+            return centerCookie;
+        }
+
         private static void Configure(Light2D light)
         {
             // URP 17은 노멀맵 품질·거리에 공개 setter가 없어 직렬화 필드로 넣는다.
@@ -110,6 +146,7 @@ namespace SubTerra.Gameplay.Hazards
             light.color = GasVisualRules.LightNormalTint;
             light.falloffIntensity = GasVisualRules.LightNormalFalloff;
             light.pointLightInnerRadius = 0f;
+            light.lightCookieSprite = CenterCookie();
             light.shadowsEnabled = false;
             light.volumetricEnabled = false;
             light.intensity = 0f;

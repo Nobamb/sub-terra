@@ -34,7 +34,7 @@ namespace SubTerra.Gameplay.Hazards
         public const float LightHoleCenterOpacity = 0.40f;
         public const float LightHaloOpacity = 0.65f;
         /// <summary>전원·공급 범위가 없는 조명의 빛 세기 비율. 조명은 전원 없이도 가스 시야를 뚫으므로 완전히 끄지 않는다.</summary>
-        public const float LightUnpoweredLevel = 0.6f;
+        public const float LightUnpoweredLevel = 0.3f;
         public const float LightHaloFlickerStrength = 0.06f;
         public const float LightHaloFadeSeconds = 0.15f;
         public const int MaxVisibleLightHalos = 32;
@@ -44,15 +44,20 @@ namespace SubTerra.Gameplay.Hazards
         public const string LightHaloShaderResourceName = "LightHalo";
 
         // B-231: 노멀맵용 광원. 후광과 같은 밝기 비율을 받아 입체감만 더한다.
-        public const float LightNormalIntensity = 3.2f;
+        /// <summary>암벽 원본이 매우 어두워 곱하는 빛은 이 정도로 세야 면 차이가 보인다.</summary>
+        public const float LightNormalIntensity = 9f;
         /// <summary>광원이 벽면에서 떠 있는 가상 거리. 낮을수록 옆에서 비춰 밝은 면·어두운 면 차이가 커진다.</summary>
-        public const float LightNormalDistance = 0.4f;
-        public const float LightNormalFalloff = 0.5f;
+        public const float LightNormalDistance = 0.25f;
+        public const float LightNormalFalloff = 0.3f;
+        /// <summary>램프 바로 앞에서는 광부·램프가 하얗게 뜨지 않게 이 비율로 낮춘다. 반지름 비율 Inner~Outer 사이에서 원래 세기로 돌아온다.</summary>
+        public const float LightNormalCenterScale = 0.2f;
+        public const float LightNormalCenterInner = 0.08f;
+        public const float LightNormalCenterOuter = 0.4f;
         public const int MaxVisibleNormalLights = 16;
-        public static readonly Color LightNormalTint = new(1f, 0.80f, 0.50f, 1f);
+        public static readonly Color LightNormalTint = new(1f, 0.86f, 0.62f, 1f);
         public const string LightNormalChildName = "LightNormal";
         /// <summary>노멀맵 광원이 켜진 조명의 후광 배율. 두 빛이 겹쳐 하얗게 뜨지 않게 후광 표시만 낮춘다.</summary>
-        public const float LightHaloScaleWithNormalLight = 0.55f;
+        public const float LightHaloScaleWithNormalLight = 0.5f;
 
         // 깊은 곳 암전에 조명마다 뚫는 구멍. 중심에서 암전을 이 비율만큼 걷고(1이면 완전히), 바깥으로 부드럽게 사라진다.
         public const float DarknessHoleStrength = 0.88f;
