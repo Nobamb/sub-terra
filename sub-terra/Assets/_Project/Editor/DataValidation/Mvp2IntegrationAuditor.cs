@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using SubTerra.App.Core.Data;
 using SubTerra.App.Integration;
 using SubTerra.App.Readiness;
+using SubTerra.Shared;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -39,6 +40,8 @@ namespace SubTerra.App.Editor.DataValidation
             "RuntimeBuildings"
         };
 
+        // Fields authored in the integration scene. Optional and runtime-resolved
+        // connections such as inventoryPanelBinder and depthBridge may be empty.
         private static readonly string[] RequiredBinderFields =
         {
             "buildingPlacementSystem",
@@ -92,7 +95,8 @@ namespace SubTerra.App.Editor.DataValidation
                 CollectMissingScripts(scene, findings);
                 CollectRequiredStructure(scene, findings);
                 CollectDuplicates(scene, findings);
-                CollectBinderMissingReferences(scene, findings);
+                var binder = FindInScene<IntegrationRuntimeBinder>(scene);
+                if (binder != null) AuditBinderReferences(binder, scene.path, findings);
             }
             finally
             {
@@ -271,56 +275,57 @@ namespace SubTerra.App.Editor.DataValidation
             CountAndReportDuplicates<IntegrationRuntimeBinder>(scene, findings, "IntegrationRuntimeBinder");
         }
 
-        private static void CollectBinderMissingReferences(
-            Scene scene,
+        public static void AuditBinderReferences(
+            IntegrationRuntimeBinder binder,
+            string assetPath,
             List<IntegrationAuditFinding> findings)
         {
-            var binder = FindInScene<IntegrationRuntimeBinder>(scene);
-            if (binder == null)
+            using var serialized = new SerializedObject(binder);
+            foreach (var field in RequiredBinderFields)
             {
-                return;
-            }
+                var property = serialized.FindProperty(field);
+                string problem = null;
+                if (property == null || property.propertyType != SerializedPropertyType.ObjectReference)
+                    problem = "Expected a serialized object-reference field.";
+                else if (property.objectReferenceValue == null)
+                    problem = "Required Inspector reference is unassigned or broken.";
+                else if (field == "worldSnapshotProviderBehaviour" &&
+                         !(property.objectReferenceValue is IWorldSnapshotProvider))
+                    problem = "Assigned component must implement IWorldSnapshotProvider.";
 
-            var so = new SerializedObject(binder);
-            for (var i = 0; i < RequiredBinderFields.Length; i++)
-            {
-                var field = RequiredBinderFields[i];
-                var prop = so.FindProperty(field);
-                if (prop == null)
+                if (problem != null)
                 {
-                    findings.Add(new IntegrationAuditFinding(
-                        IntegrationFindingKind.MissingReference,
-                        IntegrationScenePath + ":IntegrationRuntimeBinder",
-                        field,
-                        "Serialized field not found on IntegrationRuntimeBinder."));
-                    continue;
-                }
-
-                if (prop.propertyType == SerializedPropertyType.ObjectReference
-                    && prop.objectReferenceValue == null)
-                {
-                    findings.Add(new IntegrationAuditFinding(
-                        IntegrationFindingKind.MissingReference,
-                        IntegrationScenePath + ":IntegrationRuntimeBinder",
-                        field,
-                        "Required binder reference is null."));
+                    ReportInspectorReference(findings, assetPath, binder, field, problem);
                 }
             }
 
-            // Drone 경로는 둘 중 하나면 충분하다.
-            var droneSensor = so.FindProperty("droneSensor");
-            var droneAdapter = so.FindProperty("droneContextAdapter");
-            var droneOk =
-                (droneSensor != null && droneSensor.objectReferenceValue != null)
-                || (droneAdapter != null && droneAdapter.objectReferenceValue != null);
-            if (!droneOk)
+            // Either the direct sensor or an adapter with its own sensor can serve the drone.
+            if (ReadReference(serialized, "droneSensor") != null) return;
+            var adapter = ReadReference(serialized, "droneContextAdapter") as DroneContextProviderAdapter;
+            if (adapter == null)
             {
-                findings.Add(new IntegrationAuditFinding(
-                    IntegrationFindingKind.MissingReference,
-                    IntegrationScenePath + ":IntegrationRuntimeBinder",
-                    "droneSensor|droneContextAdapter",
-                    "Required drone context provider reference is null."));
+                ReportInspectorReference(findings, assetPath, binder, "droneSensor|droneContextAdapter",
+                    "Assign a direct drone sensor or a configured drone context adapter.");
             }
+            else if (!adapter.HasRequiredReferences())
+            {
+                ReportInspectorReference(findings, assetPath, adapter, "sensor",
+                    "The drone context adapter requires a sensor when no direct sensor is assigned.");
+            }
+        }
+
+        private static Object ReadReference(SerializedObject serialized, string field)
+        {
+            var property = serialized.FindProperty(field);
+            return property?.propertyType == SerializedPropertyType.ObjectReference
+                ? property.objectReferenceValue : null;
+        }
+
+        private static void ReportInspectorReference(List<IntegrationAuditFinding> findings, string assetPath,
+            Component owner, string field, string problem)
+        {
+            findings.Add(new IntegrationAuditFinding(IntegrationFindingKind.MissingReference, assetPath, field,
+                GetHierarchyPath(owner.transform) + " (" + owner.GetType().Name + "). " + problem));
         }
 
         private static void CountAndReportDuplicates<T>(
