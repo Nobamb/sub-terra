@@ -47,5 +47,7 @@ jobs:
           else
             dotnet run --project tools/LocalizationSource -- .
           fi
+      - name: Check required UI label bindings and translations
+        run: dotnet run --no-build --project tools/LocalizationSource -- --required-ui
       - name: Run source checker regression cases
         run: node tools/LocalizationSource/test.mjs
