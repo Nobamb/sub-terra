@@ -44,6 +44,12 @@ Node.js 22 이상과 FFmpeg, FFprobe를 PATH에 준비한다. 임시 테스트 �
 
 영상 트랙 1개, H.264 yuv420p BT.709, 30fps, 오디오 트랙 없음이 기준이다. 기존 High와 Baseline 영상을 모두 허용한다. 전체 프레임을 디코딩해 오류 및 파일에 기록된 프레임 수와의 차이를 확인한다. 영상 내용이나 원본 대비 편집 길이는 판정하지 않는다.
 
+## 필수 Inspector 참조
+
+Unity EditMode의 `Mvp2IntegrationAuditTests`에서 광산 통합 씬과 인메모리 누락 사례를 확인한다. 감사 결과는 씬 경로, 오브젝트 계층, 컴포넌트, 직렬화 필드를 표시한다.
+
+통합 바인더의 필수 연결은 건설 배치, HUD, 건설 UI, 월드 스냅샷 제공자다. 스냅샷 제공자는 `IWorldSnapshotProvider`를 구현해야 한다. 드론은 직접 센서나 센서가 연결된 어댑터 중 하나면 된다. 깊이 표시와 인벤토리 패널처럼 런타임에 찾는 선택 연결은 비어 있어도 허용한다.
+
 ## 실행과 한계
 
 GitHub Actions의 Resource audit은 Assets·Packages·검사기·검사 설정·워크플로 변경 PR에서 실행된다. 기본 브랜치 반영 후 Actions에서 수동 실행하면 선택한 브랜치 전체를 엄격하게 검사한다. 번역 키와 형식 검사는 기존 Localization이 담당한다.
