@@ -12,7 +12,7 @@
 
 ## Windows Player 고지 확인 범위
 
-[Windows Player 고지 대조표](WINDOWS_PLAYER_NOTICES.md)에 QA·Release 기록과 공식 PDF 공통 70건, Mono 전용 2건, IL2CPP 전용 2건을 정리했다. 두 채널 모두 기존 기록에서 백엔드를 확인하지 못했다.
+[Windows Player 고지 대조표](WINDOWS_PLAYER_NOTICES.md)에 QA·Release 기록과 공식 PDF 공통 70건, Mono 전용 2건, IL2CPP 전용 2건을 정리했다. 과거 QA 두 건(20260922-061404, 20260922-070019)은 Player 로그에서 Mono와 Unity 6000.5.4f1 (d550df8bd089)을 확인했다. 현재 QA·Release 후보의 백엔드와 Player 버전은 미확인이다.
 
 프로젝트의 `sub-terra/ProjectSettings/ProjectVersion.txt`와 로컬 설치본의 `Editor/Data/PlaybackEngines/WindowsStandaloneSupport/Variations/win64_player_nondevelopment_mono/UnityPlayer.dll`은 모두 `6000.5.4f1 (d550df8bd089)`이다. 이 설치본의 Windows 모듈에서는 별도 고지 파일이나 IL2CPP 변형을 찾지 못했다. 원문 출처는 위 Unity 공식 PDF 두 건이다.
 

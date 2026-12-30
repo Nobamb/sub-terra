@@ -4,14 +4,34 @@
 
 ## 기존 빌드 증빙
 
-| 채널 | 백엔드 | 확인한 기록 |
+**Windows x64 QA 두 건에서 Mono와 Unity 6000.5.4f1 (d550df8bd089)을 확인했다.** 아래 두 ID에는 Windows Mono PDF를 참고한다. 10월 QA와 현재 QA·Release 후보의 백엔드, Player 버전, 실제 배포 구성은 별도 확인이 필요하다.
+
+| QA 빌드 ID | 프로젝트 전용 로컬 로그 | 같은 로그의 근거 |
 |---|---|---|
-| QA | 미확인 | [20261013-164846 ZIP 경로](../work_process/desktop-visual-polish-20261014.md#L36), [20261017-114842](../work_process/pr182-192-combined-validation-20261017.md#L20) 및 [20261018-110530](../work_process/hud-build-composition-followup-20261018.md#L20) 실행 파일 경로만 확인했다. 이 기록으로 백엔드나 해당 빌드의 Unity 버전을 판별할 수 없다. |
-| Release | 미확인 | [프로필 정의](MVP2_WINDOWS_QA.md)는 있으나 조사한 기록에서 빌드 ID와 연결된 패키지 목록이나 백엔드 기록을 찾지 못했다. |
+| 20260922-061404 | `Player-prev.log` | 1–2행 `Windows-x64/Qa/20260922-061404/` 아래 Managed 및 MonoBleedingEdge 경로, 17행 엔진 버전 |
+| 20260922-070019 | `Player.log` | 1–2행 `Windows-x64/Qa/20260922-070019/` 아래 Managed 및 MonoBleedingEdge 경로, 17행 엔진 버전 |
 
-조사 기준은 `a2a916a78`이다. 로컬 작업 폴더의 프로젝트별 `Builds/Windows-x64` 경로를 조사했으며 확인된 기본 작업 폴더의 해당 디렉터리는 비어 있었다. 기존 Editor 로그와 프로젝트 Logs에서 채널에 연결할 Windows Player 변형 경로를 찾지 못했다. 에디터의 Mono 경로는 제외했다. [manifest 작성 코드](../sub-terra/Assets/_Project/Editor/DataValidation/PhasePWindowsBuildGate.cs#L186-L198)는 채널·빌드 ID·대상 등을 기록하지만 백엔드와 Unity 버전은 저장하지 않는다.
+두 로그 모두 1행은 `Mono path[0]`, 2행은 `Mono config path`, 17행은 `Initialize engine version: 6000.5.4f1 (d550df8bd089)`이다. 로그는 실행 시 교체될 수 있다. 원본 ZIP, 커밋 및 배포 여부는 두 ID 모두 미확인이다.
 
-채널별로 보관된 ZIP 파일 목록과 같은 빌드 ID의 로그를 확보한다. MonoBleedingEdge의 Mono 런타임 또는 GameAssembly.dll과 IL2CPP 메타데이터를 로그의 Player 변형과 대조한다. Unity 버전까지 일치할 때 아래 해당 보고서를 적용한다.
+### 10월 QA 패키지 대조용 기록
+
+아래 SHA-256은 당시 작업 기록에 적힌 값이다. 원본 ZIP을 찾지 못해 재계산하지 않았다. 작업 기록과 소스 버전만으로는 실제 Player 백엔드와 리비전을 확정할 수 없다.
+
+| 빌드 ID와 기록 | ZIP SHA-256 또는 소스 단서 |
+|---|---|
+| [20261013-025940](../work_process/notebook-visual-review-20261013.md#L9-L13) · 기록상 Unity 6000.5.4f1 | `1804a98e9383e9a533401d8a74d1dc531c593b3c27bf9586ef5dd0e8b03525d7` |
+| [20261013-164846](../work_process/desktop-visual-polish-20261014.md#L34-L38) · 미커밋 변경 포함 | `cbd5e2382735ae8f303faf65cb869b194edc90a1728b445ba52886da9ea13a50` |
+| [20261014-031757](../work_process/desktop-visual-polish-20261014.md#L111) | `30e18b85982cd4bfd6fbc991cb01f8294f8156958888f4f45d6884dce7ad56f8` |
+| [20261017-114842](../work_process/pr182-192-combined-validation-20261017.md#L8) | `d3f4c9c95c1f270a5bf844396d5035d4d2e4cf4b2e3c7deb12a3af781f90ae4e` |
+| [20261018-053134](../work_process/issue-160-adjacent-windows-validation-20261018.md#L15) | 소스 `3e65738d`의 ProjectVersion은 6000.5.4f1 (d550df8bd089) |
+| [20261018-095024](../work_process/issue-160-adjacent-windows-validation-20261018.md#L31) | 소스 `f2f8f30b`의 ProjectVersion은 6000.5.4f1 (d550df8bd089) |
+| [20261018-110530](../work_process/hud-build-composition-followup-20261018.md#L13-L16) | `5efd9a3c135da47de5d5c9047807276fbe0d869d65ae19c6663260b8da279cb9` |
+
+### 보관 위치 조사 범위
+
+- `a3e61e2e9` 기준으로 로컬 프로젝트의 `Builds/Windows-x64`는 비어 있었다. Builds, backups, ladder_qa 및 Git 이력에서 해당 ZIP과 BUILD_MANIFEST.json을 찾지 못했다. [Release 절차](https://github.com/Nobamb/sub-terra/issues/15)에도 패키지 링크나 빌드 ID가 없다.
+- 조회 시점 [공개 릴리스](https://github.com/Nobamb/sub-terra/releases)와 [Actions 아티팩트](https://api.github.com/repos/Nobamb/sub-terra/actions/artifacts)는 각각 0건이었다. 조회된 [실행 기록](https://github.com/Nobamb/sub-terra/actions) 32건은 Localization 18건, Resource audit 13건, PR diff check 1건이다. 과거 업로드 여부나 만료 원인은 미확인이다.
+- [manifest 작성 코드](../sub-terra/Assets/_Project/Editor/DataValidation/PhasePWindowsBuildGate.cs#L186-L198)는 채널·빌드 ID·대상 등을 기록하지만 백엔드와 Unity 버전은 저장하지 않는다. 현재 후보는 같은 ID의 ZIP 목록과 로그를 확보해 Mono 런타임 또는 GameAssembly.dll 및 IL2CPP 메타데이터와 엔진 버전을 대조한다.
 
 ## 고지 검토 기준
 
