@@ -8,6 +8,9 @@ permissions:
 
 jobs:
   editmode:
+    # Restrict the unity-ci environment to the protected default branch in repository settings.
+    if: github.ref == 'refs/heads/main'
+    environment: unity-ci
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
@@ -31,16 +34,20 @@ jobs:
           filter="${TEST_FILTERS// /}"
           printf 'filter=%s\n' "$filter" >> "$GITHUB_OUTPUT"
         id: inputs
+      - name: Require the Unity floating license server
+        env:
+          UNITY_LICENSING_SERVER: ${{ secrets.UNITY_LICENSING_SERVER }}
+        run: |
+          if [ -z "$UNITY_LICENSING_SERVER" ]; then
+            echo '::error::Configure the UNITY_LICENSING_SERVER secret in the unity-ci environment.'
+            exit 1
+          fi
       - name: Run focused Unity EditMode tests
         id: unity
         timeout-minutes: 35
         uses: game-ci/unity-test-runner@bc6f9fd0366fedf9f18b938c5e7a8e9d9714269a # v4
-        env:
-          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
-          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
-          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
-          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
         with:
+          unityLicensingServer: ${{ secrets.UNITY_LICENSING_SERVER }}
           projectPath: sub-terra
           unityVersion: auto
           testMode: EditMode
