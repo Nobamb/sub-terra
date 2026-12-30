@@ -24,6 +24,23 @@ Development, QA and Release keep the original manifest fields and add these stri
 
 Missing Git metadata, a failed or timed-out command or invalid HEAD yields `unknown` for both Git fields. An unrecognized editor revision also yields `unknown`. These conditions and dirty trees warn without blocking packaging. A dirty HEAD identifies only a base commit. Review unknown or dirty evidence before distribution. Older manifests may omit all five fields.
 
+## Read-only Windows package check
+
+Run from the repository root with PowerShell 7.4 or later. No Unity installation or modules are required. Replace the example path with the original package filename.
+
+```powershell
+pwsh -NoProfile -File tools/check-windows-package.ps1 -Zip ./sub-terra-windows-x64-Qa-20260922-070019.zip
+pwsh -NoProfile -File tools/check-windows-package.test.ps1
+```
+
+Keep the gate's `.zip.sha256` (one hexadecimal SHA-256 digest) next to the ZIP. The checker reads the archive directory and root `BUILD_MANIFEST.json` (UTF-8, up to 64 KiB) without extracting files. It hashes the ZIP when the sidecar is present. When the original `Windows-x64/<channel>/<buildId>/` layout is present, both directory names must also agree. A loose manifest cannot substitute for the embedded one.
+
+- **0 PASS** — the filename `sub-terra-windows-x64-<Development|Qa|Release>-<yyyyMMdd-HHmmss>.zip` matches the channel and UTC build ID. All seven original fields and five provenance fields pass format checks, the tree is clean, the checksum matches, and exactly one nonempty runtime marker agrees with the declared backend. The root must contain nonempty `sub-terra.exe`, `UnityPlayer.dll`, `README.txt` and `CHANGELOG.txt`.
+- **1 FAIL** — resolve the reported issue before distribution. This includes missing legacy evidence, `unknown`, `dirty`, malformed or duplicate manifest fields, unsafe or duplicate ZIP paths, checksum problems and missing or conflicting runtime markers. Mono uses `MonoBleedingEdge/EmbedRuntime/mono-2.0-bdwgc.dll`. IL2CPP uses root `GameAssembly.dll`.
+- **2 PARTIAL** — with `-AllowMissingChecksum`, an otherwise valid archive lacking its sidecar can be inspected. A present but invalid digest still fails.
+
+Keep the result with the channel, build ID and an independently recorded checksum. Compare the reported HEAD and editor version/revision with the build log and review the matching [Player notices](WINDOWS_PLAYER_NOTICES.md). The check does not authenticate the sidecar, decompress every entry, inspect DLL contents, verify Git history, prove a successful Unity build or establish legal compliance. Old packages without provenance still need matching logs.
+
 ## Required Windows QA
 
 Record the package SHA-256 and `BUILD_MANIFEST.json` before testing. Run the same steps on the development PC and on a separate Windows x64 PC without Unity installed.
