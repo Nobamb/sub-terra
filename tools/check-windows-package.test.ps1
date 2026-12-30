@@ -1,10 +1,35 @@
 #Requires -Version 7.4
+param([switch]$CheckBuildGate)
+
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $tool = Join-Path $PSScriptRoot 'check-windows-package.ps1'
 $folder = [IO.Directory]::CreateTempSubdirectory('sub-terra-manifest-')
 $mono = 'MonoBleedingEdge/EmbedRuntime/mono-2.0-bdwgc.dll'
 $il2cpp = 'GameAssembly.dll'
+
+function Test-ManifestContract($Data) {
+    # Compare only the flat serializable fields. This does not run Unity serialization.
+    $gate = Join-Path $PSScriptRoot '../sub-terra/Assets/_Project/Editor/DataValidation/PhasePWindowsBuildGate.cs'
+    $source = Get-Content -LiteralPath $gate -Raw
+    $body = [regex]::Match($source, '\bclass\s+BuildManifest\s*\{([^{}]*)\}').Groups[1].Value
+    $fields = [regex]::Matches($body, '\bpublic\s+(\w+)\s+(\w+)\s*;')
+    if ($fields.Count -ne $Data.Count) {
+        throw "BuildManifest has $($fields.Count) fields, fixture has $($Data.Count). Review the package contract."
+    }
+    foreach ($field in $fields) {
+        $name = $field.Groups[2].Value
+        $type = switch ($name) {
+            'saveVersion' { 'int' }
+            'totalSizeBytes' { 'ulong' }
+            default { 'string' }
+        }
+        if ($name -cnotin $Data.Keys -or $field.Groups[1].Value -cne $type) {
+            throw "Unexpected BuildManifest field: $($field.Value)"
+        }
+    }
+    Write-Output "OK BuildManifest ($($fields.Count) fields)"
+}
 
 function New-Fixture([string]$Case) {
     $data = [ordered]@{
@@ -13,6 +38,7 @@ function New-Fixture([string]$Case) {
         totalSizeBytes = 1024; unityVersion = '6000.5.4f1'; unityRevision = 'd550df8bd089'
         scriptingBackend = 'Mono'; gitCommit = ('a' * 40); gitWorktreeState = 'clean'
     }
+    if ($CheckBuildGate -and $Case -eq 'mono') { Test-ManifestContract $data }
     $files = @('README.txt','CHANGELOG.txt','UnityPlayer.dll','sub-terra.exe')
     $markers = @($mono)
     switch ($Case) {

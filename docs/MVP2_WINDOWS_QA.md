@@ -41,6 +41,18 @@ Keep the gate's `.zip.sha256` (one hexadecimal SHA-256 digest) next to the ZIP. 
 
 Keep the result with the channel, build ID and an independently recorded checksum. Compare the reported HEAD and editor version/revision with the build log and review the matching [Player notices](WINDOWS_PLAYER_NOTICES.md). The check does not authenticate the sidecar, decompress every entry, inspect DLL contents, verify Git history, prove a successful Unity build or establish legal compliance. Old packages without provenance still need matching logs.
 
+### Automated regression checks
+
+[Windows package checks](../.github/workflows/windows-package.yml) runs on relevant pull requests, pushes to `main` or `develop`, and manual dispatch. Run the same command from the repository root with the build gate source available.
+
+```powershell
+pwsh -NoProfile -File tools/check-windows-package.test.ps1 -CheckBuildGate
+```
+
+The extra switch compares the flat C# `BuildManifest` field names and types with the fixture before running the CLI cases. Update the fixture and checker together when that contract changes. The suite checks expected exit codes (including deliberate failures) and diagnostics. An unexpected result fails the job.
+
+CI uses small temporary ZIPs. No archived QA or Release ZIP was available for this check. Passing does not verify Unity serialization, a real package, distribution contents or legal compliance. Run the package command above on each actual candidate.
+
 ## Required Windows QA
 
 Record the package SHA-256 and `BUILD_MANIFEST.json` before testing. Run the same steps on the development PC and on a separate Windows x64 PC without Unity installed.
