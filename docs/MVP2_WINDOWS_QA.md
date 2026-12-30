@@ -11,6 +11,19 @@
 Create each package in Unity with `SubTerra > Phase P > Build Windows`.
 The build command uses Windows x64 and includes only Bootstrap, MainMenu, SurfaceBase, and Mine_Demo_Integration. It writes a ZIP, SHA-256 file, `README.txt`, `CHANGELOG.txt`, and `BUILD_MANIFEST.json` below `Builds/Windows-x64`.
 
+## Package provenance
+
+Development, QA and Release keep the original manifest fields and add these strings.
+
+| Field | Evidence |
+|---|---|
+| `unityVersion`, `unityRevision` | Running editor version and matching changeset from its full version string. |
+| `scriptingBackend` | Standalone setting just before the build, checked against the packaged Mono runtime or IL2CPP GameAssembly DLL. Missing, conflicting or mismatched markers yield `unknown`. |
+| `gitCommit` | Full repository HEAD at build start, including for a dirty tree. |
+| `gitWorktreeState` | `clean`, `dirty` (including untracked, non-ignored files), or `unknown`. |
+
+Missing Git metadata, a failed or timed-out command or invalid HEAD yields `unknown` for both Git fields. An unrecognized editor revision also yields `unknown`. These conditions and dirty trees warn without blocking packaging. A dirty HEAD identifies only a base commit. Review unknown or dirty evidence before distribution. Older manifests may omit all five fields.
+
 ## Required Windows QA
 
 Record the package SHA-256 and `BUILD_MANIFEST.json` before testing. Run the same steps on the development PC and on a separate Windows x64 PC without Unity installed.

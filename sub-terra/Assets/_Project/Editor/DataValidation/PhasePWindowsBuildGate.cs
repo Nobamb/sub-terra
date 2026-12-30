@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
 using System.Security.Cryptography;
+using System.Text.RegularExpressions;
 using SubTerra.App.Core;
 using SubTerra.App.Save;
 using UnityEditor;
@@ -101,6 +102,8 @@ namespace SubTerra.App.Editor.DataValidation
             Directory.CreateDirectory(packageRoot);
 
             var exePath = Path.Combine(packageRoot, "sub-terra.exe");
+            var backend = PlayerSettings.GetScriptingBackend(NamedBuildTarget.Standalone);
+            var git = ReadGitStatus(repositoryRoot);
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
                 scenes = RequiredScenes,
@@ -116,7 +119,7 @@ namespace SubTerra.App.Editor.DataValidation
 
             CopyReleaseDocument(repositoryRoot, "docs/MVP2_WINDOWS_QA.md", packageRoot, "README.txt");
             CopyReleaseDocument(repositoryRoot, "docs/CHANGELOG.md", packageRoot, "CHANGELOG.txt");
-            WriteManifest(packageRoot, definition, buildId, report);
+            WriteManifest(packageRoot, definition, buildId, report, backend, git);
 
             var archivePath = Path.Combine(
                 Directory.GetParent(packageRoot).FullName,
@@ -182,7 +185,9 @@ namespace SubTerra.App.Editor.DataValidation
             string packageRoot,
             ProfileDefinition definition,
             string buildId,
-            BuildReport report)
+            BuildReport report,
+            ScriptingImplementation backend,
+            (string commit, string state) git)
         {
             var manifest = new BuildManifest
             {
@@ -192,11 +197,120 @@ namespace SubTerra.App.Editor.DataValidation
                 saveVersion = SaveVersions.Current,
                 buildId = buildId,
                 target = "Windows x64",
-                totalSizeBytes = report.summary.totalSize
+                totalSizeBytes = report.summary.totalSize,
+                unityVersion = Application.unityVersion,
+                unityRevision = ParseRevision(Application.unityVersion,
+                    UnityEditorInternal.InternalEditorUtility.GetFullUnityVersion()),
+                scriptingBackend = WindowsBackend(backend,
+                    File.Exists(Path.Combine(packageRoot, "MonoBleedingEdge", "EmbedRuntime", "mono-2.0-bdwgc.dll")),
+                    File.Exists(Path.Combine(packageRoot, "GameAssembly.dll"))),
+                gitCommit = git.commit,
+                gitWorktreeState = git.state
             };
+            if (manifest.unityRevision == Unknown || manifest.scriptingBackend == Unknown || git.state != "clean")
+            {
+                Debug.LogWarning($"[SubTerra] Check package provenance: revision={manifest.unityRevision}, " +
+                    $"backend={manifest.scriptingBackend}, worktree={git.state}.");
+            }
+
             File.WriteAllText(
                 Path.Combine(packageRoot, "BUILD_MANIFEST.json"),
                 JsonUtility.ToJson(manifest, true));
+        }
+
+        private const string Unknown = "unknown";
+
+        public static string ParseRevision(string version, string fullVersion)
+        {
+            if (string.IsNullOrWhiteSpace(version) || string.IsNullOrEmpty(fullVersion))
+                return Unknown;
+
+            var match = Regex.Match(fullVersion,
+                @"\A" + Regex.Escape(version) + @" \(([0-9a-fA-F]{12,40})\)\z");
+            return match.Success ? match.Groups[1].Value : Unknown;
+        }
+
+        public static string WindowsBackend(ScriptingImplementation configured, bool monoRuntime, bool gameAssembly)
+        {
+            if (monoRuntime && !gameAssembly && configured == ScriptingImplementation.Mono2x)
+                return "Mono";
+            if (gameAssembly && !monoRuntime && configured == ScriptingImplementation.IL2CPP)
+                return "IL2CPP";
+
+            return Unknown;
+        }
+
+        public static (string commit, string state) ParseGitStatus(string output)
+        {
+            // Porcelain v2 supplies HEAD and tracked/untracked changes in one invocation.
+            using (var reader = new StringReader(output ?? string.Empty))
+            {
+                var oid = Regex.Match(reader.ReadLine() ?? string.Empty,
+                    @"\A# branch\.oid ([0-9a-f]{40}|[0-9a-f]{64})\z");
+                if (!oid.Success || !(reader.ReadLine() ?? string.Empty).StartsWith("# branch.head ", StringComparison.Ordinal))
+                    return (Unknown, Unknown);
+
+                string line;
+                while ((line = reader.ReadLine()) != null)
+                {
+                    if (line.StartsWith("# ", StringComparison.Ordinal))
+                        continue;
+
+                    if (line.Length >= 3 && line[1] == ' ' && "12u?".IndexOf(line[0]) >= 0)
+                        return (oid.Groups[1].Value, "dirty");
+
+                    return (Unknown, Unknown);
+                }
+
+                return (oid.Groups[1].Value, "clean");
+            }
+        }
+
+        private static (string commit, string state) ReadGitStatus(string root)
+        {
+            var metadata = Path.Combine(root, ".git");
+            if (!Directory.Exists(metadata) && !File.Exists(metadata))
+                return (Unknown, Unknown);
+
+            var start = new System.Diagnostics.ProcessStartInfo
+            {
+                FileName = "git",
+                Arguments = "--no-optional-locks status --porcelain=v2 --branch --no-ahead-behind --untracked-files=normal --ignore-submodules=none",
+                WorkingDirectory = root,
+                UseShellExecute = false,
+                RedirectStandardOutput = true,
+                CreateNoWindow = true
+            };
+            // An editor launched by a Git hook may inherit another worktree's index.
+            foreach (var key in new[] { "GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR" })
+                start.EnvironmentVariables.Remove(key);
+
+            try
+            {
+                using (var process = System.Diagnostics.Process.Start(start))
+                {
+                    if (process == null)
+                        return (Unknown, Unknown);
+
+                    var output = process.StandardOutput.ReadToEndAsync();
+                    if (!process.WaitForExit(5000))
+                    {
+                        process.Kill();
+                        return (Unknown, Unknown);
+                    }
+
+                    if (process.ExitCode == 0 && output.Wait(1000))
+                        return ParseGitStatus(output.Result);
+                }
+            }
+            catch (Exception ex) when (ex is System.ComponentModel.Win32Exception ||
+                ex is InvalidOperationException || ex is IOException || ex is AggregateException ||
+                ex is UnauthorizedAccessException || ex is NotSupportedException)
+            {
+                return (Unknown, Unknown);
+            }
+
+            return (Unknown, Unknown);
         }
 
         private static string ComputeSha256(string filePath)
@@ -218,6 +332,11 @@ namespace SubTerra.App.Editor.DataValidation
             public string buildId;
             public string target;
             public ulong totalSizeBytes;
+            public string unityVersion;
+            public string unityRevision;
+            public string scriptingBackend;
+            public string gitCommit;
+            public string gitWorktreeState;
         }
     }
 }

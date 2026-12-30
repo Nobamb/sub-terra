@@ -31,7 +31,7 @@
 
 - `a3e61e2e9` 기준으로 로컬 프로젝트의 `Builds/Windows-x64`는 비어 있었다. Builds, backups, ladder_qa 및 Git 이력에서 해당 ZIP과 BUILD_MANIFEST.json을 찾지 못했다. [Release 절차](https://github.com/Nobamb/sub-terra/issues/15)에도 패키지 링크나 빌드 ID가 없다.
 - 조회 시점 [공개 릴리스](https://github.com/Nobamb/sub-terra/releases)와 [Actions 아티팩트](https://api.github.com/repos/Nobamb/sub-terra/actions/artifacts)는 각각 0건이었다. 조회된 [실행 기록](https://github.com/Nobamb/sub-terra/actions) 32건은 Localization 18건, Resource audit 13건, PR diff check 1건이다. 과거 업로드 여부나 만료 원인은 미확인이다.
-- [manifest 작성 코드](../sub-terra/Assets/_Project/Editor/DataValidation/PhasePWindowsBuildGate.cs#L186-L198)는 채널·빌드 ID·대상 등을 기록하지만 백엔드와 Unity 버전은 저장하지 않는다. 현재 후보는 같은 ID의 ZIP 목록과 로그를 확보해 Mono 런타임 또는 GameAssembly.dll 및 IL2CPP 메타데이터와 엔진 버전을 대조한다.
+- 위 과거 빌드에는 새 필드를 소급 적용하지 않는다. [새 manifest](MVP2_WINDOWS_QA.md#package-provenance)는 `unityVersion`, `unityRevision`, `scriptingBackend`, `gitCommit`, `gitWorktreeState`를 기록한다. `dirty` 상태의 커밋은 기준점만 나타내며 `unknown`은 미확인이다. 현재 후보는 같은 ID의 ZIP 목록과 로그를 확보해 Mono 런타임 또는 GameAssembly.dll 및 IL2CPP 메타데이터와 엔진 버전을 대조한다.
 
 ## 고지 검토 기준
 

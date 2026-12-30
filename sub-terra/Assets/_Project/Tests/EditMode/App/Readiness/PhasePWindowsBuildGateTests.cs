@@ -35,6 +35,59 @@ namespace SubTerra.App.Tests.Readiness
         }
 
         [Test]
+        public void RunningEditorReportsARecognizableRevision()
+        {
+            var revision = PhasePWindowsBuildGate.ParseRevision(UnityEngine.Application.unityVersion,
+                UnityEditorInternal.InternalEditorUtility.GetFullUnityVersion());
+            Assert.That(revision, Is.Not.EqualTo("unknown"));
+        }
+
+        [TestCase("6000.5.4f1 (d550df8bd089)", "d550df8bd089")]
+        [TestCase("6000.5.3f1 (d550df8bd089)", "unknown")]
+        [TestCase("6000.5.4f1 (invalid)", "unknown")]
+        [TestCase(null, "unknown")]
+        public void RevisionMustBelongToRunningEditor(string fullVersion, string expected)
+        {
+            Assert.That(PhasePWindowsBuildGate.ParseRevision("6000.5.4f1", fullVersion), Is.EqualTo(expected));
+        }
+
+        [TestCase(ScriptingImplementation.Mono2x, true, false, "Mono")]
+        [TestCase(ScriptingImplementation.IL2CPP, false, true, "IL2CPP")]
+        [TestCase(ScriptingImplementation.Mono2x, false, true, "unknown")]
+        [TestCase(ScriptingImplementation.IL2CPP, true, true, "unknown")]
+        [TestCase(ScriptingImplementation.Mono2x, false, false, "unknown")]
+        public void BackendRequiresMatchingWindowsRuntime(ScriptingImplementation setting,
+            bool monoRuntime, bool gameAssembly, string expected)
+        {
+            Assert.That(PhasePWindowsBuildGate.WindowsBackend(setting, monoRuntime, gameAssembly),
+                Is.EqualTo(expected));
+        }
+
+        [TestCase("", "clean")]
+        [TestCase("1 .M N... changed.txt\n", "dirty")]
+        [TestCase("? new.txt\n", "dirty")]
+        [TestCase("u UU N... conflict.txt\n", "dirty")]
+        public void GitStatusKeepsHeadSeparateFromWorktreeChanges(string changes, string expected)
+        {
+            var hash = new string('a', 40);
+            var result = PhasePWindowsBuildGate.ParseGitStatus(
+                "# branch.oid " + hash + "\r\n# branch.head (detached)\r\n" + changes);
+            Assert.That(result.commit, Is.EqualTo(hash));
+            Assert.That(result.state, Is.EqualTo(expected));
+        }
+
+        [TestCase(null)]
+        [TestCase("# branch.oid (initial)\n# branch.head main\n")]
+        [TestCase("# branch.oid abc123\n# branch.head main\n")]
+        [TestCase("# branch.oid 0123456789012345678901234567890123456789\n")]
+        public void MissingOrInvalidGitEvidenceNeverClaimsClean(string output)
+        {
+            var result = PhasePWindowsBuildGate.ParseGitStatus(output);
+            Assert.That(result.commit, Is.EqualTo("unknown"));
+            Assert.That(result.state, Is.EqualTo("unknown"));
+        }
+
+        [Test]
         public void P_S04_BuildVersionLabelIncludesChannelAndSaveVersion()
         {
             var label = BuildVersionInfo.Format("1.0.0");
