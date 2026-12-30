@@ -10,6 +10,18 @@
 | Unity 2D Animation | `15.1.0` · `sub-terra/Packages/com.unity.2d.animation`에 임베드. 잠금 파일은 임베드 경로를 기록한다. | 로컬 `LICENSE.md`에 Unity Technologies ApS 및 Unity Companion License 기록. `Third Party Notices.md`에 Clipper(Angus Johnson, Boost 1.0), Eigen(저작권자 미기재, MPL 2.0), libigl(Alec Jacobson 외, MPL 2.0) 기록. 실제 배포 파일을 기준으로 고지·소스 제공 범위를 확정한다. [Unity Companion License](https://unity.com/legal/licenses/unity-companion-license) · [MPL FAQ](https://www.mozilla.org/en-US/MPL/2.0/FAQ/) |
 | URP, Input System, Timeline, UGUI, AI Inference 및 전이 의존성 | `sub-terra/Packages/manifest.json`과 `packages-lock.json`. 예를 들어 URP는 선언 `17.6.0`, 잠금 `17.5.0`으로 기록이 다르다. | 빌드에 실제 사용된 해석 버전과 런타임 포함 범위 미확인. resolved 목록, Player 파일, 각 배포 버전의 LICENSE·NOTICE를 대조한다. |
 
+## Unity 임베드 패키지 고지 원문
+
+`sub-terra/Packages`에서 Git에 포함된 임베드 패키지는 `com.unity.2d.animation`이다. 버전은 임베드된 [package.json](../sub-terra/Packages/com.unity.2d.animation/package.json)의 `15.1.0`으로 식별했다. 아래 파일은 해당 패키지에 동봉된 원문이다.
+
+| 원문 | 수록 내용 | 배포 고지에 반영할 조건 |
+| --- | --- | --- |
+| [패키지 LICENSE](../sub-terra/Packages/com.unity.2d.animation/LICENSE.md) | Unity Technologies ApS © 2023, Unity Companion License | 패키지 런타임의 Player 포함 범위와 해당 배포 조건을 대조한다. |
+| [Third Party Notices](../sub-terra/Packages/com.unity.2d.animation/Third%20Party%20Notices.md) | Clipper의 Boost Software License 1.0과 Eigen·libigl의 MPL 2.0 고지 및 라이선스 원문 | 실제 Player에 포함되는 구성요소를 식별하고 해당 원문의 저작권과 조건을 유지한다. MPL 적용 파일이 배포되면 해당 파일의 소스 제공 범위와 안내 방식도 확인한다. |
+| [Animation Samples LICENSE](../sub-terra/Packages/com.unity.2d.animation/Samples~/AnimationSamples/LICENSE.md) | Unity Technologies © 2022, Unity Companion License | 샘플을 프로젝트로 가져왔는지, 샘플 파일이 배포본에 포함되는지 확인할 때 별도 근거로 사용한다. |
+
+Windows Player의 실제 구성요소와 최종 고지 범위는 빌드 파일을 확보한 후 확정한다.
+
 ## 폰트와 게임 콘텐츠
 
 | 구성요소 | 파일과 출처 근거 | 남은 확인 |
