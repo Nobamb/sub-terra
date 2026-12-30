@@ -1,0 +1,102 @@
+name: Unity EditMode audit
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  editmode:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      RESULTS_DIR: unity-editmode-results
+      # Keep these filters aligned with the focused command documented in PR #549.
+      TEST_FILTERS: >-
+        SubTerra.App.Tests.Readiness.Mvp2IntegrationAuditTests;
+        SubTerra.App.Tests.Audio.PromptB156SfxTests.Defaults_HaveAllSlotsWithUniqueIds;
+        SubTerra.App.Tests.Audio.PromptB156SfxTests.Defaults_PlayOnlyFrontPartOfClipsLongerThanTwoSeconds;
+        SubTerra.App.Tests.Audio.PromptB163SfxBRestTests.Defaults_RestSlotsNumberedFrom45_AllUiBus;
+        SubTerra.App.Tests.UI.GuideVideoPolicyTests;
+        SubTerra.App.Tests.UI.GameGuideFontGlyphTests
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Prepare run record
+        run: |
+          mkdir -p "$RESULTS_DIR"
+          printf 'Commit %s\nRun %s/%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > "$RESULTS_DIR/run.txt"
+          filter="${TEST_FILTERS// /}"
+          printf 'filter=%s\n' "$filter" >> "$GITHUB_OUTPUT"
+        id: inputs
+      - name: Run focused Unity EditMode tests
+        id: unity
+        timeout-minutes: 35
+        uses: game-ci/unity-test-runner@bc6f9fd0366fedf9f18b938c5e7a8e9d9714269a # v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+        with:
+          projectPath: sub-terra
+          unityVersion: auto
+          testMode: EditMode
+          coverageEnabled: false
+          githubToken: ''
+          customParameters: '-testFilter ${{ steps.inputs.outputs.filter }}'
+          artifactsPath: ${{ env.RESULTS_DIR }}
+      - name: Check XML and record results
+        if: always()
+        env:
+          UNITY_STEP_OUTCOME: ${{ steps.unity.outcome }}
+        run: |
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+
+          output = Path(os.environ["RESULTS_DIR"])
+          lines = [f'Unity step: {os.environ["UNITY_STEP_OUTCOME"]}']
+          reports = sorted(output.glob("*results.xml"))
+          complete = False
+          if len(reports) == 1:
+              try:
+                  report = ET.parse(reports[0]).getroot()
+                  cases = [case for case in report.iter("test-case") if case.get("result") in {"Passed", "Failed"}]
+                  filters = [value.strip() for value in os.environ["TEST_FILTERS"].split(";")]
+                  missing = [
+                      name for name in filters
+                      if not any(
+                          case.get("classname") == name
+                          or case.get("fullname") == name
+                          or case.get("fullname", "").startswith(name + "(")
+                          for case in cases
+                      )
+                  ]
+                  lines.append(", ".join(f"{key}={report.get(key, '?')}" for key in
+                                        ("result", "total", "passed", "failed", "skipped", "inconclusive")))
+                  lines.extend(f"Filter with no completed tests: {name}" for name in missing)
+                  complete = report.tag == "test-run" and report.get("result") == "Passed" and not missing
+              except (ET.ParseError, OSError) as error:
+                  lines.append(f"Could not read NUnit XML: {error}")
+          else:
+              lines.append(f"Expected one NUnit result XML, found {len(reports)}. See the Actions step log.")
+          output.mkdir(parents=True, exist_ok=True)
+          summary = "\n".join(lines) + "\n"
+          (output / "summary.txt").write_text(summary, encoding="utf-8")
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as stream:
+              stream.write("### Unity EditMode audit\n\n```text\n" + summary + "```\n")
+          if not complete or os.environ["UNITY_STEP_OUTCOME"] != "success":
+              raise SystemExit(1)
+          PY
+      - name: Upload Unity XML and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unity-editmode-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.RESULTS_DIR }}/
+          if-no-files-found: error
+          retention-days: 14
