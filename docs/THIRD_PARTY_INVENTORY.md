@@ -14,15 +14,20 @@
 
 | 구성요소 | 파일과 출처 근거 | 남은 확인 |
 | --- | --- | --- |
-| Noto Sans KR | `sub-terra/Assets/_Project/Fonts/NotoSansKR-Regular.ttf`, `NotoSansKR-Regular_SDF.asset`, `StartBriefingNotoSansKR_SDF.asset` | [공식 Noto Sans KR OFL](https://github.com/google/fonts/blob/main/ofl/notosanskr/OFL.txt)은 출처 후보. 로컬 TTF의 정확한 버전·저작권·원문과 SDF/동적 폰트의 배포 포함 여부를 대조한다. |
+| Noto Sans KR | `sub-terra/Assets/_Project/Fonts/NotoSansKR-Regular.ttf`, `NotoSansKR-Regular_SDF.asset`, `StartBriefingNotoSansKR_SDF.asset` | 로컬 TTF는 Regular `2.004-H2`. Adobe © 2014–2021, 예약 이름 `Source`, SIL OFL 1.1을 [Google Fonts 배포 고지 원문](https://github.com/google/fonts/blob/main/ofl/notosanskr/OFL.txt)과 대조했다. 실제 패키지에 포함되는 폰트 파일과 SDF·동적 폴백 범위는 미확인이다. |
 | Liberation Sans | `sub-terra/Assets/TextMesh Pro/Fonts/LiberationSans - OFL.txt`에 Google Corporation·Red Hat 및 OFL 1.1 기록 | 실제 기본·대체 폰트와 빌드에 포함된 폰트 파일을 확인하고 해당 고지 원문을 연결한다. [SIL OFL FAQ](https://openfontlicense.org/ofl-faq/) |
-| SeoulAlrim TTF Heavy | `sub-terra/Assets/_Project/Fonts/SeoulAlrimTTF-Heavy.ttf`와 대응 SDF 에셋 | 정확한 원본 출처, 버전, 저작권자, 임베드·재배포 조건, 고지 원문 미확인. |
+| SeoulAlrim TTF Heavy | `sub-terra/Assets/_Project/Fonts/SeoulAlrimTTF-Heavy.ttf`와 대응 SDF 에셋 | 로컬 TTF는 `Version 1.020`, `Build 20250218`, 서울특별시 © 2024. [서울특별시 공식 ZIP](https://www.seoul.go.kr/upload/seoul/font/seoul_font3.zip)의 같은 TTF와 SHA-256이 일치한다. [서울시 공식 저작권 안내](https://www.seoul.go.kr/seoul/font.do)와 게임 패키지에 적용할 범위는 아래에 기록했다. |
 | Pixabay 등 효과음 | `sub-terra/Assets/_Project/Audio/SFX/` · [효과음 출처 표](../init/sound-effect-address.md), [후보 목록](../init/sfx-adress/sfx-picks1.md) | 실제 파일별 출처·저작자·다운로드 시점 조건과 증빙을 연결한다. 게임에 통합된 배포와 원본 파일의 공개 여부를 각각 기록한다. [Pixabay 라이선스 요약](https://pixabay.com/service/license-summary/) |
 | 배경음악 | `sub-terra/Assets/_Project/Audio/BGM/bgm1.mp3`부터 `bgm4.mp3`까지. 추가 커밋 `2853d9bc2` | 트랙별 원출처, 사용·배포 권한, 고지 조건 미확인. |
 | 인트로 영상 | `sub-terra/Assets/StreamingAssets/Video/sub-terra-intro*.mp4` · [여자 인트로 제작 기록](../work_process/MVP2/B-212-female-intro-result.md) | HyperFrames 렌더 사용 기록이 있다. 영상에 포함된 폰트·이미지·음원·템플릿 출처와 도구 자체의 배포 여부를 따로 확인한다. [HyperFrames](https://github.com/heygen-com/hyperframes) |
 | 캐릭터 모션 및 기타 AI 결과물 | #541에 Wan-Animate 사용 제보 | 사용한 모델·서비스·버전과 입력 이미지·모션의 권리, 결과물 경로, 생성 시점 약관과 증빙 미확인. [Wan2.2 공식 저장소](https://github.com/Wan-Video/Wan2.2) · [Steamworks 콘텐츠 설문](https://partner.steamgames.com/doc/gettingstarted/contentsurvey) |
 | FFmpeg와 기타 제작 도구 | #541의 오디오·영상 제작 기록 | 도구 버전과 실행 파일·라이브러리의 실제 배포 포함 여부 미확인. 배포에 포함된 경우 해당 빌드의 구성·라이선스·소스 의무를 기록한다. [FFmpeg 법적 안내](https://ffmpeg.org/legal.html) |
 | 이미지·아이콘·텍스처·외부 코드 | 원본 파일이나 공급자 메타데이터를 추가로 찾아야 하는 범위 | 도입 출처와 저작권자, 정확한 배포 파일, 계약상 사용·수정·재배포 조건을 건별로 기록한다. |
+
+## 폰트별 배포 고지 근거
+
+- **Noto Sans KR** — 로컬 OpenType 이름표의 버전은 `2.004-H2`다. [Google Fonts 배포 메타데이터](https://github.com/google/fonts/blob/main/ofl/notosanskr/METADATA.pb)는 같은 저작권자와 예약 이름을 기록하며 현재 가변 TTF를 배포한다. 로컬 Regular TTF의 최초 다운로드 묶음은 미확인이다. 폰트가 배포 패키지에 들어가면 Adobe 저작권 문구, 예약 이름 `Source`, OFL 1.1 전문을 고지 자료로 보존한다. 변환한 폰트의 이름도 배포 전에 OFL의 예약 이름 조건과 대조한다. [배포 고지 원문](https://github.com/google/fonts/blob/main/ofl/notosanskr/OFL.txt) · [OFL FAQ](https://openfontlicense.org/ofl-faq/)
+- **서울알림체 Heavy** — 공식 ZIP의 `seoul_font/서울알림/TTF/SeoulAlrimTTF-Heavy.ttf`와 로컬 파일의 SHA-256은 모두 `732ce68b13e107f6c6f282877ea44598db1edad3787b9eed719e01fab53b0465`다. 서울시 배포 페이지에는 공공누리 제1유형 출처표시가 게시돼 있고, 서체 안내에는 무료 사용과 함께 서체 판매·유상양도·무단배포 제한이 적혀 있다. 고지 자료에는 저작권자 서울특별시와 공식 다운로드 페이지를 기록한다. Windows·Steam 패키지의 원본 TTF 동봉과 폰트 SDF 배포에 적용되는 조건은 서울시에 확인할 항목으로 남긴다. [서울시 서체 안내](https://www.seoul.go.kr/seoul/font.do)
 
 ## 효과음 출처표 보완 대상
 
@@ -40,4 +45,4 @@
 
 1. [Windows QA 패키지](MVP2_WINDOWS_QA.md)의 `BUILD_MANIFEST.json`과 ZIP 구성 파일 목록을 같은 커밋 기준으로 남긴다. Unity 버전·백엔드·패키지 해석 버전을 함께 기록한다.
 2. 배포된 구성요소마다 파일 경로, 원출처 URL, 정확한 버전, 저작권자, 라이선스 원문 위치와 필요한 조치를 기록한다. 제작에만 쓴 구성요소는 어떤 결과물에 사용됐는지 기록한다.
-3. BGM·SeoulAlrim·AI 입력물처럼 출처나 권리 증빙이 없는 항목은 작업자 확인 대상으로 남긴다. 증빙과 배포 범위를 확정한 뒤 `ThirdPartyNotices.txt`와 필요한 라이선스 전문·소스 안내를 작성한다.
+3. BGM과 AI 입력물은 작업자에게 출처와 권리 증빙을 요청하고, 서울알림체는 서울시에 동봉·변환 배포 조건을 문의한다. 증빙과 배포 범위를 확정한 뒤 `ThirdPartyNotices.txt`와 필요한 라이선스 전문·소스 안내를 작성한다.
