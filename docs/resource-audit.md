@@ -51,6 +51,16 @@ node tools/check-resources.mjs --base ../sub-terra-main
 
 신규 효과음은 세 곳에 같은 ID로 등록하고 ClipRoot 아래 UI·World·Alert 폴더에 원본과 .meta를 함께 추가한다. 빌더 순서대로 .wav → .ogg → .mp3를 찾고 라이브러리의 AudioClip 파일 ID와 GUID가 해당 경로를 가리키는지 검사한다. 오류가 나면 출력된 ID와 경로를 확인하고 필요한 경우 기존 빌더로 다시 생성한다. 선언 형식이나 폴더 규칙을 바꾸면 tools/check-resources-sfx.mjs와 테스트도 함께 갱신한다.
 
+## 한·영 폰트 글리프
+
+- `node --test tools/check-resources-font.test.mjs`로 끊긴 글리프·아틀라스 연결, 대체 폰트, 기존 경고와 신규 실패를 재현한다.
+- `node tools/check-resources-font.mjs`는 한·영 언어 파일 전체를 검사하고 누락이 하나라도 있으면 실패한다. PR에서는 `--base ../baseline`으로 양쪽의 언어 파일, 번역 키, 문자, 기본 사용 폰트가 같은 누락만 경고한다.
+- 출력에서 언어 파일, 번역 키, 누락 글자와 유니코드, 폰트 경로를 확인한다. 번역 문구와 폰트는 자동 수정하지 않는다.
+
+TMP Settings의 기본 폰트를 기준으로 한국어 생존자 브리핑 세 문구는 StartBriefingNotoSansKR, 골드 추가 획득 문구는 SeoulAlrimTTF-Heavy를 먼저 검사한다. 각 폰트의 연결된 대체 폰트와 TMP 전역 대체·기본 폰트도 확인한다. 폰트는 _Project/Fonts의 .asset과 .meta로 식별한다. 화면별 전용 폰트가 바뀌면 검사기의 키 매핑도 갱신한다.
+
+문자표의 유니코드가 저장된 글리프를 가리키고 해당 아틀라스 인덱스에 같은 에셋 안의 Texture2D가 있어야 한다. 공백·제어 문자, 지원하는 TMP 태그, 서식 인자는 제외한다. 실제 치환되는 동적 값, 텍스처의 픽셀 내용, 실행 중 생성되는 글리프와 화면 출력은 검사하지 않는다.
+
 ## 가이드 영상
 
 Node.js 22 이상과 FFmpeg, FFprobe를 PATH에 준비한다. 임시 테스트 영상 생성에는 libx264와 lavfi가 필요하다. 부분 체크아웃에서는 StreamingAssets/Video의 guide-*.mp4와 controls-*.mp4 실파일도 받는다.
@@ -72,4 +82,4 @@ Unity EditMode의 `Mvp2IntegrationAuditTests`에서 광산 통합 씬과 인메�
 
 GitHub Actions의 Resource audit은 Assets·Packages·검사기·검사 설정·워크플로 변경 PR에서 실행된다. 기본 브랜치 반영 후 Actions에서 수동 실행하면 선택한 브랜치 전체를 엄격하게 검사한다. 번역 키와 형식 검사는 기존 Localization이 담당한다.
 
-오디오 파일 손상, Unity 임포트·Missing Script·폰트 글리프, 화면 잘림과 실제 게임 재생은 별도 검사 항목이다. 검사기는 발견한 문제를 자동 수정하지 않는다.
+오디오 파일 손상, Unity 임포트·Missing Script·실제 폰트 로딩, 화면 잘림과 실제 게임 재생은 별도 검사 항목이다. 검사기는 발견한 문제를 자동 수정하지 않는다.
