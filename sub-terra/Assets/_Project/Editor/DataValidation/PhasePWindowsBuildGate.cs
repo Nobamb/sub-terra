@@ -99,6 +99,10 @@ namespace SubTerra.App.Editor.DataValidation
                 definition.Profile.ToString(),
                 buildId,
                 "sub-terra");
+            var buildDirectory = Directory.GetParent(packageRoot).FullName;
+            if (Directory.Exists(buildDirectory))
+                throw new BuildFailedException("Windows build ID already exists: " + buildId);
+
             Directory.CreateDirectory(packageRoot);
 
             var exePath = Path.Combine(packageRoot, "sub-terra.exe");
@@ -122,15 +126,16 @@ namespace SubTerra.App.Editor.DataValidation
             WriteManifest(packageRoot, definition, buildId, report, backend, git);
 
             var archivePath = Path.Combine(
-                Directory.GetParent(packageRoot).FullName,
+                buildDirectory,
                 "sub-terra-windows-x64-" + definition.Profile + "-" + buildId + ".zip");
             ZipFile.CreateFromDirectory(
                 packageRoot,
                 archivePath,
                 System.IO.Compression.CompressionLevel.Optimal,
                 false);
-            File.WriteAllText(archivePath + ".sha256", ComputeSha256(archivePath));
-            Debug.Log("[SubTerra] Phase P Windows package created: " + archivePath);
+            var hash = ComputeSha256(archivePath);
+            File.WriteAllText(archivePath + ".sha256", hash);
+            CheckPackage(repositoryRoot, archivePath, profile, buildId, hash);
         }
 
         public static List<string> Validate(Profile profile)
@@ -311,6 +316,126 @@ namespace SubTerra.App.Editor.DataValidation
             }
 
             return (Unknown, Unknown);
+        }
+
+        [Serializable]
+        private sealed class PackageCheck
+        {
+            public string buildId;
+            public string buildChannel;
+            public string archive;
+            public string sha256;
+            public string startedUtc;
+            public string finishedUtc;
+            public string status;
+            public int exitCode = -1;
+            public string stdout;
+            public string stderr;
+            public string diagnostic;
+        }
+
+        public static string PackageCheckStatus(int exitCode, string output, string error,
+            Profile profile, string buildId, string sha256)
+        {
+            if (exitCode == 2)
+                return "partial";
+            if (exitCode != 0)
+                return "failed";
+
+            var expected = $"PASS {profile} {buildId} {sha256}";
+            return string.IsNullOrWhiteSpace(error) && output?.TrimEnd('\r', '\n') == expected
+                ? "passed" : "invalid-receipt";
+        }
+
+        private static void CheckPackage(string root, string archivePath, Profile profile, string buildId, string hash)
+        {
+            var check = new PackageCheck
+            {
+                buildId = buildId,
+                buildChannel = profile.ToString(),
+                archive = Path.GetFileName(archivePath),
+                sha256 = hash,
+                startedUtc = DateTime.UtcNow.ToString("O"),
+                status = "unavailable"
+            };
+            try
+            {
+                RunPackageChecker(root, archivePath, profile, check);
+            }
+            catch (Exception ex)
+            {
+                if (check.status != "timeout")
+                    check.status = "error";
+                check.diagnostic = ex.GetType().Name + ": " + ex.Message;
+            }
+
+            check.finishedUtc = DateTime.UtcNow.ToString("O");
+            var evidencePath = archivePath + ".check.json";
+            // Never put evidence inside the checked ZIP or replace a prior receipt.
+            using (var stream = new FileStream(evidencePath, FileMode.CreateNew, FileAccess.Write))
+            using (var writer = new StreamWriter(stream))
+                writer.Write(JsonUtility.ToJson(check, true));
+
+            if (check.status != "passed")
+            {
+                var message = $"[SubTerra] Windows package check {check.status}. See {evidencePath}";
+                if (profile != Profile.Development)
+                    throw new BuildFailedException(message);
+
+                Debug.LogWarning(message);
+                return;
+            }
+
+            Debug.Log("[SubTerra] Phase P Windows package created: " + archivePath);
+        }
+
+        private static void RunPackageChecker(string root, string archivePath, Profile profile, PackageCheck check)
+        {
+            var script = Path.Combine(root, "tools", "check-windows-package.ps1");
+            if (!File.Exists(script))
+            {
+                check.diagnostic = "Missing tools/check-windows-package.ps1";
+                return;
+            }
+
+            var start = new System.Diagnostics.ProcessStartInfo
+            {
+                FileName = "pwsh",
+                WorkingDirectory = root,
+                Arguments = $"-NoLogo -NoProfile -NonInteractive -File \"{script}\" -Zip \"{archivePath}\" -BuildReceipt",
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true
+            };
+            using (var process = System.Diagnostics.Process.Start(start))
+            {
+                if (process == null)
+                    throw new InvalidOperationException("Could not start pwsh.");
+
+                var output = process.StandardOutput.ReadToEndAsync();
+                var error = process.StandardError.ReadToEndAsync();
+                if (!process.WaitForExit(120000))
+                {
+                    check.status = "timeout";
+                    check.diagnostic = "Checker exceeded 120 seconds.";
+                    process.Kill();
+                    return;
+                }
+
+                check.exitCode = process.ExitCode;
+                if (!System.Threading.Tasks.Task.WaitAll(new System.Threading.Tasks.Task[] { output, error }, 5000))
+                {
+                    check.status = "timeout";
+                    check.diagnostic = "Checker output did not close.";
+                    return;
+                }
+
+                check.stdout = output.Result;
+                check.stderr = error.Result;
+                check.status = PackageCheckStatus(check.exitCode, check.stdout, check.stderr,
+                    profile, check.buildId, check.sha256);
+            }
         }
 
         private static string ComputeSha256(string filePath)

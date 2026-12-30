@@ -1,7 +1,8 @@
 #Requires -Version 7.4
 param(
     [Parameter(Mandatory, Position=0)][string]$Zip,
-    [switch]$AllowMissingChecksum
+    [switch]$AllowMissingChecksum,
+    [switch]$BuildReceipt
 )
 
 Set-StrictMode -Version Latest
@@ -136,6 +137,12 @@ try {
             $verified = $true
         } elseif (!$AllowMissingChecksum) { throw 'Missing .zip.sha256 file' }
     } finally { $file.Dispose() }
+
+    # The gate accepts only this exact single-line receipt after hashing the opened ZIP.
+    if ($BuildReceipt -and $verified) {
+        Write-Output "PASS $($fields['buildChannel']) $($fields['buildId']) $($actual.ToLowerInvariant())"
+        exit 0
+    }
 
     $result = if ($verified) { 'PASS' } else { 'PARTIAL (SHA-256 missing)' }
     Write-Output "$result $($fields['buildChannel']) $($fields['buildId']) $($fields['scriptingBackend']) Unity $($fields['unityVersion']) ($($fields['unityRevision'])) HEAD $($fields['gitCommit'])"

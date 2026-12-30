@@ -4,7 +4,7 @@ param([switch]$CheckBuildGate)
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $tool = Join-Path $PSScriptRoot 'check-windows-package.ps1'
-$folder = [IO.Directory]::CreateTempSubdirectory('sub-terra-manifest-')
+$folder = [IO.Directory]::CreateTempSubdirectory('sub terra manifest ')
 $mono = 'MonoBleedingEdge/EmbedRuntime/mono-2.0-bdwgc.dll'
 $il2cpp = 'GameAssembly.dll'
 
@@ -75,7 +75,7 @@ function New-Fixture([string]$Case) {
     } finally { $archive.Dispose() }
     if ($Case -notin 'no-hash','partial') {
         $hash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash
-        if ($Case -eq 'hash') { $hash = '0' * 64 }
+        if ($Case -in 'hash','failed-receipt') { $hash = '0' * 64 }
         [IO.File]::WriteAllText("$zip.sha256", $hash)
     }
 }
@@ -90,6 +90,7 @@ $cases = [ordered]@{
     'bad-json' = 'Invalid BUILD_MANIFEST'; 'bad-zip' = 'Invalid ZIP'; 'duplicate-field' = 'Duplicate JSON'
     empty = 'Empty backend DLL'
     'no-manifest' = 'Missing or empty root file'; hash = 'SHA-256 mismatch'
+    receipt = '^PASS'; 'failed-receipt' = 'SHA-256 mismatch'
     'no-hash' = 'Missing .zip.sha256'; partial = 'PARTIAL'
 }
 try {
@@ -100,12 +101,17 @@ try {
         $before = (Get-FileHash -LiteralPath $zip).Hash
         $options = @()
         $expected = 1
-        if ($case -in 'mono','il2cpp') { $expected = 0 }
+        if ($case -in 'mono','il2cpp','receipt') { $expected = 0 }
+        if ($case -in 'receipt','failed-receipt','partial') { $options += '-BuildReceipt' }
         if ($case -eq 'partial') { $expected = 2; $options += '-AllowMissingChecksum' }
-        $output = & pwsh -NoProfile -File $tool -Zip $zip @options 2>&1 | Out-String
+        $output = & pwsh -NoLogo -NoProfile -NonInteractive -File $tool -Zip $zip @options 2>&1 | Out-String
         if ($LASTEXITCODE -ne $expected -or $output -notmatch $cases[$case]) {
             throw "$case returned $LASTEXITCODE instead of $expected. $output"
         }
+        if ($case -eq 'receipt' -and $output.Trim() -cne "PASS Qa 20260922-070019 $($before.ToLowerInvariant())") {
+            throw "Unexpected package receipt: $output"
+        }
+        if ($expected -ne 0 -and $output -match '(?m)^PASS ') { throw "False receipt: $case" }
         if ((Get-FileHash -LiteralPath $zip).Hash -ne $before) { throw "Changed input: $case" }
         Write-Output "OK $case"
         [IO.File]::Delete($zip)

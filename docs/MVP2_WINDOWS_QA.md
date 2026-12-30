@@ -22,7 +22,17 @@ Development, QA and Release keep the original manifest fields and add these stri
 | `gitCommit` | Full repository HEAD at build start, including for a dirty tree. |
 | `gitWorktreeState` | `clean`, `dirty` (including untracked, non-ignored files), or `unknown`. |
 
-Missing Git metadata, a failed or timed-out command or invalid HEAD yields `unknown` for both Git fields. An unrecognized editor revision also yields `unknown`. These conditions and dirty trees warn without blocking packaging. A dirty HEAD identifies only a base commit. Review unknown or dirty evidence before distribution. Older manifests may omit all five fields.
+Missing Git metadata, a failed or timed-out command or invalid HEAD yields `unknown` for both Git fields. An unrecognized editor revision also yields `unknown`. These conditions and dirty trees warn during manifest creation and fail the subsequent package check. A dirty HEAD identifies only a base commit. Review unknown or dirty evidence before distribution. Older manifests may omit all five fields.
+
+## Automatic package check
+
+The Windows build menu requires PowerShell 7.4+ (`pwsh` on the editor's PATH) and `tools/check-windows-package.ps1`. After writing the ZIP and its SHA-256 file, the gate runs the checker with `-BuildReceipt` and the absolute ZIP path. Only exit 0, empty error output and a single `PASS <channel> <buildId> <sha256>` line matching the newly computed digest pass. The gate never permits a missing checksum.
+
+Keep `<archive>.zip.check.json` alongside the ZIP and checksum. It records the channel, build ID, filename, SHA-256, UTC start and finish times, status, exit code (-1 if unavailable), captured output and diagnostics. It stays outside the ZIP. Treat diagnostics as internal because errors can contain local paths.
+
+- QA and Release throw a build failure on any non-pass, including partial checks, invalid receipts, tool errors and timeouts (120 seconds for the process and 5 seconds for output). Development logs a warning and leaves the package unverified.
+- A reused build directory or failure to save evidence stops all profiles. Existing files are retained. Do not distribute an archive without a passing record. Resolve the cause and use a fresh build ID.
+- To investigate, run the read-only check below on that ZIP. For the next authorized Windows build, compare the record with the ZIP name, manifest, checker output and independently computed SHA-256. A manual recheck does not replace the original record.
 
 ## Read-only Windows package check
 

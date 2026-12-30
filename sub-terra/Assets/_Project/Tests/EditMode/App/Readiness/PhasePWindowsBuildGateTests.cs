@@ -34,6 +34,21 @@ namespace SubTerra.App.Tests.Readiness
                 Is.Empty);
         }
 
+        [TestCase(0, "PASS Qa id hash\r\n", "", "passed")]
+        [TestCase(0, "PASS Release id hash", "", "invalid-receipt")]
+        [TestCase(0, "PASS Qa other hash", "", "invalid-receipt")]
+        [TestCase(0, "PASS Qa id stale", "", "invalid-receipt")]
+        [TestCase(0, "PASS Qa id hash", "error", "invalid-receipt")]
+        [TestCase(0, "", "", "invalid-receipt")]
+        [TestCase(1, "PASS Qa id hash", "", "failed")]
+        [TestCase(2, "PASS Qa id hash", "", "partial")]
+        [TestCase(-1, null, null, "failed")]
+        public void OnlyMatchingSuccessfulPackageReceiptPasses(int exitCode, string output, string error, string expected)
+        {
+            Assert.That(PhasePWindowsBuildGate.PackageCheckStatus(exitCode, output, error,
+                PhasePWindowsBuildGate.Profile.Qa, "id", "hash"), Is.EqualTo(expected));
+        }
+
         [Test]
         public void RunningEditorReportsARecognizableRevision()
         {
