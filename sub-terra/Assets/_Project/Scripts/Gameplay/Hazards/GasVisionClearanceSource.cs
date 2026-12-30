@@ -45,7 +45,8 @@ namespace SubTerra.Gameplay.Hazards
 
         /// <summary>
         /// 빛 세기 비율(0~1). 조명은 전원 없이도 가스 시야를 뚫으므로(IsCleared) 전원이 없어도 약하게 빛난다.
-        /// 케이블 전원(IsPowered)이나 공급 범위 안이면 1, 아니면 unpoweredLevel. 시설이 없으면 1.
+        /// 기지 코어·엘리베이터 공급 범위 안이면 1, 밖이면 unpoweredLevel. 시설이 없으면 1.
+        /// B-231: 조명은 IsInSupplyRange를 채우지 않고 게임에는 케이블 설치가 없어, 연출용 범위 값(IsInVisualSupplyRange)을 함께 봐야 켜진다.
         /// unpoweredLevel을 0으로 두면 전원이 꺼질 때 후광·구멍이 완전히 사라진다.
         /// </summary>
         public float LightLevel
@@ -58,7 +59,8 @@ namespace SubTerra.Gameplay.Hazards
                     facilityResolved = true;
                 }
 
-                if (facility == null || facility.IsInteractionAvailable || facility.IsInSupplyRange)
+                if (facility == null || facility.IsInteractionAvailable || facility.IsInSupplyRange
+                    || facility.IsInVisualSupplyRange)
                 {
                     return 1f;
                 }

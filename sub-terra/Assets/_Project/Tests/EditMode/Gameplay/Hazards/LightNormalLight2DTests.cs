@@ -70,6 +70,24 @@ namespace SubTerra.Gameplay.Hazards.Tests
         }
 
         [Test]
+        public void BaseSupplyRangeDecidesFullOrThirtyPercentButNotGasClearance()
+        {
+            // 실제 게임의 조명은 케이블이 없고 GameplayEventBridge가 SetVisualSupplyRange만 부른다.
+            var halo = CreateHalo(Vector3.zero, false);
+            var facility = halo.GetComponentInParent<PowerFacility>();
+            Assert.That(LitLight(halo, 1).intensity, Is.EqualTo(GasVisualRules.LightNormalIntensity * 0.3f).Within(0.0001f));
+
+            facility.SetVisualSupplyRange(true);
+            Assert.That(LitLight(halo, 2).intensity, Is.EqualTo(GasVisualRules.LightNormalIntensity).Within(0.0001f));
+            Assert.That(facility.IsInteractionAvailable, Is.False);
+            Assert.That(facility.IsInSupplyRange, Is.False, "상호작용·켜짐 연출 판정은 그대로다");
+
+            facility.SetVisualSupplyRange(false);
+            Assert.That(LitLight(halo, 3).intensity, Is.EqualTo(GasVisualRules.LightNormalIntensity * 0.3f).Within(0.0001f));
+            Assert.That(halo.transform.parent.GetComponentInChildren<GasVisionClearanceSource>().Contains(new Vector2(4.9f, 0f)), Is.True);
+        }
+
+        [Test]
         public void FullyDarkLightTurnsOff()
         {
             var halo = CreateHalo(Vector3.zero, true);
