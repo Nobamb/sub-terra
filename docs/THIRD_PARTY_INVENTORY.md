@@ -58,4 +58,4 @@ Windows Player의 실제 구성요소와 최종 고지 범위는 빌드 파일�
 
 1. [Windows QA 패키지](MVP2_WINDOWS_QA.md)의 `BUILD_MANIFEST.json`과 ZIP 구성 파일 목록을 같은 커밋 기준으로 남긴다. Unity 버전·백엔드·패키지 해석 버전을 함께 기록한다.
 2. 배포된 구성요소마다 파일 경로, 원출처 URL, 정확한 버전, 저작권자, 라이선스 원문 위치와 필요한 조치를 기록한다. 제작에만 쓴 구성요소는 어떤 결과물에 사용됐는지 기록한다.
-3. BGM·모션의 제작 경로는 작업자 확인을 반영했다. 생성일, 해당 시점의 서비스 약관, 참조 입력물과 배포 에셋 경로를 연결한 뒤 Steam Content Survey용 사전 생성 AI 사용 내역을 정리한다. 서울알림체는 서울시에 원본 TTF 동봉과 SDF 배포 조건만 별도로 문의한다. 증빙과 배포 범위를 확정한 뒤 `ThirdPartyNotices.txt`와 필요한 라이선스 전문·소스 안내를 작성한다. [Steamworks 콘텐츠 설문](https://partner.steamgames.com/doc/gettingstarted/contentsurvey)
+3. [Steam 콘텐츠 설문 초안](STEAM_AI_CONTENT_SURVEY.md)에 BGM·모션·인트로의 파일 경로와 제작 경로, 부족한 증빙을 기록했다. 서울알림체는 서울시에 원본 TTF 동봉과 SDF 배포 조건만 별도로 문의한다. 증빙과 배포 범위를 확정한 뒤 `ThirdPartyNotices.txt`와 필요한 라이선스 전문·소스 안내를 작성한다.
