@@ -58,7 +58,10 @@ Confirm the backend and shipped components for each package before publication.
 
 PENDING DISTRIBUTION REVIEW
 
-- Review the remaining entries in the applicable Windows Player report.
+- See WINDOWS_PLAYER_NOTICES.md for the internal review index. Besides
+  FreeType, 69 entries appear in both reports and two are unique to each.
+  Match each build to its report before preparing the remaining notices.
+  Check the Tetgen agreement and triangle-strip notification separately.
 - Other Unity packages and transitive dependencies. Confirm resolved versions,
   shipped files, and the accompanying LICENSE and NOTICE texts.
 - Audio and visuals. Resolve file-level source, rights and attribution gaps

@@ -1,0 +1,114 @@
+# Windows x64 Player 고지 대조표 · #541
+
+[인벤토리](THIRD_PARTY_INVENTORY.md) · [고지 초안](ThirdPartyNotices.txt) · [Unity 6000.5.4f1](https://unity.com/releases/editor/whats-new/6000.5.4f1) · [Windows Mono PDF](https://storage.googleapis.com/live-platform-resources-prd/templates/assets/Player_Windows_Mono_6000_5_4f1_eceb420a65/Player_Windows_Mono_6000_5_4f1_eceb420a65.pdf) · [Windows IL2CPP PDF](https://storage.googleapis.com/live-platform-resources-prd/templates/assets/Player_Windows_IL_2_CPP_6000_5_4f1_86fb73f793/Player_Windows_IL_2_CPP_6000_5_4f1_86fb73f793.pdf)
+
+## 기존 빌드 증빙
+
+| 채널 | 백엔드 | 확인한 기록 |
+|---|---|---|
+| QA | 미확인 | [20261013-164846 ZIP 경로](../work_process/desktop-visual-polish-20261014.md#L36), [20261017-114842](../work_process/pr182-192-combined-validation-20261017.md#L20) 및 [20261018-110530](../work_process/hud-build-composition-followup-20261018.md#L20) 실행 파일 경로만 확인했다. 이 기록으로 백엔드나 해당 빌드의 Unity 버전을 판별할 수 없다. |
+| Release | 미확인 | [프로필 정의](MVP2_WINDOWS_QA.md)는 있으나 조사한 기록에서 빌드 ID와 연결된 패키지 목록이나 백엔드 기록을 찾지 못했다. |
+
+조사 기준은 `a2a916a78`이다. 로컬 작업 폴더의 프로젝트별 `Builds/Windows-x64` 경로를 조사했으며 확인된 기본 작업 폴더의 해당 디렉터리는 비어 있었다. 기존 Editor 로그와 프로젝트 Logs에서 채널에 연결할 Windows Player 변형 경로를 찾지 못했다. 에디터의 Mono 경로는 제외했다. [manifest 작성 코드](../sub-terra/Assets/_Project/Editor/DataValidation/PhasePWindowsBuildGate.cs#L186-L198)는 채널·빌드 ID·대상 등을 기록하지만 백엔드와 Unity 버전은 저장하지 않는다.
+
+채널별로 보관된 ZIP 파일 목록과 같은 빌드 ID의 로그를 확보한다. MonoBleedingEdge의 Mono 런타임 또는 GameAssembly.dll과 IL2CPP 메타데이터를 로그의 Player 변형과 대조한다. Unity 버전까지 일치할 때 아래 해당 보고서를 적용한다.
+
+## 고지 검토 기준
+
+두 보고서 모두 72건이다. 이름·버전·라이선스·저작권 표시가 같은 70건과 각 보고서에만 있는 2건씩 총 74건이다. FreeType을 제외하면 73건이다. **모든 행의 게임 배포 여부는 두 채널 모두 미확인**이다. Mono (Unity Fork)는 두 보고서 모두에 있다.
+
+아래 M/I는 각각 Mono와 IL2CPP의 구성요소 쪽수이며, 괄호 안 숫자는 두 PDF에서 해당 조건이 시작되는 쪽이다. 저작권자·연도 또는 저자는 검색용 요약이다. 고지 확정 시 각 행의 원문과 조건·면책 문구를 함께 확인한다. 이 표를 배포용 원문으로 사용하지 않는다.
+
+- Tetgen은 상용 항목이다. 35쪽의 2012년 협상 계약 적용 범위를 별도로 확인한다. Creating efficient triangle strips는 31쪽의 이메일 통지 조건과 이행 주체를 확인한다.
+- MIT·BSD·BSL·Zlib 등은 각 조건의 고지 보존 및 배포 형태별 예외를 확인한다. Apache-2.0은 NOTICE 유무와 변경 표시를, libvpx·libwebm은 추가 특허 조항을 대조한다.
+- AND는 함께 검토한다. fmt 예외, libjpeg-turbo의 IJG 표시, CPOL 및 개별 라이선스는 일반 MIT 문구로 대체하지 않는다. Public Domain 표시와 저자 정보도 구분한다.
+- FreeType 권장 문구는 초안에 있다. mimalloc_rust의 저작권과 libtess2의 최초 발표 연도는 보고서만으로 확정할 수 없다.
+
+## Mono에만 등재 (2)
+
+| 구성요소, 버전 | M/I | 라이선스 (쪽) | 권리자·연도 / 저자 |
+|---|---|---|---|
+| LibTessDotNet, v1.0.68 | 7/– | SGI-B-2.0 (34) | 2011 Silicon Graphics, Inc. |
+| purpleprotocol/mimalloc_rust, 0.2.4 | 9/– | MIT (31) | 해당 행에 표기 없음 |
+
+## IL2CPP에만 등재 (2)
+
+| 구성요소, 버전 | M/I | 라이선스 (쪽) | 권리자·연도 / 저자 |
+|---|---|---|---|
+| dotnet/runtime, 9.0.0 | –/4 | MIT (31) | .NET Foundation and Contributors |
+| SHA-1 in C, 1 | –/10 | Public Domain (34) | Authors Steve Reid. James H. Brown. Public domain. |
+
+## 공통 (70)
+
+| 구성요소, 버전 | M/I | 라이선스 (쪽) | 권리자·연도 / 저자 |
+|---|---|---|---|
+| Tetgen, 1.4 | 2/2 | Tetgen Proprietary License (35) | WEIERSTRASS INSTITUTE FOR APPLIED ANALYSIS AND STOCHASTICS |
+| MD5 (RFC 1321), master | 2/2 | Public Domain (34) | 1991-2, RSA Data Security, Inc. |
+| Boehm-Demers-Weiser Garbage Collector, 326b5c5fb3b8b5023edc93da07e98e4bfda492df | 2/2 | Boehm-GC (15) | 1988, 1989 Hans-J. Boehm, Alan J. Demers · 1991-1996 Xerox Corporation. · 1996-1999 Silicon Graphics. · 1999-2011 Hewlett-Packard Development Company. · 1998 Fergus Henderson. · 2001 Red Hat Inc. |
+| Boost C++ Libraries - boost, 1.64.0 | 2/2 | BSL-1.0 (20) | Chuck Allison and Jeremy Siek 2001, 2002. · Rani Sharoni 2003. |
+| Box2D, v2.4.0 | 2/2 | MIT (31) | 2019 Erin Catto |
+| Box2D, v3.1.1 | 2/2 | MIT (31) | 2022 Erin Catto |
+| brotli, 1.0.9 | 3/3 | MIT (31) | 2009, 2010, 2013-2016 the Brotli Authors. |
+| cityhash, 1.0.3 | 3/3 | MIT (31) | 2011 Google, Inc. |
+| Clipper, 6.2.1 | 3/3 | BSL-1.0 (20) | 2010-2014 Angus Johnson |
+| Code Project - Win32 process suspend/resume tool, 1.0 | 3/3 | CPOL-1.02 (20) | CodeProject, 1999-2022 |
+| Creating efficient triangle strips, 2.0 | 3/3 | License for Creating efficient triangle strips (31) | 2000, Pierre Terdiman |
+| Crunch, 104 | 3/3 | Zlib (35) | 2010-2012 Rich Geldreich and Tenacious Software LLC |
+| CubeMapGen AMD, 1.66 | 3/3 | BSD-3-Clause (16) | 2005 ATI Research, Inc., |
+| curl, 8.20.0 | 4/4 | curl (23) | 1996 - 2024, Daniel Stenberg |
+| Cyan4973/xxHash, 0.8.0 | 4/4 | BSD-2-Clause (15) | 2012-2020 Yann Collet |
+| DirectXTex texture processing library, feb2020 | 4/4 | MIT (31) | Microsoft Corporation. |
+| double-conversion, 2.0.1 | 4/4 | BSD-3-Clause (16) | 2006-2012, the V8 project authors. |
+| erich666/jgt-code, 20201105-snapshot-b4e004b9 | 4/4 | MIT (31) | 2015 Eric Haines |
+| FLAC - Free Lossless Audio Codec, 1.3.4 | 4/4 | XIPH License (BSD) (35) | 2001-2009 Josh Coalson · 2011-2016 Xiph.Org Foundation |
+| fmtlib/fmt, 12.1.0 | 4/5 | MIT (31) AND fmt-exception (24) | 2012 - present, Victor Zverovich and {fmt} contributors |
+| gitlab.xiph.org/xiph/ogg, v1.1.1 | 5/5 | BSD-3-Clause (16) | 1994-2019 the Xiph.Org Foundation |
+| google-sparsehash, 1.2 | 5/5 | BSD-3-Clause (16) | 1998 - 2007, Google Inc. |
+| google/emoji-segmenter, 0.4.0 | 5/5 | Apache-2.0 (12) | 2019 Google LLC |
+| google/UIforETW, v1.05 | 5/5 | Apache-2.0 (12) | 2015 Google Inc. |
+| HarfBuzz, 8.0.1 | 5/5 | HarfBuzz Old-MIT License (26) | 2010-2022 Google, Inc. · 2015-2020 Ebrahim Byagowi · 2019,2020 Facebook, Inc. · 2012,2015 Mozilla Foundation · 2011 Codethink Limited · 2008,2010 Nokia Corporation and/or its subsidiary(-ies) · 2009 Keith Stribley · 2011 Martin Hosken and SIL International · 2007 Chris Wilson · 2005,2006,2020,2021,2022,2023 Behdad Esfahbod · 2004,2007,2008,2009,2010,2013,2021,2022,2023 Red Hat, Inc. · 1998-2005 David Turner and Werner Lemberg · 2016 Igalia S.L. · 2022 Matthias Clasen · 2018,2021 Khaled Hosny · 2018,2019,2020 Adobe, Inc · 2013-2015 Alexei Podtelezhnikov |
+| ICU for C/C++ (ICU4C), 73.2 | 5/6 | ICU4C License (26) | 1991-2023 Unicode, Inc. |
+| intel:vtune_profiler, 2019-update_5 | 6/6 | BSD-3-Clause (16) | 2005-2014 Intel Corporation. |
+| JCash/voronoi, v0.9.0 | 6/6 | MIT (31) | 2015 Mathias Westerdahl |
+| JochenKalmbach/StackWalker, 1.20 | 6/6 | BSD-3-Clause (16) | 2005 - 2017, Jochen Kalmbach |
+| libatomic_ops, 7e44a3b8dcf457207d6394e4e52e327189155e4f | 6/6 | MIT (31) AND Boehm-GC (15) | 1991-1994 Xerox Corporation. · 1996-1999 Silicon Graphics. · 1999-2011 Hewlett-Packard Development Company, L.P. · 2005, 2007 Thiemo Seufer · 2007 NEC LE-IT. · 2008-2022 Ivan Maidanski · 2009 Bradley Smith · 2009 Takashi Yoshii. |
+| libjpeg-turbo, 2.1.2 | 6/6 | Zlib (35) AND IJG (27) AND BSD-3-Clause (16) | 2010, Thomas G. Lane, Guido Vollbeding · 2009-2024 D. R. Commander. · 2015 Viktor Szathmáry. |
+| libpng, v1.6.58 | 6/6 | libpng-2.0 (29) | 1995-2026 The PNG Reference Library Authors. · 2018-2026 Cosmin Truta. · 2000-2002, 2004, 2006-2018 Glenn Randers-Pehrson. · 1996-1997 Andreas Dilger. · 1995-1996 Guy Eric Schalnat, Group 42, Inc. |
+| libvpx, 1.3.0 | 7/7 | libvpx BSD-3-Clause License with Additional IP Rights Grant (Patents) (29) | 2010, The WebM Project authors. |
+| libwebm, libwebm-1.0.0.26 | 7/7 | libwebm BSD-3-Clause License with Additional IP Rights Grant (Patents) (30) | 2010, Google Inc. |
+| lz4, 1.9.4 | 7/7 | BSD-2-Clause (15) | 2011-2020, Yann Collet. |
+| LZMA SDK, 19.00 | 7/7 | Public Domain (34) | Author 2015-04-12 : Igor Pavlov |
+| mbed TLS, 3.6.6 | 7/7 | Apache-2.0 (12) | The Mbed TLS Contributors |
+| memononen/libtess2, v1.0.2 | 7/7 | SGI-B-2.0 (34) | [dates of first publication] Silicon Graphics, Inc. |
+| meshoptimizer, v0.9 | 8/8 | MIT (31) | 2016-2018 Arseny Kapoulkine |
+| Microsoft.AI.DirectML, 1.13.1 | 8/8 | MIT (31) | Microsoft Corporation. |
+| Microsoft.Direct3D.D3D12, 1.618.1 | 8/8 | MIT (31) | Microsoft Corporation. |
+| Microsoft.Direct3D.DirectStorage, 1.3.0 | 8/8 | MIT (31) | Microsoft Corporation. |
+| Microsoft.GDK.RemoteIterationClientApi, 0.1.0-preview.26.3.6001 | 8/8 | MIT (31) | Microsoft Corporation |
+| Microsoft/DirectX-Graphics-Samples, v1.5-dxr | 8/8 | MIT (31) | 2015 Microsoft |
+| mimalloc, v3.1.6 | 8/8 | MIT (31) | 2018-2025 Microsoft Corporation, Daan Leijen |
+| Mono (Unity Fork), 6000.5.4f1 | 9/9 | MIT (31) | 2001-2003 Ximian, Inc. · 2003-2010 Novell, Inc. · 2012 Xamarin Inc |
+| musl, 1.1.22 | 9/9 | MIT (31) | 2005-2014 Rich Felker, et al. |
+| nemtrif/utfcpp, v3.2.3 | 9/9 | BSL-1.0 (20) | 2006 Nemanja Trifunovic |
+| nghttp2, 1.65.0 | 9/9 | MIT (31) | 2012, 2014, 2015, 2016 Tatsuhiro Tsujikawa · 2012, 2014, 2015, 2016 nghttp2 contributors |
+| nothings / stb , b42009b3b9d4ca35bc703f5310eedc74f584be58 | 9/9 | Public Domain (34) | 2017 Sean Barrett |
+| RadixRedux, 3806219d03fb6abc4f6c99744b55b0d1d161fc73 | 9/9 | Zlib (35) | 2018 Pierre Terdiman |
+| rapidjson, version0.1 | 10/9 | MIT (31) | 2015 THL A29 Limited, a Tencent company, and Milo Yip |
+| recastnavigation, 1.4 | 10/10 | Zlib (35) | 2009 Mikko Mononen |
+| renderdoc, v0.26 | 10/10 | MIT (31) | 2015 Baldur Karlsson |
+| smhasher, 20160109-snapshot-61a0530f | 10/10 | Public Domain (34) | Author Austin Appleby |
+| smol-v, 4b52c165c13763051a18e80ffbc2ee436314ceb2 | 10/10 | Public Domain (34) | Authored 2016-2020 Aras Pranckevicius |
+| SpookyHash, August 5th 2012 | 10/10 | Public Domain (34) | Author Bob Jenkins |
+| SQLite, 3.50.0 | 10/10 | blessing (15) | SQLite code authors |
+| stbrumme/crc32, crc32_v5 | 11/11 | Zlib (35) | 2011-2015 Stephan Brumme. |
+| The FreeType Project, 2.13.3 | 11/11 | FTL (24) | 1996-2002, 2006 David Turner, Robert Wilhelm, and Werner Lemberg |
+| tinyexr, v1.0.0 | 11/11 | BSD-3-Clause (16) | 2014 - 2016, Syoyo Fujita · 2002, Industrial Light & Magic, a division of Lucas Digital Ltd. LLC |
+| TLSF, 3.1 | 11/11 | BSD-3-Clause (16) | 2006-2016, Matthew Conte |
+| udis86, v1.7.2 | 11/11 | BSD-2-Clause (15) | 2002-2012, Vivek Thampi |
+| UnitTest++, 1.4 | 11/11 | MIT (31) | 2006 Noel Llopis and Charles Nicholson |
+| Unity-Technologies/HLSLcc, 20200923-snapshot-3ea1fcd6 | 11/11 | MIT (31) AND BSD-3-Clause (16) | 2012 James Jones · 2014-2016 Unity Technologies, · 2002-2008 Paul Hsieh, |
+| videoInput, Legacy-0.1995 | 12/12 | Public Domain (34) | Author Theodore Watson |
+| VRPN, version_07.31 | 12/12 | BSL-1.0 (20) | Iowa State University 2013. · University of North Carolina at Chapel Hill 2011 |
+| Vulkan-Headers, 1.4.325 | 12/12 | MIT (31) AND Apache-2.0 (12) | 2015-2023 The Khronos Group Inc. |
+| yoga-layout, 1.7.0 | 12/12 | BSD-3-Clause (16) | 2014-present, Facebook, Inc. |
+| zlib, 1.3.1 | 12/12 | Zlib (35) | 1995-2024 Jean-loup Gailly and Mark Adler |
