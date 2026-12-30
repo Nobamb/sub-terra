@@ -4069,3 +4069,6 @@ work_process/MVP2/power/B-185-1-power-on-range-result.md: "조명·보관함은 
 
 
 230. prompt-B-230.md 문서 내용 참고해서 튜토리얼 과정에 들어가는 대화창 및 대화 내용을 넣어줘 
+
+
+231. prompt-B-231.md 문서 내용 참고해서 2D 노멀맵·동적 조명으로 광산·시설 입체감 강화해줘
