@@ -30,12 +30,18 @@ namespace SubTerra.Gameplay.Hazards
         private float seed;
         private float fittedRadius = -1f;
         private FacilityVisualDim dim;
+        private LightNormalLight2D normalLight;
 
         /// <summary>현재 후광 밝기 비율(0~1, 깜빡임 제외). 테스트·디버그용.</summary>
         public float Level => level;
 
         /// <summary>마지막으로 렌더러에 적용한 알파(깜빡임 포함).</summary>
         public float CurrentAlpha { get; private set; }
+
+        /// <summary>전력·퍼짐·깜빡임을 모두 곱한 이번 프레임 빛 비율. 후광과 노멀맵 광원이 함께 쓴다.</summary>
+        public float CurrentGlow { get; private set; }
+
+        public LightNormalLight2D NormalLight => normalLight;
 
         public SpriteRenderer Renderer => haloRenderer;
 
@@ -110,6 +116,8 @@ namespace SubTerra.Gameplay.Hazards
             {
                 haloRenderer.enabled = false;
             }
+
+            ApplyNormalLight(0f, -1);
         }
 
         /// <summary>한 프레임 갱신. 테스트에서 시간·카메라를 직접 넣을 수 있다.</summary>
@@ -143,6 +151,8 @@ namespace SubTerra.Gameplay.Hazards
                 {
                     haloRenderer.enabled = false;
                     CurrentAlpha = 0f;
+                    CurrentGlow = 0f;
+                    ApplyNormalLight(0f, frame);
                     return;
                 }
             }
@@ -153,11 +163,23 @@ namespace SubTerra.Gameplay.Hazards
 
             FitToRadius();
             var flicker = GasVisualMath.HaloFlicker(time, seed, flickerStrength, reduceMotion);
+            CurrentGlow = level * flicker * source.VisualOpacity * DimFactor(frame);
+            if (normalLight == null)
+            {
+                normalLight = LightNormalLight2D.EnsureFor(source);
+            }
+
+            var haloScale = ApplyNormalLight(CurrentGlow, frame) ? GasVisualRules.LightHaloScaleWithNormalLight : 1f;
             var color = tint;
-            color.a = Mathf.Clamp01(peakOpacity) * level * flicker * source.VisualOpacity * DimFactor(frame);
+            color.a = Mathf.Clamp01(peakOpacity) * CurrentGlow * haloScale;
             haloRenderer.color = color;
             haloRenderer.enabled = color.a > 0.002f;
             CurrentAlpha = color.a;
+        }
+
+        private bool ApplyNormalLight(float glow, int frame)
+        {
+            return normalLight != null && normalLight.Apply(glow, source != null ? source.VisualRadius : 0f, frame);
         }
 
         // B-214: 조명 깜빡임 연출이 시설 루트의 FacilityVisualDim으로 후광 알파만 낮춘다(가스 시야 판정은 그대로).

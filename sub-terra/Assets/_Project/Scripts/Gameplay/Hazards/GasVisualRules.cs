@@ -43,6 +43,17 @@ namespace SubTerra.Gameplay.Hazards
         public const string LightHaloShaderName = "SubTerra/LightHalo";
         public const string LightHaloShaderResourceName = "LightHalo";
 
+        // B-231: 노멀맵용 광원. 후광과 같은 밝기 비율을 받아 입체감만 더한다.
+        public const float LightNormalIntensity = 3.2f;
+        /// <summary>광원이 벽면에서 떠 있는 가상 거리. 낮을수록 옆에서 비춰 밝은 면·어두운 면 차이가 커진다.</summary>
+        public const float LightNormalDistance = 0.4f;
+        public const float LightNormalFalloff = 0.5f;
+        public const int MaxVisibleNormalLights = 16;
+        public static readonly Color LightNormalTint = new(1f, 0.80f, 0.50f, 1f);
+        public const string LightNormalChildName = "LightNormal";
+        /// <summary>노멀맵 광원이 켜진 조명의 후광 배율. 두 빛이 겹쳐 하얗게 뜨지 않게 후광 표시만 낮춘다.</summary>
+        public const float LightHaloScaleWithNormalLight = 0.55f;
+
         // 깊은 곳 암전에 조명마다 뚫는 구멍. 중심에서 암전을 이 비율만큼 걷고(1이면 완전히), 바깥으로 부드럽게 사라진다.
         public const float DarknessHoleStrength = 0.88f;
         public const float DarknessHoleInnerFraction = 0.20f;

@@ -6,7 +6,8 @@
     "SubTerra.Gameplay.Mining",
     "SubTerra.Gameplay.Player",
     "SubTerra.Gameplay.Power",
-    "Unity.InputSystem"
+    "Unity.InputSystem",
+    "Unity.RenderPipelines.Universal.2D.Runtime"
   ],
   "includePlatforms": [],
   "excludePlatforms": [],

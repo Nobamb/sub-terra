@@ -156,7 +156,9 @@ namespace SubTerra.Gameplay.Hazards.Tests
             var halo = LightHaloVisual.EnsureFor(light);
             halo.Tick(1f, 1f, 1, null);
             var dim = halo.CurrentAlpha;
-            Assert.That(dim, Is.GreaterThan(0.3f), "전원이 없어도 5% 틴트보다 훨씬 진하다");
+            // B-231: 노멀맵 광원이 함께 켜져 후광 표시만 LightHaloScaleWithNormalLight 배로 낮아졌다.
+            Assert.That(dim, Is.GreaterThan(0.3f * GasVisualRules.LightHaloScaleWithNormalLight), "전원이 없어도 5% 틴트보다 훨씬 진하다");
+            Assert.That(dim, Is.GreaterThan(GasVisualRules.LightClearRedOpacity * 3f));
 
             SetPower(light, true);
             halo.Tick(1f, 1f, 2, null);
@@ -239,7 +241,8 @@ namespace SubTerra.Gameplay.Hazards.Tests
 
             Assert.That(seen.Count, Is.EqualTo(1), "모션 감소에서는 알파가 고정된다");
             Assert.That(halo.Renderer.enabled, Is.True, "빛은 그대로 보인다");
-            Assert.That(halo.CurrentAlpha, Is.EqualTo(GasVisualRules.LightHaloOpacity).Within(0.0001f));
+            Assert.That(halo.CurrentAlpha, Is.EqualTo(
+                GasVisualRules.LightHaloOpacity * GasVisualRules.LightHaloScaleWithNormalLight).Within(0.0001f));
 
             Assert.That(GasVisualMath.HaloFlicker(3.3f, 0.4f, 0.06f, true), Is.EqualTo(1f));
             AccessibilityPreferences.ReduceMotion = false;
