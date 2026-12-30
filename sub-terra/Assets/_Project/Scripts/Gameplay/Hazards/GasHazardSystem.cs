@@ -26,6 +26,24 @@ namespace SubTerra.Gameplay.Hazards
         public event Action<string> GasZoneDeactivated;
         public event Action ZonesCleared;
 
+        private void OnEnable()
+        {
+            BindLightViewer();
+        }
+
+        private void OnDisable()
+        {
+            if (GasVisionClearanceSource.Viewer == playerTransform) GasVisionClearanceSource.Viewer = null;
+        }
+
+        // B-231: 조명 밝기와 광부 주변 빛은 이 시스템이 아는 광부 위치를 기준으로 한다.
+        private void BindLightViewer()
+        {
+            if (!Application.isPlaying || playerTransform == null) return;
+            GasVisionClearanceSource.Viewer = playerTransform;
+            MinerNormalLight.EnsureFor(playerTransform);
+        }
+
         private void Update()
         {
             TickZones(Time.deltaTime);
@@ -35,6 +53,7 @@ namespace SubTerra.Gameplay.Hazards
         public void SetPlayerTransform(Transform target)
         {
             playerTransform = target;
+            BindLightViewer();
             ReevaluateExposure();
         }
 

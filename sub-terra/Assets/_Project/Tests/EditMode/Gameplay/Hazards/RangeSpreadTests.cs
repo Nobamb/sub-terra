@@ -207,7 +207,9 @@ namespace SubTerra.Gameplay.Hazards.Tests
 
             var halo = LightHaloVisual.EnsureFor(light);
             halo.Tick(1f, 1f, 1, null);
-            Assert.That(halo.CurrentAlpha, Is.GreaterThan(0.3f));
+            Assert.That(halo.CurrentAlpha, Is.GreaterThan(
+                GasVisualRules.LightHaloOpacity * GasVisualRules.LightHaloScaleWithNormalLight * GasVisualRules.LightAwayLevel
+                    * (1f - GasVisualRules.LightHaloFlickerStrength) - 0.0001f));
         }
 
         [Test]

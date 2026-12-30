@@ -1,7 +1,6 @@
 using NUnit.Framework;
 using SubTerra.App.Editor.DataValidation;
 using SubTerra.App.Integration;
-using SubTerra.Gameplay.Hazards;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -45,16 +44,6 @@ namespace SubTerra.App.Tests.Integration
 
             Assert.That(modes, Is.EquivalentTo(new[] { "Universal2D", "NormalsRendering" }));
             Assert.That(ShaderUtil.ShaderHasError(shader), Is.False);
-        }
-
-        [Test]
-        public void LightPrefabUsesTheSameUnpoweredLevelAsTheRules()
-        {
-            // 프리팹에 저장된 값이 코드 상수보다 우선하므로 둘이 어긋나면 실제 게임에서는 바뀌지 않는다.
-            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Gameplay/Power/LightFacility.prefab");
-            var source = prefab.GetComponentInChildren<GasVisionClearanceSource>(true);
-            var level = new SerializedObject(source).FindProperty("unpoweredLevel").floatValue;
-            Assert.That(level, Is.EqualTo(GasVisualRules.LightUnpoweredLevel).Within(0.0001f));
         }
 
         [Test]

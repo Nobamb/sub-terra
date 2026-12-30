@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Reflection;
 using NUnit.Framework;
 using SubTerra.Gameplay.Power;
 using SubTerra.Shared;
@@ -21,6 +20,7 @@ namespace SubTerra.Gameplay.Hazards.Tests
             AccessibilityPreferences.ReduceMotion = true;
             LightHaloVisual.ResetBudgetForTests();
             LightNormalLight2D.ResetBudgetForTests();
+            GasVisionClearanceSource.Viewer = null;
         }
 
         [TearDown]
@@ -35,12 +35,13 @@ namespace SubTerra.Gameplay.Hazards.Tests
             AccessibilityPreferences.ReduceMotion = previousReduceMotion;
             LightHaloVisual.ResetBudgetForTests();
             LightNormalLight2D.ResetBudgetForTests();
+            GasVisionClearanceSource.Viewer = null;
         }
 
         [Test]
         public void LightUsesNormalMapsWithoutShadows()
         {
-            var light = LitLight(CreateHalo(Vector3.zero, true), 1);
+            var light = LitLight(CreateHalo(Vector3.zero), 1);
 
             // 공개 setter가 없어 직렬화 필드로 넣은 값이다. URP 필드 이름이 바뀌면 여기서 잡힌다.
             Assert.That(light.normalMapQuality, Is.EqualTo(Light2D.NormalMapQuality.Fast));
@@ -55,45 +56,49 @@ namespace SubTerra.Gameplay.Hazards.Tests
         }
 
         [Test]
-        public void UnpoweredLightKeepsThirtyPercent()
+        public void LampLightFollowsTheMinerNotThePower()
         {
-            Assert.That(GasVisualRules.LightUnpoweredLevel, Is.EqualTo(0.3f));
-            var halo = CreateHalo(Vector3.zero, true);
-            var powered = LitLight(halo, 1).intensity;
-            Assert.That(powered, Is.EqualTo(GasVisualRules.LightNormalIntensity).Within(0.0001f));
-
-            SetPower(halo, false);
-            Assert.That(LitLight(halo, 2).intensity, Is.EqualTo(powered * 0.3f).Within(0.0001f));
-
-            SetPower(halo, true);
-            Assert.That(LitLight(halo, 3).intensity, Is.EqualTo(powered).Within(0.0001f));
-        }
-
-        [Test]
-        public void BaseSupplyRangeDecidesFullOrThirtyPercentButNotGasClearance()
-        {
-            // 실제 게임의 조명은 케이블이 없고 GameplayEventBridge가 SetVisualSupplyRange만 부른다.
-            var halo = CreateHalo(Vector3.zero, false);
+            var halo = CreateHalo(Vector3.zero);
             var facility = halo.GetComponentInParent<PowerFacility>();
             Assert.That(LitLight(halo, 1).intensity, Is.EqualTo(GasVisualRules.LightNormalIntensity * 0.3f).Within(0.0001f));
 
             facility.SetVisualSupplyRange(true);
-            Assert.That(LitLight(halo, 2).intensity, Is.EqualTo(GasVisualRules.LightNormalIntensity).Within(0.0001f));
-            Assert.That(facility.IsInteractionAvailable, Is.False);
-            Assert.That(facility.IsInSupplyRange, Is.False, "상호작용·켜짐 연출 판정은 그대로다");
+            facility.SetSupplyRangePowered(true, false);
+            Assert.That(LitLight(halo, 2).intensity, Is.EqualTo(GasVisualRules.LightNormalIntensity * 0.3f).Within(0.0001f));
 
-            facility.SetVisualSupplyRange(false);
-            Assert.That(LitLight(halo, 3).intensity, Is.EqualTo(GasVisualRules.LightNormalIntensity * 0.3f).Within(0.0001f));
-            Assert.That(halo.transform.parent.GetComponentInChildren<GasVisionClearanceSource>().Contains(new Vector2(4.9f, 0f)), Is.True);
+            var miner = PlaceMiner(Vector3.zero);
+            Assert.That(LitLight(halo, 3).intensity, Is.EqualTo(GasVisualRules.LightNormalIntensity * 0.6f).Within(0.0001f));
+            miner.position = new Vector3(6f, 0f, 0f);
+            Assert.That(LitLight(halo, 4).intensity, Is.EqualTo(GasVisualRules.LightNormalIntensity * 0.3f).Within(0.0001f));
         }
 
         [Test]
-        public void FullyDarkLightTurnsOff()
+        public void MinerLightCoversOnlyTheVisionCircleAndYieldsToLamps()
         {
-            var halo = CreateHalo(Vector3.zero, true);
+            var miner = PlaceMiner(new Vector3(20f, 0f, 0f));
+            var light = MinerNormalLight.EnsureFor(miner);
+            Assert.That(MinerNormalLight.EnsureFor(miner), Is.SameAs(light), "하나만 만든다");
+            light.Tick(1f);
+            Assert.That(light.Light.enabled, Is.True);
+            Assert.That(light.Light.intensity, Is.EqualTo(GasVisualRules.LightNormalIntensity * 0.3f).Within(0.0001f));
+            Assert.That(light.Light.pointLightOuterRadius, Is.EqualTo(GasVisualRules.MinerLightRadius));
+            Assert.That(light.Light.normalMapQuality, Is.EqualTo(Light2D.NormalMapQuality.Fast));
+            Assert.That(light.Light.lightCookieSprite, Is.Not.Null, "광부 자신은 밝히지 않는 마스크");
+
+            CreateHalo(new Vector3(20f, 0f, 0f));
+            light.Tick(1f);
+            Assert.That(light.Light.enabled, Is.False, "조명 안에서는 조명 빛만 남는다");
+            miner.position = new Vector3(40f, 0f, 0f);
+            light.Tick(1f);
+            Assert.That(light.Light.enabled, Is.True);
+        }
+
+        [Test]
+        public void DisabledLampTurnsTheLightOff()
+        {
+            var halo = CreateHalo(Vector3.zero);
             var light = LitLight(halo, 1);
-            halo.transform.parent.GetComponentInChildren<GasVisionClearanceSource>().SetUnpoweredLevel(0f);
-            SetPower(halo, false);
+            halo.transform.parent.GetComponentInChildren<GasVisionClearanceSource>().enabled = false;
             halo.Tick(1f, 1f, 2, null);
             halo.Tick(1f, 1f, 3, null);
 
@@ -104,7 +109,7 @@ namespace SubTerra.Gameplay.Hazards.Tests
         public void RevealSpreadsLightTogetherWithHalo()
         {
             AccessibilityPreferences.ReduceMotion = false;
-            var halo = CreateHalo(Vector3.zero, true);
+            var halo = CreateHalo(Vector3.zero);
             var source = halo.transform.parent.GetComponentInChildren<GasVisionClearanceSource>();
             source.BeginReveal();
             source.AdvanceReveal(RangeSpreadMath.LightSpreadSeconds * 0.3f);
@@ -123,7 +128,7 @@ namespace SubTerra.Gameplay.Hazards.Tests
         [Test]
         public void FlickerDimsLightAndHaloByTheSameRatio()
         {
-            var halo = CreateHalo(Vector3.zero, true);
+            var halo = CreateHalo(Vector3.zero);
             var dim = halo.transform.parent.gameObject.AddComponent<FacilityVisualDim>();
             var light = LitLight(halo, 16);
             var fullLight = light.intensity;
@@ -139,10 +144,11 @@ namespace SubTerra.Gameplay.Hazards.Tests
         [Test]
         public void HaloIsLoweredOnlyWhileTheNormalLightIsOn()
         {
-            var halo = CreateHalo(Vector3.zero, true);
+            var halo = CreateHalo(Vector3.zero);
             LitLight(halo, 1);
             Assert.That(halo.CurrentAlpha, Is.EqualTo(
-                GasVisualRules.LightHaloOpacity * GasVisualRules.LightHaloScaleWithNormalLight).Within(0.0001f));
+                GasVisualRules.LightHaloOpacity * GasVisualRules.LightHaloScaleWithNormalLight
+                    * GasVisualRules.LightAwayLevel).Within(0.0001f));
         }
 
         [Test]
@@ -152,20 +158,20 @@ namespace SubTerra.Gameplay.Hazards.Tests
             LightHaloVisual last = null;
             for (var i = 0; i <= GasVisualRules.MaxVisibleNormalLights; i++)
             {
-                last = CreateHalo(new Vector3(i * 0.1f, 0f, 0f), true);
+                last = CreateHalo(new Vector3(i * 0.1f, 0f, 0f));
                 last.Tick(1f, 1f, 5, null);
                 if (last.NormalLight.Light.enabled) lit++;
             }
 
             Assert.That(lit, Is.EqualTo(GasVisualRules.MaxVisibleNormalLights));
             Assert.That(last.NormalLight.Light.enabled, Is.False);
-            Assert.That(last.CurrentAlpha, Is.EqualTo(GasVisualRules.LightHaloOpacity).Within(0.0001f));
+            Assert.That(last.CurrentAlpha, Is.EqualTo(GasVisualRules.LightHaloOpacity * GasVisualRules.LightAwayLevel).Within(0.0001f));
         }
 
         [Test]
         public void OffscreenLightIsDisabled()
         {
-            var halo = CreateHalo(Vector3.zero, true);
+            var halo = CreateHalo(Vector3.zero);
             var light = LitLight(halo, 1);
             var cameraObject = Track(new GameObject("Camera"));
             var camera = cameraObject.AddComponent<Camera>();
@@ -184,20 +190,20 @@ namespace SubTerra.Gameplay.Hazards.Tests
         [Test]
         public void RemovingTheFacilityRemovesTheLightAndRebuildMakesOne()
         {
-            var halo = CreateHalo(Vector3.zero, true);
+            var halo = CreateHalo(Vector3.zero);
             var light = LitLight(halo, 1);
             halo.Tick(1f, 1f, 2, null);
             Assert.That(halo.transform.parent.GetComponentsInChildren<Light2D>(true), Has.Length.EqualTo(1));
 
             Object.DestroyImmediate(halo.transform.parent.gameObject);
             Assert.That(light == null, Is.True);
-            Assert.That(LitLight(CreateHalo(Vector3.zero, true), 3).enabled, Is.True);
+            Assert.That(LitLight(CreateHalo(Vector3.zero), 3).enabled, Is.True);
         }
 
         [Test]
         public void JudgementRadiusIgnoresTheLight()
         {
-            var halo = CreateHalo(Vector3.zero, true);
+            var halo = CreateHalo(Vector3.zero);
             LitLight(halo, 1);
             var source = halo.transform.parent.GetComponentInChildren<GasVisionClearanceSource>();
             Assert.That(source.Radius, Is.EqualTo(5f));
@@ -214,7 +220,7 @@ namespace SubTerra.Gameplay.Hazards.Tests
             return light;
         }
 
-        private LightHaloVisual CreateHalo(Vector3 position, bool powered)
+        private LightHaloVisual CreateHalo(Vector3 position)
         {
             var root = Track(new GameObject("TestLight"));
             root.transform.position = position;
@@ -224,21 +230,15 @@ namespace SubTerra.Gameplay.Hazards.Tests
             clearance.transform.SetParent(root.transform, false);
             var source = clearance.AddComponent<GasVisionClearanceSource>();
             var halo = LightHaloVisual.EnsureFor(source);
-            SetPower(halo, powered);
             return halo;
         }
 
-        private static void SetPower(LightHaloVisual halo, bool powered)
+        private Transform PlaceMiner(Vector3 position)
         {
-            var facility = halo.GetComponentInParent<PowerFacility>();
-            typeof(PowerFacility).GetMethod(
-                    "ApplyPowerState",
-                    BindingFlags.Instance | BindingFlags.NonPublic,
-                    null,
-                    new[] { typeof(bool) },
-                    null)
-                .Invoke(facility, new object[] { powered });
-            halo.transform.parent.GetComponentInChildren<GasVisionClearanceSource>().RefreshPowerBinding();
+            var miner = Track(new GameObject("Miner")).transform;
+            miner.position = position;
+            GasVisionClearanceSource.Viewer = miner;
+            return miner;
         }
 
         private GameObject Track(GameObject go)

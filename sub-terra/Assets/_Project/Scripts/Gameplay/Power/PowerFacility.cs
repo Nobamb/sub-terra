@@ -24,7 +24,7 @@ namespace SubTerra.Gameplay.Power
 
         /// <summary>
         /// B-214: 시설 그림 연출 전용 공급 범위 판정. 조명·보관함처럼 IsInSupplyRange를 쓰지 않는 시설도 채운다.
-        /// B-231: 조명의 빛 세기(100%/무전력 비율)도 이 값을 본다. 가스 시야·켜짐 연출·상호작용 판정에는 쓰이지 않는다.
+        /// 가스 시야·켜짐 연출·상호작용 판정에는 쓰이지 않는다.
         /// </summary>
         public bool IsInVisualSupplyRange { get; private set; }
 

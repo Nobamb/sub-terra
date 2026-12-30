@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Reflection;
 using NUnit.Framework;
 using SubTerra.Gameplay.Power;
 using SubTerra.Shared;
@@ -20,6 +19,7 @@ namespace SubTerra.Gameplay.Hazards.Tests
             AccessibilityPreferences.ReduceMotion = false;
             LightHaloVisual.ResetBudgetForTests();
             GasInteriorHaze.Reset();
+            GasVisionClearanceSource.Viewer = null;
         }
 
         [TearDown]
@@ -37,6 +37,7 @@ namespace SubTerra.Gameplay.Hazards.Tests
             AccessibilityPreferences.ReduceMotion = previousReduceMotion;
             LightHaloVisual.ResetBudgetForTests();
             GasInteriorHaze.Reset();
+            GasVisionClearanceSource.Viewer = null;
         }
 
         [Test]
@@ -50,30 +51,25 @@ namespace SubTerra.Gameplay.Hazards.Tests
         }
 
         [Test]
-        public void IsClearedIgnoresPowerButVisualsFollowIt()
+        public void ClearanceAndHolesDoNotDependOnTheMiner()
         {
-            var light = CreateLight(new Vector3(0f, 0f, 0f), powered: false);
+            CreateLight(Vector3.zero);
             var inside = new Vector2(3f, 0f);
-
-            // 판정은 전원과 무관하게 5칸 안에서 켜진다(예전과 같다).
-            Assert.That(GasVisionClearanceSource.IsCleared(inside), Is.True);
-            Assert.That(GasVisionClearanceSource.IsCleared(new Vector2(5.1f, 0f)), Is.False);
-
-            // 시각 구멍은 전원이 꺼지면 생기지 않는다.
-            Assert.That(light.IsLit, Is.False);
-            Assert.That(GasVisionHoleEvaluator.SampleCover(inside, 0.35f), Is.EqualTo(0f));
-
-            SetPower(light, true);
-            Assert.That(light.IsLit, Is.True);
-            Assert.That(GasVisionHoleEvaluator.SampleCover(inside, 0.35f), Is.GreaterThan(0.2f));
-            Assert.That(GasVisionHoleEvaluator.SampleCover(new Vector2(5f, 0f), 0.35f), Is.EqualTo(0f));
-            Assert.That(GasVisionHoleEvaluator.SampleCover(new Vector2(6f, 0f), 0.35f), Is.EqualTo(0f));
+            foreach (var minerX in new[] { 0f, 50f })
+            {
+                PlaceMiner(minerX);
+                Assert.That(GasVisionClearanceSource.IsCleared(inside), Is.True);
+                Assert.That(GasVisionClearanceSource.IsCleared(new Vector2(5.1f, 0f)), Is.False);
+                Assert.That(GasVisionHoleEvaluator.SampleCover(inside, 0.35f), Is.GreaterThan(0.2f));
+                Assert.That(GasVisionHoleEvaluator.SampleCover(new Vector2(5f, 0f), 0.35f), Is.EqualTo(0f));
+                Assert.That(GasVisionHoleEvaluator.SampleCover(new Vector2(6f, 0f), 0.35f), Is.EqualTo(0f));
+            }
         }
 
         [Test]
         public void VeilHoleCenterIsNoticeablyStrongerThanTheOldFivePercent()
         {
-            CreateLight(new Vector3(10f, -4f, 0f), powered: true);
+            CreateLight(new Vector3(10f, -4f, 0f));
             var veilObject = Track(new GameObject("Veil"));
             var veil = veilObject.AddComponent<GasVisionWorldVeil>();
             veil.SetOpacity(GasVisualRules.FullApproachOpacity);
@@ -89,11 +85,12 @@ namespace SubTerra.Gameplay.Hazards.Tests
         }
 
         [Test]
-        public void CopyActiveLightsSkipsUnpoweredOffscreenAndCapsTheCount()
+        public void CopyActiveLightsSkipsDisabledOffscreenAndCapsTheCount()
         {
-            var on = CreateLight(new Vector3(0f, 0f, 0f), powered: true);
-            var off = CreateLight(new Vector3(2f, 0f, 0f), powered: false);
-            var far = CreateLight(new Vector3(500f, 0f, 0f), powered: true);
+            var on = CreateLight(new Vector3(0f, 0f, 0f));
+            var off = CreateLight(new Vector3(2f, 0f, 0f));
+            off.enabled = false;
+            var far = CreateLight(new Vector3(500f, 0f, 0f));
             var buffer = new Vector4[GasVisionHoleEvaluator.MaxLights];
 
             Assert.That(GasVisionHoleEvaluator.CopyActiveLights(buffer), Is.EqualTo(2), "꺼진 조명은 제외");
@@ -106,7 +103,7 @@ namespace SubTerra.Gameplay.Hazards.Tests
 
             for (var i = 0; i < 40; i++)
             {
-                CreateLight(new Vector3(i * 0.1f, 1f, 0f), powered: true);
+                CreateLight(new Vector3(i * 0.1f, 1f, 0f));
             }
 
             Assert.That(
@@ -116,62 +113,77 @@ namespace SubTerra.Gameplay.Hazards.Tests
         }
 
         [Test]
-        public void HaloAppearsOnlyWhilePoweredAndNeverExceedsTheJudgementRadius()
+        public void HaloAppearsOnlyWhileEnabledAndNeverExceedsTheJudgementRadius()
         {
-            var light = CreateLight(Vector3.zero, powered: true);
+            var light = CreateLight(Vector3.zero);
             var halo = LightHaloVisual.EnsureFor(light);
             Assert.That(halo, Is.Not.Null);
             Assert.That(LightHaloVisual.EnsureFor(light), Is.SameAs(halo), "중복 생성하지 않는다");
 
             halo.Tick(1f, 1f, 1, null);
             Assert.That(halo.Renderer.enabled, Is.True);
-            Assert.That(halo.Renderer.color.a, Is.GreaterThan(0.2f), "5% 틴트보다 훨씬 진하다");
+            Assert.That(halo.Renderer.color.a, Is.GreaterThan(GasVisualRules.LightClearRedOpacity), "5% 틴트보다 진하다");
             Assert.That(halo.Renderer.color.a, Is.LessThan(GasVisualRules.LightHaloOpacity + 0.0001f));
 
             var diameter = halo.Renderer.bounds.size.x;
             Assert.That(diameter, Is.LessThanOrEqualTo(GasVisualRules.LightClearRadiusBlocks * 2f + 0.01f));
 
-            SetPower(light, false);
+            light.enabled = false;
             for (var frame = 2; frame < 30; frame++)
             {
                 halo.Tick(1f / 60f, frame / 60f, frame, null);
             }
 
-            Assert.That(halo.Renderer.enabled, Is.False, "전원이 꺼지면 후광이 사라진다");
+            Assert.That(halo.Renderer.enabled, Is.False, "조명이 꺼지면 후광이 사라진다");
 
-            SetPower(light, true);
+            light.enabled = true;
             halo.Tick(1f, 2f, 100, null);
             Assert.That(halo.Renderer.enabled, Is.True, "다시 켜면 돌아온다");
         }
 
         [Test]
-        public void UnwiredLightStillGlowsDimlyBecauseItClearsGasWithoutPower()
+        public void LightIsThirtyPercentWhileTheMinerIsAwayAndSixtyInside()
         {
-            // 실제 게임의 조명은 전원 없이도 가스 시야를 뚫는다(IsCleared). 시각도 완전히 꺼지지 않는다.
-            var light = CreateLight(Vector3.zero, powered: false, unpoweredLevel: GasVisualRules.LightUnpoweredLevel);
-            Assert.That(GasVisionClearanceSource.IsCleared(new Vector2(3f, 0f)), Is.True);
-            Assert.That(light.IsLit, Is.True);
-            Assert.That(light.LightLevel, Is.EqualTo(GasVisualRules.LightUnpoweredLevel).Within(0.0001f));
+            Assert.That(GasVisualRules.LightAwayLevel, Is.EqualTo(0.3f));
+            Assert.That(GasVisualRules.LightOccupiedLevel, Is.EqualTo(0.6f));
+            var light = CreateLight(Vector3.zero);
+            Assert.That(light.LightLevel, Is.EqualTo(0.3f), "광부를 모르면 약한 빛");
+            var miner = PlaceMiner(5.1f);
+            Assert.That(light.LightLevel, Is.EqualTo(0.3f));
+            miner.position = new Vector3(4.9f, 0f, 0f);
+            Assert.That(light.LightLevel, Is.EqualTo(0.6f));
 
+            AccessibilityPreferences.ReduceMotion = true;
             var halo = LightHaloVisual.EnsureFor(light);
             halo.Tick(1f, 1f, 1, null);
-            var dim = halo.CurrentAlpha;
-            // B-231: 무전력 빛은 30%이고, 노멀맵 광원이 함께 켜져 후광 표시는 배율만큼 더 낮다. 깜빡임은 최대 6% 낮춘다.
-            var expected = GasVisualRules.LightHaloOpacity * GasVisualRules.LightUnpoweredLevel
-                * GasVisualRules.LightHaloScaleWithNormalLight;
-            Assert.That(dim, Is.InRange(expected * (1f - GasVisualRules.LightHaloFlickerStrength) - 0.0001f, expected + 0.0001f));
-            Assert.That(dim, Is.GreaterThan(GasVisualRules.LightClearRedOpacity), "전원이 없어도 5% 틴트보다 진하다");
-
-            SetPower(light, true);
+            var full = GasVisualRules.LightHaloOpacity * GasVisualRules.LightHaloScaleWithNormalLight;
+            Assert.That(halo.CurrentAlpha, Is.EqualTo(full * 0.6f).Within(0.0001f));
+            miner.position = new Vector3(50f, 0f, 0f);
             halo.Tick(1f, 1f, 2, null);
-            Assert.That(halo.CurrentAlpha, Is.GreaterThan(dim), "전원이 연결되면 더 밝다");
+            Assert.That(halo.CurrentAlpha, Is.EqualTo(full * 0.3f).Within(0.0001f));
+        }
+
+        [Test]
+        public void EnteringTheLightFadesInsteadOfPopping()
+        {
+            var light = CreateLight(Vector3.zero);
+            var miner = PlaceMiner(50f);
+            var halo = LightHaloVisual.EnsureFor(light);
+            halo.Tick(1f, 1f, 1, null);
+            Assert.That(halo.Level, Is.EqualTo(0.3f).Within(0.0001f));
+
+            miner.position = Vector3.zero;
+            halo.Tick(GasVisualRules.LightOccupancyFadeSeconds * 0.5f, 1f, 2, null);
+            Assert.That(halo.Level, Is.EqualTo(0.45f).Within(0.001f));
+            halo.Tick(GasVisualRules.LightOccupancyFadeSeconds, 1f, 3, null);
+            Assert.That(halo.Level, Is.EqualTo(0.6f).Within(0.0001f));
         }
 
         [Test]
         public void FacilityVisualDim_LowersOnlyTheHaloAlpha_NotTheJudgement()
         {
             // B-214: 조명 깜빡임은 그림(후광 알파)만 바꾼다. 가스 시야 범위·판정은 그대로다.
-            var light = CreateLight(Vector3.zero, powered: true);
+            var light = CreateLight(Vector3.zero);
             var host = light.transform.parent != null ? light.transform.parent.gameObject : light.gameObject;
             var dim = host.AddComponent<FacilityVisualDim>();
             var halo = LightHaloVisual.EnsureFor(light);
@@ -179,14 +191,14 @@ namespace SubTerra.Gameplay.Hazards.Tests
 
             halo.Tick(1f, 1f, 16, null);
             var full = halo.CurrentAlpha;
-            Assert.That(full, Is.GreaterThan(0.2f));
+            Assert.That(full, Is.GreaterThan(GasVisualRules.LightClearRedOpacity));
 
             dim.Multiplier = 0.35f;
             halo.Tick(1f, 1f, 17, null);
             Assert.That(halo.CurrentAlpha, Is.EqualTo(full * 0.35f).Within(0.002f));
             Assert.That(light.Radius, Is.EqualTo(radius), "판정 반지름은 그대로");
             Assert.That(GasVisionClearanceSource.IsCleared(new Vector2(3f, 0f)), Is.True, "깜빡이는 동안에도 시야 확보");
-            Assert.That(light.LightLevel, Is.EqualTo(1f));
+            Assert.That(light.LightLevel, Is.EqualTo(GasVisualRules.LightAwayLevel));
 
             dim.Multiplier = 1f;
             halo.Tick(1f, 1f, 18, null);
@@ -212,7 +224,7 @@ namespace SubTerra.Gameplay.Hazards.Tests
         [Test]
         public void OffscreenHaloIsDisabledToSaveCost()
         {
-            var light = CreateLight(new Vector3(500f, 0f, 0f), powered: true);
+            var light = CreateLight(new Vector3(500f, 0f, 0f));
             var halo = LightHaloVisual.EnsureFor(light);
             var cameraObject = Track(new GameObject("HaloCamera"));
             var camera = cameraObject.AddComponent<Camera>();
@@ -230,7 +242,7 @@ namespace SubTerra.Gameplay.Hazards.Tests
         [Test]
         public void ReduceMotionRemovesFlickerButKeepsTheLight()
         {
-            var light = CreateLight(Vector3.zero, powered: true);
+            var light = CreateLight(Vector3.zero);
             var halo = LightHaloVisual.EnsureFor(light);
 
             AccessibilityPreferences.ReduceMotion = true;
@@ -244,7 +256,8 @@ namespace SubTerra.Gameplay.Hazards.Tests
             Assert.That(seen.Count, Is.EqualTo(1), "모션 감소에서는 알파가 고정된다");
             Assert.That(halo.Renderer.enabled, Is.True, "빛은 그대로 보인다");
             Assert.That(halo.CurrentAlpha, Is.EqualTo(
-                GasVisualRules.LightHaloOpacity * GasVisualRules.LightHaloScaleWithNormalLight).Within(0.0001f));
+                GasVisualRules.LightHaloOpacity * GasVisualRules.LightHaloScaleWithNormalLight
+                    * GasVisualRules.LightAwayLevel).Within(0.0001f));
 
             Assert.That(GasVisualMath.HaloFlicker(3.3f, 0.4f, 0.06f, true), Is.EqualTo(1f));
             AccessibilityPreferences.ReduceMotion = false;
@@ -275,34 +288,25 @@ namespace SubTerra.Gameplay.Hazards.Tests
             Assert.That(Resources.Load<Shader>(GasVisualRules.LightHaloShaderResourceName), Is.Not.Null);
         }
 
-        private GasVisionClearanceSource CreateLight(Vector3 position, bool powered, float unpoweredLevel = 0f)
+        private GasVisionClearanceSource CreateLight(Vector3 position)
         {
             var root = Track(new GameObject("TestLight"));
             root.transform.position = position;
             root.AddComponent<PowerNode>();
-            var facility = root.AddComponent<PowerFacility>();
+            root.AddComponent<PowerFacility>();
             var clearance = new GameObject("GasClearance");
             clearance.transform.SetParent(root.transform, false);
             var source = clearance.AddComponent<GasVisionClearanceSource>();
             source.SetRadius(GasVisualRules.LightClearRadiusBlocks);
-            source.SetUnpoweredLevel(unpoweredLevel);
-            SetPower(source, powered);
-            Assert.That(facility, Is.Not.Null);
             return source;
         }
 
-        private static void SetPower(GasVisionClearanceSource source, bool powered)
+        private Transform PlaceMiner(float x)
         {
-            var facility = source.GetComponentInParent<PowerFacility>();
-            var method = typeof(PowerFacility).GetMethod(
-                "ApplyPowerState",
-                BindingFlags.Instance | BindingFlags.NonPublic,
-                null,
-                new[] { typeof(bool) },
-                null);
-            Assert.That(method, Is.Not.Null);
-            method.Invoke(facility, new object[] { powered });
-            source.RefreshPowerBinding();
+            var miner = Track(new GameObject("Miner")).transform;
+            miner.position = new Vector3(x, 0f, 0f);
+            GasVisionClearanceSource.Viewer = miner;
+            return miner;
         }
 
         private GameObject Track(GameObject go)

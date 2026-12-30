@@ -14,10 +14,7 @@ namespace SubTerra.Gameplay.Hazards
 
         [SerializeField, Min(0.1f)] private float radius = GasVisualRules.LightClearRadiusBlocks;
         [SerializeField] private Sprite softSprite;
-        [SerializeField, Range(0f, 1f)] private float unpoweredLevel = GasVisualRules.LightUnpoweredLevel;
 
-        private PowerFacility facility;
-        private bool facilityResolved;
         private float revealProgress = 1f;
         private float revealDelay;
         private SpriteRenderer clearanceRenderer;
@@ -43,42 +40,17 @@ namespace SubTerra.Gameplay.Hazards
         /// </summary>
         public bool IsLit => LightLevel > 0.0001f;
 
+        /// <summary>빛 세기를 정하는 광부. GasHazardSystem이 자신의 플레이어로 맞춘다.</summary>
+        public static Transform Viewer { get; set; }
+
+        /// <summary>광부가 이 조명의 판정 반지름 안에 있는지. 깊이 어둠이 걷히는 기준과 같다.</summary>
+        public bool IsViewerInside => Viewer != null && Contains(Viewer.position);
+
         /// <summary>
-        /// 빛 세기 비율(0~1). 조명은 전원 없이도 가스 시야를 뚫으므로(IsCleared) 전원이 없어도 약하게 빛난다.
-        /// 기지 코어·엘리베이터 공급 범위 안이면 1, 밖이면 unpoweredLevel. 시설이 없으면 1.
-        /// B-231: 조명은 IsInSupplyRange를 채우지 않고 게임에는 케이블 설치가 없어, 연출용 범위 값(IsInVisualSupplyRange)을 함께 봐야 켜진다.
-        /// unpoweredLevel을 0으로 두면 전원이 꺼질 때 후광·구멍이 완전히 사라진다.
+        /// B-231: 후광과 노멀맵 광원의 세기 비율. 조명은 전력과 무관하게 동작하므로 광부 위치만 본다.
+        /// 광부가 조명 안에 있으면 LightOccupiedLevel, 밖이면 LightAwayLevel. 시야 구멍의 세기에는 쓰이지 않는다.
         /// </summary>
-        public float LightLevel
-        {
-            get
-            {
-                if (!facilityResolved)
-                {
-                    facility = GetComponentInParent<PowerFacility>(true);
-                    facilityResolved = true;
-                }
-
-                if (facility == null || facility.IsInteractionAvailable || facility.IsInSupplyRange
-                    || facility.IsInVisualSupplyRange)
-                {
-                    return 1f;
-                }
-
-                return Mathf.Clamp01(unpoweredLevel);
-            }
-        }
-
-        public void SetUnpoweredLevel(float level)
-        {
-            unpoweredLevel = Mathf.Clamp01(level);
-        }
-
-        /// <summary>시설을 다시 찾는다. 시설 컴포넌트를 나중에 붙인 경우에만 필요하다.</summary>
-        public void RefreshPowerBinding()
-        {
-            facilityResolved = false;
-        }
+        public float LightLevel => IsViewerInside ? GasVisualRules.LightOccupiedLevel : GasVisualRules.LightAwayLevel;
 
         /// <summary>
         /// B-204: 방금 설치해 켠 조명의 시각 범위를 중심에서 빠르게 퍼뜨린다. 판정 반지름은 그대로 최종값이다.
@@ -144,7 +116,6 @@ namespace SubTerra.Gameplay.Hazards
                 Active.Add(this);
             }
 
-            facilityResolved = false;
             // 다시 켜지는 경우(비활성→활성)에는 퍼짐 없이 최종 범위로 바로 보인다.
             revealProgress = 1f;
             ApplySoftVisual();

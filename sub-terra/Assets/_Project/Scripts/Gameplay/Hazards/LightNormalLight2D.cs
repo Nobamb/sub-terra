@@ -6,7 +6,7 @@ namespace SubTerra.Gameplay.Hazards
 {
     /// <summary>
     /// B-231: 조명 시설 자리에 두는 노멀맵용 Point Light2D. 암벽·광석·시설의 노멀맵이 이 빛의 방향으로 밝고 어두워진다.
-    /// 밝기·반지름은 LightHaloVisual이 후광에 쓴 값을 그대로 받아 전력·퍼짐·깜빡임이 후광과 따로 놀지 않는다.
+    /// 밝기·반지름은 LightHaloVisual이 후광에 쓴 값을 그대로 받아 광부 위치·퍼짐·깜빡임이 후광과 따로 놀지 않는다.
     /// 시각 전용이며 가스 시야·전력 판정은 이 컴포넌트를 읽지 않는다.
     /// </summary>
     [DisallowMultipleComponent]
@@ -15,6 +15,7 @@ namespace SubTerra.Gameplay.Hazards
         private static int budgetFrame = -1;
         private static int budgetUsed;
         private static Sprite centerCookie;
+        private static Sprite darkCenterCookie;
 
         private Light2D light2D;
 
@@ -42,6 +43,7 @@ namespace SubTerra.Gameplay.Hazards
             var result = go.AddComponent<LightNormalLight2D>();
             result.light2D = go.AddComponent<Light2D>();
             Configure(result.light2D);
+            result.light2D.lightCookieSprite = GetCookie(ref centerCookie, GasVisualRules.LightNormalCenterScale);
             go.SetActive(true);
             return result;
         }
@@ -95,12 +97,12 @@ namespace SubTerra.Gameplay.Hazards
             return true;
         }
 
-        // 가운데만 어두운 방사형 마스크. 모든 조명이 하나를 함께 쓴다.
-        private static Sprite CenterCookie()
+        // 가운데만 어두운 방사형 마스크. 같은 세기의 광원끼리 하나를 함께 쓴다.
+        private static Sprite GetCookie(ref Sprite cache, float centerScale)
         {
-            if (centerCookie != null)
+            if (cache != null)
             {
-                return centerCookie;
+                return cache;
             }
 
             const int size = 128;
@@ -117,7 +119,7 @@ namespace SubTerra.Gameplay.Hazards
                 {
                     var distance = new Vector2((x + 0.5f) / size * 2f - 1f, (y + 0.5f) / size * 2f - 1f).magnitude;
                     var t = Mathf.InverseLerp(GasVisualRules.LightNormalCenterInner, GasVisualRules.LightNormalCenterOuter, distance);
-                    var value = Mathf.Lerp(GasVisualRules.LightNormalCenterScale, 1f, Mathf.SmoothStep(0f, 1f, t));
+                    var value = Mathf.Lerp(centerScale, 1f, Mathf.SmoothStep(0f, 1f, t));
                     var level = (byte)Mathf.RoundToInt(value * 255f);
                     pixels[y * size + x] = new Color32(level, level, level, 255);
                 }
@@ -125,12 +127,15 @@ namespace SubTerra.Gameplay.Hazards
 
             texture.SetPixels32(pixels);
             texture.Apply(false, true);
-            centerCookie = Sprite.Create(texture, new Rect(0f, 0f, size, size), new Vector2(0.5f, 0.5f), size);
-            centerCookie.hideFlags = HideFlags.HideAndDontSave;
-            return centerCookie;
+            cache = Sprite.Create(texture, new Rect(0f, 0f, size, size), new Vector2(0.5f, 0.5f), size);
+            cache.hideFlags = HideFlags.HideAndDontSave;
+            return cache;
         }
 
-        private static void Configure(Light2D light)
+        /// <summary>광부 자신은 밝아지지 않도록 가운데가 완전히 어두운 마스크.</summary>
+        internal static Sprite DarkCenterCookie => GetCookie(ref darkCenterCookie, 0f);
+
+        internal static void Configure(Light2D light)
         {
             // URP 17은 노멀맵 품질·거리에 공개 setter가 없어 직렬화 필드로 넣는다.
             // 버전 값이 없으면 역직렬화 뒤 구버전 업그레이드가 노멀맵을 다시 끈다.
@@ -146,7 +151,6 @@ namespace SubTerra.Gameplay.Hazards
             light.color = GasVisualRules.LightNormalTint;
             light.falloffIntensity = GasVisualRules.LightNormalFalloff;
             light.pointLightInnerRadius = 0f;
-            light.lightCookieSprite = CenterCookie();
             light.shadowsEnabled = false;
             light.volumetricEnabled = false;
             light.intensity = 0f;
