@@ -5,8 +5,8 @@ using UnityEngine;
 namespace SubTerra.Gameplay.Hazards
 {
     /// <summary>
-    /// B-196-1: 전원이 켜진 조명 시설 주변(판정 반지름 5칸 안쪽)을 가스와 무관하게 따뜻하게 밝히는 후광.
-    /// 가산 블렌드 공유 머티리얼 + 부드러운 방사형 스프라이트. 전원이 꺼지면 짧게 사라지고,
+    /// B-196-1: 조명 시설 주변(판정 반지름 5칸 안쪽)을 가스와 무관하게 따뜻하게 밝히는 후광.
+    /// 가산 블렌드 공유 머티리얼 + 부드러운 방사형 스프라이트. 조명이 비활성화되면 짧게 사라지고,
     /// 화면 밖이거나 전역 상한(MaxVisibleLightHalos)을 넘으면 렌더러를 끈다.
     /// 판정(IsCleared·GasZone)과 무관한 시각 전용 컴포넌트다.
     /// </summary>
@@ -30,12 +30,18 @@ namespace SubTerra.Gameplay.Hazards
         private float seed;
         private float fittedRadius = -1f;
         private FacilityVisualDim dim;
+        private LightNormalLight2D normalLight;
 
         /// <summary>현재 후광 밝기 비율(0~1, 깜빡임 제외). 테스트·디버그용.</summary>
         public float Level => level;
 
         /// <summary>마지막으로 렌더러에 적용한 알파(깜빡임 포함).</summary>
         public float CurrentAlpha { get; private set; }
+
+        /// <summary>광부 위치·퍼짐·깜빡임을 모두 곱한 이번 프레임 빛 비율. 후광과 노멀맵 광원이 함께 쓴다.</summary>
+        public float CurrentGlow { get; private set; }
+
+        public LightNormalLight2D NormalLight => normalLight;
 
         public SpriteRenderer Renderer => haloRenderer;
 
@@ -110,6 +116,8 @@ namespace SubTerra.Gameplay.Hazards
             {
                 haloRenderer.enabled = false;
             }
+
+            ApplyNormalLight(0f, -1);
         }
 
         /// <summary>한 프레임 갱신. 테스트에서 시간·카메라를 직접 넣을 수 있다.</summary>
@@ -143,21 +151,40 @@ namespace SubTerra.Gameplay.Hazards
                 {
                     haloRenderer.enabled = false;
                     CurrentAlpha = 0f;
+                    CurrentGlow = 0f;
+                    ApplyNormalLight(0f, frame);
                     return;
                 }
             }
             else
             {
-                level = Mathf.MoveTowards(level, lightLevel, FadeStep(deltaTime, reduceMotion));
+                // 이미 켜진 조명의 밝기만 바뀌는 경우(광부가 드나듦)는 번쩍이지 않게 천천히 잇는다.
+                var step = level > 0.0001f && !reduceMotion
+                    ? Mathf.Max(0f, deltaTime) / GasVisualRules.LightOccupancyFadeSeconds
+                        * (GasVisualRules.LightOccupiedLevel - GasVisualRules.LightAwayLevel)
+                    : FadeStep(deltaTime, reduceMotion);
+                level = Mathf.MoveTowards(level, lightLevel, step);
             }
 
             FitToRadius();
             var flicker = GasVisualMath.HaloFlicker(time, seed, flickerStrength, reduceMotion);
+            CurrentGlow = level * flicker * source.VisualOpacity * DimFactor(frame);
+            if (normalLight == null)
+            {
+                normalLight = LightNormalLight2D.EnsureFor(source);
+            }
+
+            var haloScale = ApplyNormalLight(CurrentGlow, frame) ? GasVisualRules.LightHaloScaleWithNormalLight : 1f;
             var color = tint;
-            color.a = Mathf.Clamp01(peakOpacity) * level * flicker * source.VisualOpacity * DimFactor(frame);
+            color.a = Mathf.Clamp01(peakOpacity) * CurrentGlow * haloScale;
             haloRenderer.color = color;
             haloRenderer.enabled = color.a > 0.002f;
             CurrentAlpha = color.a;
+        }
+
+        private bool ApplyNormalLight(float glow, int frame)
+        {
+            return normalLight != null && normalLight.Apply(glow, source != null ? source.VisualRadius : 0f, frame);
         }
 
         // B-214: 조명 깜빡임 연출이 시설 루트의 FacilityVisualDim으로 후광 알파만 낮춘다(가스 시야 판정은 그대로).
