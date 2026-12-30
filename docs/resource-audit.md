@@ -78,6 +78,81 @@ Unity EditMode의 `Mvp2IntegrationAuditTests`에서 광산 통합 씬과 인메�
 
 통합 바인더의 필수 연결은 건설 배치, HUD, 건설 UI, 월드 스냅샷 제공자다. 스냅샷 제공자는 `IWorldSnapshotProvider`를 구현해야 한다. 드론은 직접 센서나 센서가 연결된 어댑터 중 하나면 된다. 깊이 표시와 인벤토리 패널처럼 런타임에 찾는 선택 연결은 비어 있어도 허용한다.
 
+## Unity EditMode 집중 검사
+
+Windows PowerShell에서 전체 체크아웃의 저장소 루트를 연다. Unity 6000.5.4f1과 활성 라이선스를 준비하고, 같은 프로젝트를 열어 둔 에디터가 있으면 닫는다. 시작 전과 종료 후 `git status --short`로 로컬 변경 상태를 확인한다.
+
+Inspector의 신규 참조 누락 사례까지 검수할 때는 PR #548의 변경을 포함한 커밋에서 실행한다.
+
+| 영역 | 실행 범위 |
+| --- | --- |
+| Inspector | `Mvp2IntegrationAuditTests`의 통합 씬 구조, Missing Script, 필수 참조와 시설 프리팹 감사 |
+| 효과음 | B156의 기본 슬롯·ID 유일성·오디오 클립 로딩, B163의 실제 라이브러리 등록·클립 연결 표본 |
+| 가이드 영상 | `GuideVideoPolicyTests`의 남녀 파일 존재와 대체 재생 경로 |
+| 폰트 | `GameGuideFontGlyphTests`의 한·영 가이드 저장 글리프 |
+
+아래 블록은 Unity를 한 번 실행한다. 설치 경로가 다르면 `$unityExe`를 해당 Unity.exe 경로로 바꾼다. 필터 목록은 한 인자로 전달하며 NUnit XML과 에디터 로그는 매 실행마다 새 폴더에 저장한다. [Unity Test Framework 명령행 옵션](https://docs.unity3d.com/Packages/com.unity.test-framework@1.4/manual/reference-command-line.html)
+
+```powershell
+$projectDir = (Resolve-Path -LiteralPath './sub-terra').Path
+$versionLine = Get-Content -LiteralPath (Join-Path $projectDir 'ProjectSettings/ProjectVersion.txt') |
+    Select-String '^m_EditorVersion: (\S+)$'
+$editorVersion = $versionLine.Matches[0].Groups[1].Value
+$unityExe = Join-Path $env:ProgramFiles "Unity/Hub/Editor/$editorVersion/Editor/Unity.exe"
+if (!(Test-Path -LiteralPath $unityExe -PathType Leaf)) {
+    throw "Unity 실행 파일을 찾을 수 없습니다. $unityExe"
+}
+
+$testFilters = @(
+    'SubTerra.App.Tests.Readiness.Mvp2IntegrationAuditTests'
+    'SubTerra.App.Tests.Audio.PromptB156SfxTests.Defaults_HaveAllSlotsWithUniqueIds'
+    'SubTerra.App.Tests.Audio.PromptB156SfxTests.Defaults_PlayOnlyFrontPartOfClipsLongerThanTwoSeconds'
+    'SubTerra.App.Tests.Audio.PromptB163SfxBRestTests.Defaults_RestSlotsNumberedFrom45_AllUiBus'
+    'SubTerra.App.Tests.UI.GuideVideoPolicyTests'
+    'SubTerra.App.Tests.UI.GameGuideFontGlyphTests'
+)
+$outputDir = Join-Path $projectDir ('Logs/qa531-' + (Get-Date -Format 'yyyyMMdd-HHmmss-fff'))
+New-Item -ItemType Directory -Path $outputDir -ErrorAction Stop | Out-Null
+$resultPath = Join-Path $outputDir 'editmode.xml'
+$logPath = Join-Path $outputDir 'Editor.log'
+$editorArgs = @(
+    '-batchmode', '-nographics', '-runTests', '-testPlatform', 'EditMode'
+    '-projectPath', ('"{0}"' -f $projectDir)
+    '-testFilter', ('"{0}"' -f ($testFilters -join ';'))
+    '-testResults', ('"{0}"' -f $resultPath)
+    '-logFile', ('"{0}"' -f $logPath)
+)
+
+$commit = git rev-parse HEAD
+$editor = Start-Process -FilePath $unityExe -ArgumentList $editorArgs -Wait -PassThru
+Write-Output "commit=$commit unity=$editorVersion exit=$($editor.ExitCode) logs=$outputDir"
+if (!(Test-Path -LiteralPath $resultPath -PathType Leaf)) {
+    throw "결과 XML이 생성되지 않았습니다. $logPath"
+}
+
+[xml]$report = Get-Content -LiteralPath $resultPath -Raw
+$run = $report.'test-run'
+$cases = @($report.SelectNodes('//test-case'))
+$missingFilters = @($testFilters | Where-Object {
+    $filter = $_
+    !($cases | Where-Object {
+        $_.classname -eq $filter -or $_.fullname -eq $filter -or
+        $_.fullname.StartsWith("$filter(")
+    })
+})
+Write-Output "result=$($run.result) total=$($run.total) passed=$($run.passed) failed=$($run.failed) skipped=$($run.skipped) inconclusive=$($run.inconclusive)"
+$cases | Where-Object { $_.result -ne 'Passed' } |
+    Select-Object fullname, result, @{Name='message'; Expression={$_.failure.message}}
+if ($missingFilters.Count) { Write-Warning "XML에 없는 필터 $($missingFilters -join ', ')" }
+if ($editor.ExitCode -ne 0 -or $run.result -ne 'Passed' -or $missingFilters.Count -gt 0) {
+    throw "EditMode 검사 결과를 확인하세요. $outputDir"
+}
+```
+
+PR에는 실행 커밋, Unity 버전, XML의 전체·통과·실패·건너뜀·판정 불가 개수와 실패한 테스트명을 기록한다. `editmode.xml`과 `Editor.log`는 검수 자료로 첨부한다. XML이 없으면 미검증으로 표시하고 로그에서 라이선스·프로젝트 잠금·컴파일 오류를 확인한다. 건너뛴 테스트와 XML에 없는 필터도 미검증으로 적는다.
+
+실제 플레이에서는 Inspector 연결, 효과음 체감, 영상 재생과 줄바꿈을 별도로 확인한다. PR의 Node 리소스 검사 결과와 Unity EditMode 결과를 각각 기록한다.
+
 ## 실행과 한계
 
 GitHub Actions의 Resource audit은 Assets·Packages·검사기·검사 설정·워크플로 변경 PR에서 실행된다. 기본 브랜치 반영 후 Actions에서 수동 실행하면 선택한 브랜치 전체를 엄격하게 검사한다. 번역 키와 형식 검사는 기존 Localization이 담당한다.
