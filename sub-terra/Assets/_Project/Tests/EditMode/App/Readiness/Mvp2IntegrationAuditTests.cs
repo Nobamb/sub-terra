@@ -3,6 +3,7 @@ using System.IO;
 using NUnit.Framework;
 using SubTerra.App.Core.Data;
 using SubTerra.App.Editor.DataValidation;
+using SubTerra.App.Integration;
 using SubTerra.App.Readiness;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -52,6 +53,52 @@ namespace SubTerra.App.Tests.Readiness
             }
 
             Assert.That(missing, Is.EqualTo(0), "Missing scripts must be 0 for Integration Scene");
+        }
+
+        [Test]
+        public void IntegrationScene_HasRequiredInspectorReferences()
+        {
+            var findings = new List<IntegrationAuditFinding>();
+            Mvp2IntegrationAuditor.AuditIntegrationScene(findings);
+            var missing = findings.FindAll(f => f.Kind == IntegrationFindingKind.MissingReference);
+            Assert.That(missing, Is.Empty, string.Join("\n", missing));
+        }
+
+        [TestCase(false, "droneSensor|droneContextAdapter")]
+        [TestCase(true, "sensor")]
+        public void BinderAudit_ReportsExactFieldsAndIgnoresUnassignedOptionalFields(
+            bool assignAdapter, string droneField)
+        {
+            const string fixturePath = "Assets/InspectorAuditFixture.unity";
+            var fixture = new GameObject("InspectorAuditFixture");
+            fixture.SetActive(false);
+            try
+            {
+                var binder = fixture.AddComponent<IntegrationRuntimeBinder>();
+                var incompatible = fixture.AddComponent<DroneContextProviderAdapter>();
+                using var serialized = new SerializedObject(binder);
+                serialized.FindProperty("worldSnapshotProviderBehaviour").objectReferenceValue = incompatible;
+                if (assignAdapter)
+                    serialized.FindProperty("droneContextAdapter").objectReferenceValue = incompatible;
+                serialized.ApplyModifiedPropertiesWithoutUndo();
+
+                var findings = new List<IntegrationAuditFinding>();
+                Mvp2IntegrationAuditor.AuditBinderReferences(binder, fixturePath, findings);
+                Assert.That(findings.ConvertAll(f => f.FieldName), Is.EquivalentTo(new[]
+                {
+                    "buildingPlacementSystem", "hudBinder", "worldSnapshotProviderBehaviour",
+                    "buildingUiBinder", droneField
+                }));
+                Assert.That(findings, Has.All.Property(nameof(IntegrationAuditFinding.AssetPath)).EqualTo(fixturePath));
+                var snapshot = findings.Find(f => f.FieldName == "worldSnapshotProviderBehaviour");
+                Assert.That(snapshot.Message, Does.Contain("IWorldSnapshotProvider"));
+                var drone = findings.Find(f => f.FieldName == droneField);
+                Assert.That(drone.Message, Does.Contain(assignAdapter ? "DroneContextProviderAdapter" : "IntegrationRuntimeBinder"));
+            }
+            finally
+            {
+                Object.DestroyImmediate(fixture);
+            }
         }
 
         [Test]

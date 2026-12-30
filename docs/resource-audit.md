@@ -27,23 +27,6 @@ node tools/check-resources.mjs --base ../sub-terra-main
 - 새 외부 패키지 참조가 보고되면 사용 중인 패키지 버전과 원본 메타를 대조한다. GUID와 패키지명·파일 경로를 대응표에 추가하고 PR에 근거를 남긴다. 로컬 삭제 오류를 해당 목록으로 우회하지 않는다.
 - 필수 항목을 제거하거나 대체할 때는 호출부와 변경 사유를 같이 검토한다. 기존 기준에 설정 파일이 없으면 현재 정책을 양쪽에 적용한다.
 
-## 효과음 연결
-
-`node tools/check-resources.mjs`는 SfxId의 명시적 숫자 ID, SfxLibraryDefaults의 SfxEntry와 파일명, Resources/SfxLibrary.asset의 슬롯을 대조한다. None(0)은 무음이며 UiBack(3)은 폐기된 예약 번호라서 연결을 요구하지 않는다. 선언되지 않은 번호는 채우지 않는다. 여러 ID가 같은 클립을 공유할 수 있다.
-
-신규 효과음은 세 곳에 같은 ID로 등록하고 ClipRoot 아래 UI·World·Alert 폴더에 원본과 .meta를 함께 추가한다. 빌더 순서대로 .wav → .ogg → .mp3를 찾고 라이브러리의 AudioClip 파일 ID와 GUID가 해당 경로를 가리키는지 검사한다. 오류가 나면 출력된 ID와 경로를 확인하고 필요한 경우 기존 빌더로 다시 생성한다. 선언 형식이나 폴더 규칙을 바꾸면 tools/check-resources-sfx.mjs와 테스트도 함께 갱신한다.
-
-## 가이드 영상
-
-Node.js 22 이상과 FFmpeg, FFprobe를 PATH에 준비한다. 임시 테스트 영상 생성에는 libx264와 lavfi가 필요하다. 부분 체크아웃에서는 StreamingAssets/Video의 guide-*.mp4와 controls-*.mp4 실파일도 받는다.
-
-- `node --test tools/check-resources-video.test.mjs`로 정상·누락·손상·규격 오류를 재현한다.
-- `node tools/check-resources-video.mjs`로 전체를 검사한다. PR에서는 `--base ../baseline`을 붙여 기준 브랜치에도 있던 문제만 경고한다.
-
-각 브랜치의 GuideVideoPolicy.cs에 등록된 기본 조작·메커니즘·첫 탐사·시설은 960×360, 조작 단말은 640×360이다. structure는 oxygen으로 매핑한다. 기본 파일과 -female 파일 모두 필수다. 재생 시 대체 기능은 누락 예외로 쓰지 않는다. 정책에 없는 코드 시연과 인트로는 제외한다.
-
-영상 트랙 1개, H.264 yuv420p BT.709, 30fps, 오디오 트랙 없음이 기준이다. 기존 High와 Baseline 영상을 모두 허용한다. 전체 프레임을 디코딩해 오류 및 파일에 기록된 프레임 수와의 차이를 확인한다. 영상 내용이나 원본 대비 편집 길이는 판정하지 않는다.
-
 ## 필수 UI 문구
 
 저장소 루트에서 .NET 10 SDK로 `dotnet run --project tools/LocalizationSource -- --required-ui`를 실행한다. GitHub Actions에서는 기존 Localization 작업에서 같은 명령을 실행한다.
@@ -61,6 +44,29 @@ Node.js 22 이상과 FFmpeg, FFprobe를 PATH에 준비한다. 임시 테스트 �
 슬롯 설명, 현재 볼륨, 퀘스트별 보상 수치 등 동적 값은 비어 있어도 허용한다. 수치를 포함한 표시 함수는 번역 키를 확인하며 실제 수치 계산은 검사하지 않는다.
 
 호출 방식이나 키를 변경하면 RequiredUi.cs의 기대값과 tools/LocalizationSource/test.mjs의 오류 재현 사례를 함께 검토한다. 실제 프리팹 연결과 화면 표시는 별도 확인이 필요하다.
+
+## 효과음 연결
+
+`node tools/check-resources.mjs`는 SfxId의 명시적 숫자 ID, SfxLibraryDefaults의 SfxEntry와 파일명, Resources/SfxLibrary.asset의 슬롯을 대조한다. None(0)은 무음이며 UiBack(3)은 폐기된 예약 번호라서 연결을 요구하지 않는다. 선언되지 않은 번호는 채우지 않는다. 여러 ID가 같은 클립을 공유할 수 있다.
+
+신규 효과음은 세 곳에 같은 ID로 등록하고 ClipRoot 아래 UI·World·Alert 폴더에 원본과 .meta를 함께 추가한다. 빌더 순서대로 .wav → .ogg → .mp3를 찾고 라이브러리의 AudioClip 파일 ID와 GUID가 해당 경로를 가리키는지 검사한다. 오류가 나면 출력된 ID와 경로를 확인하고 필요한 경우 기존 빌더로 다시 생성한다. 선언 형식이나 폴더 규칙을 바꾸면 tools/check-resources-sfx.mjs와 테스트도 함께 갱신한다.
+
+## 가이드 영상
+
+Node.js 22 이상과 FFmpeg, FFprobe를 PATH에 준비한다. 임시 테스트 영상 생성에는 libx264와 lavfi가 필요하다. 부분 체크아웃에서는 StreamingAssets/Video의 guide-*.mp4와 controls-*.mp4 실파일도 받는다.
+
+- `node --test tools/check-resources-video.test.mjs`로 정상·누락·손상·규격 오류를 재현한다.
+- `node tools/check-resources-video.mjs`로 전체를 검사한다. PR에서는 `--base ../baseline`을 붙여 기준 브랜치에도 있던 문제만 경고한다.
+
+각 브랜치의 GuideVideoPolicy.cs에 등록된 기본 조작·메커니즘·첫 탐사·시설은 960×360, 조작 단말은 640×360이다. structure는 oxygen으로 매핑한다. 기본 파일과 -female 파일 모두 필수다. 재생 시 대체 기능은 누락 예외로 쓰지 않는다. 정책에 없는 코드 시연과 인트로는 제외한다.
+
+영상 트랙 1개, H.264 yuv420p BT.709, 30fps, 오디오 트랙 없음이 기준이다. 기존 High와 Baseline 영상을 모두 허용한다. 전체 프레임을 디코딩해 오류 및 파일에 기록된 프레임 수와의 차이를 확인한다. 영상 내용이나 원본 대비 편집 길이는 판정하지 않는다.
+
+## 필수 Inspector 참조
+
+Unity EditMode의 `Mvp2IntegrationAuditTests`에서 광산 통합 씬과 인메모리 누락 사례를 확인한다. 감사 결과는 씬 경로, 오브젝트 계층, 컴포넌트, 직렬화 필드를 표시한다.
+
+통합 바인더의 필수 연결은 건설 배치, HUD, 건설 UI, 월드 스냅샷 제공자다. 스냅샷 제공자는 `IWorldSnapshotProvider`를 구현해야 한다. 드론은 직접 센서나 센서가 연결된 어댑터 중 하나면 된다. 깊이 표시와 인벤토리 패널처럼 런타임에 찾는 선택 연결은 비어 있어도 허용한다.
 
 ## 실행과 한계
 
