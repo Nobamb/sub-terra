@@ -39,11 +39,26 @@ Distribution status: Unverified for the package runtime, each third-party
 component, and the samples. If MPL-covered executables are distributed,
 confirm the corresponding source location and the recipient notice.
 
+UNITY WINDOWS PLAYER NOTICES (DRAFT)
+
+Unity 6000.5.4f1, Windows Player
+Mono: https://storage.googleapis.com/live-platform-resources-prd/templates/assets/Player_Windows_Mono_6000_5_4f1_eceb420a65/Player_Windows_Mono_6000_5_4f1_eceb420a65.pdf
+IL2CPP: https://storage.googleapis.com/live-platform-resources-prd/templates/assets/Player_Windows_IL_2_CPP_6000_5_4f1_86fb73f793/Player_Windows_IL_2_CPP_6000_5_4f1_86fb73f793.pdf
+Both reports list the following component on page 11. The FTL begins on
+page 24 and gives the following preferred credit on page 25.
+
+The FreeType Project, 2.13.3 | FTL
+Copyright 1996-2002, 2006 by David Turner, Robert Wilhelm, and Werner Lemberg
+
+Portions of this software are copyright © 1996-2002, 2006 The FreeType Project
+(www.freetype.org). All rights reserved.
+
+Distribution status: Unverified for SUB-TERRA Windows x64 QA and Release.
+Confirm the backend and shipped components for each package before publication.
+
 PENDING DISTRIBUTION REVIEW
 
-- Unity Player 6000.5.4f1 and native dependencies, including possible FreeType
-  inclusion. Obtain the official notices for the exact Player version,
-  platform, and scripting backend before adding their notices.
+- Review the remaining entries in the applicable Windows Player report.
 - Other Unity packages and transitive dependencies. Confirm resolved versions,
   shipped files, and the accompanying LICENSE and NOTICE texts.
 - Audio and visuals. Resolve file-level source, rights and attribution gaps

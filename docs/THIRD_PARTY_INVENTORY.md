@@ -6,9 +6,15 @@
 
 | 구성요소 | 버전과 저장소 근거 | 고지 근거와 남은 확인 |
 | --- | --- | --- |
-| Unity Player와 FreeType 등 내장 라이브러리 | `6000.5.4f1` · `sub-terra/ProjectSettings/ProjectVersion.txt` | 배포 대상 버전·플랫폼·스크립팅 백엔드의 Unity Third Party Notices 원본 확보 필요. FreeType 포함 여부와 적용 라이선스는 미확인. [FreeType 라이선스](https://freetype.org/license.html) |
+| Unity Windows Player와 FreeType | [Unity 6000.5.4f1 공식 고지 목록](https://unity.com/releases/editor/whats-new/6000.5.4f1) · [Mono](https://storage.googleapis.com/live-platform-resources-prd/templates/assets/Player_Windows_Mono_6000_5_4f1_eceb420a65/Player_Windows_Mono_6000_5_4f1_eceb420a65.pdf) · [IL2CPP](https://storage.googleapis.com/live-platform-resources-prd/templates/assets/Player_Windows_IL_2_CPP_6000_5_4f1_86fb73f793/Player_Windows_IL_2_CPP_6000_5_4f1_86fb73f793.pdf) | 두 PDF 모두 11쪽에 FreeType 2.13.3(FTL)을 명시한다. 24쪽부터 시작하는 FTL의 25쪽 권장 고지문을 [초안](ThirdPartyNotices.txt)에 수록했다. Windows x64 QA·Release 각각의 백엔드와 FreeType 배포 여부는 미확인이다. |
 | Unity 2D Animation | `15.1.0` · `sub-terra/Packages/com.unity.2d.animation`에 임베드. 잠금 파일은 임베드 경로를 기록한다. | 로컬 `LICENSE.md`에 Unity Technologies ApS 및 Unity Companion License 기록. `Third Party Notices.md`에 Clipper(Angus Johnson, Boost 1.0), Eigen(저작권자 미기재, MPL 2.0), libigl(Alec Jacobson 외, MPL 2.0) 기록. 실제 배포 파일을 기준으로 고지·소스 제공 범위를 확정한다. [Unity Companion License](https://unity.com/legal/licenses/unity-companion-license) · [MPL FAQ](https://www.mozilla.org/en-US/MPL/2.0/FAQ/) |
 | URP, Input System, Timeline, UGUI, AI Inference 및 전이 의존성 | `sub-terra/Packages/manifest.json`과 `packages-lock.json`. 예를 들어 URP는 선언 `17.6.0`, 잠금 `17.5.0`으로 기록이 다르다. | 빌드에 실제 사용된 해석 버전과 런타임 포함 범위 미확인. resolved 목록, Player 파일, 각 배포 버전의 LICENSE·NOTICE를 대조한다. |
+
+## Windows Player 고지 확인 범위
+
+프로젝트의 `sub-terra/ProjectSettings/ProjectVersion.txt`와 로컬 설치본의 `Editor/Data/PlaybackEngines/WindowsStandaloneSupport/Variations/win64_player_nondevelopment_mono/UnityPlayer.dll`은 모두 `6000.5.4f1 (d550df8bd089)`이다. 이 설치본의 Windows 모듈에서는 별도 고지 파일이나 IL2CPP 변형을 찾지 못했다. 원문 출처는 위 Unity 공식 PDF 두 건이다.
+
+`ProjectSettings.asset`의 `scriptingBackend`에는 Android만 명시되어 있다. 각 배포본의 백엔드를 빌드 기록에서 확인하고 해당 PDF의 나머지 항목도 실제 배포 구성과 대조해야 한다.
 
 ## Unity 임베드 패키지 고지 원문
 
