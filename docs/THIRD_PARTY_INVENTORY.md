@@ -1,0 +1,31 @@
+# 제3자 배포 자료 인벤토리
+
+[#541](https://github.com/Nobamb/sub-terra/issues/541)의 첫 조사 기록이다. 기준은 `main`의 `52baa4193`과 Windows x64 QA·Release 패키지다. 아래의 저장소 근거는 구성요소와 출처를 찾는 데 사용한다. 실제 Player 포함 여부와 최종 고지는 배포본을 기준으로 확정한다.
+
+## 런타임과 패키지
+
+| 구성요소 | 버전과 저장소 근거 | 고지 근거와 남은 확인 |
+| --- | --- | --- |
+| Unity Player와 FreeType 등 내장 라이브러리 | `6000.5.4f1` · `sub-terra/ProjectSettings/ProjectVersion.txt` | 배포 대상 버전·플랫폼·스크립팅 백엔드의 Unity Third Party Notices 원본 확보 필요. FreeType 포함 여부와 적용 라이선스는 미확인. [FreeType 라이선스](https://freetype.org/license.html) |
+| Unity 2D Animation | `15.1.0` · `sub-terra/Packages/com.unity.2d.animation`에 임베드. 잠금 파일은 임베드 경로를 기록한다. | 로컬 `LICENSE.md`에 Unity Technologies ApS 및 Unity Companion License 기록. `Third Party Notices.md`에 Clipper(Angus Johnson, Boost 1.0), Eigen(저작권자 미기재, MPL 2.0), libigl(Alec Jacobson 외, MPL 2.0) 기록. 실제 배포 파일을 기준으로 고지·소스 제공 범위를 확정한다. [Unity Companion License](https://unity.com/legal/licenses/unity-companion-license) · [MPL FAQ](https://www.mozilla.org/en-US/MPL/2.0/FAQ/) |
+| URP, Input System, Timeline, UGUI, AI Inference 및 전이 의존성 | `sub-terra/Packages/manifest.json`과 `packages-lock.json`. 예를 들어 URP는 선언 `17.6.0`, 잠금 `17.5.0`으로 기록이 다르다. | 빌드에 실제 사용된 해석 버전과 런타임 포함 범위 미확인. resolved 목록, Player 파일, 각 배포 버전의 LICENSE·NOTICE를 대조한다. |
+
+## 폰트와 게임 콘텐츠
+
+| 구성요소 | 파일과 출처 근거 | 남은 확인 |
+| --- | --- | --- |
+| Noto Sans KR | `sub-terra/Assets/_Project/Fonts/NotoSansKR-Regular.ttf`, `NotoSansKR-Regular_SDF.asset`, `StartBriefingNotoSansKR_SDF.asset` | [공식 Noto Sans KR OFL](https://github.com/google/fonts/blob/main/ofl/notosanskr/OFL.txt)은 출처 후보. 로컬 TTF의 정확한 버전·저작권·원문과 SDF/동적 폰트의 배포 포함 여부를 대조한다. |
+| Liberation Sans | `sub-terra/Assets/TextMesh Pro/Fonts/LiberationSans - OFL.txt`에 Google Corporation·Red Hat 및 OFL 1.1 기록 | 실제 기본·대체 폰트와 빌드에 포함된 폰트 파일을 확인하고 해당 고지 원문을 연결한다. [SIL OFL FAQ](https://openfontlicense.org/ofl-faq/) |
+| SeoulAlrim TTF Heavy | `sub-terra/Assets/_Project/Fonts/SeoulAlrimTTF-Heavy.ttf`와 대응 SDF 에셋 | 정확한 원본 출처, 버전, 저작권자, 임베드·재배포 조건, 고지 원문 미확인. |
+| Pixabay 등 효과음 | `sub-terra/Assets/_Project/Audio/SFX/` · [효과음 출처 표](../init/sound-effect-address.md), [후보 목록](../init/sfx-adress/sfx-picks1.md) | 실제 파일별 출처·저작자·다운로드 시점 조건과 증빙을 연결한다. 게임에 통합된 배포와 원본 파일의 공개 여부를 각각 기록한다. [Pixabay 라이선스 요약](https://pixabay.com/service/license-summary/) |
+| 배경음악 | `sub-terra/Assets/_Project/Audio/BGM/bgm1.mp3`부터 `bgm4.mp3`까지. 추가 커밋 `2853d9bc2` | 트랙별 원출처, 사용·배포 권한, 고지 조건 미확인. |
+| 인트로 영상 | `sub-terra/Assets/StreamingAssets/Video/sub-terra-intro*.mp4` · [여자 인트로 제작 기록](../work_process/MVP2/B-212-female-intro-result.md) | HyperFrames 렌더 사용 기록이 있다. 영상에 포함된 폰트·이미지·음원·템플릿 출처와 도구 자체의 배포 여부를 따로 확인한다. [HyperFrames](https://github.com/heygen-com/hyperframes) |
+| 캐릭터 모션 및 기타 AI 결과물 | #541에 Wan-Animate 사용 제보 | 사용한 모델·서비스·버전과 입력 이미지·모션의 권리, 결과물 경로, 생성 시점 약관과 증빙 미확인. [Wan2.2 공식 저장소](https://github.com/Wan-Video/Wan2.2) · [Steamworks 콘텐츠 설문](https://partner.steamgames.com/doc/gettingstarted/contentsurvey) |
+| FFmpeg와 기타 제작 도구 | #541의 오디오·영상 제작 기록 | 도구 버전과 실행 파일·라이브러리의 실제 배포 포함 여부 미확인. 배포에 포함된 경우 해당 빌드의 구성·라이선스·소스 의무를 기록한다. [FFmpeg 법적 안내](https://ffmpeg.org/legal.html) |
+| 이미지·아이콘·텍스처·외부 코드 | 원본 파일이나 공급자 메타데이터를 추가로 찾아야 하는 범위 | 도입 출처와 저작권자, 정확한 배포 파일, 계약상 사용·수정·재배포 조건을 건별로 기록한다. |
+
+## 다음 조사에 남길 증빙
+
+1. [Windows QA 패키지](MVP2_WINDOWS_QA.md)의 `BUILD_MANIFEST.json`과 ZIP 구성 파일 목록을 같은 커밋 기준으로 남긴다. Unity 버전·백엔드·패키지 해석 버전을 함께 기록한다.
+2. 배포된 구성요소마다 파일 경로, 원출처 URL, 정확한 버전, 저작권자, 라이선스 원문 위치와 필요한 조치를 기록한다. 제작에만 쓴 구성요소는 어떤 결과물에 사용됐는지 기록한다.
+3. BGM·SeoulAlrim·AI 입력물처럼 출처나 권리 증빙이 없는 항목은 작업자 확인 대상으로 남긴다. 증빙과 배포 범위를 확정한 뒤 `ThirdPartyNotices.txt`와 필요한 라이선스 전문·소스 안내를 작성한다.
