@@ -30,9 +30,10 @@ Windows Player의 실제 구성요소와 최종 고지 범위는 빌드 파일�
 | Liberation Sans | `sub-terra/Assets/TextMesh Pro/Fonts/LiberationSans - OFL.txt`에 Google Corporation·Red Hat 및 OFL 1.1 기록 | 실제 기본·대체 폰트와 빌드에 포함된 폰트 파일을 확인하고 해당 고지 원문을 연결한다. [SIL OFL FAQ](https://openfontlicense.org/ofl-faq/) |
 | SeoulAlrim TTF Heavy | `sub-terra/Assets/_Project/Fonts/SeoulAlrimTTF-Heavy.ttf`와 대응 SDF 에셋 | 로컬 TTF는 `Version 1.020`, `Build 20250218`, 서울특별시 © 2024. [서울특별시 공식 ZIP](https://www.seoul.go.kr/upload/seoul/font/seoul_font3.zip)의 같은 TTF와 SHA-256이 일치한다. [서울시 공식 저작권 안내](https://www.seoul.go.kr/seoul/font.do)와 게임 패키지에 적용할 범위는 아래에 기록했다. |
 | Pixabay 등 효과음 | `sub-terra/Assets/_Project/Audio/SFX/` · [효과음 출처 표](../init/sound-effect-address.md), [후보 목록](../init/sfx-adress/sfx-picks1.md) | 실제 파일별 출처·저작자·다운로드 시점 조건과 증빙을 연결한다. 게임에 통합된 배포와 원본 파일의 공개 여부를 각각 기록한다. [Pixabay 라이선스 요약](https://pixabay.com/service/license-summary/) |
-| 배경음악 | `sub-terra/Assets/_Project/Audio/BGM/bgm1.mp3`부터 `bgm4.mp3`까지. 추가 커밋 `2853d9bc2` | 트랙별 원출처, 사용·배포 권한, 고지 조건 미확인. |
-| 인트로 영상 | `sub-terra/Assets/StreamingAssets/Video/sub-terra-intro*.mp4` · [여자 인트로 제작 기록](../work_process/MVP2/B-212-female-intro-result.md) | HyperFrames 렌더 사용 기록이 있다. 영상에 포함된 폰트·이미지·음원·템플릿 출처와 도구 자체의 배포 여부를 따로 확인한다. [HyperFrames](https://github.com/heygen-com/hyperframes) |
-| 캐릭터 모션 및 기타 AI 결과물 | #541에 Wan-Animate 사용 제보 | 사용한 모델·서비스·버전과 입력 이미지·모션의 권리, 결과물 경로, 생성 시점 약관과 증빙 미확인. [Wan2.2 공식 저장소](https://github.com/Wan-Video/Wan2.2) · [Steamworks 콘텐츠 설문](https://partner.steamgames.com/doc/gettingstarted/contentsurvey) |
+| 배경음악 | `sub-terra/Assets/_Project/Audio/BGM/bgm1.mp3`부터 `bgm4.mp3`까지. 제작자는 네 곡 모두 Gemini 음악 생성으로 직접 만들었다고 확인했다. | Google은 일부 서비스에서 생성한 원본 콘텐츠에 소유권을 주장하지 않는다고 명시한다. 사용한 기능의 생성 시점 약관과 트랙별 생성 기록을 보관한다. [Gemini 음악 생성 안내](https://support.google.com/gemini/answer/16901237) · [Google 서비스 약관](https://policies.google.com/terms) |
+| 인트로 영상 | `sub-terra/Assets/StreamingAssets/Video/sub-terra-intro*.mp4`. 제작자가 HyperFrames 사용을 확인했다. [여자 인트로 제작 기록](../work_process/MVP2/B-212-female-intro-result.md) | HyperFrames 도구는 Apache 2.0으로 공개되어 있다. 렌더에 들어간 폰트·이미지·음원·템플릿은 각 출처와 권리 조건을 기록한다. [HyperFrames LICENSE](https://github.com/heygen-com/hyperframes/blob/main/LICENSE) · [제3자 크레딧](https://github.com/heygen-com/hyperframes/blob/main/CREDITS.md) |
+| 남자 캐릭터 모션 | 제작자 확인 기준 Grok Imagine 및 Gemini GIF로 제작 | Grok 소비자 약관은 사용자 콘텐츠의 권리와 입력물 권리 책임을 다루며, 결과물 사용 관련 허가·표시 조항을 연결한다. 실제 사용 서비스와 생성 시점에 적용된 허가·표시 조건을 확인한다. Gemini GIF의 기능명·생성 기록도 보관한다. [Grok 소비자 약관 §4](https://x.ai/legal/terms-of-service) · [Google 서비스 약관](https://policies.google.com/terms) |
+| 여자 캐릭터 모션 | 제작자 확인 기준 남자 모션을 참조해 Wan 2.2 Animate로 제작 | 공식 Wan2.2-Animate-14B 모델 카드는 Apache 2.0과 생성물에 권리를 주장하지 않는다는 안내를 싣고 있다. 실제 사용 체크포인트·호스팅 서비스와 참조 입력물의 조건을 확인한다. [공식 모델 카드](https://huggingface.co/Wan-AI/Wan2.2-Animate-14B) |
 | FFmpeg와 기타 제작 도구 | #541의 오디오·영상 제작 기록 | 도구 버전과 실행 파일·라이브러리의 실제 배포 포함 여부 미확인. 배포에 포함된 경우 해당 빌드의 구성·라이선스·소스 의무를 기록한다. [FFmpeg 법적 안내](https://ffmpeg.org/legal.html) |
 | 이미지·아이콘·텍스처·외부 코드 | 원본 파일이나 공급자 메타데이터를 추가로 찾아야 하는 범위 | 도입 출처와 저작권자, 정확한 배포 파일, 계약상 사용·수정·재배포 조건을 건별로 기록한다. |
 
@@ -57,4 +58,4 @@ Windows Player의 실제 구성요소와 최종 고지 범위는 빌드 파일�
 
 1. [Windows QA 패키지](MVP2_WINDOWS_QA.md)의 `BUILD_MANIFEST.json`과 ZIP 구성 파일 목록을 같은 커밋 기준으로 남긴다. Unity 버전·백엔드·패키지 해석 버전을 함께 기록한다.
 2. 배포된 구성요소마다 파일 경로, 원출처 URL, 정확한 버전, 저작권자, 라이선스 원문 위치와 필요한 조치를 기록한다. 제작에만 쓴 구성요소는 어떤 결과물에 사용됐는지 기록한다.
-3. BGM과 AI 입력물은 작업자에게 출처와 권리 증빙을 요청하고, 서울알림체는 서울시에 동봉·변환 배포 조건을 문의한다. 증빙과 배포 범위를 확정한 뒤 `ThirdPartyNotices.txt`와 필요한 라이선스 전문·소스 안내를 작성한다.
+3. BGM·모션의 제작 경로는 작업자 확인을 반영했다. 생성일, 해당 시점의 서비스 약관, 참조 입력물과 배포 에셋 경로를 연결한 뒤 Steam Content Survey용 사전 생성 AI 사용 내역을 정리한다. 서울알림체는 서울시에 원본 TTF 동봉과 SDF 배포 조건만 별도로 문의한다. 증빙과 배포 범위를 확정한 뒤 `ThirdPartyNotices.txt`와 필요한 라이선스 전문·소스 안내를 작성한다. [Steamworks 콘텐츠 설문](https://partner.steamgames.com/doc/gettingstarted/contentsurvey)
