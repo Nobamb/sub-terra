@@ -430,6 +430,13 @@ namespace SubTerra.Gameplay.Player
         }
 #endif
 
+        public void RestoreSavedHealth(float health)
+        {
+            EnsureState();
+            State.RestoreSavedHealth(health);
+            PublishStateChanged();
+        }
+
         public PlayerHealthReadModel GetHealth()
         {
             EnsureState();

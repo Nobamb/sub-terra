@@ -9,6 +9,7 @@ using SubTerra.App.Integration;
 using SubTerra.App.Progression;
 using SubTerra.App.Save;
 using SubTerra.App.State;
+using SubTerra.App.UI.HUD;
 using SubTerra.App.UI.Save;
 using SubTerra.Shared;
 using SubTerra.Gameplay.Player;
@@ -94,15 +95,19 @@ namespace SubTerra.App.Tests.PlayMode.Save
                 yield return WaitForRuntimeCondition(() => SceneManager.GetActiveScene().name == "SurfaceBase" && runtime.IsUiReady);
                 Assert.That(runtime.TryStartExploration(out var reason), Is.True, reason);
                 yield return WaitForRuntimeCondition(() => SceneManager.GetActiveScene().name == SceneNames.Integration && runtime.IsUiReady);
-                yield return new WaitForSeconds(0.25f);
+                yield return new WaitForSecondsRealtime(0.25f);
                 var player = UnityEngine.Object.FindAnyObjectByType<PlayerMovement>();
                 Assert.That(player, Is.Not.Null);
-                var saved = player.Position + new Vector2(0.15f, 0f);
-                player.GetComponent<Rigidbody2D>().position = saved;
-                player.transform.position = new Vector3(saved.x, saved.y, player.transform.position.z);
-                Physics2D.SyncTransforms();
+                // 시작점 아래가 비어 있으면 먼저 지지되는 위치를 찾고 그 위치를 저장한다.
+                var binder = UnityEngine.Object.FindAnyObjectByType<IntegrationRuntimeBinder>();
+                var target = PlayerResumePosition.Capture(player);
+                target.x += 0.15f;
+                Assert.That(binder.TryRestorePlayerPosition(target), Is.True);
+                var saved = player.Position;
                 var survival = UnityEngine.Object.FindAnyObjectByType<PlayerSurvivalController>();
                 Assert.That(survival, Is.Not.Null);
+                survival.RestoreSavedHealth(62.5f);
+                GameBootstrapper.Instance.State.SetCurrentEnergy(42);
                 survival.RestoreOxygen(37.5f);
                 Assert.That(runtime.SaveCurrent().IsSuccess, Is.True);
                 var loaded = new LoadService(new PhysicalSaveFileSystem(), new SavePathPolicy(root),
@@ -111,17 +116,24 @@ namespace SubTerra.App.Tests.PlayMode.Save
                 Assert.That(loaded.State.ResumePosition.x, Is.EqualTo(saved.x));
                 Assert.That(loaded.State.ResumePosition.y, Is.EqualTo(saved.y));
                 Assert.That(loaded.State.ResumeOxygen, Is.EqualTo(37.5f));
+                Assert.That(loaded.State.ResumeHealth, Is.EqualTo(62.5f));
+                survival.RestoreFull();
                 survival.RefillOxygen();
                 player.GetComponent<Rigidbody2D>().position = saved + Vector2.right;
                 bool completed = false;
                 bool succeeded = false;
+                float restoredHealth = -1f;
                 float restoredOxygen = -1f;
                 runtime.BeginContinue(2, result =>
                 {
                     completed = true;
                     succeeded = result.IsSuccess;
                     if (succeeded)
-                        restoredOxygen = UnityEngine.Object.FindAnyObjectByType<PlayerSurvivalController>().OxygenRemaining;
+                    {
+                        var restored = UnityEngine.Object.FindAnyObjectByType<PlayerSurvivalController>();
+                        restoredHealth = restored.GetHealth().Current;
+                        restoredOxygen = restored.OxygenRemaining;
+                    }
                 });
                 Assert.That(runtime.SaveCurrent().Status, Is.EqualTo(SaveStatus.CaptureFailed));
                 yield return WaitForRuntimeCondition(() => completed);
@@ -130,6 +142,11 @@ namespace SubTerra.App.Tests.PlayMode.Save
                 Assert.That(Vector2.Distance(player.Position, saved), Is.LessThan(0.1f),
                     "Saved " + saved + "; restored " + player.Position);
                 Assert.That(runtime.IsUiReady, Is.True);
+                Assert.That(restoredHealth, Is.EqualTo(62.5f));
+                var hud = UnityEngine.Object.FindAnyObjectByType<HudBinder>().BasicHud;
+                var health = UnityEngine.Object.FindAnyObjectByType<PlayerSurvivalController>().GetHealth();
+                Assert.That(hud.HealthText.text, Is.EqualTo(HudFormatter.FormatHealthValue(62.5f, health.Maximum)));
+                Assert.That(GameBootstrapper.Instance.State.Player.Energy, Is.EqualTo(42));
                 Assert.That(restoredOxygen, Is.EqualTo(37.5f));
             }
             finally

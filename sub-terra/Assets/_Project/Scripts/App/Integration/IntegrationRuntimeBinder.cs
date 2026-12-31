@@ -42,7 +42,8 @@ namespace SubTerra.App.Integration
         IGameplayEventSink,
         IIntegrationRestoreListener,
         IPlayerPositionPersistence,
-        IPlayerOxygenPersistence
+        IPlayerOxygenPersistence,
+        IPlayerHealthPersistence
     {
         [SerializeField] private BuildingPlacementSystem buildingPlacementSystem;
         [SerializeField] private HudBinder hudBinder;
@@ -607,6 +608,21 @@ namespace SubTerra.App.Integration
             if (miningSystem == null) miningSystem = Resolve<MiningSystem>(null);
             return miningSystem != null
                 && PlayerResumePosition.TryRestore(playerMovement, miningSystem.ForegroundTilemap, position);
+        }
+
+        public float? CapturePlayerHealth()
+        {
+            var survival = runFailureController != null ? runFailureController.SurvivalController : null;
+            return survival != null ? survival.GetHealth().Current : null;
+        }
+
+        public bool TryRestorePlayerHealth(float health)
+        {
+            runFailureController = Resolve(runFailureController);
+            var survival = runFailureController != null ? runFailureController.SurvivalController : null;
+            if (survival == null) return false;
+            survival.RestoreSavedHealth(health);
+            return true;
         }
 
         public float? CapturePlayerOxygen()

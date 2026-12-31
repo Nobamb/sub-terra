@@ -258,6 +258,15 @@ namespace SubTerra.Gameplay.Player
             return changed;
         }
 
+        internal void RestoreSavedHealth(float health)
+        {
+            if (float.IsFinite(health) && health > 0f)
+            {
+                Health = Math.Min(health, MaximumHealth);
+                CanAct = true;
+            }
+        }
+
 #if UNITY_EDITOR || SUBTERRA_BUILD_DEVELOPMENT
         /// <summary>피해·실패 경로를 타지 않고 체력과 행동 가능 여부만 맞춘다.</summary>
         internal void SetHealthAbsolute(int health)

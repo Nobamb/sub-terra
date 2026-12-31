@@ -39,6 +39,7 @@ namespace SubTerra.App.Save
             }
 
             var game = context.GameState;
+            var resumeHealth = GetResumeHealth(context.TargetSceneName, context.ResumeHealth);
             var resumeOxygen = GetResumeOxygen(context.TargetSceneName, context.ResumeOxygen);
             var data = new GameSaveData
             {
@@ -85,6 +86,8 @@ namespace SubTerra.App.Save
                 world = world,
                 resumePosition = context.ResumePosition != null && context.ResumePosition.IsValid
                     ? context.ResumePosition.Copy() : null,
+                hasResumeHealth = resumeHealth.HasValue,
+                resumeHealth = resumeHealth.GetValueOrDefault(),
                 hasResumeOxygen = resumeOxygen.HasValue,
                 resumeOxygen = resumeOxygen.GetValueOrDefault(),
                 mineResetElapsedSeconds = game.MineResetCycle.ElapsedSeconds,
@@ -155,8 +158,16 @@ namespace SubTerra.App.Save
                 data.targetSceneName,
                 data.resumePosition != null && data.resumePosition.IsValid
                     ? data.resumePosition.Copy() : null,
-                GetResumeOxygen(data.targetSceneName, data.hasResumeOxygen ? data.resumeOxygen : null));
+                GetResumeOxygen(data.targetSceneName, data.hasResumeOxygen ? data.resumeOxygen : null),
+                GetResumeHealth(data.targetSceneName, data.hasResumeHealth ? data.resumeHealth : null));
             return true;
+        }
+
+        // 행동 불능 상태는 기존 런 실패 절차에서 처리한다.
+        private static float? GetResumeHealth(string sceneName, float? health)
+        {
+            return sceneName == SceneNames.Integration && health is float value
+                && float.IsFinite(value) && value > 0f ? value : null;
         }
 
         private static float? GetResumeOxygen(string sceneName, float? remaining)

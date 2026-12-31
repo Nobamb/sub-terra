@@ -46,7 +46,8 @@ namespace SubTerra.App.Save
         WorldRestoreFailed = 5,
         RecalculationFailed = 6,
         PlayerPositionRestoreFailed = 7,
-        PlayerOxygenRestoreFailed = 8
+        PlayerOxygenRestoreFailed = 8,
+        PlayerHealthRestoreFailed = 9
     }
 
     public sealed class ContinueResult
@@ -73,6 +74,7 @@ namespace SubTerra.App.Save
         private readonly ILoadedUiGate uiGate;
         private readonly IPlayerPositionPersistence playerPosition;
         private readonly IPlayerOxygenPersistence playerOxygen;
+        private readonly IPlayerHealthPersistence playerHealth;
 
         public ContinueService(
             LoadService loader,
@@ -82,7 +84,8 @@ namespace SubTerra.App.Save
             IDerivedStateRecalculator derivedStateRecalculator,
             ILoadedUiGate loadedUiGate,
             IPlayerPositionPersistence positionPersistence = null,
-            IPlayerOxygenPersistence oxygenPersistence = null)
+            IPlayerOxygenPersistence oxygenPersistence = null,
+            IPlayerHealthPersistence healthPersistence = null)
         {
             loadService = loader ?? throw new ArgumentNullException(nameof(loader));
             stateReceiver = restoredStateReceiver
@@ -95,6 +98,7 @@ namespace SubTerra.App.Save
             uiGate = loadedUiGate ?? throw new ArgumentNullException(nameof(loadedUiGate));
             playerPosition = positionPersistence;
             playerOxygen = oxygenPersistence;
+            playerHealth = healthPersistence;
         }
 
         public ContinueResult Continue(int slotId)
@@ -155,6 +159,11 @@ namespace SubTerra.App.Save
                 return new ContinueResult(ContinueStatus.PlayerOxygenRestoreFailed, load);
             }
 
+            if (!TryRestoreHealth(load.State, playerHealth))
+            {
+                return new ContinueResult(ContinueStatus.PlayerHealthRestoreFailed, load);
+            }
+
             uiGate.SetReady(true);
             return new ContinueResult(ContinueStatus.Success, load);
         }
@@ -162,6 +171,12 @@ namespace SubTerra.App.Save
         internal static bool RequiresWorldRestore(string sceneName)
         {
             return sceneName != SceneNames.SurfaceBase;
+        }
+
+        internal static bool TryRestoreHealth(RestoredSaveState state, IPlayerHealthPersistence persistence)
+        {
+            return state.ResumeHealth is not float health
+                || (persistence != null && persistence.TryRestorePlayerHealth(health));
         }
 
         internal static bool TryRestoreOxygen(RestoredSaveState state, IPlayerOxygenPersistence persistence)
