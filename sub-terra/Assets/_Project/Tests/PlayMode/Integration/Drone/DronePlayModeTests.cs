@@ -7,6 +7,7 @@ using SubTerra.App.Drone;
 using SubTerra.App.Drone.Dialogue;
 using SubTerra.App.UI.Drone;
 using SubTerra.Shared;
+using SubTerra.Shared.Localization;
 using TMPro;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -72,7 +73,7 @@ namespace SubTerra.App.Tests.PlayMode.Drone
             var result = analysis.Analyze(provider.Context);
             Assert.That(result.RecommendedAction, Is.EqualTo(DroneAction.LeaveGasZone));
             Assert.That(result.Recommendation.Reasons[0].ActualValue, Is.EqualTo(0.7d).Within(0.001d));
-            Assert.That(dialogueText.text, Is.EqualTo("가스 위험 0.7. 이탈하세요."));
+            Assert.That(dialogueText.text, Does.Contain("가스 위험 0.7").And.Contain("전진기지"));
             Assert.That(actionText.text, Does.Contain("가스 구역 이탈"));
             Assert.That(reasonText.text, Does.Contain("가스 위험 0.7"));
             Assert.That(dialogueRoot.activeSelf, Is.True);
@@ -151,6 +152,52 @@ namespace SubTerra.App.Tests.PlayMode.Drone
             Object.Destroy(cameraObject);
             yield return null;
         }
+
+        [UnityTest]
+        public IEnumerator ActiveDialogue_RefreshesBubbleAndTerminalWhenLanguageChanges()
+        {
+            var bubblesEnabled = AccessibilityPreferences.ShowDroneSpeechBubbles;
+            var original = LocalizationService.CurrentCode;
+            var terminalRoot = new GameObject("DroneTerminal", typeof(RectTransform));
+            var socketRoot = new GameObject("DroneSocket");
+            try
+            {
+                AccessibilityPreferences.ShowDroneSpeechBubbles = true;
+                LocalizationService.SetLanguage(GameLanguage.English);
+                var terminalText = CreateText(terminalRoot.transform, "TerminalText");
+                var terminal = terminalRoot.AddComponent<DroneDialoguePanelView>();
+                SetField(terminal, "panelRoot", terminalRoot);
+                SetField(terminal, "dialogueText", terminalText);
+
+                var bubbleText = CreateText(socketRoot.transform, "BubbleText");
+                var socket = socketRoot.AddComponent<DroneDialogueSocket>();
+                SetField(socket, "dialogueText", bubbleText);
+
+                var dialogue = new DroneDialogueResult("dialogue.test", true,
+                    () => LocalizationService.Current == GameLanguage.English ? "Gas risk" : "가스 위험");
+                terminal.SetDialogue(dialogue);
+                socket.SetDialogue(dialogue);
+                Assert.That(terminalText.text, Is.EqualTo("Gas risk"));
+                Assert.That(bubbleText.text, Is.EqualTo("> Gas risk"));
+
+                LocalizationService.SetLanguage(GameLanguage.Korean);
+                Assert.That(terminalText.text, Is.EqualTo("가스 위험"));
+                Assert.That(bubbleText.text, Is.EqualTo("> 가스 위험"));
+
+                LocalizationService.SetLanguage(GameLanguage.English);
+                Assert.That(terminalText.text, Is.EqualTo("Gas risk"));
+                Assert.That(bubbleText.text, Is.EqualTo("> Gas risk"));
+            }
+            finally
+            {
+                AccessibilityPreferences.ShowDroneSpeechBubbles = bubblesEnabled;
+                LocalizationService.SetLanguageCode(original);
+                Object.Destroy(socketRoot);
+                Object.Destroy(terminalRoot);
+            }
+            yield return null;
+        }
+
 
         private sealed class FakeProvider : IDroneContextProvider
         {

@@ -178,6 +178,8 @@ namespace SubTerra.App.Tests.PlayMode
             state.BeginRun();
             // 대상 패널과 무관한 최초 브리핑 대신 진행 중인 세션 데이터로 준비한다.
             state.SetDemoProgress(DemoObjectiveIds.MineCopper, 1, false);
+            // 이미 구리 채취 안내를 읽은 세션으로 시작해 대상 UI를 조작할 수 있게 한다.
+            state.Progress.Dialogues.MarkSeen(TutorialDialogueCatalog.ForObjective(DemoObjectiveIds.MineCopper));
             state.SetQuestRewardSettlement(string.Empty, 1);
             bootstrap.TryReplaceState(state);
             Save = root.AddComponent<SaveRuntimeController>();
