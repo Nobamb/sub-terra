@@ -79,3 +79,7 @@ Windows Player의 실제 구성요소와 최종 고지 범위는 빌드 파일�
 - `node tools/check-package-inventory.mjs`는 PR에 새로 생긴 의존성이나 버전·출처 변경이 목록에 반영됐는지 확인한다. 정상과 미등록·버전 변경·증빙 누락을 검사한다.
 - `node tools/check-package-inventory.mjs --release`는 외부 배포 전 검토에 사용한다. `pending`이 있으면 실패한다. 항목별 배포 포함 여부, 근거 문서와 확인 결과를 기록한 뒤 검토 완료로 표시한다.
 - 음원, 이미지, 제작 도구와 실제 배포 ZIP은 인벤토리의 각 항목 및 Windows 패키지 검증 절차에서 확인한다.
+
+## Windows ZIP에 넣는 확인된 고지
+
+Windows 빌드는 [동봉 목록](PackagedNotices.txt)을 `ThirdPartyNotices.txt`로 넣고, `Licenses/`에 Noto Sans KR과 Liberation Sans OFL 원문, Unity 2D Animation 라이선스와 제3자 고지를 넣는다. ZIP 생성 직후 다섯 파일의 누락·빈 파일·원문 해시 불일치를 검사한다. 검토 중인 항목은 [배포 고지 초안](ThirdPartyNotices.txt)에서 관리한다.

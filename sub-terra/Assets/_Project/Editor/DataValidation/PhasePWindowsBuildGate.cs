@@ -123,6 +123,9 @@ namespace SubTerra.App.Editor.DataValidation
 
             CopyReleaseDocument(repositoryRoot, "docs/MVP2_WINDOWS_QA.md", packageRoot, "README.txt");
             CopyReleaseDocument(repositoryRoot, "docs/CHANGELOG.md", packageRoot, "CHANGELOG.txt");
+            Directory.CreateDirectory(Path.Combine(packageRoot, "Licenses"));
+            foreach (var notice in Notices)
+                CopyReleaseDocument(repositoryRoot, notice.Source, packageRoot, notice.Target);
             WriteManifest(packageRoot, definition, buildId, report, backend, git);
 
             var archivePath = Path.Combine(
@@ -133,6 +136,7 @@ namespace SubTerra.App.Editor.DataValidation
                 archivePath,
                 System.IO.Compression.CompressionLevel.Optimal,
                 false);
+            VerifyNotices(repositoryRoot, archivePath);
             var hash = ComputeSha256(archivePath);
             File.WriteAllText(archivePath + ".sha256", hash);
             CheckPackage(repositoryRoot, archivePath, profile, buildId, hash);
@@ -174,6 +178,34 @@ namespace SubTerra.App.Editor.DataValidation
 
             return errors;
         }
+
+        public static IReadOnlyList<(string Source, string Target)> Notices { get; } = new (string, string)[]
+        {
+            ("docs/NotoSansKR-OFL.txt", "Licenses/NotoSansKR-OFL.txt"),
+            ("docs/PackagedNotices.txt", "ThirdPartyNotices.txt"),
+            ("sub-terra/Assets/TextMesh Pro/Fonts/LiberationSans - OFL.txt", "Licenses/LiberationSans-OFL.txt"),
+            ("sub-terra/Packages/com.unity.2d.animation/LICENSE.md", "Licenses/Unity2DAnimation-LICENSE.txt"),
+            ("sub-terra/Packages/com.unity.2d.animation/Third Party Notices.md", "Licenses/Unity2DAnimation-ThirdPartyNotices.txt")
+        };
+
+        public static void VerifyNotices(string repositoryRoot, string archivePath)
+        {
+            using var archive = ZipFile.OpenRead(archivePath);
+            foreach (var notice in Notices)
+            {
+                var source = Path.Combine(repositoryRoot, notice.Source);
+                var entry = archive.GetEntry(notice.Target);
+                if (entry == null || entry.Length == 0 || string.IsNullOrWhiteSpace(File.ReadAllText(source)))
+                    throw new BuildFailedException("Missing or empty notice: " + notice.Target);
+
+                using var stream = entry.Open();
+                using var sha = SHA256.Create();
+                var actual = BitConverter.ToString(sha.ComputeHash(stream)).Replace("-", "").ToLowerInvariant();
+                if (!string.Equals(actual, ComputeSha256(source), StringComparison.OrdinalIgnoreCase))
+                    throw new BuildFailedException("Notice differs from source: " + notice.Target);
+            }
+        }
+
 
         private static void CopyReleaseDocument(string projectRoot, string relativeSource, string packageRoot, string outputName)
         {

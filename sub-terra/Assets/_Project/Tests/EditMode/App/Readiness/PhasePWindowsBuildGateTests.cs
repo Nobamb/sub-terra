@@ -1,3 +1,6 @@
+using System;
+using System.IO;
+using System.IO.Compression;
 using NUnit.Framework;
 using SubTerra.App.RuntimeInfo;
 using SubTerra.App.Editor.DataValidation;
@@ -8,6 +11,44 @@ namespace SubTerra.App.Tests.Readiness
 {
     public sealed class PhasePWindowsBuildGateTests
     {
+        [TestCase("valid")]
+        [TestCase("missing")]
+        [TestCase("empty")]
+        [TestCase("changed")]
+        public void WindowsNotices_VerifyPackagedOriginals(string scenario)
+        {
+            var repository = Directory.GetParent(UnityEngine.Application.dataPath).Parent.FullName;
+            var zip = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N") + ".zip");
+            try
+            {
+                using (var archive = ZipFile.Open(zip, ZipArchiveMode.Create))
+                {
+                    foreach (var notice in PhasePWindowsBuildGate.Notices)
+                    {
+                        if (notice.Target == "ThirdPartyNotices.txt" && scenario != "valid")
+                        {
+                            if (scenario == "missing") continue;
+                            using var writer = new StreamWriter(archive.CreateEntry(notice.Target).Open());
+                            if (scenario == "changed") writer.Write("truncated");
+                            continue;
+                        }
+                        archive.CreateEntryFromFile(Path.Combine(repository, notice.Source), notice.Target);
+                    }
+                }
+
+                if (scenario == "valid")
+                    PhasePWindowsBuildGate.VerifyNotices(repository, zip);
+                else
+                    Assert.Throws<UnityEditor.Build.BuildFailedException>(
+                        () => PhasePWindowsBuildGate.VerifyNotices(repository, zip));
+            }
+            finally
+            {
+                File.Delete(zip);
+            }
+        }
+
+
         [Test]
         public void P_S01_ProfilesHaveDistinctDefinesAndExpectedDebugOptions()
         {
