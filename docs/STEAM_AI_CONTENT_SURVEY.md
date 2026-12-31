@@ -53,5 +53,5 @@
 ## 제출 전에 채울 기록
 
 - BGM은 최종 파일별로 생성 세션이나 내보내기 기록을 남기고, 모션은 원본 GIF·영상과 최종 애니메이션 세트의 대응을 기록한다.
-- 인트로 추가 확인은 `assets/fx/` 8개의 제작 출처, CCTV 렌더에 적용된 폰트 이름·버전, Pixabay 기록의 빈 항목에 한한다. `ui_cctv_on`, `ui_mine_reset_whoosh`, `ui_scan_tick`은 다운로드 일자·증빙, `power_on_static`은 원본 작성자 확인이 필요하다. 릴리스 후보에서 두 MP4가 교체되면 해시를 다시 확인한다.
+- 인트로 추가 확인은 `assets/fx/` 8개의 제작 출처, CCTV 렌더에 적용된 폰트 이름·버전, Pixabay 기록의 빈 항목에 한한다. `ui_cctv_on`, `ui_mine_reset_whoosh`, `ui_scan_tick`은 다운로드 일자·증빙이 필요하다. `power_on_static`은 기록된 Pixabay 소재 ID 561890에서 작성자 biww를 확인했다. [작성자 표시](https://pixabay.com/el/sound-effects/%CF%84%CE%B1%CE%B9%CE%BD%CE%AF%CE%B1-%CE%B5%CE%B9%CE%B4%CE%B9%CE%BA%CE%AC-%CE%B5%CF%86%CE%AD-short-electric-zap-561890/) 릴리스 후보에서 두 MP4가 교체되면 해시를 다시 확인한다.
 - 릴리스 후보에서 실제 플레이어가 접하는 콘텐츠와 실행 중 생성 기능의 유무를 확인해 설문에 반영한다. 도구 라이선스와 별도로 입력물·결과물의 배포 권리를 확인한다. [제3자 배포 자료 인벤토리](THIRD_PARTY_INVENTORY.md)
