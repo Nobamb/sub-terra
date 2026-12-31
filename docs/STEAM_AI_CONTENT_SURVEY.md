@@ -50,6 +50,20 @@
 | `sub-terra-intro.mp4` | `76ec3207f003ecbf61340e27c0cde79fc662feb1919166d05a255f68440d4cc7` |
 | `sub-terra-intro-female.mp4` | `0046838470750bbec69753b6db504299d49910166f0a14547cf93d3bd485e5a4` |
 
+### 배포 증빙 남은 항목
+
+2026-12-31 기준으로 #553 제작자 댓글, 저장소와 로컬 QA 자료를 확인했다. 아래 자료는 확보되지 않았다. 팀원이 원본을 보유한 경우 표의 최소 항목만 받아 갱신한다.
+
+| 대상 | 확보한 근거 | 필요한 증빙 |
+| --- | --- | --- |
+| `assets/fx/` 8개 | HyperFrames v8의 최종 참조에 포함된 파일명 | 파일별 제작 도구와 직접 제작 여부. 외부 소재를 사용한 경우 원본 URL 또는 파일에 대응하는 출처 기록 |
+| CCTV 글자 | CSS의 `IBM Plex Mono, monospace` 지정과 폰트 파일 미동봉 기록 | 렌더 환경에서 실제 사용한 폰트 이름·버전과 출처. 가능하면 해당 장면에서 브라우저가 표시한 렌더 폰트 기록 |
+| `ui_cctv_on.mp3` | Pixabay [TV Shutdown · 386167](https://pixabay.com/sound-effects/film-special-effects-tv-shutdown-386167/) | 다운로드 일자, 다운로드 내역 또는 당시 증빙 |
+| `ui_mine_reset_whoosh.mp3` | Pixabay [Epic Whoosh · 450462](https://pixabay.com/sound-effects/technology-epic-whoosh-450462/)와 편집 기록 | 다운로드 일자, 다운로드 내역 또는 당시 증빙 |
+| `ui_scan_tick.mp3` | Pixabay [Sci-Fi Door · 14782](https://pixabay.com/sound-effects/film-special-effects-sci-fi-door-14782/) | 다운로드 일자, 다운로드 내역 또는 당시 증빙 |
+
+세 효과음의 원본 링크는 [효과음 출처표](../init/sound-effect-address.md)와 일치한다. Git 최초 등록일은 저장소 이력으로만 남긴다. `power_on_static`은 별도 확인된 작성자 `biww`를 출처표에 기록했다.
+
 ## 제출 전에 채울 기록
 
 - BGM은 최종 파일별로 생성 세션이나 내보내기 기록을 남기고, 모션은 원본 GIF·영상과 최종 애니메이션 세트의 대응을 기록한다.
