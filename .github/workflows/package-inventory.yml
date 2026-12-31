@@ -1,0 +1,22 @@
+name: Third-party package inventory
+on:
+  pull_request:
+    paths:
+      - 'sub-terra/Packages/**'
+      - 'docs/third-party-packages.json'
+      - 'tools/check-package-inventory.mjs'
+      - '.github/workflows/package-inventory.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tools/check-package-inventory.mjs

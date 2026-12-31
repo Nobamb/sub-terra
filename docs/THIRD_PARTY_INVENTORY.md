@@ -45,6 +45,10 @@ Windows Player의 실제 구성요소와 최종 고지 범위는 빌드 파일�
 | FFmpeg와 기타 제작 도구 | #541의 오디오·영상 제작 기록 | 도구 버전과 실행 파일·라이브러리의 실제 배포 포함 여부 미확인. 배포에 포함된 경우 해당 빌드의 구성·라이선스·소스 의무를 기록한다. [FFmpeg 법적 안내](https://ffmpeg.org/legal.html) |
 | 이미지·아이콘·텍스처·외부 코드 | 원본 파일이나 공급자 메타데이터를 추가로 찾아야 하는 범위 | 도입 출처와 저작권자, 정확한 배포 파일, 계약상 사용·수정·재배포 조건을 건별로 기록한다. |
 
+### 남녀 인트로 v8
+
+남녀 HyperFrames 원본에서 각 이미지 38개와 음원 16개의 참조를 제작자가 확인했다. Codex로 생성·편집한 이미지, 기존 게임 이미지, Gemini `bgm3.mp3` 1곡, Pixabay 효과음 15개를 사용했다. HyperFrames와 GSAP는 제작 구성에 쓰였다. 배포 경로의 MP4 2개에서 길이와 트랙을 확인했다. 출처 미확인 FX 8개와 실제 CCTV 렌더 폰트, 일부 음원 증빙은 [소재·출처 목록](STEAM_AI_CONTENT_SURVEY.md#인트로-소재-조사)에 표시했다. [HyperFrames 원본 확인 · PR #553](https://github.com/Nobamb/sub-terra/pull/553#issuecomment-8248373028)
+
 ## 폰트별 배포 고지 근거
 
 - **Noto Sans KR** — 로컬 OpenType 이름표의 버전은 `2.004-H2`다. [Google Fonts 배포 메타데이터](https://github.com/google/fonts/blob/main/ofl/notosanskr/METADATA.pb)는 같은 저작권자와 예약 이름을 기록하며 현재 가변 TTF를 배포한다. 로컬 Regular TTF의 최초 다운로드 묶음은 미확인이다. 폰트가 배포 패키지에 들어가면 Adobe 저작권 문구, 예약 이름 `Source`, OFL 1.1 전문을 고지 자료로 보존한다. 변환한 폰트의 이름도 배포 전에 OFL의 예약 이름 조건과 대조한다. [배포 고지 원문](https://github.com/google/fonts/blob/main/ofl/notosanskr/OFL.txt) · [OFL FAQ](https://openfontlicense.org/ofl-faq/)
@@ -67,3 +71,11 @@ Windows Player의 실제 구성요소와 최종 고지 범위는 빌드 파일�
 1. [Windows QA 패키지](MVP2_WINDOWS_QA.md)의 `BUILD_MANIFEST.json`과 ZIP 구성 파일 목록을 같은 커밋 기준으로 남긴다. Unity 버전·백엔드·패키지 해석 버전을 함께 기록한다.
 2. 배포된 구성요소마다 파일 경로, 원출처 URL, 정확한 버전, 저작권자, 라이선스 원문 위치와 필요한 조치를 기록한다. 제작에만 쓴 구성요소는 어떤 결과물에 사용됐는지 기록한다.
 3. [Steam 콘텐츠 설문 초안](STEAM_AI_CONTENT_SURVEY.md)에 BGM·모션·인트로의 파일 경로와 제작 경로, 부족한 증빙을 기록했다. 서울알림체는 서울시에 원본 TTF 동봉과 SDF 배포 조건만 별도로 문의한다. [ThirdPartyNotices.txt 초안](ThirdPartyNotices.txt)에 확인된 고지와 원문을 모았다. 출시 전 실제 포함 항목과 대응 소스 제공 위치를 확인해 배포본을 확정한다.
+
+## 잠금 패키지 확인
+
+[패키지 인벤토리](third-party-packages.json)에 잠금 파일에 있는 69개 항목의 버전과 출처를 등록했다. 임베드 패키지 버전은 패키지의 `package.json`과 대조한다. 이 목록은 의존성 기준이며 실제 Player 포함 범위는 Windows 빌드 검토에서 확인한다.
+
+- `node tools/check-package-inventory.mjs`는 PR에 새로 생긴 의존성이나 버전·출처 변경이 목록에 반영됐는지 확인한다. 정상과 미등록·버전 변경·증빙 누락을 검사한다.
+- `node tools/check-package-inventory.mjs --release`는 외부 배포 전 검토에 사용한다. `pending`이 있으면 실패한다. 항목별 배포 포함 여부, 근거 문서와 확인 결과를 기록한 뒤 검토 완료로 표시한다.
+- 음원, 이미지, 제작 도구와 실제 배포 ZIP은 인벤토리의 각 항목 및 Windows 패키지 검증 절차에서 확인한다.
