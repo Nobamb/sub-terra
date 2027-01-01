@@ -33,15 +33,7 @@ namespace SubTerra.App.UI.Building
         private readonly string description;
 
         public string BuildingId { get; }
-        public string DisplayName
-        {
-            get
-            {
-                if (LocalizationService.Current != GameLanguage.English) return displayName;
-                var localizedName = ItemDisplayNames.LocalizedBuilding(BuildingId);
-                return localizedName == BuildingId ? displayName : localizedName;
-            }
-        }
+        public string DisplayName => ItemDisplayNames.LocalizedBuilding(BuildingId, displayName);
         public string Description
         {
             get

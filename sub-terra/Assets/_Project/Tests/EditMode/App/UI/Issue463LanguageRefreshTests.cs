@@ -4,8 +4,10 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using NUnit.Framework;
+using SubTerra.App.Core.Data;
 using SubTerra.App.Editor.DataValidation;
 using SubTerra.App.Save;
+using SubTerra.App.UI.Building;
 using SubTerra.App.UI.Guide;
 using SubTerra.App.UI.MainMenu;
 using SubTerra.Shared.Localization;
@@ -89,6 +91,39 @@ namespace SubTerra.App.Tests.UI
             popup.HideImmediate();
         }
 
+        [Test]
+        public void CatalogLabels_RefreshByCodeAndKeepFallbacks()
+        {
+            using var language = new ExtraLanguageScope();
+            var chargerId = DataIds.Buildings.ChargerBasic;
+            var guideFacility = new GuideBuildingInfo(chargerId, "카탈로그 이름", null, null, 0, null);
+            var constructionRow = new BuildingMenuItemReadModel(chargerId, "카탈로그 이름", null, null, 0, null);
+            var guideCost = new GuideCost("카탈로그 광물", 2, DataIds.Minerals.Copper);
+            var withoutTranslation = new GuideBuildingInfo("building.custom", "Custom facility", null, null, 0, null);
+
+            LocalizationService.SetLanguageCode(GameLanguageCodes.Korean);
+            Assert.That(guideFacility.DisplayName, Is.EqualTo("충전기"));
+            Assert.That(constructionRow.DisplayName, Is.EqualTo("충전기"));
+            Assert.That(guideCost.DisplayName, Is.EqualTo("구리"));
+            Assert.That(ItemDisplayNames.LocalizedUpgrade(DataIds.Upgrades.DrillSpeed, "카탈로그 업그레이드"),
+                Is.EqualTo("드릴 속도"));
+
+            LocalizationService.SetLanguageCode(ExtraLanguage);
+            Assert.That(guideFacility.DisplayName, Is.EqualTo("Fixture charger"));
+            Assert.That(constructionRow.DisplayName, Is.EqualTo(guideFacility.DisplayName));
+            Assert.That(guideCost.DisplayName, Is.EqualTo("Fixture copper"));
+            Assert.That(ItemDisplayNames.LocalizedUpgrade(DataIds.Upgrades.DrillSpeed, "카탈로그 업그레이드"),
+                Is.EqualTo("Fixture drill speed"));
+            Assert.That(ItemDisplayNames.LocalizedMineral(DataIds.Minerals.Iron, "카탈로그 철"), Is.EqualTo("Iron"));
+            Assert.That(withoutTranslation.DisplayName, Is.EqualTo("Custom facility"));
+            Assert.That(ItemDisplayNames.LocalizedMineral("mineral.custom", "Custom mineral"), Is.EqualTo("Custom mineral"));
+
+            LocalizationService.SetLanguageCode(GameLanguageCodes.English);
+            Assert.That(guideFacility.DisplayName, Is.EqualTo(LocalizationService.Get("building.charger.basic.name")));
+            Assert.That(constructionRow.DisplayName, Is.EqualTo(guideFacility.DisplayName));
+            Assert.That(guideCost.DisplayName, Is.EqualTo("Copper"));
+        }
+
         private static TMP_Text ButtonLabel(MainMenuView view, string field)
         {
             var button = (Button)typeof(MainMenuView).GetField(field, PrivateInstance).GetValue(view);
@@ -110,7 +145,10 @@ namespace SubTerra.App.Tests.UI
                     ["language.name"] = "Fixture",
                     ["main_menu.new_game"] = "Fixture new game",
                     ["main_menu.start_expedition"] = "Fixture start",
-                    ["guide.ctrl.move.title"] = "Fixture move"
+                    ["guide.ctrl.move.title"] = "Fixture move",
+                    ["building.charger.basic.name"] = "Fixture charger",
+                    ["quest.reward_copper"] = "Fixture copper",
+                    ["upgrade.name.drill_speed"] = "Fixture drill speed"
                 };
                 LocalizationService.SetLanguageFileLoader(() => tables);
             }

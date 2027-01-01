@@ -324,7 +324,7 @@ namespace SubTerra.App.Tests.UI
         {
             var data = new FakeData();
             data.BuildingList.Add(new GuideBuildingInfo(DataIds.Buildings.ChargerBasic, "충전기", null, string.Empty, 7,
-                new[] { new GuideCost("구리", 9) }));
+                new[] { new GuideCost("이전 광물 이름", 9, DataIds.Minerals.Copper) }));
             data.BuildingList.Add(new GuideBuildingInfo(DataIds.Buildings.StorageBasic, "보관함", null, string.Empty, 0,
                 new[] { new GuideCost("철", 4) }));
 
@@ -334,6 +334,9 @@ namespace SubTerra.App.Tests.UI
             var storage = GuideDetailBuilder.ToPlainText(GuideDetailBuilder.Build(GameGuideCatalog.Get("fac.storage"), data));
             Assert.That(storage, Does.Contain("철 4"));
             Assert.That(storage, Does.Contain("전력이 필요 없는 시설"));
+
+            var copper = GuideDetailBuilder.ToPlainText(GuideDetailBuilder.Build(GameGuideCatalog.Get("res.copper"), data));
+            Assert.That(copper, Does.Contain("시설 건설 재료(충전기)"));
 
             var grid = GuideDetailBuilder.ToPlainText(GuideDetailBuilder.Build(GameGuideCatalog.Get("mech.grid"), data));
             Assert.That(grid, Does.Contain("전력이 필요한 시설: 충전기"));

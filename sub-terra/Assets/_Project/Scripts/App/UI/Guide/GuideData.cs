@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using SubTerra.App.Core;
 using SubTerra.App.Core.Data;
-using SubTerra.Shared.Localization;
 using UnityEngine;
 
 namespace SubTerra.App.UI.Guide
@@ -28,14 +27,14 @@ namespace SubTerra.App.UI.Guide
 
     public readonly struct GuideCost
     {
-        private readonly string itemId;
+        public string ItemId { get; }
         public string ItemName { get; }
-        public string DisplayName => string.IsNullOrEmpty(itemId) ? ItemName : ItemDisplayNames.LocalizedMineral(itemId);
+        public string DisplayName => ItemDisplayNames.LocalizedMineral(ItemId, ItemName);
         public int Quantity { get; }
 
         public GuideCost(string itemName, int quantity, string itemId = null)
         {
-            this.itemId = itemId;
+            ItemId = itemId;
             ItemName = itemName;
             Quantity = quantity;
         }
@@ -46,7 +45,7 @@ namespace SubTerra.App.UI.Guide
         public string Id { get; }
         public string Name { get; }
         public Sprite Icon { get; }
-        public string DisplayName => LocalizationService.Text(Name, ItemDisplayNames.LocalizedBuilding(Id));
+        public string DisplayName => ItemDisplayNames.LocalizedBuilding(Id, Name);
         public string Description { get; }
         public int PowerDraw { get; }
         public IReadOnlyList<GuideCost> Costs { get; }

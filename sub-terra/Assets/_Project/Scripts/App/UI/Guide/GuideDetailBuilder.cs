@@ -96,7 +96,7 @@ namespace SubTerra.App.UI.Guide
             {
                 lines.Add(new GuideLine(GuideLineKind.Data, LocalizationService.Get("guide.label.obtain"), LocalizationService.Get("guide.mineral.obtain")));
                 var uses = new List<string>();
-                var buildings = BuildingsUsing(data, item.Name);
+                var buildings = BuildingsUsing(data, item);
                 if (buildings.Count > 0)
                 {
                     uses.Add(string.Format(LocalizationService.Get("guide.mineral.build"), string.Join(", ", buildings)));
@@ -167,7 +167,7 @@ namespace SubTerra.App.UI.Guide
             }
         }
 
-        private static List<string> BuildingsUsing(IGuideData data, string itemName)
+        private static List<string> BuildingsUsing(IGuideData data, GuideItemInfo item)
         {
             var names = new List<string>();
             for (var i = 0; i < data.Buildings.Count; i++)
@@ -175,7 +175,8 @@ namespace SubTerra.App.UI.Guide
                 var building = data.Buildings[i];
                 for (var c = 0; building.Costs != null && c < building.Costs.Count; c++)
                 {
-                    if (building.Costs[c].ItemName == itemName)
+                    var cost = building.Costs[c];
+                    if (string.IsNullOrEmpty(cost.ItemId) ? cost.ItemName == item.Name : cost.ItemId == item.Id)
                     {
                         names.Add(building.DisplayName);
                         break;

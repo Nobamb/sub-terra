@@ -11,44 +11,31 @@ namespace SubTerra.App.Core.Data
         public const string SettlementName = "자원 정산기";
         public const string OutpostName = "전진기지";
 
-        public static string LocalizedMineral(string itemId, string koreanDisplayName) =>
-            LocalizationService.Text(koreanDisplayName, LocalizedMineral(itemId));
-
-        public static string LocalizedMineral(string itemId)
+        public static string LocalizedMineral(string itemId, string catalogDisplayName = null)
         {
-            return itemId switch
+            var fallback = string.IsNullOrEmpty(catalogDisplayName) ? Mineral(itemId) : catalogDisplayName;
+            var key = itemId switch
             {
-                DataIds.Minerals.Copper => LocalizationService.Get("quest.reward_copper"),
-                DataIds.Minerals.Iron => LocalizationService.Get("quest.reward_iron"),
-                DataIds.Minerals.Lithium => LocalizationService.Get("quest.reward_lithium"),
-                DataIds.RareItems.EngineFuel => LocalizationService.Get("rescue.resource.item.rare.engine_fuel"),
-                _ => Mineral(itemId)
+                DataIds.Minerals.Copper => "quest.reward_copper",
+                DataIds.Minerals.Iron => "quest.reward_iron",
+                DataIds.Minerals.Lithium => "quest.reward_lithium",
+                DataIds.RareItems.EngineFuel => "rescue.resource.item.rare.engine_fuel",
+                _ => null
             };
+            return LocalizationService.Get(key, fallback);
         }
 
-        public static string LocalizedBuilding(string buildingId)
+        public static string LocalizedBuilding(string buildingId, string catalogDisplayName = null)
         {
-            return buildingId switch
-            {
-                DataIds.Buildings.SupportBasic => LocalizationService.Get("building.support.basic.name"),
-                DataIds.Buildings.LadderBasic => LocalizationService.Get("building.ladder.basic.name"),
-                DataIds.Buildings.LightBasic => LocalizationService.Get("building.light.basic.name"),
-                DataIds.Buildings.ChargerBasic => LocalizationService.Get("building.charger.basic.name"),
-                DataIds.Buildings.ClinicBasic => LocalizationService.Get("building.clinic.basic.name"),
-                DataIds.Buildings.OxygenRefillerBasic => LocalizationService.Get("building.oxygen_refiller.basic.name"),
-                DataIds.Buildings.StorageBasic => LocalizationService.Get("building.storage.basic.name"),
-                DataIds.Buildings.SettlementBasic => LocalizationService.Get("building.settlement.basic.name"),
-                DataIds.Buildings.OutpostCoreBasic => LocalizationService.Get("building.outpost_core.basic.name"),
-                DataIds.Buildings.EmergencyEscapePortal => LocalizationService.Get("building.escape_portal.emergency.name"),
-                _ => Building(buildingId)
-            };
+            if (string.IsNullOrEmpty(buildingId))
+                return catalogDisplayName ?? string.Empty;
+
+            return LocalizationService.Get(buildingId + ".name", PreferDisplay(buildingId, catalogDisplayName));
         }
 
         public static string LocalizedUpgrade(string upgradeId, string catalogDisplayName = null)
         {
             var fallback = PreferDisplay(upgradeId, catalogDisplayName);
-            // 한국어 카탈로그에 따로 지정한 이름은 유지한다.
-            if (LocalizationService.Current == GameLanguage.Korean && fallback != Upgrade(upgradeId)) return fallback;
             return upgradeId switch
             {
                 DataIds.Upgrades.DrillSpeed => LocalizationService.Get("upgrade.name.drill_speed", fallback),
@@ -116,10 +103,7 @@ namespace SubTerra.App.Core.Data
 
         public static string LocalizedInventory(string itemId, string catalogDisplayName = null)
         {
-            var name = LocalizedMineral(itemId);
-            if ((string.IsNullOrEmpty(name) || name == itemId) && !string.IsNullOrEmpty(catalogDisplayName))
-                name = catalogDisplayName;
-
+            var name = LocalizedMineral(itemId, catalogDisplayName);
             if (!DataIds.RareItems.IsRare(itemId)) return name;
             return name + LocalizationService.Get("inventory.ui.rare_suffix");
         }
