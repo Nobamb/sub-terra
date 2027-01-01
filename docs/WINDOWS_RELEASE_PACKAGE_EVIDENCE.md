@@ -41,7 +41,15 @@ Release ZIP에서 관리 어셈블리 167개의 메타데이터를 읽었다. �
 | AI Assistant 런타임 | 패키지의 두 런타임 asmdef는 플랫폼 제한이 비어 있다. ZIP의 관리 어셈블리에 두 DLL을 향하는 직접 참조가 없었다. Player 시작 목록에는 Unity.AI.Tracing이 등록돼 있다. | 게임에서 사용 중인 근거를 찾지 못했다. Release 제외 실험을 권장하며 시작 등록과 함께 제거되는지 확인한다. 메타데이터만으로 동적 로드나 기능 실행 여부는 판단하지 않았다. |
 | Version Control의 libonigwrap | 같은 SHA-256의 패키지 원본이 Editor/TextMateSharp 아래에 있고, 해당 DLL의 importer에서 Editor와 Win64 Standalone이 모두 활성화돼 있다. Player 관리 어셈블리의 직접 P/Invoke에서 해당 이름을 찾지 못했다. | 에디터 도구와 별도로 Release에서 우선 제외를 검토할 후보다. 에디터 사용과 Win64 Player 포함을 분리하고 새 ZIP에서 DLL 누락 없이 게임이 정상 동작하는지 확인한다. |
 
-다음 후보는 패키지 설정 변경 없이 현재 ZIP을 보관한다. 이후 팀에서 제외 방법을 정한 뒤 별도 Release를 생성하고, 기존 ZIP과 DLL·시작 등록 목록을 비교한다. 새 빌드에서 메뉴 시작, 새 게임, 저장·완전 종료·이어하기, 가이드 접근까지 확인한다. 이번 검토의 외부 배포 조건과 제거 후 플레이는 미검증이다.
+### DLL 제외 빌드와 Windows 검증
+
+Windows Release 프로필에서 설치된 에디터 도구는 유지하고, Player의 관리 어셈블리에서 Unity AI Assistant DLL 두 개를, 네이티브 플러그인에서 Version Control의 win-x64 DLL을 제외했다. 이 프로필에서만 빌드 필터를 활성화한다. Unity가 별도로 작성하는 시작 목록에서 같은 두 어셈블리의 항목을 제거하고, 세 DLL 중 하나라도 Player에 남아 있으면 ZIP 생성 전에 실패한다.
+
+- Unity 6000.5.4f1, Windows x64 Mono Release `20270101-060043`, 커밋 `dd6b9e4a`. 빌드·고지·해시·manifest 검사 및 `check-windows-package.ps1 -RequireEvidence` 통과. ZIP SHA-256은 `76987a94708b46f65ad1565498859341a3e170aa40c3306023a7ebb07b50f301`이다.
+- 기존 Release와 비교해 대상 DLL 3개가 모두 빠졌다. `ScriptingAssemblies.json`의 대상 어셈블리는 2개에서 0개, `RuntimeInitializeOnLoads.json`의 시작 등록은 60개에서 59개로 줄었다. 제거된 시작 등록은 Unity.AI.Tracing의 메인 스레드 ID 초기화 1건이다.
+- 검사를 통과한 ZIP의 Player에서 메인 메뉴를 띄웠다. 실제 저장 슬롯 확인은 메뉴에서 멈췄다.
+- 같은 DLL 제외 설정의 별도 내부용 Release에서 저장 경로만 QA 복사본으로 바꿨다. 마우스로 슬롯 2와 Continue를 눌러 광산 1m와 HUD·브리핑이 나오는 것을 확인했다. 이 검사용 소스 변경은 커밋하지 않았으며, 최종 배포 ZIP 자체에서의 이어하기는 격리된 Windows 사용자 환경에서 재확인한다.
+- 폰트의 외부 배포 조건은 서울시 회신 전까지 미확인이다. 대상 DLL 제외와 이 항목은 별도 판정으로 유지한다.
 
 ## 잠금 패키지 69개 대조
 
