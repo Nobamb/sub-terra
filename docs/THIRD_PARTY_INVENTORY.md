@@ -83,3 +83,7 @@ Windows Player의 실제 구성요소와 최종 고지 범위는 빌드 파일�
 ## Windows ZIP에 넣는 확인된 고지
 
 Windows 빌드는 [동봉 목록](PackagedNotices.txt)을 `ThirdPartyNotices.txt`로 넣고, `Licenses/`에 Noto Sans KR과 Liberation Sans OFL 원문, Unity 2D Animation 라이선스와 제3자 고지를 넣는다. ZIP 생성 직후 다섯 파일의 누락·빈 파일·원문 해시 불일치를 검사한다. 검토 중인 항목은 [배포 고지 초안](ThirdPartyNotices.txt)에서 관리한다.
+
+## 실제 Windows Release 포함 근거
+
+[Windows Release 패키지 포함 근거](WINDOWS_RELEASE_PACKAGE_EVIDENCE.md)에 `20261231-133726`의 잠금 패키지 대조 결과를 기록했다. 21개의 직접 근거와 36개의 엔진 모듈 파일 대응을 확인했고, 12개의 직접 근거는 미확인이다. 서울알림체 TTF와 Unity AI Assistant 런타임, Version Control의 네이티브 DLL은 출시 검토에서 우선 확인한다.
