@@ -26,6 +26,8 @@
 
 현재 빌드의 Used Assets에는 서울알림체 Heavy 원본 TTF가 있다. HUDCanvas가 쓰는 SeoulAlrimTTF-Heavy_SDF에서 원본 TTF를 참조하고, 아틀라스가 동적 모드로 설정돼 있다. 현 구성은 원본 TTF 포함 여부부터 확인해야 한다. 원본을 빼거나 폰트를 바꾸는 경우에는 한·영 HUD 및 저장·이어하기 시의 글자 표시와 글리프 잘림을 새 빌드에서 확인한다.
 
+공공누리의 [서울서체 개별 등록](https://www.kogl.or.kr/recommend/recommendDivView.do?atcUrl=personal&division=font&recommendIdx=143058)에도 서울알림체와 제1유형이 표시된다. [서울시 다운로드 페이지](https://www.seoul.go.kr/seoul/font.do)의 서체 무단배포 제한과 함께 적용 범위를 확인할 필요가 있다. 담당은 디자인정책담당관(02-2133-2193)이다. 공개 안내 확인은 끝났으며, 게임 ZIP에 포함하는 두 방식의 추가 허락 및 출처표시 방식은 담당 부서 회신 전까지 미확인이다. 검증 빌드는 팀 내부에서만 사용한다.
+
 **서울시 문의 초안**
 
 > 안녕하세요. Windows 게임의 UI에 서울알림체 Heavy(TTF, Version 1.020)를 사용하고 있습니다. 무료 데모 ZIP과 향후 유료 Steam 빌드에서 ① Unity 데이터에 원본 TTF를 포함해 동적 글리프를 생성하는 방식과 ② 원본 TTF 없이 미리 생성한 SDF 아틀라스만 동봉하는 방식이 각각 허용되는지 확인 부탁드립니다. 별도 허락이 필요하다면 신청 방법과 권장 출처표시 문구·위치도 안내 부탁드립니다.

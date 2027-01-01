@@ -108,7 +108,7 @@ namespace SubTerra.App.Editor.DataValidation
             var exePath = Path.Combine(packageRoot, "sub-terra.exe");
             var backend = PlayerSettings.GetScriptingBackend(NamedBuildTarget.Standalone);
             var git = ReadGitStatus(repositoryRoot);
-            var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+            var report = BuildPlayer(profile, new BuildPlayerOptions
             {
                 scenes = RequiredScenes,
                 locationPathName = exePath,
@@ -120,6 +120,9 @@ namespace SubTerra.App.Editor.DataValidation
             {
                 throw new BuildFailedException("Windows build failed: " + report.summary.result);
             }
+
+            if (profile == Profile.Release)
+                WindowsReleaseToolFilter.VerifyAndRemoveStartupEntries(Path.Combine(packageRoot, "sub-terra_Data"));
 
             CopyReleaseDocument(repositoryRoot, "docs/MVP2_WINDOWS_QA.md", packageRoot, "README.txt");
             CopyReleaseDocument(repositoryRoot, "docs/CHANGELOG.md", packageRoot, "CHANGELOG.txt");
@@ -140,6 +143,25 @@ namespace SubTerra.App.Editor.DataValidation
             var hash = ComputeSha256(archivePath);
             File.WriteAllText(archivePath + ".sha256", hash);
             CheckPackage(repositoryRoot, archivePath, profile, buildId, hash);
+        }
+
+        private static BuildReport BuildPlayer(Profile profile, BuildPlayerOptions options)
+        {
+            if (profile != Profile.Release)
+                return BuildPipeline.BuildPlayer(options);
+
+            var plugin = AssetImporter.GetAtPath(WindowsReleaseToolFilter.VersionControlPlugin) as PluginImporter;
+            plugin?.SetIncludeInBuildDelegate(_ => false);
+            WindowsReleaseToolFilter.Active = true;
+            try
+            {
+                return BuildPipeline.BuildPlayer(options);
+            }
+            finally
+            {
+                WindowsReleaseToolFilter.Active = false;
+                plugin?.SetIncludeInBuildDelegate(null);
+            }
         }
 
         public static List<string> Validate(Profile profile)
