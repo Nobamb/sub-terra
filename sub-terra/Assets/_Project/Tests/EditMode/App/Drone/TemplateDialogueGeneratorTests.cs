@@ -38,7 +38,7 @@ namespace SubTerra.App.Tests.Drone
         {
             var clock = new ManualClock();
             var template = CreateTemplate(
-                DataIds.Dialogue.DroneExplore,
+                "test." + DataIds.Dialogue.DroneExplore,
                 "심도 {depth}, {action}");
             var generator = new TemplateDialogueGenerator(
                 new[] { template },
@@ -46,11 +46,11 @@ namespace SubTerra.App.Tests.Drone
                 settings);
             var context = SafeContext();
 
-            var first = generator.Generate(analysis.Analyze(context));
+            var first = generator.Generate(AnalyzeWithTestTemplate(context));
             clock.NowValue = 5d;
-            var during = generator.Generate(analysis.Analyze(context));
+            var during = generator.Generate(AnalyzeWithTestTemplate(context));
             clock.NowValue = 10d;
-            var after = generator.Generate(analysis.Analyze(context));
+            var after = generator.Generate(AnalyzeWithTestTemplate(context));
 
             Assert.That(first.Text, Is.EqualTo("심도 10, 하강 계속"));
             Assert.That(during.IsSuppressed, Is.True);
@@ -62,7 +62,7 @@ namespace SubTerra.App.Tests.Drone
         {
             var clock = new ManualClock();
             var template = CreateTemplate(
-                DataIds.Dialogue.DroneGasWarning,
+                "test." + DataIds.Dialogue.DroneGasWarning,
                 "가스 {gasRisk}");
             var generator = new TemplateDialogueGenerator(
                 new[] { template },
@@ -71,11 +71,11 @@ namespace SubTerra.App.Tests.Drone
             var context = SafeContext();
             context.gasRisk = 1f;
 
-            Assert.That(generator.Generate(analysis.Analyze(context)).IsSuppressed, Is.False);
+            Assert.That(generator.Generate(AnalyzeWithTestTemplate(context)).IsSuppressed, Is.False);
             clock.NowValue = 2d;
-            Assert.That(generator.Generate(analysis.Analyze(context)).IsSuppressed, Is.True);
+            Assert.That(generator.Generate(AnalyzeWithTestTemplate(context)).IsSuppressed, Is.True);
             clock.NowValue = 3d;
-            Assert.That(generator.Generate(analysis.Analyze(context)).Text, Is.EqualTo("가스 1"));
+            Assert.That(generator.Generate(AnalyzeWithTestTemplate(context)).Text, Is.EqualTo("가스 1"));
         }
 
         [Test]
@@ -85,47 +85,58 @@ namespace SubTerra.App.Tests.Drone
             var generator = new TemplateDialogueGenerator(
                 new[]
                 {
-                    CreateTemplate(DataIds.Dialogue.DroneExplore, "탐사 {depth}"),
+                    CreateTemplate("test." + DataIds.Dialogue.DroneExplore, "탐사 {depth}"),
                     CreateTemplate(
-                        DataIds.Dialogue.DroneStructuralWarning,
+                        "test." + DataIds.Dialogue.DroneStructuralWarning,
                         "붕괴 {structuralIntegrity}")
                 },
                 clock,
                 settings);
             var context = SafeContext();
 
-            Assert.That(generator.Generate(analysis.Analyze(context)).Text, Is.EqualTo("탐사 10"));
+            Assert.That(generator.Generate(AnalyzeWithTestTemplate(context)).Text, Is.EqualTo("탐사 10"));
 
             clock.NowValue = 1d;
             context.structuralIntegrity = 0.1f;
-            var urgent = generator.Generate(analysis.Analyze(context));
+            var urgent = generator.Generate(AnalyzeWithTestTemplate(context));
             Assert.That(urgent.IsSuppressed, Is.False);
             Assert.That(urgent.IsUrgent, Is.True);
             Assert.That(urgent.Text, Is.EqualTo("붕괴 0.1"));
 
             context.structuralIntegrity = 1f;
             clock.NowValue = 10.9d;
-            Assert.That(generator.Generate(analysis.Analyze(context)).IsSuppressed, Is.True);
+            Assert.That(generator.Generate(AnalyzeWithTestTemplate(context)).IsSuppressed, Is.True);
             clock.NowValue = 11d;
-            Assert.That(generator.Generate(analysis.Analyze(context)).Text, Is.EqualTo("탐사 10"));
+            Assert.That(generator.Generate(AnalyzeWithTestTemplate(context)).Text, Is.EqualTo("탐사 10"));
         }
 
         [Test]
         public void MissingTemplateToken_ReturnsTruthNeutralFallback()
         {
             var template = CreateTemplate(
-                DataIds.Dialogue.DroneExplore,
+                "test." + DataIds.Dialogue.DroneExplore,
                 "확률 {successChance}");
             var generator = new TemplateDialogueGenerator(
                 new[] { template },
                 new ManualClock(),
                 settings);
 
-            var result = generator.Generate(analysis.Analyze(SafeContext()));
+            var result = generator.Generate(AnalyzeWithTestTemplate(SafeContext()));
 
             Assert.That(result.UsedFallback, Is.True);
             Assert.That(result.Text, Does.Not.Contain("successChance"));
             Assert.That(result.Text, Does.Not.Contain("%"));
+        }
+
+        // 실제 번역 키가 테스트용 토큰과 누락 사례를 덮어쓰지 않게 한다.
+        private DroneAnalysisResult AnalyzeWithTestTemplate(DroneContextDto context)
+        {
+            var result = analysis.Analyze(context);
+            var request = result.Dialogue;
+            var testRequest = new DroneDialogueRequest(
+                "test." + request.TemplateId, request.IsUrgent, request.Tokens);
+            return new DroneAnalysisResult(
+                result.Recommendation, result.Candidates, testRequest, result.UsedFallback);
         }
 
         [Test]
