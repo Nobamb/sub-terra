@@ -555,6 +555,7 @@ namespace SubTerra.App.Save
                 this,
                 this,
                 playerPersistence,
+                playerPersistence,
                 playerPersistence);
             suppressContinueCapture = true;
             lastContinueResult = service.Continue(slotId);
@@ -779,7 +780,8 @@ namespace SubTerra.App.Save
                 Application.version,
                 mineWorldCache.Peek(),
                 player?.CapturePlayerPosition(),
-                sceneName == SceneNames.Integration ? (player as IPlayerOxygenPersistence)?.CapturePlayerOxygen() : null);
+                sceneName == SceneNames.Integration ? (player as IPlayerOxygenPersistence)?.CapturePlayerOxygen() : null,
+                sceneName == SceneNames.Integration ? (player as IPlayerHealthPersistence)?.CapturePlayerHealth() : null);
         }
 
         /// <summary>
@@ -1493,7 +1495,14 @@ namespace SubTerra.App.Save
                 }
             }
 
-            if (!ContinueService.TryRestoreOxygen(load.State, new ScenePlayerPersistence()))
+            var persistence = new ScenePlayerPersistence();
+            if (!ContinueService.TryRestoreHealth(load.State, persistence))
+            {
+                CompleteContinue(new ContinueResult(ContinueStatus.PlayerHealthRestoreFailed, load), completed);
+                yield break;
+            }
+
+            if (!ContinueService.TryRestoreOxygen(load.State, persistence))
             {
                 CompleteContinue(new ContinueResult(ContinueStatus.PlayerOxygenRestoreFailed, load), completed);
                 yield break;
@@ -1535,11 +1544,14 @@ namespace SubTerra.App.Save
             return null;
         }
 
-        private sealed class ScenePlayerPersistence : IPlayerPositionPersistence, IPlayerOxygenPersistence
+        private sealed class ScenePlayerPersistence : IPlayerPositionPersistence, IPlayerOxygenPersistence, IPlayerHealthPersistence
         {
             public PlayerPositionSaveData CapturePlayerPosition() => ResolvePlayerPosition()?.CapturePlayerPosition();
             public bool TryRestorePlayerPosition(PlayerPositionSaveData position)
                 => ResolvePlayerPosition()?.TryRestorePlayerPosition(position) == true;
+            public float? CapturePlayerHealth() => (ResolvePlayerPosition() as IPlayerHealthPersistence)?.CapturePlayerHealth();
+            public bool TryRestorePlayerHealth(float health)
+                => (ResolvePlayerPosition() as IPlayerHealthPersistence)?.TryRestorePlayerHealth(health) == true;
             public float? CapturePlayerOxygen() => (ResolvePlayerPosition() as IPlayerOxygenPersistence)?.CapturePlayerOxygen();
             public bool TryRestorePlayerOxygen(float remaining)
                 => (ResolvePlayerPosition() as IPlayerOxygenPersistence)?.TryRestorePlayerOxygen(remaining) == true;

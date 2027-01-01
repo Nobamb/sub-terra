@@ -100,6 +100,30 @@ namespace SubTerra.App.Tests.Save
             Assert.That(restored.GameState.Player.Gold, Is.EqualTo(91));
         }
 
+        [TestCase(62.5f)]
+        [TestCase(100f)]
+        public void MineHealth_RoundTripsAlongsideOxygen(float health)
+        {
+            Assert.That(CreateSaveService(physical).Save(1, CreateContext(90, 37.5f, health)).IsSuccess, Is.True);
+            var loaded = CreateLoadService(physical).Load(1);
+            Assert.That(loaded.State.ResumeHealth, Is.EqualTo(health));
+            Assert.That(loaded.State.ResumeOxygen, Is.EqualTo(37.5f));
+        }
+
+        [TestCase(false, 60f)]
+        [TestCase(true, 0f)]
+        [TestCase(true, -1f)]
+        [TestCase(true, float.NaN)]
+        [TestCase(true, float.PositiveInfinity)]
+        public void AbsentOrInvalidHealth_LeavesSceneDefault(bool present, float health)
+        {
+            var data = mapper.Capture(CreateContext(90));
+            data.hasResumeHealth = present;
+            data.resumeHealth = health;
+            Assert.That(mapper.TryRestore(data, out var restored), Is.True);
+            Assert.That(restored.ResumeHealth, Is.Null);
+        }
+
         [TestCase(37.5f)]
         [TestCase(0f)]
         public void MineOxygen_RoundTripsIncludingDepletedOxygen(float remaining)
@@ -537,7 +561,7 @@ namespace SubTerra.App.Tests.Save
             return new LoadService(fileSystem, paths, mapper, json);
         }
 
-        private SaveCaptureContext CreateContext(int gold, float? resumeOxygen = null)
+        private SaveCaptureContext CreateContext(int gold, float? resumeOxygen = null, float? resumeHealth = null)
         {
             var outpost = new OutpostState();
             Assert.That(
@@ -595,7 +619,7 @@ namespace SubTerra.App.Tests.Save
                 new FixedWorldProvider(),
                 SceneNames.Integration,
                 "0.1-test",
-                resumeOxygen: resumeOxygen);
+                resumeOxygen: resumeOxygen, resumeHealth: resumeHealth);
         }
 
         private T Track<T>(T value) where T : UnityEngine.Object

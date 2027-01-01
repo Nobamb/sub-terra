@@ -32,6 +32,12 @@ namespace SubTerra.App.Save
         bool TryRestorePlayerOxygen(float remaining);
     }
 
+    public interface IPlayerHealthPersistence
+    {
+        float? CapturePlayerHealth();
+        bool TryRestorePlayerHealth(float health);
+    }
+
     public sealed class SaveCaptureContext
     {
         public GameState GameState { get; }
@@ -43,6 +49,7 @@ namespace SubTerra.App.Save
         public string GameVersion { get; }
         public PlayerPositionSaveData ResumePosition { get; }
         public float? ResumeOxygen { get; }
+        public float? ResumeHealth { get; }
 
         /// <summary>
         /// Provider가 없을 때(Surface Base 등) 사용할 마지막 Mine world 폴백.
@@ -60,7 +67,8 @@ namespace SubTerra.App.Save
             string gameVersion,
             WorldSnapshotDto mineWorldFallback = null,
             PlayerPositionSaveData resumePosition = null,
-            float? resumeOxygen = null)
+            float? resumeOxygen = null,
+            float? resumeHealth = null)
         {
             GameState = gameState;
             Inventory = inventory;
@@ -72,6 +80,7 @@ namespace SubTerra.App.Save
             MineWorldFallback = mineWorldFallback;
             ResumePosition = resumePosition;
             ResumeOxygen = resumeOxygen;
+            ResumeHealth = resumeHealth;
         }
     }
 
@@ -85,6 +94,7 @@ namespace SubTerra.App.Save
         public string TargetSceneName { get; }
         public PlayerPositionSaveData ResumePosition { get; }
         public float? ResumeOxygen { get; }
+        public float? ResumeHealth { get; }
 
         public RestoredSaveState(
             GameState gameState,
@@ -94,7 +104,8 @@ namespace SubTerra.App.Save
             WorldSnapshotDto world,
             string targetSceneName,
             PlayerPositionSaveData resumePosition = null,
-            float? resumeOxygen = null)
+            float? resumeOxygen = null,
+            float? resumeHealth = null)
         {
             GameState = gameState;
             Inventory = inventory;
@@ -104,6 +115,7 @@ namespace SubTerra.App.Save
             TargetSceneName = targetSceneName ?? string.Empty;
             ResumePosition = resumePosition;
             ResumeOxygen = resumeOxygen;
+            ResumeHealth = resumeHealth;
         }
     }
 
