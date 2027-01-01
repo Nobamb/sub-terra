@@ -20,6 +20,27 @@
 | Noto Sans KR·Liberation Sans | Used Assets에 Noto TTF 및 Liberation Sans SDF가 있고 ZIP에 각 OFL 원문이 있다. | 실제 사용한 대체 폰트와 추가 고지 범위를 확인한다. |
 | 임베드된 Unity 2D Animation | 패키지 런타임 DLL과 자산이 있고 ZIP에 패키지 라이선스와 제3자 고지가 있다. | Clipper·Eigen·libigl의 포함 범위와 소스 제공 여부는 미확인이다. |
 
+## 서울알림체 배포 조건과 문의 범위
+
+서울시 안내는 서울서체를 무료로 내려받아 사용할 수 있다고 설명하고, 서체 판매·유상양도·무단배포를 제한한다. 같은 안내에는 공공누리 제1유형이 표시된다. 공공누리 안내는 출처표시 조건으로 상업적 이용과 변형을 설명한다. 상용 게임 ZIP에 원본 TTF를 포함하는 경우, 원본 없이 미리 구운 SDF만 포함하는 경우에 대한 서울시의 구체적인 답변은 확보하지 못했다. [서울시 서체 안내](https://www.seoul.go.kr/seoul/font.do) · [서울시 영문 안내](https://english.seoul.go.kr/seoul-views/seoul-symbols/5-fonts/) · [공공누리 제1유형](https://www.kogl.or.kr/info/licenseType1.do)
+
+현재 빌드의 Used Assets에는 서울알림체 Heavy 원본 TTF가 있다. HUDCanvas가 쓰는 SeoulAlrimTTF-Heavy_SDF에서 원본 TTF를 참조하고, 아틀라스가 동적 모드로 설정돼 있다. 현 구성은 원본 TTF 포함 여부부터 확인해야 한다. 원본을 빼거나 폰트를 바꾸는 경우에는 한·영 HUD 및 저장·이어하기 시의 글자 표시와 글리프 잘림을 새 빌드에서 확인한다.
+
+**서울시 문의 초안**
+
+> 안녕하세요. Windows 게임의 UI에 서울알림체 Heavy(TTF, Version 1.020)를 사용하고 있습니다. 무료 데모 ZIP과 향후 유료 Steam 빌드에서 ① Unity 데이터에 원본 TTF를 포함해 동적 글리프를 생성하는 방식과 ② 원본 TTF 없이 미리 생성한 SDF 아틀라스만 동봉하는 방식이 각각 허용되는지 확인 부탁드립니다. 별도 허락이 필요하다면 신청 방법과 권장 출처표시 문구·위치도 안내 부탁드립니다.
+
+## Unity AI Assistant·Version Control 필요성 검토
+
+Release ZIP에서 관리 어셈블리 167개의 메타데이터를 읽었다. 이 중 게임 어셈블리는 13개다. 관리 어셈블리의 정적 참조, 네이티브 가져오기 이름, Player 시작 등록 60건을 확인했다. DLL을 로드하거나 실행하지 않았다.
+
+| 후보 | 확인한 근거 | 판단 |
+| --- | --- | --- |
+| AI Assistant 런타임 | 패키지의 두 런타임 asmdef는 플랫폼 제한이 비어 있다. ZIP의 관리 어셈블리에 두 DLL을 향하는 직접 참조가 없었다. Player 시작 목록에는 Unity.AI.Tracing이 등록돼 있다. | 게임에서 사용 중인 근거를 찾지 못했다. Release 제외 실험을 권장하며 시작 등록과 함께 제거되는지 확인한다. 메타데이터만으로 동적 로드나 기능 실행 여부는 판단하지 않았다. |
+| Version Control의 libonigwrap | 같은 SHA-256의 패키지 원본이 Editor/TextMateSharp 아래에 있고, 해당 DLL의 importer에서 Editor와 Win64 Standalone이 모두 활성화돼 있다. Player 관리 어셈블리의 직접 P/Invoke에서 해당 이름을 찾지 못했다. | 에디터 도구와 별도로 Release에서 우선 제외를 검토할 후보다. 에디터 사용과 Win64 Player 포함을 분리하고 새 ZIP에서 DLL 누락 없이 게임이 정상 동작하는지 확인한다. |
+
+다음 후보는 패키지 설정 변경 없이 현재 ZIP을 보관한다. 이후 팀에서 제외 방법을 정한 뒤 별도 Release를 생성하고, 기존 ZIP과 DLL·시작 등록 목록을 비교한다. 새 빌드에서 메뉴 시작, 새 게임, 저장·완전 종료·이어하기, 가이드 접근까지 확인한다. 이번 검토의 외부 배포 조건과 제거 후 플레이는 미검증이다.
+
 ## 잠금 패키지 69개 대조
 
 `Managed/`와 `Plugins/`는 ZIP의 `sub-terra_Data/` 아래 경로다. 로그 대표 경로는 `Packages/<패키지 ID>/` 기준이다. 파일 수는 Used Assets 로그의 행 수다.
