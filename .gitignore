@@ -1,5 +1,6 @@
 # User / Antigravity config
 .agents/mcp_config.json
+.agents/skills/develop-high-quality-skill/
 
 # Unity generated temporary directories (recursive for subfolders)
 **/Library/
