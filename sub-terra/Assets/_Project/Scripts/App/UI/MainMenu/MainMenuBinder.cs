@@ -464,9 +464,14 @@ namespace SubTerra.App.UI.MainMenu
 
         private void OnSettingsApplied(SettingsValues values)
         {
-            var previousLanguage = LocalizationService.Current;
+            var previousLanguageCode = LocalizationService.CurrentCode;
             SettingsRuntimeApplier.Apply(values, applyResolution: true);
-            if (LocalizationService.Current != previousLanguage)
+            RefreshAfterLanguageApplied(previousLanguageCode);
+        }
+
+        private void RefreshAfterLanguageApplied(string previousLanguageCode)
+        {
+            if (LocalizationService.CurrentCode != previousLanguageCode)
             {
                 view.RefreshMenuLabels();
                 presenter.Refresh();

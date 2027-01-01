@@ -105,7 +105,7 @@ namespace SubTerra.App.UI.Guide
         /// <summary>확인용: true면 Update가 시간을 진행하지 않고 테스트가 Tick으로 직접 진행한다.</summary>
         public bool ManualTick { get; set; }
 
-        private GameLanguage displayedLanguage;
+        private string displayedLanguageCode;
 
         /// <summary>canvasRoot 아래에 창 루트(자체 Canvas)를 만든다. 뒤쪽 클릭은 창 영역만 막는다.</summary>
         public static GameGuidePopupView Create(Transform canvasRoot, IGuideData guideData)
@@ -179,7 +179,7 @@ namespace SubTerra.App.UI.Guide
             guideState.Changed += OnStateChanged;
             LocalizationService.LanguageChanged -= RefreshLanguage;
             LocalizationService.LanguageChanged += RefreshLanguage;
-            if (!resume || displayedLanguage != LocalizationService.Current)
+            if (!resume || displayedLanguageCode != LocalizationService.CurrentCode)
             {
                 RefreshLanguage();
             }

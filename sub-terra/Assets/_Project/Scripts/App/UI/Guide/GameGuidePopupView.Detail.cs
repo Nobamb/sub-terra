@@ -91,9 +91,9 @@ namespace SubTerra.App.UI.Guide
             }
 
             RefreshFilterChipLayout();
-            if (displayedLanguage != Current)
+            if (displayedLanguageCode != CurrentCode)
             {
-                displayedLanguage = Current;
+                displayedLanguageCode = CurrentCode;
                 foreach (var list in lists)
                 {
                     foreach (var entry in list.Cards)
