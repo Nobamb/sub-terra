@@ -20,7 +20,7 @@ namespace SubTerra.App.Tests.Progression
 
             AssertUpgrade(catalog, DataIds.Upgrades.DrillSpeed,
                 new[] { 0.25f, 2f / 3f, 11f / 9f },
-                "mineral.copper:8", "mineral.copper:10,mineral.iron:6", "mineral.iron:12,mineral.lithium:8");
+                "mineral.copper:6", "mineral.copper:10,mineral.iron:6", "mineral.iron:12,mineral.lithium:8");
             AssertUpgrade(catalog, DataIds.Upgrades.DrillEfficiency,
                 new[] { 0.2f, 0.35f, 0.5f },
                 "mineral.copper:6", "mineral.copper:8,mineral.iron:5", "mineral.iron:10,mineral.lithium:6");
