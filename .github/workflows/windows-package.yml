@@ -1,0 +1,39 @@
+name: Windows package checks
+
+on:
+  pull_request:
+    paths: &package-paths
+      - '.github/workflows/windows-package.yml'
+      - 'tools/check-windows-package*.ps1'
+      - 'sub-terra/Assets/_Project/Editor/DataValidation/PhasePWindowsBuildGate.cs'
+      - 'sub-terra/Assets/_Project/Tests/EditMode/App/Readiness/PhasePWindowsBuildGateTests.cs'
+      - 'sub-terra/Assets/_Project/Scripts/App/Save/SaveVersions.cs'
+      - 'sub-terra/Assets/Settings/Build Profiles/**'
+      - 'sub-terra/ProjectSettings/ProjectSettings.asset'
+      - 'sub-terra/ProjectSettings/ProjectVersion.txt'
+      - 'docs/MVP2_WINDOWS_QA.md'
+      - 'docs/CHANGELOG.md'
+  push:
+    branches: [main, develop]
+    paths: *package-paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/check-windows-package.ps1
+            /tools/check-windows-package.test.ps1
+            /sub-terra/Assets/_Project/Editor/DataValidation/PhasePWindowsBuildGate.cs
+      - name: Compare manifest fields and run ZIP fixtures
+        shell: pwsh
+        run: pwsh -NoProfile -File tools/check-windows-package.test.ps1 -CheckBuildGate

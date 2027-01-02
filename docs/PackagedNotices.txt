@@ -1,0 +1,17 @@
+Sub-Terra — Third-party notices
+
+These notices apply to the identified components.
+
+Liberation Sans
+See Licenses/LiberationSans-OFL.txt for copyright, reserved names and
+the SIL Open Font License 1.1.
+
+Noto Sans KR Regular 2.004-H2
+See Licenses/NotoSansKR-OFL.txt for copyright, reserved name and
+the SIL Open Font License 1.1.
+https://github.com/google/fonts/blob/main/ofl/notosanskr/OFL.txt
+
+Unity 2D Animation 15.1.0
+See Licenses/Unity2DAnimation-LICENSE.txt and
+Licenses/Unity2DAnimation-ThirdPartyNotices.txt for the package notice
+and the original notices for Clipper, Eigen and libigl.

@@ -6,9 +6,17 @@
 
 | 구성요소 | 버전과 저장소 근거 | 고지 근거와 남은 확인 |
 | --- | --- | --- |
-| Unity Player와 FreeType 등 내장 라이브러리 | `6000.5.4f1` · `sub-terra/ProjectSettings/ProjectVersion.txt` | 배포 대상 버전·플랫폼·스크립팅 백엔드의 Unity Third Party Notices 원본 확보 필요. FreeType 포함 여부와 적용 라이선스는 미확인. [FreeType 라이선스](https://freetype.org/license.html) |
+| Unity Windows Player와 FreeType | [Unity 6000.5.4f1 공식 고지 목록](https://unity.com/releases/editor/whats-new/6000.5.4f1) · [Mono](https://storage.googleapis.com/live-platform-resources-prd/templates/assets/Player_Windows_Mono_6000_5_4f1_eceb420a65/Player_Windows_Mono_6000_5_4f1_eceb420a65.pdf) · [IL2CPP](https://storage.googleapis.com/live-platform-resources-prd/templates/assets/Player_Windows_IL_2_CPP_6000_5_4f1_86fb73f793/Player_Windows_IL_2_CPP_6000_5_4f1_86fb73f793.pdf) | 두 PDF 모두 11쪽에 FreeType 2.13.3(FTL)을 명시한다. 24쪽부터 시작하는 FTL의 25쪽 권장 고지문을 [초안](ThirdPartyNotices.txt)에 수록했다. Windows x64 QA·Release 각각의 백엔드와 FreeType 배포 여부는 미확인이다. |
 | Unity 2D Animation | `15.1.0` · `sub-terra/Packages/com.unity.2d.animation`에 임베드. 잠금 파일은 임베드 경로를 기록한다. | 로컬 `LICENSE.md`에 Unity Technologies ApS 및 Unity Companion License 기록. `Third Party Notices.md`에 Clipper(Angus Johnson, Boost 1.0), Eigen(저작권자 미기재, MPL 2.0), libigl(Alec Jacobson 외, MPL 2.0) 기록. 실제 배포 파일을 기준으로 고지·소스 제공 범위를 확정한다. [Unity Companion License](https://unity.com/legal/licenses/unity-companion-license) · [MPL FAQ](https://www.mozilla.org/en-US/MPL/2.0/FAQ/) |
 | URP, Input System, Timeline, UGUI, AI Inference 및 전이 의존성 | `sub-terra/Packages/manifest.json`과 `packages-lock.json`. 예를 들어 URP는 선언 `17.6.0`, 잠금 `17.5.0`으로 기록이 다르다. | 빌드에 실제 사용된 해석 버전과 런타임 포함 범위 미확인. resolved 목록, Player 파일, 각 배포 버전의 LICENSE·NOTICE를 대조한다. |
+
+## Windows Player 고지 확인 범위
+
+[Windows Player 고지 대조표](WINDOWS_PLAYER_NOTICES.md)에 QA·Release 기록과 공식 PDF 공통 70건, Mono 전용 2건, IL2CPP 전용 2건을 정리했다. 과거 QA 두 건(20260922-061404, 20260922-070019)은 Player 로그에서 Mono와 Unity 6000.5.4f1 (d550df8bd089)을 확인했다. 현재 QA·Release 후보의 백엔드와 Player 버전은 미확인이다.
+
+프로젝트의 `sub-terra/ProjectSettings/ProjectVersion.txt`와 로컬 설치본의 `Editor/Data/PlaybackEngines/WindowsStandaloneSupport/Variations/win64_player_nondevelopment_mono/UnityPlayer.dll`은 모두 `6000.5.4f1 (d550df8bd089)`이다. 이 설치본의 Windows 모듈에서는 별도 고지 파일이나 IL2CPP 변형을 찾지 못했다. 원문 출처는 위 Unity 공식 PDF 두 건이다.
+
+`ProjectSettings.asset`의 `scriptingBackend`에는 Android만 명시되어 있다. 각 배포본의 백엔드를 빌드 기록에서 확인하고 해당 PDF의 나머지 항목도 실제 배포 구성과 대조해야 한다.
 
 ## Unity 임베드 패키지 고지 원문
 
@@ -37,6 +45,10 @@ Windows Player의 실제 구성요소와 최종 고지 범위는 빌드 파일�
 | FFmpeg와 기타 제작 도구 | #541의 오디오·영상 제작 기록 | 도구 버전과 실행 파일·라이브러리의 실제 배포 포함 여부 미확인. 배포에 포함된 경우 해당 빌드의 구성·라이선스·소스 의무를 기록한다. [FFmpeg 법적 안내](https://ffmpeg.org/legal.html) |
 | 이미지·아이콘·텍스처·외부 코드 | 원본 파일이나 공급자 메타데이터를 추가로 찾아야 하는 범위 | 도입 출처와 저작권자, 정확한 배포 파일, 계약상 사용·수정·재배포 조건을 건별로 기록한다. |
 
+### 남녀 인트로 v8
+
+남녀 HyperFrames 원본에서 각 이미지 38개와 음원 16개의 참조를 제작자가 확인했다. Codex로 생성·편집한 이미지, 기존 게임 이미지, Gemini `bgm3.mp3` 1곡, Pixabay 효과음 15개를 사용했다. HyperFrames와 GSAP는 제작 구성에 쓰였다. 배포 경로의 MP4 2개에서 길이와 트랙을 확인했다. 출처 미확인 FX 8개와 실제 CCTV 렌더 폰트, 일부 음원 증빙은 [소재·출처 목록](STEAM_AI_CONTENT_SURVEY.md#인트로-소재-조사)에 표시했다. [HyperFrames 원본 확인 · PR #553](https://github.com/Nobamb/sub-terra/pull/553#issuecomment-8248373028)
+
 ## 폰트별 배포 고지 근거
 
 - **Noto Sans KR** — 로컬 OpenType 이름표의 버전은 `2.004-H2`다. [Google Fonts 배포 메타데이터](https://github.com/google/fonts/blob/main/ofl/notosanskr/METADATA.pb)는 같은 저작권자와 예약 이름을 기록하며 현재 가변 TTF를 배포한다. 로컬 Regular TTF의 최초 다운로드 묶음은 미확인이다. 폰트가 배포 패키지에 들어가면 Adobe 저작권 문구, 예약 이름 `Source`, OFL 1.1 전문을 고지 자료로 보존한다. 변환한 폰트의 이름도 배포 전에 OFL의 예약 이름 조건과 대조한다. [배포 고지 원문](https://github.com/google/fonts/blob/main/ofl/notosanskr/OFL.txt) · [OFL FAQ](https://openfontlicense.org/ofl-faq/)
@@ -58,4 +70,20 @@ Windows Player의 실제 구성요소와 최종 고지 범위는 빌드 파일�
 
 1. [Windows QA 패키지](MVP2_WINDOWS_QA.md)의 `BUILD_MANIFEST.json`과 ZIP 구성 파일 목록을 같은 커밋 기준으로 남긴다. Unity 버전·백엔드·패키지 해석 버전을 함께 기록한다.
 2. 배포된 구성요소마다 파일 경로, 원출처 URL, 정확한 버전, 저작권자, 라이선스 원문 위치와 필요한 조치를 기록한다. 제작에만 쓴 구성요소는 어떤 결과물에 사용됐는지 기록한다.
-3. [Steam 콘텐츠 설문 초안](STEAM_AI_CONTENT_SURVEY.md)에 BGM·모션·인트로의 파일 경로와 제작 경로, 부족한 증빙을 기록했다. 서울알림체는 서울시에 원본 TTF 동봉과 SDF 배포 조건만 별도로 문의한다. 증빙과 배포 범위를 확정한 뒤 `ThirdPartyNotices.txt`와 필요한 라이선스 전문·소스 안내를 작성한다.
+3. [Steam 콘텐츠 설문 초안](STEAM_AI_CONTENT_SURVEY.md)에 BGM·모션·인트로의 파일 경로와 제작 경로, 부족한 증빙을 기록했다. 서울알림체는 서울시에 원본 TTF 동봉과 SDF 배포 조건만 별도로 문의한다. [ThirdPartyNotices.txt 초안](ThirdPartyNotices.txt)에 확인된 고지와 원문을 모았다. 출시 전 실제 포함 항목과 대응 소스 제공 위치를 확인해 배포본을 확정한다.
+
+## 잠금 패키지 확인
+
+[패키지 인벤토리](third-party-packages.json)에 잠금 파일에 있는 69개 항목의 버전과 출처를 등록했다. 임베드 패키지 버전은 패키지의 `package.json`과 대조한다. 이 목록은 의존성 기준이며 실제 Player 포함 범위는 Windows 빌드 검토에서 확인한다.
+
+- `node tools/check-package-inventory.mjs`는 PR에 새로 생긴 의존성이나 버전·출처 변경이 목록에 반영됐는지 확인한다. 정상과 미등록·버전 변경·증빙 누락을 검사한다.
+- `node tools/check-package-inventory.mjs --release`는 외부 배포 전 검토에 사용한다. `pending`이 있으면 실패한다. 항목별 배포 포함 여부, 근거 문서와 확인 결과를 기록한 뒤 검토 완료로 표시한다.
+- 음원, 이미지, 제작 도구와 실제 배포 ZIP은 인벤토리의 각 항목 및 Windows 패키지 검증 절차에서 확인한다.
+
+## Windows ZIP에 넣는 확인된 고지
+
+Windows 빌드는 [동봉 목록](PackagedNotices.txt)을 `ThirdPartyNotices.txt`로 넣고, `Licenses/`에 Noto Sans KR과 Liberation Sans OFL 원문, Unity 2D Animation 라이선스와 제3자 고지를 넣는다. ZIP 생성 직후 다섯 파일의 누락·빈 파일·원문 해시 불일치를 검사한다. 검토 중인 항목은 [배포 고지 초안](ThirdPartyNotices.txt)에서 관리한다.
+
+## 실제 Windows Release 포함 근거
+
+[Windows Release 패키지 포함 근거](WINDOWS_RELEASE_PACKAGE_EVIDENCE.md)에 `20261231-133726`의 잠금 패키지 대조 결과를 기록했다. 21개의 직접 근거와 36개의 엔진 모듈 파일 대응을 확인했고, 12개의 직접 근거는 미확인이다. 서울알림체 TTF와 Unity AI Assistant 런타임, Version Control의 네이티브 DLL은 출시 검토에서 우선 확인한다.
