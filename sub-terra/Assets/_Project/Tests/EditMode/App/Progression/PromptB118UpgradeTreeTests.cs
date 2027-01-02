@@ -353,7 +353,7 @@ namespace SubTerra.App.Tests.Progression
         {
             var catalog = LoadCatalog();
             var wallet = new Wallet();
-            wallet.Amounts[DataIds.Minerals.Copper] = 8;
+            wallet.Amounts[DataIds.Minerals.Copper] = 6;
             var service = new ProgressionService(new UpgradeState(), catalog, wallet);
 
             var result = service.TryPurchase(DataIds.Upgrades.DrillSpeed);
@@ -425,7 +425,7 @@ namespace SubTerra.App.Tests.Progression
         {
             var catalog = LoadCatalog();
             var wallet = new Wallet();
-            wallet.Amounts[DataIds.Minerals.Copper] = 7;
+            wallet.Amounts[DataIds.Minerals.Copper] = 5;
             var state = new UpgradeState();
             var service = new ProgressionService(state, catalog, wallet);
 
@@ -433,7 +433,7 @@ namespace SubTerra.App.Tests.Progression
 
             Assert.That(result.Status, Is.EqualTo(ProgressionPurchaseStatus.InsufficientResources));
             Assert.That(wallet.SpendCalls, Is.Zero);
-            Assert.That(wallet.GetOwnedQuantity(DataIds.Minerals.Copper), Is.EqualTo(7));
+            Assert.That(wallet.GetOwnedQuantity(DataIds.Minerals.Copper), Is.EqualTo(5));
             Assert.That(state.GetLevel(DataIds.Upgrades.DrillSpeed), Is.Zero);
         }
 

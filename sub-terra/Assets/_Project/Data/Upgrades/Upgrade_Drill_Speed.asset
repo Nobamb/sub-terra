@@ -19,7 +19,7 @@ MonoBehaviour:
   - level: 1
     costs:
     - itemId: mineral.copper
-      quantity: 8
+      quantity: 6
     effectValue: 0.25
     miningYieldBonuses: []
   - level: 2

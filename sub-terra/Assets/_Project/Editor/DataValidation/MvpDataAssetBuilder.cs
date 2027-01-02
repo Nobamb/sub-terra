@@ -391,7 +391,7 @@ namespace SubTerra.App.Editor.DataValidation
             {
                 EnsureUpgrade("Upgrade_Drill_Speed.asset", DataIds.Upgrades.DrillSpeed, "드릴 속도",
                     new[] { 0.25f, 2f / 3f, 11f / 9f },
-                    Costs(Copper(8), CopperIron(10, 6), IronLithium(12, 8))),
+                    Costs(Copper(6), CopperIron(10, 6), IronLithium(12, 8))),
                 EnsureUpgrade("Upgrade_Drill_Efficiency.asset", DataIds.Upgrades.DrillEfficiency, "드릴 전력 효율",
                     new[] { 0.2f, 0.35f, 0.5f },
                     Costs(Copper(6), CopperIron(8, 5), IronLithium(10, 6))),
